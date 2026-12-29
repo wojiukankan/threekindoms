@@ -166,5 +166,6 @@
  "tactical.manual_up": "Up",
  "tactical.manual_attack_target": "Attack {who}{ranged}",
  "tactical.manual_ranged": " (ranged)",
- "tactical.manual_wait": "Hold"
+ "tactical.manual_wait": "Hold",
+ "tactical.manual_waiting": "Waiting for one of your units"
 }

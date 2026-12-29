@@ -230,22 +230,22 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   // Phone, on the pad (a handheld's own): an order given folds its row away, and the focus goes back to that row's folded button
   // (else the redraw's restore takes the nearest control, 全军撤退 under 全军).
   const padBack = (sel) => { if (document.body.dataset.input === 'pad') con.querySelector(sel)?.focus(); };
-  const manualLabel = (dx, dy) => dx === 1 ? t('tactical.manual_right') : dx === -1 ? t('tactical.manual_left') : dy === 1 ? t('tactical.manual_down') : t('tactical.manual_up');
   const submitManual = (action) => {
     if (!pendingManual || battle.over) return;
     const pending = pendingManual;
     pendingManual = null;
+    view.clearManualChoices?.();
     pending.resolve({ ...action, u: pending.u });
   };
   const manualPanel = () => {
-    if (!manual || !battle.manualUnit) return null;
+    if (!manual) return null;
+    if (!battle.manualUnit) return h('div', { class: 'tq-manual' }, t('tactical.manual_waiting'));
     const choices = battle.manualChoices();
     if (!choices) return null;
-    const u = choices.u, kind = kindName(u.kind), attacks = choices.attacks;
-    const moves = choices.moves.map(([x, y]) => h('button', { class: 'tq-btn', onclick: () => submitManual({ type: 'move', x, y }) }, manualLabel(x - u.x, y - u.y)));
-    const targets = attacks.map(({ unit, ranged }) => h('button', { class: 'tq-btn primary', onclick: () => submitManual({ type: 'attack', target: unit }) }, t('tactical.manual_attack_target', { who: name(battle.side[unit.side].id), ranged: ranged ? t('tactical.manual_ranged') : '' })));
-    return h('div', { class: 'tq-manual' }, h('b', {}, t('tactical.manual_turn', { kind, n: actionCount(u.kind) })), h('div', { class: 'tq-manual-actions' }, ...moves, ...targets, h('button', { class: 'tq-btn', onclick: () => submitManual({ type: 'wait' }) }, t('tactical.manual_wait'))));
+    const u = choices.u;
+    return h('div', { class: 'tq-manual' }, h('b', {}, t('tactical.manual_turn', { kind: kindName(u.kind), n: actionCount(u.kind) })), h('button', { class: 'tq-btn', onclick: () => submitManual({ type: 'wait' }) }, t('tactical.manual_wait')));
   };
+
 
   const drawConsole = () => {
     const counts = Object.fromEntries(KINDS.map((k) => [k, battle.live.filter((u) => u.side === hs && u.kind === k).length]));
@@ -296,14 +296,18 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       h('b', {}, t('tactical.tactics')), h('span', { 'aria-label': t('tactical.tp_tip') }, S.tp), running ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.fold_live', running[1], { name: running[0].name }) }, `${running[0].name}${running[1]}`) : null) : null;
     const tactics = h('div', { class: `tq-tactics${PHONE && open === 'tac' ? ' open' : ''}` }, ...tacs, fold);
     // Two low rows (orders; tactics and controls), so the field keeps most of the screen's height.
+    if (manual) {
+      con.replaceChildren(manualPanel());
+      view.aim?.(null);
+      return;
+    }
     con.replaceChildren(
-      manualPanel(),
       h('div', { class: 'tq-orders' }, h('div', { class: 'tq-label' }, t('tactical.orders')), ...rows, all),
       h('div', { class: 'tq-side' }, h('div', { class: 'tq-label' }, t('tactical.tactics')), tactics,
         h('div', { class: 'tq-ctrl' },
           h('button', { class: `tq-btn ${paused || holding ? 'on' : ''}${holding ? ' pending' : ''}`, title: t('tactical.pause_tip'), 'data-pad': 'start', onclick: (e) => (begun ? setPaused(!(paused || holding)) : begin(e)) }, paused || holding ? t('tactical.resume') : t('tactical.pause'), h('kbd', { class: 'pad-only' })),
           h('div', { class: 'tq-speed' }, h('kbd', { class: 'pad-only', 'data-glyph': 'lt' }), ...[0.5, 1, 2, 4].map((v) => h('button', { class: `tq-btn ${speed === v ? 'on' : ''}`, title: v < 1 ? t('tactical.slow_tip') : null, onclick: () => { speed = v; view.setSpeed(rate()); drawConsole(); } }, `${v}×`)), h('kbd', { class: 'pad-only', 'data-glyph': 'rt' })),
-          h('button', { class: `tq-btn ${manual ? 'on' : ''}`, title: t('tactical.manual_tip'), 'data-pad': 'x', disabled: battle.over || pendingManual, onclick: () => { manual = !manual; auto = false; battle.controlMode = manual ? MANUAL_CONTROL_MODE : 'orders'; if (manual) battle.aiCommands(es); drawConsole(); } }, t('tactical.manual'), h('kbd', { class: 'pad-only' })),
+          h('button', { class: `tq-btn ${manual ? 'on' : ''}`, title: t('tactical.manual_tip'), 'data-pad': 'x', disabled: battle.over || pendingManual, onclick: () => { manual = !manual; auto = false; battle.controlMode = manual ? MANUAL_CONTROL_MODE : 'orders'; if (manual) battle.aiCommands(es); else view.clearManualChoices?.(); drawConsole(); } }, t('tactical.manual'), h('kbd', { class: 'pad-only' })),
           h('button', { class: `tq-btn ${auto ? 'on' : ''}`, title: t('tactical.auto_tip'), 'data-pad': 'y', disabled: manual || pendingManual, onclick: () => { auto = !auto; if (auto) { manual = false; battle.controlMode = 'orders'; battle.aiCommands(hs); } drawConsole(); } }, t('tactical.auto'), h('kbd', { class: 'pad-only' })),
           h('button', { class: `tq-btn warn${PHONE && armed === 'withdraw' ? ' armed' : ''}`, onclick: () => { if (PHONE && armed !== 'withdraw') { arm('withdraw'); return; } armed = null; battle.withdrawAll(hs); log(t('tactical.log_withdraw_all')); drawConsole(); } }, PHONE && armed === 'withdraw' ? t('tactical.confirm_withdraw') : t('tactical.withdraw_all')))),
       ...(told ? [h('div', { class: 'tq-told' }, told, h('b', {}, t(armed === 'withdraw' ? 'tactical.told_again_withdraw' : 'tactical.told_again')))] : []));
@@ -609,7 +613,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     if (paused) { await new Promise((r) => (wake = r)); continue; }
     let ev = battle.step();
     if (ev?.type === 'manual') {
-      const result = await new Promise((resolve) => { pendingManual = { u: ev.u, resolve }; drawConsole(); });
+      const result = await new Promise((resolve) => { pendingManual = { u: ev.u, resolve }; view.setManualChoices?.(battle.manualChoices(), (x, y) => { const choice = battle.manualChoices(); const move = choice?.moves.find(([mx, my]) => mx === x && my === y); if (move) return submitManual({ type: 'move', x, y }); const target = choice?.attacks.find(({ unit }) => unit.x === x && unit.y === y); if (target) submitManual({ type: 'attack', target: target.unit }); }); drawConsole(); });
       ev = battle.manualAction(result);
       drawConsole();
     }

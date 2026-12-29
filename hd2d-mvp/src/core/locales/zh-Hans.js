@@ -2450,6 +2450,7 @@ export default {
 "tactical.manual_turn":"{kind}行动（{n}次机会）",
 "tactical.manual_up":"向上",
 "tactical.manual_wait":"待机",
+"tactical.manual_waiting":"等待我方单位行动",
 "tactical.orders":"将令",
 "tactical.orders_of_kind":"{kind}的将令",
 "tactical.our_forces":"我军编成",

@@ -161,5 +161,6 @@
  "tactical.manual_up": "向上",
  "tactical.manual_attack_target": "攻击 {who}{ranged}",
  "tactical.manual_ranged": "（远射）",
- "tactical.manual_wait": "待机"
+ "tactical.manual_wait": "待机",
+ "tactical.manual_waiting": "等待我方单位行动"
 }

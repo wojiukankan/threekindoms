@@ -2501,6 +2501,7 @@ export default {
 "tactical.manual_turn":"{kind} action ({n} opportunities)",
 "tactical.manual_up":"Up",
 "tactical.manual_wait":"Hold",
+"tactical.manual_waiting":"Waiting for one of your units",
 "tactical.orders":"Orders",
 "tactical.orders_of_kind":"{kind} orders",
 "tactical.our_forces":"Our forces",

@@ -576,6 +576,26 @@ export function createTacticalView(T, sprites) {
   // the general's facing (core/tactical.js blastAt). cells: [cx, cy], or null to clear.
   const aimMat = new THREE.MeshBasicMaterial({ color: '#ff7a30', transparent: true, opacity: 0.38, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const aimTiles = Array.from({ length: 9 }, () => { const m = new THREE.Mesh(blobGeo, aimMat); m.scale.setScalar(0.92); m.visible = false; m.renderOrder = 5; m.userData.noSeason = true; scene.add(m); return m; });
+  const manualGeo = new THREE.PlaneGeometry(0.88, 0.88);
+  const manualMats = { move: new THREE.MeshBasicMaterial({ color: '#f4d35e', transparent: true, opacity: 0.42, depthWrite: false, fog: false }), attack: new THREE.MeshBasicMaterial({ color: '#ff6b5e', transparent: true, opacity: 0.55, depthWrite: false, fog: false }) };
+  const manualTiles = Array.from({ length: 32 }, () => { const m = new THREE.Mesh(manualGeo, manualMats.move); m.rotation.x = -Math.PI / 2; m.visible = false; m.renderOrder = 6; m.userData.noSeason = true; scene.add(m); return m; });
+  let manualChoices = null, manualClick = null;
+  const manualCell = (x, y, kind, i) => { const m = manualTiles[i]; m.material = manualMats[kind]; m.visible = true; m.position.set(wx(x), groundY(wx(x), wz(y), cellH(x, y)) + 0.05, wz(y)); m.userData.manual = { x, y }; };
+  function setManualChoices(choices, onCell) {
+    manualChoices = choices; manualClick = onCell; manualTiles.forEach((m) => { m.visible = false; m.userData.manual = null; });
+    if (!choices) return;
+    choices.moves.forEach(([x, y], i) => manualCell(x, y, 'move', i));
+    choices.attacks.forEach(({ unit }, i) => manualCell(unit.x, unit.y, 'attack', choices.moves.length + i));
+  }
+  function pickManualCell(ndc) {
+    if (!manualChoices || !manualClick) return null;
+    const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(manualTiles.filter((m) => m.visible), false)[0];
+    if (!hit) return null;
+    return hit.object.userData.manual;
+  }
+  function manualHover(ndc) { return pickManualCell(ndc); }
+  function manualClickCell(ndc) { const c = pickManualCell(ndc); if (c) manualClick(c.x, c.y); }
   function aim(at) {
     aimTiles.forEach((m, i) => {
       const x = at && at[0] + (i % 3) - 1, y = at && at[1] + Math.floor(i / 3) - 1;
@@ -620,7 +640,7 @@ export function createTacticalView(T, sprites) {
   const tmp = new THREE.Vector3();
   return {
     scene, camera,
-    build, play, tag, settle, aim,
+    build, play, tag, settle, aim, setManualChoices, clearManualChoices: () => setManualChoices(null), hover(ndc) { return manualHover(ndc); }, click(ndc) { manualClickCell(ndc); },
     busy: () => marching.size > 0, // a step or a fall back from a blow is still running (settle() waits for them)
     // The war this 白兵 belongs to: { month, city } (the battlefield's seat sets the latitude).
     setPlace(p) { where = p; place = env.set(p); loading = loadTacticalGround(p.month, p.city).catch((e) => console.warn('melee ground', e)); },
@@ -713,7 +733,7 @@ export function createTacticalView(T, sprites) {
     orbit(dx) { cam.yaw = Math.max(-0.35, Math.min(0.35, cam.yaw - dx * 0.004)); },
     zoom(dz) { cam.baseDist = cam.dist = Math.max(12, Math.min(30, cam.dist * (1 + dz * 0.001))); },
     dispose() {
-      blast.clear(); flush();
+      blast.clear(); flush(); setManualChoices(null); manualGeo.dispose(); manualMats.move.dispose(); manualMats.attack.dispose();
       scene.traverse((o) => { if (o.isCSS2DObject) o.element?.remove(); o.shadow?.dispose(); });
       release([set, ...[...units.values()].map((v) => v.g), ...corpses.map((c) => c.plane), ...aimTiles], scene, Object.values(T));
       if (scene.background?.isTexture) scene.background.dispose();
