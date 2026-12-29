@@ -156,5 +156,15 @@
  "tactical.pop_captured": "Captured!",
  "tactical.pop_escaped": "Escaped",
  "tactical.tag_danger": " Danger",
- "tactical.tag_capturable": " Capturable"
+ "tactical.tag_capturable": " Capturable",
+ "tactical.manual": "Manual",
+ "tactical.manual_tip": "Choose movement, attacks or hold when one of your units acts",
+ "tactical.manual_turn": "{kind} action ({n} opportunities)",
+ "tactical.manual_right": "Right",
+ "tactical.manual_left": "Left",
+ "tactical.manual_down": "Down",
+ "tactical.manual_up": "Up",
+ "tactical.manual_attack_target": "Attack {who}{ranged}",
+ "tactical.manual_ranged": " (ranged)",
+ "tactical.manual_wait": "Hold"
 }

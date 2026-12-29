@@ -1627,3 +1627,8 @@ body[data-input=pad][data-screen=strategy][data-pad-record-keys~="view"] .roadsb
 :lang(en) body:not(.phone) .tq-duel-mid { min-width: min(980px, calc(100vw - 32px)); }
 :lang(en) body:not(.phone) .tq-btn.dcmd { min-width: 0; padding: 6px 8px 5px; }
 :lang(en) body:not(.phone) .tq-btn.dcmd small { font-size: 13px; }
+
+/* Manual tactical control */
+.tq-manual { display: flex; align-items: center; gap: .55rem; padding: .35rem .6rem; border: 1px solid rgba(255, 220, 130, .55); background: rgba(35, 25, 20, .88); }
+.tq-manual-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.tq-manual .tq-btn { min-width: 3.5rem; }

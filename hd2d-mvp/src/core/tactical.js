@@ -9,6 +9,7 @@
 import { data, addExp, isRuler, spared, SPARED_HP } from './game.js';
 import { Duel } from './skirmish.js';
 import { t } from './i18n.js';
+import { actionCount, isManualControl } from '../manual-tactical.js';
 
 export const GW = 16, GH = 10, KINDS = ['inf', 'arc', 'cav', 'gen'];
 // The four standing orders by id, each to its name in the language shown (tacticalcore.cmd_<id>, looked up when read).
@@ -44,11 +45,11 @@ export function duelLoot(g, winner, dead, r) {
 }
 
 export class Tactical {
-  constructor(g, aId, dId, terrain, r, { human = null } = {}) {
+  constructor(g, aId, dId, terrain, r, { human = null, controlMode = 'orders' } = {}) {
     const D = data();
-    this.g = g; this.r = r; this.terrain = terrain; this.human = human; this.round = 1;
+    this.g = g; this.r = r; this.terrain = terrain; this.human = human; this.controlMode = controlMode; this.round = 1;
     this.map = D.skirmish_maps[terrain] || D.skirmish_maps[2];
-    this.units = []; this.queue = []; this.log = []; this.over = null; this.duel = null;
+    this.units = []; this.queue = []; this.log = []; this.over = null; this.duel = null; this.manualUnit = null;
     const mk = (id, key) => {
       const o = g.officers[id], eq = { atk: D.equipment[o.weapon]?.atk || 0, def: D.equipment[24 + o.armor]?.dfn || 0, wgrp: Math.floor(o.weapon / 8), weight: (D.equipment[o.weapon]?.weight || 0) + (D.equipment[24 + o.armor]?.weight || 0) };
       return { key, id, o, F: Math.floor((C(o.war) * o.war) / 100) + 9 - r(9), eq, hp: o.hp, start: o.soldiers, tp: Math.floor((o.int * 13) / 100), fx: {}, cmd: { gen: 'advance', cav: 'advance', arc: 'advance', inf: 'advance' }, formation: 0 };
@@ -104,7 +105,7 @@ export class Tactical {
   buildQueue() {
     this.queue = [];
     for (const kind of KINDS) for (const s of ['a', 'd']) for (const u of this.units.filter((x) => x.side === s && x.kind === kind).sort((a, b) => a.idx - b.idx))
-      for (let k = 0; k < (kind === 'cav' || kind === 'gen' ? 2 : 1); k++) this.queue.push(u);
+      for (let k = 0; k < actionCount(kind); k++) this.queue.push(u);
   }
   // AI command schedule (2.8): rounds 1–4 [gen wait, cav rnd, arc rnd, inf advance], then [rnd, adv, adv, adv].
   aiCommands(s) {
@@ -134,6 +135,10 @@ export class Tactical {
     if (!this.queue.length) return this.endRound();
     const u = this.queue.shift();
     if (u.dead || u.out) return this.step();
+    if (isManualControl(this.controlMode) && this.isHuman(u.side)) {
+      this.manualUnit = u;
+      return { type: 'manual', u };
+    }
     return this.act(u);
   }
   // The HP a side's general must fall under to be taken (S19, by difficulty); null when he never surrenders.
@@ -194,6 +199,47 @@ export class Tactical {
     const tx = cmd === 'retreat' ? (u.side === 'a' ? -1 : GW) : foeGen.x, ty = cmd === 'retreat' ? u.y : foeGen.y;
     return this.move(u, tx, ty, cmd === 'retreat');
   }
+  manualTargets(u) {
+    const out = this.adjEnemies(u).map((unit) => ({ unit, ranged: false }));
+    if (u.kind !== 'arc') return out;
+    const range = this.side[u.side].fx.xbow > 0 ? 6 : 4;
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      for (let d = 2; d <= range; d++) {
+        const x = u.x + dx * d, y = u.y + dy * d;
+        if (!this.inside(x, y) || !ARROW.includes(this.map[y][x])) break;
+        const target = this.at(x, y);
+        if (target) {
+          if (target.side !== u.side) out.push({ unit: target, ranged: true });
+          break;
+        }
+      }
+    }
+    return out;
+  }
+  manualChoices(u = this.manualUnit) {
+    if (!u || u !== this.manualUnit || u.dead || u.out || !this.isHuman(u.side)) return null;
+    const moves = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+      .map(([dx, dy]) => [u.x + dx, u.y + dy])
+      .filter(([x, y]) => this.passable(u, x, y));
+    return { u, moves, attacks: this.manualTargets(u) };
+  }
+  manualAction(action) {
+    const u = this.manualUnit, choices = this.manualChoices(u);
+    if (!choices || !action || action.u !== u) return { type: 'idle', u };
+    let ev;
+    if (action.type === 'wait') ev = { type: 'idle', u };
+    else if (action.type === 'move' && choices.moves.some(([x, y]) => x === action.x && y === action.y)) ev = this.move(u, action.x, action.y, false);
+    else if (action.type === 'attack') {
+      const target = choices.attacks.find((entry) => entry.unit === action.target);
+      if (!target) return { type: 'idle', u };
+      const foeGen = this.gen(u.side === 'a' ? 'd' : 'a');
+      if (u.kind === 'gen' && target.unit === foeGen && Math.abs(u.x - foeGen.x) + Math.abs(u.y - foeGen.y) === 1) ev = this.startDuel(u.side);
+      else ev = this.attack(u, target.unit, target.ranged);
+    } else return { type: 'idle', u };
+    this.manualUnit = null;
+    return ev;
+  }
+
   pickTarget(u, cmd) {
     const S = this.side[u.side], skipGen = cmd === 'surround';
     if (u.kind === 'arc') {

@@ -10,6 +10,7 @@ import { stage as markStage, fresh, GUARD } from './commitguard.js'; // `stage` 
 import { maxHp, armyName, equipName } from './core/game.js';
 import { zh } from './lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 import { t, tn } from './core/i18n.js';
+import { MANUAL_CONTROL_MODE, actionCount } from './manual-tactical.js';
 
 // The formation each of the player's generals deployed last, and the army's last (D32 §7): the picker starts on it, so a player
 // who keeps to one formation deploys with one press, as before. For this game only (app.js begin clears it).
@@ -61,7 +62,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   document.body.append(root);
   // The battle opens paused: orders and tactics (定身 first, say) can be set before anything moves, and
   // nothing advances until the player starts it (开始交战, ▶ 继续 or Space).
-  let paused = true, auto = false, speed = paceSpeed(), wake = null, queued = null, casting = false; // queued: tactic the loop plays next; casting: ours is playing
+  let paused = true, auto = false, manual = false, speed = paceSpeed(), wake = null, queued = null, casting = false; // queued: tactic the loop plays next; casting: ours is playing
   // The 白兵 plays at half the rate its button reads: the player found the old 0.5× right for 1× and the old 1×
   // for 2× (playtest, 2026-10-29), so 1× is twice the 480-frame round measured in the original.
   const rate = () => speed / 2;
@@ -219,7 +220,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   const drawTop = () => top.replaceChildren(card('a'),
     h('div', { class: 'tq-round' }, h('small', {}, t('tactical.round')), h('b', {}, battle.round), h('em', {}, t(`tactical.field_${FIELD[battle.terrain]}`))),
     card('d'));
-  let armed = null, armT = 0, aiming = false;
+  let armed = null, armT = 0, aiming = false, pendingManual = null;
   // Phone: the orders and the tactics stand folded in two narrow strips by the screen's edges (o0無名0o@bilibili: the open
   // panels hid our own lines). A troop type shows only its standing order; a tap on it unfolds its four orders beside it,
   // and a choice folds it again. 全军 and 战术 unfold the same way. One is open at a time; it folds by itself after a while.
@@ -229,6 +230,23 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   // Phone, on the pad (a handheld's own): an order given folds its row away, and the focus goes back to that row's folded button
   // (else the redraw's restore takes the nearest control, 全军撤退 under 全军).
   const padBack = (sel) => { if (document.body.dataset.input === 'pad') con.querySelector(sel)?.focus(); };
+  const manualLabel = (dx, dy) => dx === 1 ? t('tactical.manual_right') : dx === -1 ? t('tactical.manual_left') : dy === 1 ? t('tactical.manual_down') : t('tactical.manual_up');
+  const submitManual = (action) => {
+    if (!pendingManual || battle.over) return;
+    const pending = pendingManual;
+    pendingManual = null;
+    pending.resolve({ ...action, u: pending.u });
+  };
+  const manualPanel = () => {
+    if (!manual || !battle.manualUnit) return null;
+    const choices = battle.manualChoices();
+    if (!choices) return null;
+    const u = choices.u, kind = kindName(u.kind), attacks = choices.attacks;
+    const moves = choices.moves.map(([x, y]) => h('button', { class: 'tq-btn', onclick: () => submitManual({ type: 'move', x, y }) }, manualLabel(x - u.x, y - u.y)));
+    const targets = attacks.map(({ unit, ranged }) => h('button', { class: 'tq-btn primary', onclick: () => submitManual({ type: 'attack', target: unit }) }, t('tactical.manual_attack_target', { who: name(battle.side[unit.side].id), ranged: ranged ? t('tactical.manual_ranged') : '' })));
+    return h('div', { class: 'tq-manual' }, h('b', {}, t('tactical.manual_turn', { kind, n: actionCount(u.kind) })), h('div', { class: 'tq-manual-actions' }, ...moves, ...targets, h('button', { class: 'tq-btn', onclick: () => submitManual({ type: 'wait' }) }, t('tactical.manual_wait'))));
+  };
+
   const drawConsole = () => {
     const counts = Object.fromEntries(KINDS.map((k) => [k, battle.live.filter((u) => u.side === hs && u.kind === k).length]));
     // 围 never strikes; whether it can take him is the 体力 bar's gate (core/tactical.js captureGate, endRound).
@@ -240,18 +258,18 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       // (phone, folded: the computer's own order, 'rnd' (core/tactical.js aiCommands, each step a coin for 进 or 待), has no button
       // of the four to show, and the row stood empty after 自动 was turned off (D205, Kim-JUBA@devblog #932): this cell unfolds it)
       PHONE && !(S.cmd[k] in COMMANDS) ? h('button', { class: 'tq-cmd tq-aifold', 'aria-expanded': 'false', 'aria-label': t('tactical.ai_order', { kind: kindName(k) }),
-        title: t('tactical.ai_order', { kind: kindName(k) }), disabled: !counts[k] || auto, onclick: () => unfold(k) }, kindName(k)) : null,
+        title: t('tactical.ai_order', { kind: kindName(k) }), disabled: !counts[k] || auto || manual, onclick: () => unfold(k) }, kindName(k)) : null,
       h('div', { class: 'tq-seg', role: 'radiogroup', 'aria-label': t('tactical.orders_of_kind', { kind: kindName(k) }) }, ...Object.entries(COMMANDS).map(([c, label]) => h('button', {
-        class: `tq-cmd ${S.cmd[k] === c ? 'on' : ''}`, role: 'radio', 'aria-checked': S.cmd[k] === c, 'aria-label': label, 'data-k': zh(kindName(k)), disabled: !counts[k] || auto,
+        class: `tq-cmd ${S.cmd[k] === c ? 'on' : ''}`, role: 'radio', 'aria-checked': S.cmd[k] === c, 'aria-label': label, 'data-k': zh(kindName(k)), disabled: !counts[k] || auto || manual,
         title: t('tactical.cmd_tip', { label, tip: t(`tactical.cmd_tip_${c}`, { ring }) }),
         onclick: () => { if (PHONE && open !== k) return void unfold(k); S.cmd[k] = c; if (PHONE) { unfold(null); padBack(`.tq-row[data-kind="${k}"] .tq-cmd.on`); } else drawConsole(); },
       }, h('i', {}, CMD_ICON[c]), cmdShort(c))))));
     // 全军待机 / 全军包围: one press gives every troop type the order (the four segments light up to match).
     const ALL = { wait: [t('tactical.all_wait'), t('tactical.all_wait_tip')], surround: [t('tactical.all_surround'), t('tactical.all_surround_tip', { ring })] };
     const all = h('div', { class: `tq-row tq-all${PHONE && open === 'all' ? ' open' : ''}` }, h('span', { class: 'tq-kind' }, t('tactical.all')),
-      PHONE ? h('button', { class: 'tq-cmd tq-fold', 'aria-expanded': String(open === 'all'), disabled: auto || battle.over, onclick: () => unfold(open === 'all' ? null : 'all') }, t('tactical.all')) : null,
+      PHONE ? h('button', { class: 'tq-cmd tq-fold', 'aria-expanded': String(open === 'all'), disabled: auto || manual || battle.over, onclick: () => unfold(open === 'all' ? null : 'all') }, t('tactical.all')) : null,
       h('div', { class: 'tq-seg', role: 'group', 'aria-label': t('tactical.all_orders') }, ...Object.entries(ALL).map(([c, [label, tip]]) => h('button', {
-        class: `tq-cmd tq-allcmd ${KINDS.every((k) => S.cmd[k] === c) ? 'on' : ''}`, 'data-all': c, 'aria-label': label, 'aria-pressed': String(KINDS.every((k) => S.cmd[k] === c)), disabled: auto || battle.over,
+        class: `tq-cmd tq-allcmd ${KINDS.every((k) => S.cmd[k] === c) ? 'on' : ''}`, 'data-all': c, 'aria-label': label, 'aria-pressed': String(KINDS.every((k) => S.cmd[k] === c)), disabled: auto || manual || battle.over,
         title: t('tactical.cmd_tip', { label, tip }) + (auto ? `\n${t('tactical.auto_note')}` : ''),
         onclick: () => { battle.commandAll(hs, c); log(t('tactical.log_order', { label })); if (PHONE) { unfold(null); padBack('.tq-all .tq-fold'); } else drawConsole(); },
       }, h('i', {}, CMD_ICON[c]), cmdShort(c)))));
@@ -264,7 +282,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     let running = null; // (phone) the tactic of ours in force, worn by the folded strip
     const tacs = TACTICS.map((tac) => {
       const edge = tac.id === 'blast' && !landing && !!battle.blastAt;
-      const ok = S.tp >= tac.cost && battle.canTactic(hs, tac.id) && !edge && !auto && !battle.over && !queued && !casting && !battle.duel;
+      const ok = S.tp >= tac.cost && battle.canTactic(hs, tac.id) && !edge && !auto && !manual && !battle.over && !queued && !casting && !battle.duel;
       if (tac.id === 'blast') blastOk = ok;
       const aimAt = (on) => { if (tac.id !== 'blast') return; aiming = on && ok; view.aim?.(aiming ? landing : null); };
       const live = battle.untold(hs, tac.id) ? 0 : Math.max(0, (fxHold?.fx ?? S.fx)[tac.id] || 0); // ours running: the button wears the rounds left on its corner (not before a cast under 自动 is told)
@@ -279,12 +297,14 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const tactics = h('div', { class: `tq-tactics${PHONE && open === 'tac' ? ' open' : ''}` }, ...tacs, fold);
     // Two low rows (orders; tactics and controls), so the field keeps most of the screen's height.
     con.replaceChildren(
+      manualPanel(),
       h('div', { class: 'tq-orders' }, h('div', { class: 'tq-label' }, t('tactical.orders')), ...rows, all),
       h('div', { class: 'tq-side' }, h('div', { class: 'tq-label' }, t('tactical.tactics')), tactics,
         h('div', { class: 'tq-ctrl' },
           h('button', { class: `tq-btn ${paused || holding ? 'on' : ''}${holding ? ' pending' : ''}`, title: t('tactical.pause_tip'), 'data-pad': 'start', onclick: (e) => (begun ? setPaused(!(paused || holding)) : begin(e)) }, paused || holding ? t('tactical.resume') : t('tactical.pause'), h('kbd', { class: 'pad-only' })),
           h('div', { class: 'tq-speed' }, h('kbd', { class: 'pad-only', 'data-glyph': 'lt' }), ...[0.5, 1, 2, 4].map((v) => h('button', { class: `tq-btn ${speed === v ? 'on' : ''}`, title: v < 1 ? t('tactical.slow_tip') : null, onclick: () => { speed = v; view.setSpeed(rate()); drawConsole(); } }, `${v}×`)), h('kbd', { class: 'pad-only', 'data-glyph': 'rt' })),
-          h('button', { class: `tq-btn ${auto ? 'on' : ''}`, title: t('tactical.auto_tip'), 'data-pad': 'y', onclick: () => { auto = !auto; if (auto) { battle.aiCommands(hs); } drawConsole(); } }, t('tactical.auto'), h('kbd', { class: 'pad-only' })),
+          h('button', { class: `tq-btn ${manual ? 'on' : ''}`, title: t('tactical.manual_tip'), 'data-pad': 'x', disabled: battle.over || pendingManual, onclick: () => { manual = !manual; auto = false; battle.controlMode = manual ? MANUAL_CONTROL_MODE : 'orders'; if (manual) battle.aiCommands(es); drawConsole(); } }, t('tactical.manual'), h('kbd', { class: 'pad-only' })),
+          h('button', { class: `tq-btn ${auto ? 'on' : ''}`, title: t('tactical.auto_tip'), 'data-pad': 'y', disabled: manual || pendingManual, onclick: () => { auto = !auto; if (auto) { manual = false; battle.controlMode = 'orders'; battle.aiCommands(hs); } drawConsole(); } }, t('tactical.auto'), h('kbd', { class: 'pad-only' })),
           h('button', { class: `tq-btn warn${PHONE && armed === 'withdraw' ? ' armed' : ''}`, onclick: () => { if (PHONE && armed !== 'withdraw') { arm('withdraw'); return; } armed = null; battle.withdrawAll(hs); log(t('tactical.log_withdraw_all')); drawConsole(); } }, PHONE && armed === 'withdraw' ? t('tactical.confirm_withdraw') : t('tactical.withdraw_all')))),
       ...(told ? [h('div', { class: 'tq-told' }, told, h('b', {}, t(armed === 'withdraw' ? 'tactical.told_again_withdraw' : 'tactical.told_again')))] : []));
     // the console is drawn anew after each event: the landing follows the general, and goes once 爆炎 cannot be thrown
@@ -587,7 +607,12 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     if (battle.duel) { view.hold?.(false); await off(runDuel()); detail(); continue; }
     if (queued) { const id = queued; queued = null; view.hold?.(false); await off(useTactic(id)); detail(); continue; }
     if (paused) { await new Promise((r) => (wake = r)); continue; }
-    const ev = battle.step();
+    let ev = battle.step();
+    if (ev?.type === 'manual') {
+      const result = await new Promise((resolve) => { pendingManual = { u: ev.u, resolve }; drawConsole(); });
+      ev = battle.manualAction(result);
+      drawConsole();
+    }
     if (ev?.type === 'tactic') { await off((async () => { await announce(ev); if (ev.ask) await answerTaunt(ev); })()); drawTop(); drawConsole(); continue; }
     if (battle.duel) { if (ev) await view.play(ev, hooks); await off(runDuel()); continue; }
     if (!ev) { if (battle.awaitTaunt) await off(answerTaunt({ side: battle.awaitTaunt })); continue; }

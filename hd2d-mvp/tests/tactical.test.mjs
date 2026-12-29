@@ -519,3 +519,23 @@ for (const target of ['a', 'd']) for (const level of [0, 1, 2]) {
     }
   });
 }
+
+test('manual control pauses only the human side and gives cavalry two actions', () => {
+  const g = G.newGame(4, 1, 1), ids = g.officers.filter((o) => o.status === 2).map((o) => o.id);
+  const t = new Tactical(g, ids[0], ids[1], 2, () => 0, { human: 'a', controlMode: 'manual' });
+  const cav = { side: 'a', kind: 'cav', idx: 1, x: 2, y: 2, hp: 100 };
+  const foe = { side: 'd', kind: 'inf', idx: 1, x: 13, y: 2, hp: 100 };
+  const genA = { side: 'a', kind: 'gen', idx: 0, x: 1, y: 1, hp: 100 };
+  const genD = { side: 'd', kind: 'gen', idx: 0, x: 14, y: 8, hp: 100 };
+  t.units = [genA, cav, genD, foe]; t.buildQueue();
+  const enemy = t.step();
+  assert.equal(enemy.type, 'move');
+  assert.equal(enemy.u.side, 'd');
+  const first = t.step();
+  assert.equal(first.type, 'manual');
+  assert.equal(first.u, cav);
+  assert.equal(t.manualAction({ u: cav, type: 'wait' }).type, 'idle');
+  const second = t.step();
+  assert.equal(second.type, 'manual');
+  assert.equal(second.u, cav);
+});
