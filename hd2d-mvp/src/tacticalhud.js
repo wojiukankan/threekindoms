@@ -243,9 +243,13 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const choices = battle.manualChoices();
     if (!choices) return null;
     const u = choices.u;
-    return h('div', { class: 'tq-manual' }, h('b', {}, t('tactical.manual_turn', { kind: kindName(u.kind), n: actionCount(u.kind) })), h('button', { class: 'tq-btn', onclick: () => submitManual({ type: 'wait' }) }, t('tactical.manual_wait')));
+    return h('div', { class: 'tq-manual' }, h('b', {}, t('tactical.manual_turn', { kind: kindName(u.kind), n: actionCount(u.kind) })), h('button', { type: 'button', class: 'tq-btn', 'data-manual-wait': '1', onclick: () => submitManual({ type: 'wait' }) }, t('tactical.manual_wait')));
   };
-
+  const switchToAuto = () => {
+    if (pendingManual) submitManual({ type: 'wait' });
+    manual = false; auto = true; battle.controlMode = 'orders'; battle.aiCommands(hs);
+    view.clearManualChoices?.(); drawConsole(); resume();
+  };
 
   const drawConsole = () => {
     const counts = Object.fromEntries(KINDS.map((k) => [k, battle.live.filter((u) => u.side === hs && u.kind === k).length]));
@@ -297,7 +301,14 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const tactics = h('div', { class: `tq-tactics${PHONE && open === 'tac' ? ' open' : ''}` }, ...tacs, fold);
     // Two low rows (orders; tactics and controls), so the field keeps most of the screen's height.
     if (manual) {
-      con.replaceChildren(manualPanel());
+      con.replaceChildren(
+        manualPanel(),
+        h('div', { class: 'tq-ctrl tq-manual-ctrl' },
+          h('button', { type: 'button', class: `tq-btn ${paused || holding ? 'on' : ''}`, onclick: (e) => (begun ? setPaused(!(paused || holding)) : begin(e)) }, paused || holding ? t('tactical.resume') : t('tactical.pause')),
+          h('button', { type: 'button', class: 'tq-btn on', disabled: !!pendingManual, onclick: () => { manual = false; battle.controlMode = 'orders'; view.clearManualChoices?.(); drawConsole(); } }, t('tactical.manual')),
+          h('button', { type: 'button', class: 'tq-btn', disabled: false, onclick: switchToAuto }, t('tactical.auto'))
+        )
+      );
       view.aim?.(null);
       return;
     }

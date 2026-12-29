@@ -1632,3 +1632,7 @@ body[data-input=pad][data-screen=strategy][data-pad-record-keys~="view"] .roadsb
 .tq-manual { display: flex; align-items: center; gap: .55rem; padding: .35rem .6rem; border: 1px solid rgba(255, 220, 130, .55); background: rgba(35, 25, 20, .88); }
 .tq-manual-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
 .tq-manual .tq-btn { min-width: 3.5rem; }
+
+.tq-manual { position: relative; z-index: 2; pointer-events: auto; }
+.tq-manual .tq-btn, .tq-manual-ctrl .tq-btn { pointer-events: auto; touch-action: manipulation; }
+.tq-manual-ctrl { position: relative; z-index: 2; pointer-events: auto; justify-content: center; }
