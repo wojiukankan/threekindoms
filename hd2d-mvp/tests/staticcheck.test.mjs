@@ -68,9 +68,9 @@ test('a dead WEBP hook is caught', () => {
   } finally { rmSync(mvp, { recursive: true, force: true }); }
 });
 
-test('a template 体力 read outside core/game.js is caught; current 体力, comments and game.js itself are not', () => {
+test('a template 体力 read outside core/game/context.js is caught; current 体力, comments and context.js itself are not', () => {
   const dir = tree({
-    'core/game/game.js': 'export const maxHp = (o, id = o.id) => o.maxHp ?? D.officers[id].hp;',
+    'core/game/context.js': 'export const maxHp = (o, id = o.id) => o.maxHp ?? D.officers[id].hp;',
     'bar.js': 'const a = D.officers[u.id]?.hp || 100;\nconst b = data().officers[id].hp, c = D?.officers?.[X.id]?.hp;',
     'ok.js': '// D.officers[id].hp in a comment\nconst h = g.officers[id].hp, m = maxHp(o), n = D.officers[id].hpBonus;',
   });

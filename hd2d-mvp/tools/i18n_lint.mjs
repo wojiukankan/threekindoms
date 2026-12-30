@@ -32,7 +32,7 @@ export const ALLOW = {
 export const ALLOW_STRINGS = {
   'engine/i18n/lang.js': ['简体', '繁體'], // each language's own name for itself, in its own script
   'engine/ui/panels/titlescreen.js': ['三国志'], // the painted logo's lettering (art; English adds a Latin line under it)
-  'engine/core/game/game.js': ['平', '山', '水'], // SAVE_VERSION 1 → 2 migration of older records
+  'engine/core/save/records.js': ['平', '山', '水'], // SAVE_VERSION 1 → 2 migration of older records
   'engine/core/entity/pack.js': ['平', '山', '水'], // format-1 packs (fromLegacy)
 };
 // The upstream repository also keeps its own credit handles and package metadata.

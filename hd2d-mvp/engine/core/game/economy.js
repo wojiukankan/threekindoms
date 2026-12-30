@@ -1,0 +1,68 @@
+import { mods } from '../../mod/runtime.js';
+import { NONE, D, rng } from './context.js';
+
+// ---------- Income (5.2): every city, ID 29→0, regardless of owner ----------
+// Empty cities too: the original's loop (bank25 $A429 / $A5EE) has no owner test, so an empty city's gold and rice grow
+// every year, and the AI's vacant expansion subtracts them from what it must bring (B1FD). Skipping them made the AI
+// take far fewer empty cities (docs/dev/pitfalls/rules.md, 123@devblog).
+const GOV_C = (t) => (t <= 50 ? 50 : t <= 70 ? 60 : t <= 80 ? 70 : t <= 90 ? 80 : t <= 99 ? 90 : 100);
+export function income(g, kind) {
+  const [A, B] = D.rules.income_ab[g.level];
+  const out = [];
+  for (const c of [...g.cities].reverse()) {
+    const Dv = kind === 'gold' ? c.industry : c.land, N = kind === 'gold' ? 80 : 60;
+    const q = Math.floor((c.pop * (Math.floor(Dv / A) + B)) / N);
+    const baseIncome = mods.modify('ai.income', g, Math.floor((q * GOV_C(c.gov)) / 100), { city:c, kind });
+    const inc = Math.floor(mods.modify('city.income', g, baseIncome, { city:c, kind }));
+    c[kind] = Math.min(9999, c[kind] + inc);
+    out.push([c.id, inc]);
+  }
+  return out;
+}
+
+// ---------- Disasters and riots (5.5) ----------
+function disasterK(c, r) {
+  const Dv = c.disaster;
+  let k, b;
+  if (Dv === 0) { k = 0; b = 0; } else if (Dv < 20) { k = 2; b = 0; } else if (Dv < 50) { k = 4; b = 1; } else if (Dv < 80) { k = 6; b = 5; } else if (Dv < 99) { k = 8; b = 7; } else { k = 10; b = 10; }
+  if (Dv >= 20) c.disaster = Math.max(0, Dv - (b + r(6)));
+  return k;
+}
+// k is the mitigation share in tenths (0, 2, 4, 6, 8, 10); the remaining (10 - k) / 10 of the base loss applies.
+const qLoss = (v, k) => Math.floor((Math.floor(v / 4) * (10 - k)) / 10);
+const hLoss = (v, k) => Math.floor((Math.floor(v / 2) * (10 - k)) / 10);
+export function disaster(g, kind) {
+  const r = rng(g), list = kind === 'drought' ? D.rules.drought_cities : D.rules.flood_cities, hit = [];
+  for (const cid of [...list, null]) {
+    if (r(6) !== 0 || cid == null) continue; // 16 sequential draws, the trailing FF slot included
+    const c = g.cities[cid];
+    if (c.faction === NONE) continue;
+    const k = disasterK(c, r);
+    // 防灾 99 holds: no loss, and the event says so with k = 10 (0 is 防灾 0, the worst loss; tests/disaster.test.mjs).
+    if (k === 10) { hit.push([cid, 10]); continue; }
+    c.pop -= qLoss(c.pop, k);
+    if (kind === 'drought') { c.land -= qLoss(c.land, k); for (const id of c.officers) g.officers[id].soldiers -= qLoss(g.officers[id].soldiers, k); }
+    else { c.industry -= qLoss(c.industry, k); c.rice -= hLoss(c.rice, k); }
+    hit.push([cid, k]);
+  }
+  for (const [id, mitigation] of hit) mods.emit('city.disaster', g, { city:g.cities[id], kind, mitigation });
+  return hit;
+}
+export function riots(g) {
+  if (g.year === 189 && g.month < 4) return [];
+  const r = rng(g), out = [];
+  for (const c of g.cities) {
+    if (c.faction === NONE) continue;
+    if (c.riot > 0) { c.riot--; continue; }
+    const p = c.gov >= 50 ? 0 : c.gov >= 40 ? 5 : c.gov >= 30 ? 10 : c.gov >= 20 ? 30 : 50;
+    if (!p || r(100) >= p) continue;
+    c.riot = 6;
+    const k = { 5: [1, 4], 10: [2, 6], 30: [3, 7], 50: [4, 8] }[p], type = 1 + r(3);
+    const cut = (v, kk) => v - Math.floor(v / 16) * kk;
+    if (type === 1) c.pop = cut(c.pop, k[0]);
+    else if (type === 2) { c.gold = cut(c.gold, k[1]); c.rice = cut(c.rice, k[1]); }
+    else { c.land = cut(c.land, k[1]); c.industry = cut(c.industry, k[1]); }
+    out.push([c.id, type]);
+  }
+  return out;
+}

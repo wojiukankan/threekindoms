@@ -1,0 +1,33 @@
+import { D, rng, citiesOf, SERVING, UNAPPEARED } from './context.js';
+import { SAVE_VERSION } from '../save/version.js';
+
+// ---------- New game ----------
+export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0) {
+  const g = { version: SAVE_VERSION, level, player: playerFaction, year: D.start?.year ?? 189, month: D.start?.month ?? 0, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
+  const r = rng(g);
+  g.order = r(5); // 新游戏随机0–4 (5.2)
+  g.cities = D.cities.map((c) => ({
+    id: c.id, faction: c.faction, gold: c.gold, rice: c.rice, pop: c.pop, land: c.land, industry: c.industry,
+    disaster: c.disaster, gov: c.gov, reserve: c.reserve, treasure: c.treasure, officers: [...c.officers], riot: 0,
+  }));
+  g.officers = D.officers.filter((o) => !o.clone).map((o) => ({
+    id: o.id, hp: o.hp, war: o.war, int: o.int, loyalty: o.loyalty, virtue: o.virtue, exp: o.exp, soldiers: o.soldiers,
+    weapon: o.weapon, armor: o.armor, level: o.level, army: o.army, status: o.appear === 'initial' ? SERVING : UNAPPEARED, loc: o.city,
+  }));
+  const n = D.factions.length; // 7, or with a pack's factions their last number + 1 (NONE's slot stays empty: core/entity/pack.js)
+  g.factions = D.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : D.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
+  g.aiCursor = new Array(n).fill(0);
+  if (D.pack) g.pack = { id: D.pack.id, version: D.pack.version };
+  return g;
+}
+
+// The table ends at 30 cities (13 books); a pack's realm past that keeps the last entry.
+export const books = (g, f) => D.rules.books[Math.min(citiesOf(g, f).length, D.rules.books.length - 1)];
+// The allowance handed out at this turn's start. g.books falls as commands are spent; this stays fixed
+// so a city changing hands mid-turn does not change the HUD's denominator. Old records first receive
+// the best fallback available (their remaining books and the current city allowance) in upgrade().
+export const bookAllowance = (g, f) => {
+  const left = Number.isInteger(g?.books) && g.books >= 0 ? g.books : 0;
+  if (Number.isInteger(g?.turnBooks) && g.turnBooks >= 0) return Math.max(g.turnBooks, left);
+  return Math.max(left, books(g, f));
+};
