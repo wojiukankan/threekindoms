@@ -7,4 +7,14 @@ export {
   factionName, troopsOf, SERVING, UNAPPEARED, RONIN
 } from './context.js';
 export * from '../save/records.js';
-export * from '../../../mods/vanilla/main.js';
+export {
+  PER_OFFICER, SPARED_HP, addExp, allianceOffer, appoint, assignTroops, autoHeir, autoJoin,
+  bookAllowance, books, breakAlliance, buyEquip, buyRice, capturedLoyalty, changeLoyalty, charity,
+  checkFactions, cityTalent, conscript, conscriptMax, conscriptNeed, crown, debutInfo, destroyFaction,
+  devCost, devCostRange, develop, disaster, disasterCost, disasterCostRange, equipBlock, evaluator,
+  followJoin, heal, heirCandidates, hire, income, joinQueue, kill, lure, moveOfficers, naturalDeaths,
+  newGame, officerStat, payAlliance, preferLost, preferOf, prevent, queueHead, recruitLoyalty, reward,
+  riots, rulerTaken, run, search, searchQueue, sellRice, sellTreasure, sow, spared, statFull, study,
+  studyAllowed, studyFee, succession, takeLevelUps, talentCount, toRonin, transport, unificationParts,
+  unificationScore, wearEquip
+} from '../rules.js';

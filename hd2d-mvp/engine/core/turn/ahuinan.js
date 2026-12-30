@@ -1,1 +1,1 @@
-export * from '../../../mods/vanilla/turn/ahuinan.js';
+export { PHANTOM, PHANTOM_ROADS, phantomOf, phantomWar } from '../rules.js';

@@ -1,1 +1,4 @@
-export * from '../../../mods/vanilla/battle/field.js';
+export {
+  ATTACK_COST, CASTLE, FOREST, Field, H, MAX_DAY, MOUNT, PLAIN, RIVER, SAND, STRATS, STRAT_INFO,
+  STRAT_KEYS, TERRAIN_KEYS, W, stratCount, terrainName
+} from '../rules.js';

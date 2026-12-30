@@ -1,1 +1,1 @@
-export * from '../../../mods/vanilla/battle/skirmish.js';
+export { Duel, skirmish } from '../rules.js';
