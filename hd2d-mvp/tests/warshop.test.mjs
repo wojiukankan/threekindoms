@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { startGame, newCampaign, saveCampaign, resumeCampaign, closeMessages } from './game.mjs';
-import { nameOf } from '../src/core/i18n.js';
+import { nameOf } from '../engine/core/i18n.js';
 
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url), 'utf8'));
 const shops = D.cities.filter((c) => (D.villages[c.id] || []).some((v) => v.kind === 'weapon_shop'));

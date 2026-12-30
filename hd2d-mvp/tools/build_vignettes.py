@@ -5,7 +5,7 @@
 Input:  assets/ai/vignettes/source/<scene>/<layer>.png (full-size GPT output, gen_vignette_codex.sh)
 Output: assets/ai/vignettes/<scene>/<layer>.png   pixel assets in the 320×213 picture space
         assets/ai/vignettes/source/<scene>/<layer>.webp   reduced source copy (committed)
-        assets/ai/vignettes/index.json            layout the game reads (src/vignette.js)
+        assets/ai/vignettes/index.json            layout the game reads (engine/vignette.js)
 
 The background is box-downscaled to 320×213 and quantized; cut-outs are keyed (flood fill of the
 flat key colour from the border, then despill), and every frame of a loop is scaled by ONE factor so
@@ -43,13 +43,13 @@ LAYOUT = {
     'school': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.9, 0.5], 'anchor': [130, 198], 'height': 112, 'fit': 'each'}, 'fx': [{'type': 'glow', 'at': [162, 66], 'r': 22}, {'type': 'glow', 'at': [60, 77], 'r': 22}]},
     'weapons': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.36, 0.26], 'anchor': [150, 201], 'height': 116, 'align': 'massx'}, 'fx': [{'type': 'glow', 'at': [62, 70], 'r': 48}, {'type': 'sparks', 'on': 'actor-1', 'at': [182, 154]}]},
     'envoy': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.24, 0.24], 'anchor': [176, 160], 'height': 92, 'align': 'mass'}, 'fx': [{'type': 'dust', 'at': [135, 176]}]},
-    # AI 间战争 (src/app.js showEvent 'autobattle'): two riders gallop across the field.
+    # AI 间战争 (engine/app.js showEvent 'autobattle'): two riders gallop across the field.
     'sortie': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.24, 0.24], 'anchor': [168, 154], 'height': 128, 'align': 'mass'}, 'fx': [{'type': 'dust', 'at': [104, 198]}]},
-    # 旱灾 / 洪水 (src/app.js showEvent 'disaster'): a farmer in the cracked paddies, a villager wading the flood.
+    # 旱灾 / 洪水 (engine/app.js showEvent 'disaster'): a farmer in the cracked paddies, a villager wading the flood.
     'drought': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.6, 0.45], 'anchor': [104, 204], 'height': 112, 'holes': True, 'rescale': {'actor-1': 0.92}}, 'fx': [{'type': 'glow', 'at': [255, 12], 'r': 46, 'color': '255,236,190'}]},
     'flood': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.5, 0.4], 'anchor': [196, 172], 'height': 92, 'align': 'base'},
               'fx': [{'type': 'wade', 'at': [196, 172, 48]}, {'type': 'ripple', 'at': [[196, 173]]}, {'type': 'rain'}]},
-    # 计略演出 (war-map strategies, src/warview.js STRAT_SCENE).
+    # 计略演出 (war-map strategies, engine/warview.js STRAT_SCENE).
     'st-fire': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.4, 0.28], 'anchor': [70, 204], 'height': 118},
                 'fx': [{'type': 'flames', 'at': [[214, 104], [246, 98], [280, 106], [300, 96]], 'grow': 1.4}]},
     'st-water': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.45, 0.32], 'anchor': [150, 206], 'height': 116},

@@ -5,10 +5,10 @@ import '../tools/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import * as B from '../src/core/batch.js';
-import { setLocale } from '../src/core/i18n.js';
-import { housekeeping } from '../src/core/ai.js';
+import * as G from '../engine/core/game.js';
+import * as B from '../engine/core/batch.js';
+import { setLocale } from '../engine/core/i18n.js';
+import { housekeeping } from '../engine/core/ai.js';
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);
 

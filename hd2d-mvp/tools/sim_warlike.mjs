@@ -1,11 +1,11 @@
-// 电脑好战 (g.warlike, src/core/ai.js) against the original rules, without rendering or sound: five-year campaigns for
+// 电脑好战 (g.warlike, engine/core/ai.js) against the original rules, without rendering or sound: five-year campaigns for
 // every ruler at each level, the player scripted (defend: conscript and fill only; expand: also sends two officers
 // into an adjacent empty city). Wars on the player are fought on the field by the shipped AI for both sides.
 //   node hd2d-mvp/tools/sim_warlike.mjs [stats] [seeds=8]      the table quoted in README.md (about 10 seconds)
 //   node hd2d-mvp/tools/sim_warlike.mjs digest [seeds=6] [core]  a hash of the end states with the option off; pass
-//     another checkout's src/core as the third argument to check that a change leaves the option-off game as it was
+//     another checkout's engine/core as the third argument to check that a change leaves the option-off game as it was
 import fs from 'node:fs'; import { pathToFileURL, fileURLToPath } from 'node:url'; import crypto from 'node:crypto';
-const [mode = 'stats', N = mode === 'digest' ? 6 : 8, dir = fileURLToPath(new URL('../src/core', import.meta.url))] = process.argv.slice(2);
+const [mode = 'stats', N = mode === 'digest' ? 6 : 8, dir = fileURLToPath(new URL('../engine/core', import.meta.url))] = process.argv.slice(2);
 const imp = (f) => import(pathToFileURL(`${dir}/${f}`));
 const D = JSON.parse(fs.readFileSync(new URL('../data/game-data.json', import.meta.url)));
 const G = await imp('game.js'), A = await imp('ai.js'), W = await imp('warcore.js'), F = await imp('field.js');

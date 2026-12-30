@@ -5,7 +5,7 @@
 In:  assets/ai/halfbody/source/<id>.png (full-size GPT output, local only) and the optional
      assets/ai/halfbody/align.json {"<id>": {"dy": px, "scale": k}} that nudges a picture whose eye line or
      head size drifted from the template (eyes at 22% of the height, head about 26%), in output pixels.
-Out: assets/ai/halfbody/<id>.webp (768x1152) and assets/ai/halfbody/index.json (ids, read by src/app.js).
+Out: assets/ai/halfbody/<id>.webp (768x1152) and assets/ai/halfbody/index.json (ids, read by engine/app.js).
 --guides writes a contact sheet with the template lines (crown 6%, eyes 22%, chin 32%) for checking by eye.
 """
 import argparse, json

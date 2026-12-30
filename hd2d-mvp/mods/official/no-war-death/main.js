@@ -1,4 +1,4 @@
-import { citiesOf, isRuler, capturedLoyalty } from '../../../src/core/game.js';
+import { citiesOf, isRuler, capturedLoyalty } from '../../../engine/core/game.js';
 import { option } from '../option.js';
 
 export function register(mod) {

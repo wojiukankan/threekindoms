@@ -7,8 +7,8 @@ import '../tools/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { Tactical, GW, GH } from '../src/core/tactical.js';
+import * as G from '../engine/core/game.js';
+import { Tactical, GW, GH } from '../engine/core/tactical.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 // A scripted draw for the pursuit's U(100) and U(10): each takes the next value and is logged; any other draw (the

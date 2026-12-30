@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Paint the 白兵 爆炎 set (src/fx.js blast, src/tacticalview.js tacticFx) through the OpenAI Images API, against the
+# Paint the 白兵 爆炎 set (engine/fx.js blast, engine/tacticalview.js tacticFx) through the OpenAI Images API, against the
 # shipped troop sprites and the title art as style references, on a transparent background.
 #   python3 hd2d-mvp/tools/gen_blast_fx_api.py <bomb|burst|scorch> [--take a] [--n 2] [--model gpt-image-2.6-sunburst]
 # Output: assets/ai/tactical/source/blast/<part>[-take]-<i>.png (full size, local only, see AGENTS.md); the game ships

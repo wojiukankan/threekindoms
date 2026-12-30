@@ -3,7 +3,7 @@
 //   node hd2d-mvp/desktop/build-app.mjs --generated-music     # no local audio: chiptune BGM stand-ins, committed SFX
 //   node hd2d-mvp/desktop/build-app.mjs --no-original-music   # leave the original-game BGM out (SFX stay original)
 //   node hd2d-mvp/desktop/build-app.mjs --official            # the release build: online updates on, and its snapshot (see build.json below)
-// Copies index.html, save-editor.html (系统 → 记录编辑 on the title), src/, data/, mods/ (the shipped data packs) and the runtime assets (git-tracked plus untracked-but-not-ignored files,
+// Copies index.html, save-editor.html (系统 → 记录编辑 on the title), engine/, data/, mods/ (the shipped data packs) and the runtime assets (git-tracked plus untracked-but-not-ignored files,
 // so generator sources never ship), adds for every BGM slot each git-ignored local version the manifest
 // lists (the Suno remix in assets/audio/remix/ and the original track in assets/audio/original/), so the
 // package offers the same 曲目 choice (Remix / 原版) as local play, and the original-game SFX for
@@ -30,7 +30,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { TROOP_LOOKS, HEROINE_LOOKS } from '../src/core/pack.js';
+import { TROOP_LOOKS, HEROINE_LOOKS } from '../engine/core/pack.js';
 
 const run = promisify(execFile);
 
@@ -42,22 +42,22 @@ const MOBILE = process.argv.includes('--mobile');
 const mods = join(here, 'node_modules');
 
 // Generator inputs and editor-only material that the game never loads, the dropped generated score (新编, assets/audio/bgm-*), the
-// retired waist-up set (assets/ai/halfbody/, src/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
+// retired waist-up set (assets/ai/halfbody/, engine/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
 const SKIP = [/(^|\/)source(\/|$)/, /^assets\/ai\/title-source/, /^assets\/ai\/halfbody\//, /^assets\/ai\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
-const KEEP = [/^index\.html$/, /^save-editor\.html$/, /^src\//, /^data\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/pack.js)
+const KEEP = [/^index\.html$/, /^save-editor\.html$/, /^engine\//, /^data\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/pack.js)
 // An extension region of the 战略地图 ships only once it is open to packs (listed in its regions/index.json): until then no pack can
 // declare it, and its pictures would only weigh the package (docs/战略地图数据包_交接_2026-11-17.md).
 const REGIONS = 'assets/ai/sandtable/regions', regionIndex = join(game, REGIONS, 'index.json');
-// The boards of the open regions (one of a region's name, or a region's `boards`: src/core/pack.js regionBoards).
+// The boards of the open regions (one of a region's name, or a region's `boards`: engine/core/pack.js regionBoards).
 const openRegions = new Set(existsSync(regionIndex) ? Object.entries(JSON.parse(readFileSync(regionIndex, 'utf8'))).flatMap(([n, e]) => (e.boards ? Object.keys(e.boards) : [n])) : []);
 SKIP.push({ test: (f) => f.startsWith(`${REGIONS}/`) && f !== `${REGIONS}/index.json` && !openRegions.has(f.slice(REGIONS.length + 1).split('/')[0]) });
 // The pack troop looks (战象, 蛮兵, 足轻, 铁骑: core/pack.js TROOP_LOOKS) are for packs built on the open-source repository, not for the
 // release packages (user's decision, 2026-11-24): their strips, their list and their battle sprites stay out, and a pack faction that
-// names one fights in its original kind's look there (src/app.js loadTroopLooks).
+// names one fights in its original kind's look there (engine/app.js loadTroopLooks).
 const LOOKS = Object.values(TROOP_LOOKS).flat().join('|');
 SKIP.push(new RegExp(`^assets/ai/sprites/(troops/)?(attacker|defender)-(${LOOKS})[-.]`), /^assets\/ai\/sprites\/troops\/looks\.json$/);
 // The women generals' battle looks (core/pack.js HEROINE_LOOKS) likewise (user's decision, 2026-11-24): their sprites, 单挑 and march
-// strips and their list stay out, and a pack officer who wears one fights in his `like` officer's look there (src/app.js battleArt).
+// strips and their list stay out, and a pack officer who wears one fights in his `like` officer's look there (engine/app.js battleArt).
 const HEROINES = Object.keys(HEROINE_LOOKS).join('|');
 SKIP.push(new RegExp(`^assets/ai/sprites/(officers|duel|march|source/officers|source/duel)/(${HEROINES})[-.]`), /^assets\/ai\/sprites\/heroines\.json$/);
 
@@ -92,12 +92,12 @@ if (existsSync(sumsFile)) {
   }
 }
 
-// The display tables: src/core/locales/<locale>.js (tools/i18n_build.mjs bundles them from locales/, which is never read at
-// run time and does not ship), read by the page and by this shell's own words (desktop/main.js imports app/src/core/i18n.js).
-// Copied with src/ above; a bundle older than its locales/ JSON stops the build.
+// The display tables: engine/core/locales/<locale>.js (tools/i18n_build.mjs bundles them from locales/, which is never read at
+// run time and does not ship), read by the page and by this shell's own words (desktop/main.js imports app/engine/core/i18n.js).
+// Copied with engine/ above; a bundle older than its locales/ JSON stops the build.
 try { execFileSync(process.execPath, [join(game, 'tools/i18n_build.mjs'), '--check'], { stdio: 'pipe' }); }
 catch (e) { console.error(String(e.stderr || e.message).trim()); console.error('the display tables are stale: run node hd2d-mvp/tools/i18n_build.mjs'); process.exit(1); }
-for (const f of ['src/core/i18n.js', 'src/core/locales/zh-Hans.js', 'src/core/locales/en.js', 'src/core/locales/ja.js'])
+for (const f of ['engine/core/i18n.js', 'engine/core/locales/zh-Hans.js', 'engine/core/locales/en.js', 'engine/core/locales/ja.js'])
   if (!existsSync(join(out, f))) throw new Error(`${f} is not in the snapshot: update KEEP in build-app.mjs`);
 
 // BGM and the command / 计略 phrases (cue-*): per manifest slot, every remix and original candidate that exists locally, so the 曲目 switch finds
@@ -130,7 +130,7 @@ writeFileSync(join(out, 'assets/manifest.json'), JSON.stringify(manifest, null, 
 
 // 单挑 strips: ~6000 px wide RGBA PNGs, a third of the size as lossless WebP (same pixels, -exact keeps the
 // colour under transparent ones); the snapshot's app.js asks for .webp. Encoded copies are cached by content hash.
-const WEBP = [{ dir: 'assets/ai/sprites/duel', ref: ['assets/ai/sprites/duel/${k}.png', 'assets/ai/sprites/duel/${k}.webp'], in: 'src/app.js' }];
+const WEBP = [{ dir: 'assets/ai/sprites/duel', ref: ['assets/ai/sprites/duel/${k}.png', 'assets/ai/sprites/duel/${k}.webp'], in: 'engine/app.js' }];
 const cache = join(here, '.webp-cache');
 mkdirSync(cache, { recursive: true });
 let webpSaved = 0;
@@ -153,7 +153,7 @@ for (const { dir, ref: [from, to], in: file } of WEBP) {
 
 // --mobile: the 旧版立绘 (0.4.4 and before, with the waist-up figures) ride in the APK under assets/ai/classic/, as the game shipped
 // them before 91ae9332 put the 铁线工笔 set in their place (the same pictures as tools/build_classic_art_pack.mjs's zip); the player
-// picks one on the first start (src/artset.js artUnchosen). Re-encoded below as the shipped set is. A clone without that history
+// picks one on the first start (engine/artset.js artUnchosen). Re-encoded below as the shipped set is. A clone without that history
 // (the open-source mirror) builds without them, and the game then offers only the 铁线工笔 set as before.
 const CLASSIC_REF = '91ae9332^', CLASSIC_DIRS = ['portraits', 'faces', 'halfbody'];
 if (MOBILE) {
@@ -222,7 +222,7 @@ const threeVersion = JSON.parse(readFileSync(join(three, 'package.json'), 'utf8'
 cpSync(join(three, MOBILE ? 'build/three.module.min.js' : 'build/three.module.js'), join(out, 'vendor/three/build/three.module.js'));
 const jsm = join(three, 'examples/jsm');
 const addons = new Set();
-const gameJs = listed.filter((f) => /^src\/.*\.js$/.test(f) && existsSync(join(game, f)));
+const gameJs = listed.filter((f) => /^engine\/.*\.js$/.test(f) && existsSync(join(game, f)));
 const queue = gameJs.flatMap((f) => [...readFileSync(join(game, f), 'utf8').matchAll(/['"]three\/addons\/([^'"]+)['"]/g)].map((m) => m[1]));
 while (queue.length) {
   const rel = queue.pop();
@@ -249,7 +249,7 @@ writeFileSync(join(out, 'index.html'), html);
 // Fonts: the same families and weights index.html asks Google Fonts for, woff2 only. --mobile: every character of
 // the shipped text (code, data, markup, the 鸣谢 list) plus printable ASCII; each fontsource slice is cut to the characters
 // of its unicode-range that occur, and a slice with none is left out (as toy/build-toy.mjs on the Toy branch).
-// LXGW WenKai TC is the 繁體 brush face (系统 → 文字, src/lang.js; Ma Shan Zheng has no 繁體 glyphs): it only ever draws the
+// LXGW WenKai TC is the 繁體 brush face (系统 → 文字, engine/lang.js; Ma Shan Zheng has no 繁體 glyphs): it only ever draws the
 // shipped text, so the desktop build too keeps just the slices that text touches (whole, no pyftsubset needed).
 const faces = [['noto-serif-sc', [400, 600, 900]], ['ma-shan-zheng', [400]], ['lxgw-wenkai-tc', [700]]];
 const TRIMMED = new Set(['lxgw-wenkai-tc']);
@@ -300,8 +300,8 @@ writeFileSync(join(out, 'vendor/fonts/fonts.css'), css);
 
 const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: game, encoding: 'utf8' }).trim();
 // Dirty means a change in what the package is made of (the KEEP paths above), not notes or captures under docs/.
-const dirty = execFileSync('git', ['status', '--porcelain', '--', 'index.html', 'save-editor.html', 'src', 'data', 'mods', 'assets'], { cwd: game, encoding: 'utf8' }).trim() ? '+dirty' : '';
-// version: the 说明 shows it (src/app.js gameVersion), from the same package.json the release bumps (天使之翼723@devblog).
+const dirty = execFileSync('git', ['status', '--porcelain', '--', 'index.html', 'save-editor.html', 'engine', 'data', 'mods', 'assets'], { cwd: game, encoding: 'utf8' }).trim() ? '+dirty' : '';
+// version: the 说明 shows it (engine/app.js gameVersion), from the same package.json the release bumps (天使之翼723@devblog).
 const version = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8')).version;
 // --official (npm run release:*): the package players get, the only one that checks for and loads online updates (desktop/main.js,
 // docs/在线增量更新方案与开发交接_2026-11-23.md §2). A build without it (development, checks, a build from the open-source mirror)

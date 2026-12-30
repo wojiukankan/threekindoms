@@ -5,8 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { Tactical, GW, GH } from '../src/core/tactical.js';
+import * as G from '../engine/core/game.js';
+import { Tactical, GW, GH } from '../engine/core/tactical.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 // The two generals side by side mid-field, both ordered forward; side p persuades and the draw picks result `out`.

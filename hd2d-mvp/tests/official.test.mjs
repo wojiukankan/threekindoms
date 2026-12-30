@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Runtime } from '../src/mod/runtime.js';
-import { discover, loadPlugins } from '../src/mod/loader.js';
+import { Runtime } from '../engine/mod/runtime.js';
+import { discover, loadPlugins } from '../engine/mod/loader.js';
 
 const runtime = new Runtime();
 const catalog = await discover(runtime, url => JSON.parse(readFileSync(url)));

@@ -8,7 +8,7 @@ let game;
 before(async () => { game = await startGame(); });
 after(() => game?.close());
 
-const quick = (page) => page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+const quick = (page) => page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
 const focused = (page) => page.evaluate(() => { const a = document.activeElement; return { text: a?.textContent ?? '', k: a?.dataset?.k ?? null, id: a?.dataset?.id ?? null, cls: a?.className ?? '', target: a?.dataset?.target ?? null, last: a?.hasAttribute?.('data-last') ?? false, sid: a?.dataset?.sid ?? null, tag: !!a?.querySelector?.('.lasttag') }; });
 const city = (page) => page.evaluate(() => { const { g } = window.__game, c = g.cities[g.factions[g.player].city]; return { books: g.books, gold: c.gold, industry: c.industry, disaster: c.disaster }; });
 const idle = (page) => page.waitForFunction(() => !document.querySelector('.shade, .vig, .banner'), null, { timeout: 15000 });
@@ -131,7 +131,7 @@ async function knot(query = '') {
     await page.waitForFunction(() => { const f = window.__game.war.field; return f.turn === f.human && !document.querySelector('.banner, .panel.msg'); }, null, { timeout: 30000 });
   } finally { stop(); }
   const ok = await page.evaluate(async () => {
-    const F = await import('./src/core/field.js'), w = window.__game.war, f = w.field;
+    const F = await import('./engine/core/field.js'), w = window.__game.war, f = w.field;
     const me = f.alive.filter((u) => u.side === f.human).sort((a, b) => f.O(b.id).int - f.O(a.id).int)[0], foes = f.alive.filter((u) => u.side !== f.human);
     const free = (x, y) => { if (!f.inside(x, y) || f.unitAt(x, y) || Math.max(Math.abs(x - me.x), Math.abs(y - me.y)) < 2) return false; const e = foes[0], [hx, hy] = [e.x, e.y]; e.x = x; e.y = y; const r = f.legal(me, 0, e); e.x = hx; e.y = hy; return r; };
     let cells = null;
@@ -209,7 +209,7 @@ test('再施: after a cast he is back on the targets of the same 计略, the one
     await page.waitForSelector('.actpanel.confirm');
     assert.equal(await page.evaluate(() => window.__game.war.field.pool[window.__game.war.field.human]), pool, 'nothing is cast until it is confirmed');
     assert.equal((await focused(page)).target, second, 'the confirmation keeps the keys on the target, not on 施展 (D32 §9.2)');
-    await page.waitForTimeout(400); // past the guard (src/commitguard.js)
+    await page.waitForTimeout(400); // past the guard (engine/commitguard.js)
     await page.keyboard.press('Enter');
     await castDone(page);
     assert.ok(await page.evaluate((p) => window.__game.war.field.pool[window.__game.war.field.human] < p, pool), 'the second 火计 was cast');
@@ -284,7 +284,7 @@ for (const query of ['', '&flat']) test(`Enter casts the count just set with the
         const after = await read();
         assert.equal(after.pool, remaining, `Enter on ${key} spent exactly two casts`);
         assert.equal(after.stage, 'busy', 'the cast has started');
-        // The last run spends the pool to 0: once it has played out the turn passes by itself (霸王之王@devblog, src/war/play.js check()).
+        // The last run spends the pool to 0: once it has played out the turn passes by itself (霸王之王@devblog, engine/war/play.js check()).
         if (!remaining) { await page.waitForFunction(() => { const f = window.__game.war.field; return f.turn !== f.human; }, null, { timeout: 40000 }); continue; }
         await castDone(page);
         await page.keyboard.down('Enter'); // a repeat from the same press, now on the next step
@@ -383,7 +383,7 @@ test('连续 N 次: 1 to pool ÷ cost, a run of 3 is three casts in one window, 
     const back = await page.evaluate(() => { const p = window.__game.war.probe(), v = p.view; return { yaw: v.yaw, zoom: v.zoom, atFit: v.atFit, dist: v.dist, fit: p.fitDist() }; });
     assert.ok(back.zoom === before.zoom && back.yaw === before.yaw && back.atFit && Math.abs(back.dist - back.fit) < 0.5, `the view given back, at 全景's own distance: ${JSON.stringify([before, back])}`);
     // With the mobility for one cast only: no count; cast, he is back on his commands.
-    await page.evaluate(() => { const w = window.__game.war; w.field.pool[w.field.human] = 7; w.clickCell(window.__k.me.x, window.__k.me.y); }); // 7: at 0 the turn would pass by itself (src/war/play.js check())
+    await page.evaluate(() => { const w = window.__game.war; w.field.pool[w.field.human] = 7; w.clickCell(window.__k.me.x, window.__k.me.y); }); // 7: at 0 the turn would pass by itself (engine/war/play.js check())
     await page.keyboard.press('x'); await page.waitForSelector('.actpanel [data-target]');
     await page.locator('.actpanel [data-target]').first().click(); await page.waitForSelector('.actpanel.confirm');
     assert.equal(await run(page), null, 'N = 1: no count row');

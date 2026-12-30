@@ -4,8 +4,8 @@
 // tools/replay_skirmish_duel_core_probes.py holds the ROM's own code to (18,432 cases), over every cursor.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RNG_TABLE as T } from '../src/core/origrng.js';
-import { Duel } from '../src/core/skirmish.js';
+import { RNG_TABLE as T } from '../engine/core/origrng.js';
+import { Duel } from '../engine/core/skirmish.js';
 
 const mk = (id, hp, F, atk, def) => ({ id, hp, F, o: { war: 50, int: 50, virtue: 50, loyalty: 50, hp: 90 }, eq: { atk, def, wgrp: 0, weight: 5 } });
 

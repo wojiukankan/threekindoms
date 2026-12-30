@@ -18,7 +18,7 @@ const ronin = () => s.page.evaluate(() => {
 
 async function setup() {
   const page = await game.open();
-  await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); });
+  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); });
   await newCampaign(page, '马腾');
   await page.waitForFunction(() => !document.querySelector('.banner'));
   const fixture = await page.evaluate(() => {
@@ -44,7 +44,7 @@ async function setup() {
 
 for (const pictures of [true, false]) {
   test(`one who names a price plays 搜索's phrase once, paid or sent away (pictures ${pictures ? 'on' : 'off'})`, async () => {
-    await s.page.evaluate(async (on) => { (await import('./src/vignette.js')).setVignettes(on); }, pictures);
+    await s.page.evaluate(async (on) => { (await import('./engine/vignette.js')).setVignettes(on); }, pictures);
     await s.outcome(6);
     for (const answer of ['取消', '确定']) {
       await ronin();
@@ -61,7 +61,7 @@ for (const pictures of [true, false]) {
 }
 
 test('one who joins outright still plays it once', async () => {
-  await s.page.evaluate(async () => { (await import('./src/vignette.js')).setVignettes(true); });
+  await s.page.evaluate(async () => { (await import('./engine/vignette.js')).setVignettes(true); });
   await s.outcome(5);
   await ronin();
   await s.search();

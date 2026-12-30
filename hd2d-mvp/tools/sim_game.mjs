@@ -2,10 +2,10 @@
 // AI faction by core/ai.js. Exercises the whole loop (events, wars, succession, endings).
 //   node hd2d-mvp/tools/sim_game.mjs [player=4] [level=1] [years=30] [seed=1]
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { aiTurn } from '../src/core/ai.js';
-import { setupWar, resolveWar, occupyEmpty } from '../src/core/warcore.js';
-import { Field } from '../src/core/field.js';
+import * as G from '../engine/core/game.js';
+import { aiTurn } from '../engine/core/ai.js';
+import { setupWar, resolveWar, occupyEmpty } from '../engine/core/warcore.js';
+import { Field } from '../engine/core/field.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 const [P = 4, L = 1, Y = 30, S = 1] = process.argv.slice(2).map(Number);
 const g = G.newGame(P, L, S), stats = { events: {}, fieldWars: 0, playerAttacks: 0 };

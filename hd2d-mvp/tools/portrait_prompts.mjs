@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nameOf } from '../src/core/i18n.js';
+import { nameOf } from '../engine/core/i18n.js';
 
 export const STYLE = `Character portrait for an HD-2D remake of the 1992 Namco Famicom strategy game "Sangokushi II: Haou no Tairiku" (Romance of the Three Kingdoms).
 Art style: 二次元 2D anime illustration, like official character art from a modern Japanese/Chinese anime gacha game (Fate/Grand Order, Honkai, Arknights) — crisp uniform black lineart, flat cel shading with 2–3 tone steps and hard-edged shadows, bright clean colours, anime facial proportions with large expressive eyes and a small nose (still masculine and mature for older warriors), stylised dynamic hair and cloth. NOT photorealistic, NOT oil-painted, NOT semi-realistic, no painterly brush texture.
@@ -130,7 +130,7 @@ ${persona(o)}`;
 const DATA = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../data/game-data.json'), 'utf8'));
 // The data names officers and equipment by key; these tables (ICONIC above, MOUNT/SEAT/DRAWN_AS/CARRIAGE in the other prompt
 // tools) and the prompts themselves use the 简体 names, read from the zh-Hans display table (locales/zh-Hans/; node runs
-// src/core/i18n.js in zh-Hans). A woman general's look (heroine_prompts.mjs) carries its own name.
+// engine/core/i18n.js in zh-Hans). A woman general's look (heroine_prompts.mjs) carries its own name.
 export const officerName = (o) => o.name ?? nameOf('officer', o.key);
 export const equipName = (id) => nameOf('equip', DATA.equipment[id]?.key);
 const weaponName = (o) => equipName(o.weapon) || 'sword';

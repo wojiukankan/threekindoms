@@ -6,9 +6,9 @@
 //   node hd2d-mvp/tools/war_reach_check.mjs --write  record the fixture (only when the rules are meant to change)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { setData, newGame, data } from '../src/core/game.js';
-import { Field, W, H } from '../src/core/field.js';
-import { nameOf } from '../src/core/i18n.js';
+import { setData, newGame, data } from '../engine/core/game.js';
+import { Field, W, H } from '../engine/core/field.js';
+import { nameOf } from '../engine/core/i18n.js';
 setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 const fixture = new URL('./fixtures/war_reach.json', import.meta.url);
 

@@ -11,7 +11,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 let game, page;
 before(async () => {
   game = await startGame(); page = await game.open();
-  await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(page);
   await page.waitForFunction(() => !document.querySelector('.banner'), null, { timeout: 20000 });
 });
@@ -22,7 +22,7 @@ const idle = () => page.waitForFunction(() => !document.querySelector('.shade, .
 const closeAll = async () => { for (let i = 0; i < 30; i++) { if (await page.evaluate(() => !document.querySelector('.shade, .vig, .banner, .panel.msg'))) return; await page.evaluate(() => document.querySelector('.panel.msg')?.click()); await page.waitForTimeout(150); } };
 // The home city with a 医馆 and a 书馆, gold, books and four officers; returns their ids.
 const stock = () => page.evaluate(async () => {
-  const { g } = window.__game, D = (await import('./src/core/game.js')).data(), cid = g.factions[g.player].city, c = g.cities[cid];
+  const { g } = window.__game, D = (await import('./engine/core/game.js')).data(), cid = g.factions[g.player].city, c = g.cities[cid];
   Object.assign(D.cities[cid].facilities, { hospital: true, school: true });
   for (const x of g.cities) if (x !== c && x.faction === g.player && c.officers.length < 4) { c.officers.push(...x.officers.splice(0, 4 - c.officers.length)); }
   c.gold = 3000; c.rice = 3000; g.books = 20;
@@ -159,7 +159,7 @@ test('赈济 three times, 离间 three times, 搜索 three times: three books ea
   assert.equal(await books(), was - 3);
 
   // Nothing to find: three times, nothing, three books.
-  await page.evaluate(async () => { const D = (await import('./src/core/game.js')).data(), rows = D.search_outcomes; window.__keep = structuredClone(rows); for (const k of Object.keys(rows)) rows[k] = Array(8).fill(8); });
+  await page.evaluate(async () => { const D = (await import('./engine/core/game.js')).data(), rows = D.search_outcomes; window.__keep = structuredClone(rows); for (const k of Object.keys(rows)) rows[k] = Array(8).fill(8); });
   was = await books();
   await cmd(page, '城', '搜索');
   await page.locator('.modal tr[data-id]').first().click();
@@ -171,7 +171,7 @@ test('赈济 three times, 离间 three times, 搜索 three times: three books ea
   const said = await page.waitForFunction(() => { const m = document.querySelector('.panel.msg'); if (m?.querySelector('.more')?.hidden) m.click(); return m?.textContent.includes('什么也没找到') ? m.textContent : null; }, null, { timeout: 20000 }).then((x) => x.jsonValue());
   assert.match(said, /寻访了 3 次/);
   await closeAll();
-  await page.evaluate(async () => { const D = (await import('./src/core/game.js')).data(); Object.assign(D.search_outcomes, window.__keep); });
+  await page.evaluate(async () => { const D = (await import('./engine/core/game.js')).data(); Object.assign(D.search_outcomes, window.__keep); });
   assert.equal(await books(), was - 3);
   assert.deepEqual(page.errors, []);
 });
@@ -179,7 +179,7 @@ test('赈济 three times, 离间 three times, 搜索 three times: three books ea
 test('搜索 several times that meets someone who names a price: the finds before are told, and paying him is still asked', async () => {
   await stock();
   const ronin = await page.evaluate(async () => {
-    const { g } = window.__game, D = (await import('./src/core/game.js')).data(), home = g.factions[g.player].city;
+    const { g } = window.__game, D = (await import('./engine/core/game.js')).data(), home = g.factions[g.player].city;
     const taken = new Set(Object.values(D.rules.search_preference).flat());
     const o = g.officers.find((x) => x.status === 1 && !taken.has(x.id)); o.status = 0; o.loc = home;
     // The first two times turn up coin, the third someone who names a price.
@@ -202,7 +202,7 @@ test('搜索 several times that meets someone who names a price: the finds befor
   await page.locator('.shade .btn', { hasText: '取消' }).click();
   await closeAll();
   assert.equal(await books(), was - 3, 'a run of five stopped at the third, who was met');
-  await page.evaluate(async ({ ronin }) => { const D = (await import('./src/core/game.js')).data(); D.search_outcomes = window.__keep; window.__game.g.officers[ronin].status = 1; }, { ronin });
+  await page.evaluate(async ({ ronin }) => { const D = (await import('./engine/core/game.js')).data(); D.search_outcomes = window.__keep; window.__game.g.officers[ronin].status = 1; }, { ronin });
   assert.deepEqual(page.errors, []);
 });
 

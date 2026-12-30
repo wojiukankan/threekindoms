@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { DO } from '../src/core/ai.js';
-import { actions } from '../src/mod/actions.js';
-import { mods } from '../src/mod/runtime.js';
+import * as G from '../engine/core/game.js';
+import { DO } from '../engine/core/ai.js';
+import { actions } from '../engine/mod/actions.js';
+import { mods } from '../engine/mod/runtime.js';
 
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 test('income and domestic hooks share real actions; time events fire once per period', async () => {

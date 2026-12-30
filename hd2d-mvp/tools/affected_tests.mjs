@@ -6,13 +6,13 @@
 //   node hd2d-mvp/tools/affected_tests.mjs [base] --cmd         one node --test command line (empty when none)
 // A file no rule names runs everything, so a new module is never skipped by accident. The full suite still runs
 // once before a branch is merged; this is for the runs while a change is being made.
-// src/app.js, src/ui.js and src/ui.css: the browser tests open the whole page, so no import graph says which of them a change
+// engine/app.js, engine/ui.js and engine/ui.css: the browser tests open the whole page, so no import graph says which of them a change
 // touches. They get the base war / strategy / command, plus tests picked by what the changed lines (and the function each hunk sits
 // in, from git's hunk header) mention: the identifiers in APP_AREAS below, one entry per area of app.js. A new area or function in
 // app.js needs a keyword here, or its tests are not picked until the full run (docs/dev/pitfalls/tests.md). Any change to ui.css
-// picks the CSS-reading tests. src/phone.js and src/phone.css have no rule of their own on purpose: they fall to the last rule and
+// picks the CSS-reading tests. engine/phone.js and engine/phone.css have no rule of their own on purpose: they fall to the last rule and
 // run everything, as the phone layout is read by tests all over.
-// Phase 1 will split src/app.js into src/app/*.js: give each submodule its own path rule then (tests picked by path), do not
+// Phase 1 will split engine/app.js into engine/app/*.js: give each submodule its own path rule then (tests picked by path), do not
 // lean on the keywords above or on the last-rule catch-all.
 // hd2d-mvp/desktop/: main.js, preload.js and uiscale.js select uiscale and desktopwindow; build-app.mjs selects staticcheck (it guards
 // the WEBP hook) and opensource-export; every other file under desktop/ selects nothing. tools/desktop_window_check.cjs is not run here.
@@ -27,11 +27,11 @@ const ALL = readdirSync(new URL('../tests', import.meta.url)).filter((f) => f.en
 // The 战场武器店 test walks deploy → 布阵完成 → select → unit buttons → shop modal → 确定, so it also runs when a
 // change touches anything that can sit over or swallow those clicks (an overlay, pointer-events, z-index).
 const CLICKPATH = /shop|武器|equip|weapon|armou?r|unitacts|clickCell|deploy|布阵|modal|shade|pointer-events|z-index|warcards|\.gear|chest\(|军资金/i;
-// Every test file that opens the war map or reads the war view's sources: a change to the 3D view (src/warview.js and its
-// modules under src/war/) or to what it draws with can show in any of them, not only in war.test.
+// Every test file that opens the war map or reads the war view's sources: a change to the 3D view (engine/warview.js and its
+// modules under engine/war/) or to what it draws with can show in any of them, not only in war.test.
 const WARSET = ['warsplit', 'actpanel', 'strike', 'seethrough', 'suspend', 'strategyflat', 'casttarget', 'gamepad', 'levelup', 'repeat', 'quick-save-war', 'gpu',
   'retreatcount', 'moods', 'sysmenu', 'war', 'sfx', 'unitacts', 'titlelayout', 'warshop', 'warreport-ui', 'warreport', 'warcardfit', 'succession', 'strategy'];
-// Each area of src/app.js and src/ui.js: the tests that cover it, and the identifiers (function, constant, element, API names)
+// Each area of engine/app.js and engine/ui.js: the tests that cover it, and the identifiers (function, constant, element, API names)
 // whose lines or enclosing function mean a change to it. Every identifier here is one that exists in the source.
 export const APP_AREAS = [
   { tests: ['sysmenu'], re: /sysButtons|sysmenu|syncHd2dRow|hd2dRow|hd2dText|toggleHd2d|syncQualityRows|quitGame|shellQuit|quitKeys|fullscreen|NativeShell|__nativeBack|window\.desktop|leaveGame|backToTitle|gameVersion|\bhelp\(|resetCamera|SHAKES/ },
@@ -90,21 +90,21 @@ const RULES = [
   { path: /^hd2d-mvp\/(mods\/(official\/|plugins\.json)|tools\/load_official\.mjs)/,
     tests: ['official', 'official-ui', 'mod-ui', 'setupcheat', 'prefs', 'freesave', 'quick-save', 'nostudy', 'capturedruler', 'succession', 'search', 'tactical', 'warreport', 'skirmish-retreat', 'killexp', 'ai', 'warlike', 'warlike_ai'] },
   { path: /^hd2d-mvp\/tests\/([\w-]+)\.test\.mjs$/, self: true },
-  { path: /^hd2d-mvp\/src\/core\/field\.js$/, tests: ['qimen', 'tactical', 'war'], when: { warshop: CLICKPATH } },
-  { path: /^hd2d-mvp\/src\/core\/(tactical|warcore)\.js$/, tests: ['tactical', 'skirmish', 'qimen', 'war'] },
-  { path: /^hd2d-mvp\/src\/core\/ai\.js$/, tests: ['search', 'strategy'] },
-  { path: /^hd2d-mvp\/src\/core\/game\.js$/, tests: ['search', 'qimen', 'tactical', 'strategy', 'command'], when: { warshop: CLICKPATH } },
-  { path: /^hd2d-mvp\/src\/strategy(?:roads|cities|sky|marks|war)?\.js$/, tests: ALL }, // the split has the same coverage as the original strategy.js
-  { path: /^hd2d-mvp\/src\/war\//, tests: WARSET },
-  { path: /^hd2d-mvp\/src\/(warview|warmap2d|seethrough|post|quality|warplate)\.js$/, tests: WARSET, when: { warshop: CLICKPATH } },
-  { path: /^hd2d-mvp\/src\/(warview|seethrough|warplate)\.js$/, tests: ['seethrough'] },
-  { path: /^hd2d-mvp\/src\/skyfx2d\.js$/, tests: ['war', 'strategyflat'] },
-  { path: /^hd2d-mvp\/src\/warcard\.js$/, tests: ['war', 'warshop'] },
-  { path: /^hd2d-mvp\/src\/pace\.js$/, tests: ['pace', 'war'] },
-  { path: /^hd2d-mvp\/src\/(skirmish|duel)\w*\.js$/, tests: ['skirmish'] },
-  { path: /^hd2d-mvp\/src\/ui\.css$/, tests: ['war', 'strategy', 'command', ...CSS_TESTS], when: { warshop: CLICKPATH } },
-  { path: /^hd2d-mvp\/src\/(app|ui)\.js$/, tests: ['war', 'strategy', 'command'], ctx: true, when: { warshop: CLICKPATH, ...areaWhen(APP_AREAS) } },
-  { path: /^hd2d-mvp\/src\/assets\.js$/, tests: ['war', 'strategy'], when: { warshop: /equip/i } },
+  { path: /^hd2d-mvp\/engine\/core\/field\.js$/, tests: ['qimen', 'tactical', 'war'], when: { warshop: CLICKPATH } },
+  { path: /^hd2d-mvp\/engine\/core\/(tactical|warcore)\.js$/, tests: ['tactical', 'skirmish', 'qimen', 'war'] },
+  { path: /^hd2d-mvp\/engine\/core\/ai\.js$/, tests: ['search', 'strategy'] },
+  { path: /^hd2d-mvp\/engine\/core\/game\.js$/, tests: ['search', 'qimen', 'tactical', 'strategy', 'command'], when: { warshop: CLICKPATH } },
+  { path: /^hd2d-mvp\/engine\/strategy(?:roads|cities|sky|marks|war)?\.js$/, tests: ALL }, // the split has the same coverage as the original strategy.js
+  { path: /^hd2d-mvp\/engine\/war\//, tests: WARSET },
+  { path: /^hd2d-mvp\/engine\/(warview|warmap2d|seethrough|post|quality|warplate)\.js$/, tests: WARSET, when: { warshop: CLICKPATH } },
+  { path: /^hd2d-mvp\/engine\/(warview|seethrough|warplate)\.js$/, tests: ['seethrough'] },
+  { path: /^hd2d-mvp\/engine\/skyfx2d\.js$/, tests: ['war', 'strategyflat'] },
+  { path: /^hd2d-mvp\/engine\/warcard\.js$/, tests: ['war', 'warshop'] },
+  { path: /^hd2d-mvp\/engine\/pace\.js$/, tests: ['pace', 'war'] },
+  { path: /^hd2d-mvp\/engine\/(skirmish|duel)\w*\.js$/, tests: ['skirmish'] },
+  { path: /^hd2d-mvp\/engine\/ui\.css$/, tests: ['war', 'strategy', 'command', ...CSS_TESTS], when: { warshop: CLICKPATH } },
+  { path: /^hd2d-mvp\/engine\/(app|ui)\.js$/, tests: ['war', 'strategy', 'command'], ctx: true, when: { warshop: CLICKPATH, ...areaWhen(APP_AREAS) } },
+  { path: /^hd2d-mvp\/engine\/assets\.js$/, tests: ['war', 'strategy'], when: { warshop: /equip/i } },
   { path: /^hd2d-mvp\/assets\/ai\/icon\/equip\//, tests: ['warshop'] },
   // The display tables are read by every screen, as the data are; their tools and the overseas regions' specs by the i18n test.
   { path: /^hd2d-mvp\/locales\//, tests: ALL },
@@ -117,7 +117,7 @@ const RULES = [
   { path: /^hd2d-mvp\/desktop\/build-app\.mjs$/, tests: ['staticcheck', 'opensource-export'] },
   { path: /^hd2d-mvp\/desktop\//, tests: [] },
   { path: /^hd2d-mvp\/(docs|assets|tools)\/|^\.|\.md$/, tests: [] },
-  { path: /^hd2d-mvp\/src\//, tests: ALL }, // a module no rule names yet
+  { path: /^hd2d-mvp\/engine\//, tests: ALL }, // a module no rule names yet
 ];
 
 // The tests a changed file selects, as Map(test → reasons). changedLines(ctx) gives the +/- lines of the file's diff, plus (ctx)

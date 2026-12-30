@@ -1,5 +1,5 @@
 // tools/affected_tests.mjs: which tests a changed file and its changed lines select. Pure Node, no browser: selectTests is
-// fed the lines a `git diff -U0` would give. The browser tests open the whole page and import nothing of src/app.js, so for
+// fed the lines a `git diff -U0` would give. The browser tests open the whole page and import nothing of engine/app.js, so for
 // app.js, ui.js and ui.css the keyword map (APP_AREAS) is the only link from a change to its tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,10 +7,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { selectTests, APP_AREAS } from '../tools/affected_tests.mjs';
 
 const pick = (file, lines = '') => [...selectTests(file, () => lines).keys()].sort();
-const APP = 'hd2d-mvp/src/app.js';
+const APP = 'hd2d-mvp/engine/app.js';
 
 test('the base tests stay for app.js, ui.js and ui.css, whatever the lines say', () => {
-  for (const f of [APP, 'hd2d-mvp/src/ui.js', 'hd2d-mvp/src/ui.css']) {
+  for (const f of [APP, 'hd2d-mvp/engine/ui.js', 'hd2d-mvp/engine/ui.css']) {
     const t = pick(f, '+// a comment');
     for (const base of ['war', 'strategy', 'command']) assert.ok(t.includes(base), `${f} ${base}`);
   }
@@ -32,32 +32,32 @@ test('the function a hunk sits in counts, as git prints it after the hunk header
   const via = (fn) => [...selectTests(APP, (ctx) => (ctx ? fn : '+  x = 1;')).keys()];
   assert.ok(via('function sysButtons() {').includes('sysmenu'));
   assert.ok(!selectTests(APP, (ctx) => (ctx ? '' : '+  x = 1;')).has('sysmenu'));
-  assert.ok(!selectTests('hd2d-mvp/src/core/game.js', (ctx) => (ctx ? 'function sysButtons() {' : '+  x = 1;')).has('sysmenu'));
+  assert.ok(!selectTests('hd2d-mvp/engine/core/game.js', (ctx) => (ctx ? 'function sysButtons() {' : '+  x = 1;')).has('sysmenu'));
 });
 
 test('ui.js picks message for its message box', () => {
-  assert.ok(pick('hd2d-mvp/src/ui.js', '+export function message(title, text) {').includes('message'));
+  assert.ok(pick('hd2d-mvp/engine/ui.js', '+export function message(title, text) {').includes('message'));
 });
 
 test('any change to ui.css picks the CSS tests', () => {
-  const t = pick('hd2d-mvp/src/ui.css', '+.panel { margin: 0 }');
+  const t = pick('hd2d-mvp/engine/ui.css', '+.panel { margin: 0 }');
   for (const want of ['csscompat', 'hudlayout', 'warcardfit', 'phonetopbar']) assert.ok(t.includes(want), want);
 });
 
 test('warshop follows the click-path keywords only', () => {
   assert.ok(!pick(APP, '+const padZone = 1;').includes('warshop'));
-  assert.ok(!pick('hd2d-mvp/src/ui.css', '+.panel { margin: 0 }').includes('warshop'));
+  assert.ok(!pick('hd2d-mvp/engine/ui.css', '+.panel { margin: 0 }').includes('warshop'));
   assert.ok(pick(APP, '+  await warShop(u);').includes('warshop'));
-  assert.ok(pick('hd2d-mvp/src/ui.css', '+.shade { pointer-events: none }').includes('warshop'));
+  assert.ok(pick('hd2d-mvp/engine/ui.css', '+.shade { pointer-events: none }').includes('warshop'));
 });
 
 test('phone.js and phone.css still run everything', () => {
   const all = readdirSync(new URL('.', import.meta.url)).filter((f) => f.endsWith('.test.mjs')).length;
-  for (const f of ['hd2d-mvp/src/phone.js', 'hd2d-mvp/src/phone.css']) assert.equal(pick(f).length, all, f);
+  for (const f of ['hd2d-mvp/engine/phone.js', 'hd2d-mvp/engine/phone.css']) assert.equal(pick(f).length, all, f);
 });
 
 test('every test the map names exists, and every keyword area still matches app.js or ui.js', () => {
-  const dir = new URL('.', import.meta.url), src = new URL('../src/', import.meta.url);
+  const dir = new URL('.', import.meta.url), src = new URL('../engine/', import.meta.url);
   const text = ['app.js', 'ui.js'].map((f) => readFileSync(new URL(f, src), 'utf8')).join('\n');
   for (const { tests, re } of APP_AREAS) {
     for (const t of tests) assert.ok(readdirSync(dir).includes(`${t}.test.mjs`), `no tests/${t}.test.mjs`);

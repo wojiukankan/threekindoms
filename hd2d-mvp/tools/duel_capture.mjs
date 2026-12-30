@@ -99,7 +99,7 @@ if (process.argv.includes('--natural')) {
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('新的征程')).click()); await page.waitForTimeout(800);
     await page.locator('.ruler', { hasText: '曹操' }).click(); await page.locator('.ruler', { hasText: '曹操' }).click();
     await page.waitForFunction(() => document.body.dataset.screen === 'strategy');
-    // The factions before 曹操 take their turns first, at the original's pace (src/pace.js): wait for his own.
+    // The factions before 曹操 take their turns first, at the original's pace (engine/pace.js): wait for his own.
     const close = setInterval(() => page.evaluate(() => document.querySelector('.panel.msg')?.click()).catch(() => {}), 250);
     try { await page.waitForFunction(() => { const g = window.__game.g; return g.current === g.player && !document.querySelector('.aiturn, .panel.msg'); }, null, { timeout: 120000 }); }
     finally { clearInterval(close); }

@@ -2,12 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { DO } from '../src/core/ai.js';
+import * as G from '../engine/core/game.js';
+import { DO } from '../engine/core/ai.js';
 
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
-import { mods } from '../src/mod/runtime.js';
-import { discover, loadPlugins } from '../src/mod/loader.js';
+import { mods } from '../engine/mod/runtime.js';
+import { discover, loadPlugins } from '../engine/mod/loader.js';
 import * as rules from '../mods/growth-stats/rules.js';
 G.setData(D);
 const catalog = await discover(mods, url => JSON.parse(readFileSync(url)));

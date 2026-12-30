@@ -12,7 +12,7 @@ before(async () => {
     Object.defineProperty(navigator, 'getGamepads', { value: () => [pad, null, null, null] });
     window.__scoutPad = { set(i, on) { pad.buttons[i] = { pressed: on, touched: on, value: on ? 1 : 0 }; pad.timestamp = performance.now(); } };
   }) });
-  await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(page);
   cities = await page.evaluate(() => {
     const { g, G } = window.__game, home = g.factions[g.player].city;
@@ -107,7 +107,7 @@ test('the city picker isolates the rest of the HUD and returns from an overlappi
       'Tab stays inside the picker and the report instead of reaching 系统');
   }
   await page.evaluate(async () => {
-    const { h, modal } = await import('./src/ui.js');
+    const { h, modal } = await import('./engine/ui.js');
     modal('上层窗口', (close) => h('button', { class: 'btn', onclick: () => close() }, '关闭'));
   });
   await page.getByRole('dialog', { name: '上层窗口' }).waitFor();
@@ -186,7 +186,7 @@ test('a gamepad can pick cities, read the officers in the panel and end scouting
 
 test('the scout vignette plays once for a session even when several cities are inspected', async () => {
   await page.evaluate(async (name) => {
-    (await import('./src/vignette.js')).setVignettes(true);
+    (await import('./engine/vignette.js')).setVignettes(true);
     window.__game.g.books = 3;
     [...document.querySelectorAll('.ctag')].find((e) => e.textContent.includes(name)).click();
     window.__scoutShows = 0;
@@ -204,7 +204,7 @@ test('the scout vignette plays once for a session even when several cities are i
     assert.equal(await books(), 2);
     await endButton().click(); await ended();
   } finally {
-    await page.evaluate(async () => { window.__scoutObserver.disconnect(); (await import('./src/vignette.js')).setVignettes(false); });
+    await page.evaluate(async () => { window.__scoutObserver.disconnect(); (await import('./engine/vignette.js')).setVignettes(false); });
   }
 });
 
@@ -270,7 +270,7 @@ test('on the phone each city still opens the scout window, and the session goes 
   const phone = await startGame({ width: 812, height: 375 });
   try {
     const p = await phone.open('&phone');
-    await p.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+    await p.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
     await newCampaign(p);
     await p.evaluate(() => { window.__game.g.books = 1; });
     await cmd(p, '军', '侦察');

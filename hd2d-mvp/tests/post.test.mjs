@@ -1,4 +1,4 @@
-// The post stack's shortcuts (src/post.js) must look like the long way round: the occlusion read from the normals cached once a
+// The post stack's shortcuts (engine/post.js) must look like the long way round: the occlusion read from the normals cached once a
 // frame matches three's rebuild in each pass, and the depth of field with no blur gives back what its full gather would.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ before(async () => {
   // A 白兵 board, still: its sprites, shadows and ground give the occlusion edges against open field.
   await page.evaluate(async () => {
     const { debug, tview, G } = window.__game;
-    const { Tactical } = await import('./src/core/tactical.js');
+    const { Tactical } = await import('./engine/core/tactical.js');
     const g = G.newGame(4, 1, 3);
     tview.setPlace({ month: 2, city: 12 }); await tview.ready(); debug.show('tview');
     tview.build(new Tactical(g, 38, 51, 2, G.rng(g), { human: 'a' }), { a: 'attacker', d: 'defender' });
@@ -32,7 +32,7 @@ const compare = (which) => page.evaluate((which) => {
     normals: [(on) => post.useNormalCache(on), ao],
     noBlur: [(on) => dofs.forEach((p, i) => { p.material.fragmentShader = on ? stock[i] : stock[i].replace(LINE, ''); p.material.needsUpdate = true; }), screen],
   }[which];
-  if (which === 'noBlur') post.setDof({ strength: 0, band: 0.09, far: 1.3, near: 1 }); // as the war map's 战术 view (src/warview.js)
+  if (which === 'noBlur') post.setDof({ strength: 0, band: 0.09, far: 1.3, near: 1 }); // as the war map's 战术 view (engine/warview.js)
   const now = performance.now; performance.now = () => 4321;
   const grab = (on) => { set[0](on); post.render(); post.render(); return set[1](); };
   const off = grab(false), on = grab(true);

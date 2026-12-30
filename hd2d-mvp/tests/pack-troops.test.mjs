@@ -73,7 +73,7 @@ test('without the looks (a release package) the squads wear the original kinds, 
 // (app.js cutIn, which reads the looks of the war's two houses).
 test('from the war map, the cut-in dresses the pack house as well', async () => {
   const page = await game.open('&pack=test-troops', { setup: servePack });
-  await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(page, '勾践');
   await page.evaluate(() => {
     const { g, G, debug } = window.__game, home = 30, to = g.cities.findIndex((c, i) => G.cityName(i) === '建业');

@@ -1,4 +1,4 @@
-// Seeing a general through what stands in front of him on the 3D war map (src/seethrough.js). A player's report of
+// Seeing a general through what stands in front of him on the 3D war map (engine/seethrough.js). A player's report of
 // 2026-11-09: at the near step the woods in front of a general flickered, were speckled with dots, and parts of him
 // (the horse's head, the banner) showed as a blue stain on the crowns. The cause was the cutout as it was then: a
 // screen-door dither on trees and rocks, an ellipse narrower than his picture with the x-ray ghost tinting what

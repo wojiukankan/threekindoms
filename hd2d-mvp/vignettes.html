@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="vignettes.title"></title>
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
-<link rel="stylesheet" href="src/ui.css">
+<link rel="stylesheet" href="engine/ui.css">
 <style>
   /* Dev preview of every 命令演出 scene, live, at the in-game size. Not linked from the game. */
   html, body { overflow: auto; }
@@ -26,9 +26,9 @@
 <div class="grid" id="grid"></div>
 <div class="panel" id="stage" style="position:relative;width:340px;height:300px;margin-top:24px"></div>
 <script type="module">
-import './src/lang.js'; // first: the page's language (系统 → 文字 or ?lang=), and 繁體 converts as the game does
-import { t, nameOf } from './src/core/i18n.js';
-import { sceneFrame, playVignette, recordText } from './src/vignette.js';
+import './engine/lang.js'; // first: the page's language (系统 → 文字 or ?lang=), and 繁體 converts as the game does
+import { t, nameOf } from './engine/core/i18n.js';
+import { sceneFrame, playVignette, recordText } from './engine/vignette.js';
 // The markup holds no text: each [data-i18n] element gets its message.
 for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.dataset.i18n);
 // Each scene with the names its sample caption shows, as the game fills them in (locales/*/vignettes.json).

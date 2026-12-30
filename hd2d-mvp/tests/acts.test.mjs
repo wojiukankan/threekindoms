@@ -1,11 +1,11 @@
-// The 命令书's commands by name (src/acts.js): the code knows each by its key ('develop'), which names the command in the
+// The 命令书's commands by name (engine/acts.js): the code knows each by its key ('develop'), which names the command in the
 // page's language; the zh-Hans screen shows the very names it always showed, and anything else passes through untouched,
 // so a dialog given a title already in words (废除同盟, End Alliance) keeps it. Rules only, in Node.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ACTS, actName } from '../src/acts.js';
-import { setLocale, has } from '../src/core/i18n.js';
+import { ACTS, actName } from '../engine/acts.js';
+import { setLocale, has } from '../engine/core/i18n.js';
 
 const inLocale = (l, f) => { setLocale(l); try { f(); } finally { setLocale('zh-Hans'); } };
 // What the dock and the 系统 menu always called each command (the ids the code passed about before the keys).
@@ -14,7 +14,7 @@ const ZH = { develop: '开发', prevent: '防灾', search: '搜索', save: '记�
   sell_treasure: '卖宝', hospital: '医馆', school: '书馆', smithy: '铁铺', alliance: '同盟', lure: '诱纳', sow: '离间' };
 
 test('every command in the dock is a key, named as it always was in zh-Hans and in English', () => {
-  const src = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../engine/app.js', import.meta.url), 'utf8');
   const tabs = src.match(/^const TABS = (\{.*\});$/m)?.[1];
   assert.ok(tabs, 'app.js TABS');
   const keys = [...new Set([...tabs.matchAll(/'([^']+)'/g)].map((m) => m[1])), 'quick_save'];

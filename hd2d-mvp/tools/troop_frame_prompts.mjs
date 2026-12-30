@@ -1,5 +1,5 @@
 // Prompt source for 白兵 troop action sheets, sliced by slice_troop_frames.py into the strips
-// src/tacticalview.js plays. One 4×4 sheet per side × kind (soldier / archer / cavalry) and look: look 1 is
+// engine/tacticalview.js plays. One 4×4 sheet per side × kind (soldier / archer / cavalry) and look: look 1 is
 // the approved battle sprite itself, look 2 (--v2) the same army with a different helmet, shield and face,
 // so a squad of six is not six copies of one man.
 // --turn gives the front / back sheet (TURN_FRAMES) for moves and blows along a column.

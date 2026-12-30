@@ -32,15 +32,15 @@ test('an import cycle is caught, a dynamic import is not an edge', () => {
   assert.match(checkImports(dyn, new Map([['a.js | b.js', 'x']]), new Map())[0], /stale ALLOW_CYCLES/);
 });
 
-test('a relative import that resolves nowhere is caught; an existing json or asset outside src/js is allowed', () => {
+test('a relative import that resolves nowhere is caught; an existing json or asset outside engine/js is allowed', () => {
   const spec = {
     'a.js': "import { b } from './b.js';\nimport './gone.js';\nimport d from '../data/x.json';\nimport '../data/missing.json';\nconst l = () => import('./nope.js');",
     'b.js': 'export const b = 1;'
   };
-  const dir = tree({ 'src/a.js': spec['a.js'], 'src/b.js': spec['b.js'], 'data/x.json': '{}' });
+  const dir = tree({ 'engine/a.js': spec['a.js'], 'engine/b.js': spec['b.js'], 'data/x.json': '{}' });
   try {
-    const files = readModules(join(dir, 'src'));
-    const errs = checkImports(files, new Map(), new Map(), join(dir, 'src'));
+    const files = readModules(join(dir, 'engine'));
+    const errs = checkImports(files, new Map(), new Map(), join(dir, 'engine'));
     assert.deepEqual(errs.sort(), ['broken import: a.js -> ./gone.js', 'broken import: a.js -> ./nope.js', 'broken import: a.js -> ../data/missing.json'].sort());
     assert.equal(brokenImports(files).length, 4, 'without srcDir only graph files resolve');
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -60,8 +60,8 @@ test('core importing three, a bare package or anything outside core/ is caught',
 test('a dead WEBP hook is caught', () => {
   assert.deepEqual(checkWebp(MVP), []);
   const mvp = tree({
-    'src/app.js': 'const a = 1;',
-    'desktop/build-app.mjs': "const WEBP = [{ dir: 'd', ref: ['assets/${k}.png', 'assets/${k}.webp'], in: 'src/app.js' }];\n",
+    'engine/app.js': 'const a = 1;',
+    'desktop/build-app.mjs': "const WEBP = [{ dir: 'd', ref: ['assets/${k}.png', 'assets/${k}.webp'], in: 'engine/app.js' }];\n",
   });
   try {
     assert.match(checkWebp(mvp)[0], /no longer contains/);

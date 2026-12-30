@@ -57,5 +57,5 @@ s = 512 / im.height; im.resize((round(im.width * s), 512), Image.LANCZOS).save(w
 EOF
 [[ -n $generic ]] && { ls -la $webp; exit 0; }
 python3 $MVP/tools/pixelize.py $work/keyed.png $MVP/assets/ai/sprites/officers/$id.png --height 128 --colors 48
-# index.json lists the ids the game may load (src/app.js loadOfficerSprites).
+# index.json lists the ids the game may load (engine/app.js loadOfficerSprites).
 python3 -c "import os,json;d='$MVP/assets/ai/sprites/officers';json.dump(sorted(int(f[:-4]) for f in os.listdir(d) if f.endswith('.png') and f[:-4].isdigit()),open(d+'/index.json','w'))"

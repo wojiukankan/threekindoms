@@ -1,4 +1,4 @@
-// The 战略地图 at low picture quality (src/strategyflat.js): a pre-rendered seasonal board on a canvas with pan, zoom,
+// The 战略地图 at low picture quality (engine/strategyflat.js): a pre-rendered seasonal board on a canvas with pan, zoom,
 // hit-testing and the DOM city tags. Most tests open it with &flat, which pins it; the last ones go through the 画质 setting and the runtime switch.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -342,7 +342,7 @@ test('a season that keeps failing is not fetched again until the season changes,
   await page.evaluate(() => { const s = window.__game.strategy; s.setSeason(2, true); s.refresh(window.__game.g); });
 });
 
-// ---- The layers over the picture: owners' tint, roads, rings, flags (src/strategyflat.js draw()).
+// ---- The layers over the picture: owners' tint, roads, rings, flags (engine/strategyflat.js draw()).
 const dbg = () => page.evaluate(() => window.__game.strategy.flatDebug());
 const toScreen = (v, px, py) => [px * v.k + v.x, py * v.k + v.y];
 // The canvas under some screen points, [[r, g, b], …]; the DOM tags over it do not count.
@@ -357,7 +357,7 @@ const bare = async () => {
   const v = await zoomAllOut(); await pixels([[1, 1]]); await page.waitForTimeout(150); return v; // the first read moves the canvas off the GPU, which resamples a little differently
 };
 const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
-const colorOfIn = (f) => page.evaluate(async (f) => (await import(new URL('src/strategy.js', location.href).href)).colorOf(f), f);
+const colorOfIn = (f) => page.evaluate(async (f) => (await import(new URL('engine/strategy.js', location.href).href)).colorOf(f), f);
 const ownerIs = (id, f) => page.evaluate(({ id, f }) => { const { g, strategy } = window.__game; strategy.refresh({ ...g, cities: g.cities.map((c) => (c.id === id ? { ...c, faction: f } : c)) }); }, { id, f });
 const refreshReal = () => page.evaluate(() => { const { g, strategy } = window.__game; strategy.refresh(g); });
 const city = (id) => board.cities.find((c) => c.id === id);
@@ -464,7 +464,7 @@ test('a neutral city tints nothing', async () => {
   const n = T.near.findIndex((near, i) => near === id && T.k[i] > 0.08 && fine[(Math.floor(i / T.w) * scale + Math.floor(scale / 2)) * T.territory.w + (i % T.w) * scale + Math.floor(scale / 2)] === id + 1 && Math.hypot((i % T.w + 0.5) / T.w * board.size[0] - c.cx, (Math.floor(i / T.w) + 0.5) / T.h * board.size[1] - c.cy) > 110);
   const spot = toScreen(v, (n % T.w + 0.5) / T.w * board.size[0], (Math.floor(n / T.w) + 0.5) / T.h * board.size[1]);
   const owned = (await pixels([spot]))[0];
-  const NONE = await page.evaluate(async () => (await import(new URL('src/core/game.js', location.href).href)).NONE);
+  const NONE = await page.evaluate(async () => (await import(new URL('engine/core/game.js', location.href).href)).NONE);
   await ownerIs(id, NONE); await page.waitForTimeout(150);
   const none = (await pixels([spot]))[0];
   const lum = (c) => c[0] * .3 + c[1] * .59 + c[2] * .11;
@@ -1170,7 +1170,7 @@ test('a flat war still wears its HUD class, and the map returns after it', async
 
 test('no page errors', () => assert.deepEqual(page.errors, []));
 
-// ---- The shell (src/strategyshell.js): which map the 画质 asks for, loaded when it is first asked for.
+// ---- The shell (engine/strategyshell.js): which map the 画质 asks for, loaded when it is first asked for.
 const SAND = /sandtable\/board\/(albedo\.webp|light\.webp|height\.bin|mask\.png|sea\.png|frame\.jpg|board\.json|models\/)/;
 const FLAT_ART = /sandtable\/flat\//;
 async function openAt(level, routes = {}) {
@@ -1191,7 +1191,7 @@ const setQuality = (p, l) => p.evaluate((l) => window.__game.debug.quality.set(l
 const toastText = (p) => p.evaluate(() => document.querySelector('body > .toast')?.textContent ?? '');
 const kindIs = (p, kind) => p.waitForFunction((k) => window.__game.strategy.kind === k && !document.querySelector('#fade.on'), kind, { timeout: 60000 });
 // The shared season uniforms: 白兵 and 单挑 read these, and so do the 3D map's materials.
-const snowLine = (p) => p.evaluate(async () => (await import(new URL('src/seasons.js', location.href).href)).U.uSnowLat.value);
+const snowLine = (p) => p.evaluate(async () => (await import(new URL('engine/seasons.js', location.href).href)).U.uSnowLat.value);
 
 test('at the low setting the game boots on the flat map, without one sand table download', async () => {
   await page.context().close(); // one game window at a time
@@ -1559,7 +1559,7 @@ test('mid-play low to medium: the flat map stays until the 3D map is in, and the
   let fd = await p.evaluate(() => window.__game.strategy.flatDebug());
   assert.deepEqual([fd.selected, fd.roadsOn, fd.candidates], [11, false, []]);
   assert.ok(fd.flowCount > 0 && fd.tintDraws > 0);
-  assert.deepEqual(fd.flagColors, await p.evaluate(async () => { const { colorOf } = await import(new URL('src/strategy.js', location.href).href); return window.__game.g.cities.map((c) => colorOf(c.faction)); }));
+  assert.deepEqual(fd.flagColors, await p.evaluate(async () => { const { colorOf } = await import(new URL('engine/strategy.js', location.href).href); return window.__game.g.cities.map((c) => colorOf(c.faction)); }));
   await p.locator('.terrbtn').click();
   assert.equal(await p.locator('.terrbtn').getAttribute('aria-pressed'), 'false');
   // Candidates cross over too.
@@ -1872,7 +1872,7 @@ test('under the 3D map the flat map holds no canvases or pictures and does nothi
     const d = await p.evaluate(() => { const d = window.__game.strategy.flatDebug(); return { selected: d.selected, flow: d.flowCount, flags: d.flagColors, tags: document.querySelectorAll('.flatstrategy .ctag').length, shown: getComputedStyle(document.querySelector('.flatstrategy')).display }; });
     assert.deepEqual([d.selected, d.tags, d.shown], [11, 30, 'block']);
     assert.ok(d.flow > 0);
-    assert.deepEqual(d.flags, await p.evaluate(async () => { const { colorOf } = await import(new URL('src/strategy.js', location.href).href); return window.__game.g.cities.map((c) => colorOf(c.faction)); }));
+    assert.deepEqual(d.flags, await p.evaluate(async () => { const { colorOf } = await import(new URL('engine/strategy.js', location.href).href); return window.__game.g.cities.map((c) => colorOf(c.faction)); }));
     assert.deepEqual(p.errors, []);
   } finally { await p.context().close(); }
 });

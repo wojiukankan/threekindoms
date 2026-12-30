@@ -1,7 +1,7 @@
 // The HUD and the scenes go by the room there is, not by the window sizes someone tried (D218 and the cases before it: D47, D214, D217).
 // Breakpoints in px had left gaps between them: at 829×600 a 白兵 board was 739 px wide and at 829×620, 20 px taller, 462. So these
 // tests hold what must be true at any size, over a close sweep of squarish windows (a foldable's inner screen, a tablet, a split screen)
-// and both sides of every breakpoint in src/ui.css that moves these panels: more room never makes the field smaller, no control lies
+// and both sides of every breakpoint in engine/ui.css that moves these panels: more room never makes the field smaller, no control lies
 // under another panel, and no haze comes over the men as the camera backs off.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

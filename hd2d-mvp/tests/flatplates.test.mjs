@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, newCampaign } from './game.mjs';
 
-// The flat war map's name plaques keep out of one another's way (src/warmap2d.js draw): on a phone a cell is about 20px wide and
+// The flat war map's name plaques keep out of one another's way (engine/warmap2d.js draw): on a phone a cell is about 20px wide and
 // a plaque wider, so generals side by side had one's plaque over the other's name, worst at 系统 → 地图标签 大 (2026-11-20).
 const overlaps = (page) => page.evaluate(() => {
   const ps = window.__game.war.flatDebug().plates, hit = [];

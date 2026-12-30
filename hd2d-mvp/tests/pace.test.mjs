@@ -1,4 +1,4 @@
-// Presentation waits (src/pace.js, src/vignette.js): how long they last at each 游戏速度, and that skipping
+// Presentation waits (engine/pace.js, engine/vignette.js): how long they last at each 游戏速度, and that skipping
 // them never takes a key the player meant for a window of their own.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ after(() => game?.close());
 
 test('游戏速度 divides presentation waits and is remembered', async () => {
   const r = await page.evaluate(async () => {
-    const P = await import('./src/pace.js'), out = {};
+    const P = await import('./engine/pace.js'), out = {};
     for (const v of [1, 2, 4]) { P.setPace(v); out[v] = { paced: P.paced(1000), label: P.paceLabel(), stored: localStorage.getItem('hd2d-pace') }; }
     P.setPace(1);
     return out;
@@ -19,16 +19,16 @@ test('游戏速度 divides presentation waits and is remembered', async () => {
 });
 
 test('a hold runs its length, and Enter ends it early', async () => {
-  const full = await page.evaluate(async () => { const P = await import('./src/pace.js'); const t = performance.now(); const r = await P.hold(600); return [r, performance.now() - t]; });
+  const full = await page.evaluate(async () => { const P = await import('./engine/pace.js'); const t = performance.now(); const r = await P.hold(600); return [r, performance.now() - t]; });
   assert.equal(full[0], true); assert.ok(near(full[1], 600, 0.15), `ran ${full[1]} ms`);
-  await page.evaluate(async () => { const P = await import('./src/pace.js'); window.__h = null; P.hold(5000).then((v) => (window.__h = v)); });
+  await page.evaluate(async () => { const P = await import('./engine/pace.js'); window.__h = null; P.hold(5000).then((v) => (window.__h = v)); });
   await page.keyboard.press('Enter');
   assert.equal(await page.waitForFunction(() => window.__h !== null).then(() => page.evaluate(() => window.__h)), false);
 });
 
 test('while a window is open, Enter goes to the window, not to the hold', async () => {
   await page.evaluate(async () => {
-    const P = await import('./src/pace.js'), U = await import('./src/ui.js');
+    const P = await import('./engine/pace.js'), U = await import('./engine/ui.js');
     window.__h = null; window.__pressed = 0;
     P.hold(3000).then((v) => (window.__h = v));
     U.modal('人物志', (close) => [U.h('button', { class: 'btn', onclick: () => { window.__pressed++; close(1); } }, '关闭')]);
@@ -44,7 +44,7 @@ test('while a window is open, Enter goes to the window, not to the hold', async 
 
 test('a button left focused by the click that started a hold does not keep Enter from skipping it', async () => {
   await page.evaluate(async () => {
-    const P = await import('./src/pace.js'), U = await import('./src/ui.js');
+    const P = await import('./engine/pace.js'), U = await import('./engine/ui.js');
     window.__h = null; window.__pressed = 0;
     const b = U.h('button', { id: 'stray', onclick: () => window.__pressed++ }, '结束回合'); document.body.append(b); b.focus();
     P.hold(3000).then((v) => (window.__h = v));
@@ -57,7 +57,7 @@ test('a button left focused by the click that started a hold does not keep Enter
 for (const speed of [1, 4]) {
   test(`a timed vignette lasts its duration at ${speed}× (AI war 7.09 s at 1×)`, async () => {
     const ms = await page.evaluate(async (speed) => {
-      const V = await import('./src/vignette.js');
+      const V = await import('./engine/vignette.js');
       const t = performance.now();
       await V.playVignette({ scene: 'sortie', caption: '董卓军出阵　进攻袁绍的邺……', result: '攻陷！', duration: 7090 / speed, force: true });
       return performance.now() - t;
@@ -68,7 +68,7 @@ for (const speed of [1, 4]) {
 
 test('a vignette leaves Enter to an open window', async () => {
   await page.evaluate(async () => {
-    const V = await import('./src/vignette.js'), U = await import('./src/ui.js');
+    const V = await import('./engine/vignette.js'), U = await import('./engine/ui.js');
     window.__v = null; window.__pressed = 0; const t = performance.now();
     V.playVignette({ scene: 'sortie', caption: 'x', duration: 1500, force: true }).then(() => (window.__v = performance.now() - t));
     U.modal('人物志', (close) => [U.h('button', { class: 'btn', onclick: () => { window.__pressed++; close(1); } }, '关闭')]);
@@ -83,7 +83,7 @@ test('a vignette leaves Enter to an open window', async () => {
 // A 计略 or mission that fails must not show the success first (2026-11-07): the storyboard stops on its attempt frame.
 for (const [part, want, wrong] of [['attempt', 3, 8], [undefined, 8, 3], ['after', 8, 3]]) test(`a storyboard's part ${part ?? 'whole'} comes to rest on frame ${want}`, async () => {
   const r = await page.evaluate(async ({ part, want, wrong }) => {
-    const V = await import('./src/vignette.js');
+    const V = await import('./engine/vignette.js');
     const S = (await fetch('assets/ai/vignettes/index.json').then((x) => x.json()))['st-fire'], { cols } = S.story;
     const a = new Image(); a.src = `assets/ai/vignettes/${S.story.src}`; await a.decode();
     const cell = (i) => { const c = document.createElement('canvas'); c.width = S.w; c.height = S.h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a, (i % cols) * S.w, Math.floor(i / cols) * S.h, S.w, S.h, 0, 0, S.w, S.h); return g.getImageData(0, 0, S.w, S.h).data; };
@@ -100,7 +100,7 @@ for (const [part, want, wrong] of [['attempt', 3, 8], [undefined, 8, 3], ['after
 
 test('every command, 计略 and AI war scene has a published storyboard', async () => {
   const missing = await page.evaluate(async () => {
-    const V = await import('./src/vignette.js'), idx = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
+    const V = await import('./engine/vignette.js'), idx = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
     const acts = ['march', 'prevent', 'save', 'conscript', 'move', 'transport', 'search', 'scout', 'reward', 'alms', 'buy_rice', 'sell_rice', 'sell_treasure', 'hospital', 'school', 'smithy', 'alliance', 'lure', 'sow'];
     const names = [...acts.map((a) => V.sceneFor(a)), ...['land', 'industry', 'pop'].map((f) => V.sceneFor('develop', f)), ...V.WAR_SCENES];
     return names.filter((n) => !idx[n]?.story);
@@ -111,7 +111,7 @@ test('every command, 计略 and AI war scene has a published storyboard', async 
 // 记录: the date appears on the paper only once the scroll is open.
 test('记录 writes the date on the open scroll', async () => {
   const r = await page.evaluate(async () => {
-    const V = await import('./src/vignette.js'), text = V.recordText(190, 0, '曹操');
+    const V = await import('./engine/vignette.js'), text = V.recordText(190, 0, '曹操');
     await document.fonts.load('32px "Ma Shan Zheng"');
     const at = async (t, words) => { const c = document.createElement('canvas'); await V.sceneFrame('record', t, c, words); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; };
     const off = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) > 30) n++; return n / (a.length / 4); };
@@ -131,7 +131,7 @@ test('no page errors', () => assert.deepEqual(page.errors, []));
 for (const speed of [1, 2, 4]) {
   test(`a 计略's last frame stands whole before the frame closes at ${speed}×; one that fails stops on the attempt`, async () => {
     const r = await page.evaluate(async (speed) => {
-      const V = await import('./src/vignette.js'), index = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
+      const V = await import('./engine/vignette.js'), index = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
       const draw = CanvasRenderingContext2D.prototype.drawImage, runs = {};
       let samples = [];
       CanvasRenderingContext2D.prototype.drawImage = function (image, ...a) {

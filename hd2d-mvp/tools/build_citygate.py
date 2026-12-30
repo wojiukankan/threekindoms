@@ -6,7 +6,7 @@
 Input:  assets/ai/citygate/source/<key>.png   full-size GPT output on a flat magenta key
 Output: assets/ai/citygate/<key>.webp         keyed cut-out, box-reduced so the wall is WALL_PX tall
         assets/ai/citygate/index.json         per sheet: size, and for the gate the rows/columns
-                                              src/duelview.js lines the wall tiles, archers and flags up on
+                                              engine/duelview.js lines the wall tiles, archers and flags up on
 
 Measured on the gate sheet (px in the published image, from its top-left):
   top     the parapet's merlon tops where the wall leaves the sheet at the left and right edges

@@ -12,7 +12,7 @@ after(() => game?.close());
 
 const openMap = async (query) => {
   const page = await game.open(query);
-  await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(page, '曹操');
   await page.waitForTimeout(1200);
   return page;

@@ -1,7 +1,7 @@
 // The phone's war bar (D214, bili_20035525053@B站, 2026-12-12): in one line the enemy's 机动力, 兵 and 米 ran past the bar's end and
 // were cut off on landscape phones under 780 wide (all of it at 568). On a phone it is two rows, the day over the turn and our figures
 // over the enemy's: every figure inside the bar, the bar clear of ☰ 系统, and no taller than the toasts and the 攻击 / 计略 panel's head
-// allow (they stand at --gt + 38px, src/phone.css).
+// allow (they stand at --gt + 38px, engine/phone.css).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, newCampaign, closeMessages } from './game.mjs';

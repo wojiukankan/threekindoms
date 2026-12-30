@@ -100,7 +100,7 @@ if (!process.versions.electron) {
       assert.ok(Number(/frames (\d+)/.exec(l)[1]) > 0, `the page draws: ${l}`);
     }
 
-    // 系统 → 立绘 → 导入压缩包 (src/artset.js) in this shell, the 0.4.5 one: the file picked, the pictures kept in the page's own
+    // 系统 → 立绘 → 导入压缩包 (engine/artset.js) in this shell, the 0.4.5 one: the file picked, the pictures kept in the page's own
     // store and shown from it, again after the page is loaded anew. Nothing of the shell is needed, so an online update brings it.
     {
       const { execFileSync } = require('node:child_process');
@@ -148,7 +148,7 @@ if (!process.versions.electron) {
 }
 
 // The update steps (§7.3): a stand-in CNB here (the manifest by its fixed address, the packages behind a 302 as CNB's are), a key
-// made for this run, and layers made from desktop/app itself with one line added to src/app.js. Both layers' src/app.js are the
+// made for this run, and layers made from desktop/app itself with one line added to engine/app.js. Both layers' engine/app.js are the
 // same length, so a reload that ran a cached copy of the old code would show the old mark.
 async function updateSteps(dir, runAsync) {
   const assert = require('node:assert/strict');
@@ -162,7 +162,7 @@ async function updateSteps(dir, runAsync) {
   const codeFiles = U.walk(appDir).filter((p) => U.CODE_PATH.test(p));
   const layer = (version, mark, drop = []) => codeFiles.filter((p) => !drop.includes(p)).map((p) => {
     let data = readFileSync(path.join(appDir, p));
-    if (p === 'src/app.js') data = Buffer.concat([Buffer.from(`window.__mark = '${mark}';\n`), data]); // first: the module's end waits on its top-level awaits
+    if (p === 'engine/app.js') data = Buffer.concat([Buffer.from(`window.__mark = '${mark}';\n`), data]); // first: the module's end waits on its top-level awaits
     if (p === 'build.json') data = Buffer.from(JSON.stringify({ ...build, version }));
     return { path: p, data };
   });
@@ -191,8 +191,8 @@ async function updateSteps(dir, runAsync) {
       downloadPageUrl: 'https://example.com/releases', mirrors: [`${url}/m/`], notes: ['检查用的更新'],
       code: { path: `v${B}/code-desktop-${B}.tar.gz`, sha256: U.sha256(code), size: code.length },
       assetPacks: [{ id: `desktop-${A}`, introducedIn: A }, { id: `desktop-${B}`, introducedIn: B, path: `v${B}/assets-desktop-${B}.tar.gz`, sha256: U.sha256(pack), size: pack.length }] }, priv, 'k1');
-    // C, a version that cannot start (src/ui.js missing), under a manifest of its own for the in-process rollback.
-    const broken = U.packTarGz(layer(C, 'CCCC', ['src/ui.js']));
+    // C, a version that cannot start (engine/ui.js missing), under a manifest of its own for the in-process rollback.
+    const broken = U.packTarGz(layer(C, 'CCCC', ['engine/ui.js']));
     routes[`/a/v${C}/code-desktop-${C}.tar.gz`] = broken;
     routes['/broken-latest.json'] = U.signManifest({ schema: 1, channel: 'desktop', version: C, commit: 'check', releasedAt: new Date().toISOString(), minShellApi: 1, minBaseVersion: base.version,
       downloadPageUrl: 'https://example.com/releases', mirrors: [`${url}/m/`], notes: ['启动不了的更新'],
@@ -213,7 +213,7 @@ async function updateSteps(dir, runAsync) {
     assert.ok(!r.calls.some((c) => c.startsWith('error:')), r.calls.join('\n'));
 
     // An update that does not start (a module missing): back to the version before, which starts, so the update is marked bad.
-    p = profile('p-rollback', { active: { version: A, packs: [], confirmed: true }, pending: { version: B, packs: [] } }, [[A, 'AAAA'], [B, 'BBBB', ['src/ui.js']]]);
+    p = profile('p-rollback', { active: { version: A, packs: [], confirmed: true }, pending: { version: B, packs: [] } }, [[A, 'AAAA'], [B, 'BBBB', ['engine/ui.js']]]);
     r = await runAsync('rollback', env(p));
     st = read(path.join(p, 'updates', 'state.json'));
     assert.equal(r.mark, 'AAAA', 'the title is up on the version before');
@@ -405,7 +405,7 @@ app.whenReady().then(async () => {
     await until(() => js('/导入完成|没有导入/.test(document.querySelector(\'.modal[aria-label="立绘"] .update-body\')?.textContent ?? "")'), 30000, 'the import');
     report.imported = await js('document.querySelector(\'.modal[aria-label="立绘"] .update-body\').textContent');
     const look = (row) => js(`(async () => {
-      const ui = await import('./src/ui.js'), i = ui.figure(1);
+      const ui = await import('./engine/ui.js'), i = ui.figure(1);
       const loaded = await new Promise((r) => { if (i.complete && i.naturalWidth) r(true); i.onload = () => r(true); setTimeout(() => r(i.naturalWidth > 0), 5000); });
       const out = { figure: i.getAttribute('src').startsWith('blob:') ? 'blob' : i.getAttribute('src'), loaded };
       for (let k = 0; ${row} && k < 40 && !out.row; k++) { const r = document.querySelector('.sysmenu-list .art-row'); if (r?.offsetParent) out.row = r.textContent; else { document.querySelector('.sysmenu-btn')?.click(); await new Promise((r) => setTimeout(r, 500)); } }
@@ -419,11 +419,11 @@ app.whenReady().then(async () => {
     win.close();
   } else if (report.step === 'classic-online') { try {
     await until(() => js('!!window.__game?.debug'), 60000, 'game');
-    await js('import("./src/artset.js").then((m) => m.removeArt()).then(() => true)'); // the pack of the step before is in this profile
+    await js('import("./engine/artset.js").then((m) => m.removeArt()).then(() => true)'); // the pack of the step before is in this profile
     await until(() => js('(() => { const r = document.querySelector(".sysmenu-list .art-row"); if (r && r.offsetParent) { r.click(); return true; } document.querySelector(".sysmenu-btn")?.click(); return false; })()'), 20000, 'the 立绘 row');
     await until(() => js('!!document.querySelector(\'.modal[aria-label="立绘"]\')'), 10000, 'the 立绘 dialog');
     report.button = await js('[...document.querySelectorAll(\'.modal[aria-label="立绘"] .foot button\')].some((b) => b.textContent === "在线下载")');
-    report.online = await js('import("./src/artset.js").then((m) => !!m.CLASSIC_ONLINE.url)');
+    report.online = await js('import("./engine/artset.js").then((m) => !!m.CLASSIC_ONLINE.url)');
     const spec = JSON.parse(process.env.CHECK_SPEC);
     report.refused = await js(`(async () => {
       const s = ${JSON.stringify(spec)}, d = window.desktop;
@@ -431,7 +431,7 @@ app.whenReady().then(async () => {
         wrongHash: (await d.download({ ...s, sha256: '0'.repeat(64) })).error, wrongSize: (await d.download({ ...s, size: s.size - 1 })).error };
     })()`);
     report.got = await js(`(async () => {
-      const m = await import('./src/artset.js'), ui = await import('./src/ui.js');
+      const m = await import('./engine/artset.js'), ui = await import('./engine/ui.js');
       const { officers } = await m.downloadArt(() => {}, ${JSON.stringify(spec)});
       await m.setArtSet('classic');
       const i = ui.figure(1);

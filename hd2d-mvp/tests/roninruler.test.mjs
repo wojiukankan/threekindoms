@@ -4,11 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { housekeeping } from '../src/core/ai.js';
-import { Field } from '../src/core/field.js';
-import { setupWar, resolveWar, autoBattle } from '../src/core/warcore.js';
-import { warFate } from '../src/warreport.js';
+import * as G from '../engine/core/game.js';
+import { housekeeping } from '../engine/core/ai.js';
+import { Field } from '../engine/core/field.js';
+import { setupWar, resolveWar, autoBattle } from '../engine/core/warcore.js';
+import { warFate } from '../engine/warreport.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 const SUN = 138, CHEN = 158, CHENG = 164, LIU = 222, ZHAO = 144;

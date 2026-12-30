@@ -10,7 +10,7 @@
 ## 运行方式
 
 浏览器使用 mods/plugins.json 的相对路径加载脚本。偏好按目录短名保存，移动目录时保留短名。
-单独用 Node 执行原版规则模拟时，在入口导入 tools/load_official.mjs。只导入 src/core 时只运行基础规则。
+单独用 Node 执行原版规则模拟时，在入口导入 tools/load_official.mjs。只导入 engine/core 时只运行基础规则。
 例如在 tests/ 下的脚本中使用 `import '../tools/load_official.mjs'`。
 
 | 模组 | 旧存档字段 | 主要接口 |

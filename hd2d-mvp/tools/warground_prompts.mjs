@@ -1,5 +1,5 @@
 // Prompts for the war map's painted materials (tools/gen_warground_codex.sh): ground swatches the board is
-// baked from at load (src/warplate.js), the cliff band on hill and bank faces, and the tree sheets.
+// baked from at load (engine/warplate.js), the cliff band on hill and bank faces, and the tree sheets.
 //   node hd2d-mvp/tools/warground_prompts.mjs <name>   → prints the prompt; --list prints the names
 const STYLE = `Style: the attached reference crop is from our approved concept for this game's war map (an HD-2D tactics map in the
 manner of Octopath Traveler / Triangle Strategy). Match it: hand-painted pixel art with crisp 2-4 px clusters and fine

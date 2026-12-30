@@ -1,4 +1,4 @@
-// The 旧版立绘包 (src/artset.js): in the desktop window 系统 → 立绘 imports it from its zip or its unzipped folder into the page's
+// The 旧版立绘包 (engine/artset.js): in the desktop window 系统 → 立绘 imports it from its zip or its unzipped folder into the page's
 // own store, so any desktop package takes it, a 0.4.4 or 0.4.5 one updated online too (the shell is not involved). Once in, the
 // pack's portraits, moods and waist-up figures show at once (those on screen too), stay over a reload, and an officer the pack has
 // no whole set for stays in the shipped one; a pick that is not a pack is refused and said why; the pack can be deleted; one the
@@ -9,8 +9,8 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startGame, skipIntro, classicPackFiles, zipOf, CLASSIC_LEFT_OUT } from './game.mjs';
-import { setOf, mergeSets, CLASSIC_ONLINE } from '../src/artset.js';
-import { zipEntries } from '../src/unzip.js';
+import { setOf, mergeSets, CLASSIC_ONLINE } from '../engine/artset.js';
+import { zipEntries } from '../engine/unzip.js';
 
 const LEFT_OUT = CLASSIC_LEFT_OUT;
 const shell = (ctx) => ctx.addInitScript(() => {
@@ -89,7 +89,7 @@ test('the desktop window: import the zip, every picture changes at once, kept ov
   const shown = await rulers(page);
   assert.ok(shown.length > 3 && shown.every((s) => s.startsWith('blob:')), `the ruler picker shows the pack's waist-up figures: ${shown}`);
   const made = await page.evaluate(async (n) => {
-    const ui = await import('./src/ui.js'), kind = (el) => (el.getAttribute('src').startsWith('blob:') ? 'pack' : el.getAttribute('src'));
+    const ui = await import('./engine/ui.js'), kind = (el) => (el.getAttribute('src').startsWith('blob:') ? 'pack' : el.getAttribute('src'));
     return { joy: kind(ui.avatar(1, 'joy')), card: kind(ui.face(1)), end: kind(ui.frame(1)), endIsFigure: ui.frame(1).classList.contains('figure'),
       lackFigure: kind(ui.figure(n)), lackEnd: kind(ui.frame(n)), lackJoy: kind(ui.avatar(n, 'joy')) };
   }, LEFT_OUT);
@@ -135,7 +135,7 @@ test('the unzipped folder, a pack unzipped in part, and picks that are not a pac
   await box.locator('input[data-art-input="folder"]').setInputFiles(dir);
   await box.locator('.update-kicker, .update-warn').filter({ hasText: /导入完成|没有导入/ }).waitFor({ timeout: 60000 });
   assert.equal((await box.locator('.update-kicker').last().textContent()).trim(), officers(WHOLE - 1));
-  const three = await page.evaluate(async () => { const ui = await import('./src/ui.js'); return [ui.avatar(3, 'joy').getAttribute('src'), ui.face(3).getAttribute('src')]; });
+  const three = await page.evaluate(async () => { const ui = await import('./engine/ui.js'); return [ui.avatar(3, 'joy').getAttribute('src'), ui.face(3).getAttribute('src')]; });
   assert.deepEqual(three, ['assets/ai/faces/3-joy.webp', 'assets/ai/portraits/3.webp'], 'one mood short: all of him in the shipped set');
   await closeDialog(page);
   // The browser's storage cleared under the game: the shipped set again, and the player told.

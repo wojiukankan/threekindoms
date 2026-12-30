@@ -1,6 +1,6 @@
 // Prompt source for the war-map march sheets: one generic general per side (attacker / defender) seen from
 // three directions — side profile, three-quarter front, three-quarter back — each standing and in a three-frame
-// walk, on a 4×3 grid. slice_march_frames.py cuts it into the strip src/warview.js plays; the three-quarter
+// walk, on a 4×3 grid. slice_march_frames.py cuts it into the strip engine/warview.js plays; the three-quarter
 // views face right and the game mirrors them for leftward headings, so the sheet covers six facings.
 //   node hd2d-mvp/tools/march_frame_prompts.mjs <attacker|defender>   → prints the prompt
 import { fileURLToPath } from 'node:url';

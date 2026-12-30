@@ -1,5 +1,5 @@
 // Every officer wears painted art in every slot: portrait and the four expression busts (the large slots use the calm one). The
-// game no longer falls back to the original pixel portraits (src/ui.js), so a missing file here would show
+// game no longer falls back to the original pixel portraits (engine/ui.js), so a missing file here would show
 // 阿会喃's portrait in its place. Plain Node, no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +22,7 @@ test('every officer has portrait and four moods', () => {
 });
 
 test('the ui never loads the original portraits', () => {
-  for (const f of ['src/ui.js', 'src/app.js']) {
+  for (const f of ['engine/ui.js', 'engine/app.js']) {
     const src = readFileSync(`${MVP}${f}`, 'utf8');
     assert.equal(/officers\[[^\]]+\]\.portrait|reference-assets/.test(src), false, f);
   }

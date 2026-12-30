@@ -1,4 +1,4 @@
-"""Slice a 单挑 action sheet (tools/gen_duel_frames_codex.sh) into the strip src/duelview.js plays.
+"""Slice a 单挑 action sheet (tools/gen_duel_frames_codex.sh) into the strip engine/duelview.js plays.
 
   python3 hd2d-mvp/tools/slice_duel_frames.py <key> [--weapon blade|spear|sword|fan] [--height 112]
 

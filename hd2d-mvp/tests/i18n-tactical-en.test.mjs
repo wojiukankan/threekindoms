@@ -11,7 +11,7 @@ after(() => game?.close());
 
 // Every text node and every title / aria-label / placeholder under the selector, with core/tactical.js's names cut out.
 const shown = (page, sel) => page.evaluate(async (sel) => {
-  const T = await import('./src/core/tactical.js');
+  const T = await import('./engine/core/tactical.js');
   const core = [...Object.values(T.COMMANDS), ...T.TACTICS.map((x) => x.name), ...T.FORMATIONS].filter(Boolean).sort((a, b) => b.length - a.length);
   const out = [];
   for (const root of document.querySelectorAll(sel)) {

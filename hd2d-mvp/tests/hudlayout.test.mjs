@@ -1,7 +1,7 @@
 // The strategy HUD's panels make way for each other at the sizes the desktop window allows (feedback D47,
 // 2026-11-12): the dock and the command list a group opens above it (placeFly, 2026-11-14) never cover the city panel,
 // 结束本月行动, the log or the top bar, whichever group is open, and every officer row's numbers can be scrolled into
-// full view. src/app.js placeStrategyHud and placeFly, src/ui.css.
+// full view. engine/app.js placeStrategyHud and placeFly, engine/ui.css.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, newCampaign, openCmds } from './game.mjs';
@@ -239,7 +239,7 @@ test('a command vignette blinks the pip it is about to burn, and blinks only the
   });
   try {
     await page.setViewportSize({ width: 1600, height: 900 });
-    await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); });
+    await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); });
     const runDevelop = async (total, left) => {
       await page.evaluate(({ total, left }) => {
         const { g, debug, G } = window.__game, c = g.cities[g.factions[g.player].city];
@@ -277,7 +277,7 @@ test('a command vignette blinks the pip it is about to burn, and blinks only the
       G.data().rules.books.splice(0, saved.books.length, ...saved.books); g.books = saved.owned;
       g.turnBooks = saved.turnBooks;
       c.gold = saved.gold; c.industry = saved.industry;
-      (await import('./src/pace.js')).setPace(1);
+      (await import('./engine/pace.js')).setPace(1);
       debug.hud();
     }, { saved });
   }

@@ -107,7 +107,7 @@ export async function waitForStrategyFrame(page) {
 
 // Starts a new campaign as `ruler` on LEVEL 1, as a player would, and waits for the player's first turn: the
 // factions before the player's take their turns first, and a test must not run alongside them. Their 「战略中」
-// plaques are clicked away as they come, as a player may (a click or Enter ends one, src/app.js io.aiTurn), so
+// plaques are clicked away as they come, as a player may (a click or Enter ends one, engine/app.js io.aiTurn), so
 // the wait is the AI's own work, not 1.5 s a faction at 原版.
 export async function newCampaign(page, ruler = '刘备') {
   await skipIntro(page);
@@ -119,7 +119,7 @@ export async function newCampaign(page, ruler = '刘备') {
   try { await page.waitForFunction(() => { const g = window.__game.g; return g.current === g.player && !document.querySelector('.aiturn, .panel.msg'); }, null, { timeout: 90000 }); } finally { stop(); }
 }
 
-// Skips the title's opening with a key, as a player may (src/titlescreen.js): otherwise every click on its menu
+// Skips the title's opening with a key, as a player may (engine/titlescreen.js): otherwise every click on its menu
 // waits ~7.5 s for the menu to stop moving. The first key can only release the held music, so it presses until done.
 export async function skipIntro(page) {
   for (let i = 0; i < 50; i++) {
@@ -159,8 +159,8 @@ export function closeMessages(page, { aiTurns = false } = {}) {
 // Within ±tol (a fraction) of want.
 export const near = (got, want, tol = 0.3) => Math.abs(got - want) <= want * tol;
 
-// The action panel (src/app.js actPanel, D32). His commands stand in his card; a 计略 is chosen, its target picked and the cast
-// confirmed in the panel. 施展 takes a new input only after the confirmation has been up a moment (src/commitguard.js GUARD).
+// The action panel (engine/app.js actPanel, D32). His commands stand in his card; a 计略 is chosen, its target picked and the cast
+// confirmed in the panel. 施展 takes a new input only after the confirmation has been up a moment (engine/commitguard.js GUARD).
 export const CARD_ACTS = '.unitpanel:not(.compare) .acts button';
 export async function castGo(page) {
   const go = page.locator('.actpanel .ap-go:not([disabled])');
@@ -169,7 +169,7 @@ export async function castGo(page) {
   await go.click();
 }
 
-// The strategy command menu (src/app.js commandDock): a group (城 / 军 / 仓 / 町 / 谋) opens its list above the dock.
+// The strategy command menu (engine/app.js commandDock): a group (城 / 军 / 仓 / 町 / 谋) opens its list above the dock.
 // openCmds opens `tab` unless it is open already; cmdRow is a row of the open list; cmd opens the group and clicks the row,
 // then `sub` in the picker that row opens (城 → 开发 → land / industry / pop).
 export async function openCmds(page, tab) {
@@ -182,7 +182,7 @@ export async function cmd(page, tab, act, sub) {
   if (sub) await page.locator(`.shade .cities .btn[data-k="${sub}"]`).click();
 }
 
-// A 旧版立绘包 (src/artset.js, tools/build_classic_art_pack.mjs) to import in a test: a zip Buffer with every officer but
+// A 旧版立绘包 (engine/artset.js, tools/build_classic_art_pack.mjs) to import in a test: a zip Buffer with every officer but
 // CLASSIC_LEFT_OUT (one drawn after the pack was made), one small WebP standing in for every picture. faces: the mood list to
 // give; drop: paths inside classic-art/ to leave out of the zip though listed (a pack unzipped in part); put: more files
 // ({ path inside the zip: Buffer or string }); top: the folder the pack is in.

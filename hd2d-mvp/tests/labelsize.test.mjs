@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, newCampaign, skipIntro } from './game.mjs';
 
-// 系统 → 地图标签 (src/labelsize.js): the city tags follow the tier at once, the choice outlives a restart, and on a phone
+// 系统 → 地图标签 (engine/labelsize.js): the city tags follow the tier at once, the choice outlives a restart, and on a phone
 // the finger's target round a tag keeps its size on screen when the tag itself is drawn small.
 const tags = (page) => page.evaluate(() => [...document.querySelectorAll('.ctag')].filter((e) => e.getClientRects().length).map((e) => {
   const r = e.getBoundingClientRect(), b = getComputedStyle(e, '::before'), s = Number(e.style.getPropertyValue('--s'));
@@ -46,7 +46,7 @@ test('地图标签 resizes the city tags on a phone, keeps their touch target, a
   }
 });
 
-// The 白兵 squads' bars follow the tier too: the bar with its kind glyph, badges and numbers scales as one (src/ui.css .tk .sb).
+// The 白兵 squads' bars follow the tier too: the bar with its kind glyph, badges and numbers scales as one (engine/ui.css .tk .sb).
 test('地图标签 大 draws the 白兵 squads\' bars 1.2 times as large on a phone', async () => {
   const game = await startGame({ width: 667, height: 360 });
   try {

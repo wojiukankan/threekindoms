@@ -32,7 +32,7 @@ after(async () => {
 
 // What one screen shows, checked in the page. allowCjk: where Chinese is meant; skip: where cut-off text is meant (map labels).
 const scan = (p, { allowCjk = [], skip = [] }) => p.evaluate(async ({ allowCjk, skip }) => {
-  const keys = new Set(Object.keys((await import('./src/core/locales/en.js')).default));
+  const keys = new Set(Object.keys((await import('./engine/core/locales/en.js')).default));
   const CJK = /[\u2e80-\u2fff\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]/;
   const ID = /[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+/g;
   const inAny = (el, sels) => !!el && sels.some((s) => el.closest(s));
@@ -119,7 +119,7 @@ const scrollTo = (sel, f) => page.evaluate(({ sel, f }) => {
 
 test('English: the title, ☰ System and the Guide', async () => {
   page = await game.open('&lang=en');
-  await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await skipIntro(page);
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
   const names = ['title', 'title-system', 'guide'];

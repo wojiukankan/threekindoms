@@ -4,10 +4,10 @@ import '../tools/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { Tactical, GW, GH } from '../src/core/tactical.js';
-import { Field } from '../src/core/field.js';
-import { setupWar, resolveWar } from '../src/core/warcore.js';
+import * as G from '../engine/core/game.js';
+import { Tactical, GW, GH } from '../engine/core/tactical.js';
+import { Field } from '../engine/core/field.js';
+import { setupWar, resolveWar } from '../engine/core/warcore.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 // An empty plain (terrain 2 is open ground) with one archer of `side` at (7,4) and the given foes.

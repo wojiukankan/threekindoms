@@ -55,13 +55,13 @@ const log = (line) => {
   try { appendFileSync(logFile, `${new Date().toISOString()} ${line}\n`); logLines++; } catch { /* nothing more can be done */ }
 };
 // The window's own words (the error box, its questions, the macOS menu) come from the game's display tables, desktop.* keys
-// (src/core/i18n.js of the snapshot), in the language the page shows (系统 → 文字; the page says which: preload setLang 'hans',
+// (engine/core/i18n.js of the snapshot), in the language the page shows (系统 → 文字; the page says which: preload setLang 'hans',
 // 'hant' or 'en'). English reads the English table; 简体 and 繁體 the zh-Hans one, 繁體 through the game's own converter and
-// table (src/zh.js, src/zhtable.js) as the page does. The language last said is kept beside the saves (lang.json), for what
+// table (engine/zh.js, engine/zhtable.js) as the page does. The language last said is kept beside the saves (lang.json), for what
 // is said before the page is up; never said, 简体. Tables that cannot be read (a snapshot missing files): the failure box in
 // English (STARTUP below), anything else by its key.
 const LANG_FILE = path.join(app.getPath('userData'), 'lang.json'), LANGS = ['hans', 'hant', 'en'];
-// Never said (the first run): the system's, as src/lang.js decides it (繁體 for a Taiwan, Hong Kong or Macau Chinese, else 简体).
+// Never said (the first run): the system's, as engine/lang.js decides it (繁體 for a Taiwan, Hong Kong or Macau Chinese, else 简体).
 const fromSystem = () => {
   try { const zhTag = (app.getPreferredSystemLanguages?.() ?? []).find((t) => /^zh\b/i.test(t ?? '')); return zhTag && /hant|-(tw|hk|mo)\b/i.test(zhTag) ? 'hant' : 'hans'; }
   catch { return 'hans'; }
@@ -81,14 +81,14 @@ async function useLang(next) {
   if (next !== lang) { lang = next; try { writeFileSync(LANG_FILE, JSON.stringify({ lang })); } catch (err) { log(`language not kept: ${err}`); } }
   let conv = (s) => s;
   if (next === 'hant') {
-    try { const [{ makeConverter }, { default: table }] = await Promise.all(['src/zh.js', 'src/zhtable.js'].map(snapshot)); conv = makeConverter(table); }
+    try { const [{ makeConverter }, { default: table }] = await Promise.all(['engine/zh.js', 'engine/zhtable.js'].map(snapshot)); conv = makeConverter(table); }
     catch { /* an older snapshot without them: 简体 */ }
   }
   if (next !== lang) return; // the page has said another since
   zh = conv; i18n?.setLocale(next === 'en' ? 'en' : 'zh-Hans');
   if (process.platform === 'darwin' && app.isReady()) Menu.setApplicationMenu(appMenu()); // its 退出游戏
 }
-const i18nReady = snapshot('src/core/i18n.js').then((m) => { i18n = m; return useLang(lang); }, (err) => log(`display tables unreadable: ${err?.message || err}`));
+const i18nReady = snapshot('engine/core/i18n.js').then((m) => { i18n = m; return useLang(lang); }, (err) => log(`display tables unreadable: ${err?.message || err}`));
 // Tells the player once what failed and where the record is (AGENTS.md: never a silent black window), and opens its folder.
 let told = false;
 function fail(what, detail = '') {
@@ -119,7 +119,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('force_high_performance_gpu');
 // After a GPU process crash Chromium may refuse WebGL to the page it blames, so the context never comes back and the
 // game stays white (a Windows AMD player, 2026-11-08: two crashes two minutes apart, white after the second). The game
-// is the only page here and recovers its context itself (src/app.js), so it is never blocked.
+// is the only page here and recovers its context itself (engine/app.js), so it is never blocked.
 app.disableDomainBlockingFor3DAPIs();
 if (smokeDir) app.commandLine.appendSwitch('mute-audio'); // checks run silent (AGENTS.md)
 
@@ -135,7 +135,7 @@ const UPDATE_MANIFEST = `${UPDATES_REPO}/-/git/raw/main/desktop-latest.json`, DO
 // A check of this shell (tools/desktop_window_check.cjs) turns them on in an unpackaged run with its own server and keys; a
 // package ignores this.
 const updateTest = (() => { if (app.isPackaged || !process.env.HD2D_UPDATES_TEST) return null; try { return JSON.parse(process.env.HD2D_UPDATES_TEST); } catch { return null; } })();
-// 旧版立绘包 在线下载 (src/artset.js downloadArt): fetched here, not by the page, because CNB refuses any request that carries an
+// 旧版立绘包 在线下载 (engine/artset.js downloadArt): fetched here, not by the page, because CNB refuses any request that carries an
 // Origin, which every fetch from a page does. Only files of the updates repository's Releases, of the size and SHA-256 the page
 // names; the bytes reach the page only once both match. Off where the repository is (the open-source build). A check of this shell
 // (tools/desktop_window_check.cjs) gives its own server's address in an unpackaged run; a package ignores it.
@@ -174,7 +174,7 @@ const missing = [];
 let bootError = null, bootErrorAt = 0, bootMissing = false; // the first thing that stops the game reaching its title; a module missing?
 const noteBootError = (msg, missing = false) => { if (!bootError) { bootError = msg; bootErrorAt = Date.now(); bootMissing = missing; } };
 // The player's own data packs (docs/战略地图数据包扩展设计_2026-11-17.md §5.6): folders under 文稿/Three Kingdoms HD-2D/mods, served
-// at mods/<id>/ beside the shipped ones, which win on a clash. Only a pack's fixed JSON files (src/core/pack.js PACK_FILES) are
+// at mods/<id>/ beside the shipped ones, which win on a clash. Only a pack's fixed JSON files (engine/core/pack.js PACK_FILES) are
 // read, never through a link; mods/index.json is the shipped list plus every folder here with a readable pack.json.
 const USER_MODS = path.join(app.getPath('documents'), 'Three Kingdoms HD-2D', 'mods');
 const PACK_FILE = /^mods\/([a-z0-9][a-z0-9-]{0,39})\/(pack|cities|roads|factions|officers|locales\/(?:zh-Hans|en|ja))\.json$/;
@@ -236,7 +236,7 @@ function serve(request) {
 
 // What the page does on the way to the title goes in the record, and a page that never gets there says so: a game
 // that cannot start WebGL or load a module otherwise leaves a black window and no word. The first screen the game's code
-// shows counts as started: the title, or the map when back from 记录编辑 (startup-error is src/app.js saying WebGL did not
+// shows counts as started: the title, or the map when back from 记录编辑 (startup-error is engine/app.js saying WebGL did not
 // come up; boot is its splash, on the way). preload.js tells each as it is set, so none is missed between two looks.
 // An update not yet confirmed that fails here is rolled back and the page loaded again (desktop/updater.js, §5.4): a failure
 // of the page itself (not loaded, a module missing, startup-error) at once, one that is often the machine (the page's process
@@ -256,7 +256,7 @@ function watchPage(win, { onUp = () => {} } = {}) {
     if (kind === 'soft' && trial()) log(`${what}: counted against update ${updater.state.active.version}`);
     if (tell) fail(what, detail); else log(`${what}${detail ? `: ${detail}` : ''}`);
   };
-  // Same URLs, other contents: a plain load in this renderer ran the old src/app.js from its memory cache (seen in
+  // Same URLs, other contents: a plain load in this renderer ran the old engine/app.js from its memory cache (seen in
   // tools/desktop_window_check.cjs), so the caches are cleared and the page reloaded bypassing them, as Shift+reload does.
   const reload = () => {
     clearInterval(timer); up = false; fresh = false;
@@ -495,9 +495,9 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN)) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
   // No back or forward in a game window: a mouse's side button, a swipe or Alt+← would otherwise leave an unsaved
-  // game for the page before it (the save editor). The pages swallow the side buttons too (src/ui.js).
+  // game for the page before it (the save editor). The pages swallow the side buttons too (engine/ui.js).
   win.webContents.on('did-navigate', () => win.webContents.navigationHistory?.clear());
-  // 更新 (src/app.js updateDialog): every request checked to come from this page, as the rows above. The version changes only on
+  // 更新 (engine/app.js updateDialog): every request checked to come from this page, as the rows above. The version changes only on
   // the title with no game on (the page asks only there; this checks again), by loading the page again in this process: a new
   // process would overlap this one on the same profile, the very case that empties Local Storage (see the lock at the top).
   const send = (st) => { if (!wc.isDestroyed()) wc.send('updater:event', st); };

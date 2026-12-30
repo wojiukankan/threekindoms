@@ -1,17 +1,17 @@
-// The war map's 3D view (src/warview.js) split into modules under src/war/, each made from the shared object wv
+// The war map's 3D view (engine/warview.js) split into modules under engine/war/, each made from the shared object wv
 // (docs/战场3D拆分实施计划_2026-11-13.md). First a static check, no browser: every module is there and called from the entry,
 // none shadows wv, none imports another, and the rules core imports none of them. Then the plan's browser cases.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { startGame, newCampaign, closeMessages, warRest, skipIntro } from './game.mjs';
-const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+const src = (f) => readFileSync(new URL(`../engine/${f}`, import.meta.url), 'utf8');
 export const MODULES = ['board', 'units', 'overlay', 'camera', 'pick', 'interact', 'play', 'probe'];
 const cap = (m) => m[0].toUpperCase() + m.slice(1);
 
 test('the war view is split into its modules', () => {
   for (const m of MODULES) {
-    assert.ok(existsSync(new URL(`../src/war/${m}.js`, import.meta.url)), `src/war/${m}.js`);
+    assert.ok(existsSync(new URL(`../engine/war/${m}.js`, import.meta.url)), `engine/war/${m}.js`);
     assert.match(src(`war/${m}.js`), new RegExp(`export function make${cap(m)}\\(wv\\)`), m);
     assert.match(src('warview.js'), new RegExp(`make${cap(m)}\\(wv\\)`), `warview.js calls make${cap(m)}`);
     assert.doesNotMatch(src(`war/${m}.js`), /\bconst \{[^}]*\bwv\b[^}]*\} = |\b(const|let) wv\b/, `${m}: nothing shadows wv`);
@@ -20,7 +20,7 @@ test('the war view is split into its modules', () => {
 });
 test('a war module imports no other war module, and the rules import none of them', () => {
   for (const m of MODULES) assert.doesNotMatch(src(`war/${m}.js`), /from '\.\/(board|units|overlay|camera|pick|interact|play|probe)\.js'/, m);
-  for (const f of readdirSync(new URL('../src/core/', import.meta.url)).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(src(`core/${f}`), /from '\.\.\/(war\/|warview)/, f);
+  for (const f of readdirSync(new URL('../engine/core/', import.meta.url)).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(src(`core/${f}`), /from '\.\.\/(war\/|warview)/, f);
 });
 
 // --- Browser cases: each one presses on a seam the split could break unseen (a reassigned name copied into a module). ---
@@ -62,7 +62,7 @@ test('a general added under the overview has his roundel, and the last figures a
   let c = await count();
   assert.equal(c.roundels, c.alive, 'every general on the field has a roundel'); assert.equal(c.tags, 0, 'no name tag under the overview');
   await p.evaluate(async () => {
-    const P = await import('./src/pace.js'), F = await import('./src/core/field.js'); P.setPace(4);
+    const P = await import('./engine/pace.js'), F = await import('./engine/core/field.js'); P.setPace(4);
     const w = window.__game.war, f = w.field, me = f.alive.find((u) => u.side === f.human), foe = f.alive.find((u) => u.side !== f.human);
     await w.playStrategy(me, foe, 8, { ok: true, hit: true, name: F.STRATS[8].name, lines: ['测试'], hits: [] });
     P.setPace(1);
@@ -443,7 +443,7 @@ test('three wars leave no more geometries and textures than one', async (t) => {
   } finally { await p.close(); }
 });
 
-// A war broken off (战场中断) is rebuilt from ctx.yaw (src/app.js suspendWar → fieldWar): the camera's turn is set before the
+// A war broken off (战场中断) is rebuilt from ctx.yaw (engine/app.js suspendWar → fieldWar): the camera's turn is set before the
 // first frame, so the resumed view's yawGoal must be the one the player left, not pickYaw's choice (Task 9, R05). Its own page:
 // the title it goes back to would end the shared war the cases above use.
 // Opens a war on the player's turn, lets `before` arrange it, breaks it off to the title and takes it up again.

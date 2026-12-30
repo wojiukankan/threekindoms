@@ -12,7 +12,7 @@ Out: assets/ai/sprites/march/<id>.png  — one row of equal cells, frames <side|
      assets/ai/sprites/march/<id>.json — cell, anchor, frames, standHeight (the side stand's height, so the game
      draws him at the generic general's on-screen size).
      assets/ai/sprites/march/index.json — the officers that have a strip.
-The war map shows front / back only for headings within ~35° of the camera axis (src/warview.js pose()), where
+The war map shows front / back only for headings within ~35° of the camera axis (engine/warview.js pose()), where
 the straight-on views read right; the generic generals keep their three-quarter sheets (slice_march_frames.py).
 """
 import json, os, re, sys
@@ -68,7 +68,7 @@ def build(oid):
 ids = sys.argv[1:] or [k for k in json.load(open(os.path.join(DUEL, 'index.json'))) if k.isdigit()]
 os.makedirs(OUT, exist_ok=True)
 for oid in ids: print(build(oid))
-# The generic generals' spear and sword sets (src/core/pack.js genericArt) ride in strips built the same way and are listed after
+# The generic generals' spear and sword sets (engine/core/pack.js genericArt) ride in strips built the same way and are listed after
 # the officers; the glaive pair keeps its three-quarter sheets, loaded by name (slice_march_frames.py).
 ARMED = re.compile(r'(attacker|defender)-(spear|sword)')
 keys = {f[:-5] for f in os.listdir(OUT) if f.endswith('.json')}

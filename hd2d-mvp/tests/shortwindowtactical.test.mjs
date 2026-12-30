@@ -1,6 +1,6 @@
 // 白兵 in a short window on a computer (D217, CarlCarlXie@bilibili: 底部的框一直挡着最下面的兵). Up to 1100 px wide the console
 // wrapped to three rows whatever the height: at 854×480 it and the cards left the field some 70 px, the camera was already as
-// far back as it goes, and the console stood over the last row of squads. src/ui.css closes both up in a short window.
+// far back as it goes, and the console stood over the last row of squads. engine/ui.css closes both up in a short window.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, skipIntro } from './game.mjs';

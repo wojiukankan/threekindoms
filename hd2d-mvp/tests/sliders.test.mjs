@@ -12,7 +12,7 @@ test.after(async () => { await game?.close(); });
 const open = async (fields, opts = {}) => {
   const id = ++n;
   await page.evaluate(async ({ id, fields, opts }) => {
-    const U = await import('./src/ui.js'); window.__ans ??= {};
+    const U = await import('./engine/ui.js'); window.__ans ??= {};
     window.__ans[id] = 'open';
     U.sliders('试', fields, opts.needSome ? { validate: (v) => Object.values(v).some(Boolean) } : {}).then((v) => { window.__ans[id] = v; });
   }, { id, fields, opts });

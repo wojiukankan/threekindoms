@@ -10,7 +10,7 @@ const SIZES = [{ width: 1440, height: 900 }, { width: 1024, height: 600 }];
 // A campaign's first field, deployed, on the player's turn.
 async function field(game, query, opts) {
   const p = await game.open(query, opts);
-  await p.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await p.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(p, '董卓');
   await p.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;

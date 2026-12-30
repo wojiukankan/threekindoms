@@ -1,5 +1,5 @@
 // Two fingers on an Android tablet (2026-11-20): a tablet keeps the desktop layout (short side ≥ 600) but is a touch device
-// (src/phone.js TOUCH). Before, the touch handling went with the phone's layout: the flat war map neither zoomed nor slid under
+// (engine/phone.js TOUCH). Before, the touch handling went with the phone's layout: the flat war map neither zoomed nor slid under
 // a finger, and the 3D war map's pinch stepped once for every 10% the fingers moved, end to end in one small gesture.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

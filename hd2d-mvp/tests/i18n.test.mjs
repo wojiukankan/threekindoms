@@ -1,5 +1,5 @@
 // The data are symbols, the display tables name them (locales/<locale>/<namespace>.json, bundled by tools/i18n_build.mjs into
-// src/core/locales/): the data, the map, the shipped packs' data files and the overseas regions' specs hold no Chinese; every symbol
+// engine/core/locales/): the data, the map, the shipped packs' data files and the overseas regions' specs hold no Chinese; every symbol
 // they use has a zh-Hans and an English name; the tables build, and the other languages name only what zh-Hans names, with the same
 // {placeholders}; and no user-visible Chinese is left outside the tables (tools/i18n_lint.mjs).
 import { test } from 'node:test';
@@ -10,11 +10,11 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { readTables } from '../tools/i18n_build.mjs';
 import { CJK } from '../tools/i18n_lint.mjs';
-import { setData, name, nameMatches } from '../src/core/game.js';
-import { fromLegacy } from '../src/core/pack.js';
-import { setLocale, nameOf } from '../src/core/i18n.js';
-import { makeConverter } from '../src/zh.js';
-import TABLE from '../src/zhtable.js';
+import { setData, name, nameMatches } from '../engine/core/game.js';
+import { fromLegacy } from '../engine/core/pack.js';
+import { setLocale, nameOf } from '../engine/core/i18n.js';
+import { makeConverter } from '../engine/zh.js';
+import TABLE from '../engine/zhtable.js';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url));
 const json = (rel) => JSON.parse(readFileSync(join(MVP, rel), 'utf8'));
@@ -45,7 +45,7 @@ test('the data, the map, the shipped packs\' data files and the overseas regions
     for (const [at, s] of strings(data)) if (CJK.test(s)) hits.push(`${f}${at}: ${s.slice(0, 40)}`);
   }
   // The regions' modules, generated from the specs (tools/region_geo.py): their data and the spec's note in their header.
-  for (const r of REGIONS) if (CJK.test(readFileSync(join(MVP, `src/regions/${r}.js`), 'utf8'))) hits.push(`src/regions/${r}.js`);
+  for (const r of REGIONS) if (CJK.test(readFileSync(join(MVP, `engine/regions/${r}.js`), 'utf8'))) hits.push(`engine/regions/${r}.js`);
   assert.deepEqual(hits, []);
 });
 
@@ -203,7 +203,7 @@ test('every symbol the data uses has a zh-Hans and an English name', () => {
 
 test('the overseas regions: every river, lake and range has a key, and the generated module is its spec\'s', async () => {
   for (const r of REGIONS) {
-    const spec = json(`tools/regions/${r}.json`), geo = (await import(`../src/regions/${r}.js`)).default;
+    const spec = json(`tools/regions/${r}.json`), geo = (await import(`../engine/regions/${r}.js`)).default;
     assert.equal(geo.name, spec.name);
     assert.ok(!('title' in spec) && !('title' in geo), `${r}: the title is region.${r} in locales/, not in the data`);
     for (const k of ['rivers', 'lakes', 'ranges']) {

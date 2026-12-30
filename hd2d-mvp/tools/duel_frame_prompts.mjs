@@ -1,4 +1,4 @@
-// Prompt source for 单挑 action sheets, sliced by slice_duel_frames.py into the frames src/duelview.js plays.
+// Prompt source for 单挑 action sheets, sliced by slice_duel_frames.py into the frames engine/duelview.js plays.
 // Sheet A (4×4): idle, gallop, wind-up, strike, follow-through, hurt, taunt, fall, dodge, and the unhorsed
 // rider and riderless horse that let a death part rider from mount.
 // Sheet B (4×4, --b): the in-betweens — a walk cycle for slow moves and reining back, the swing's middle
@@ -430,7 +430,7 @@ ${rows.map((r, i) => `${i + 1}. ${r}`).join('\n')}
 ${notes} Exactly two hands in every cell.`;
 }
 
-// The generic generals, one per side, in each weapon class (src/core/pack.js genericArt): `attacker` / `defender` carry the
+// The generic generals, one per side, in each weapon class (engine/core/pack.js genericArt): `attacker` / `defender` carry the
 // glaive, `<side>-spear` and `<side>-sword` are the same riders with the other two weapons.
 export const genericOf = (key) => { const m = /^(attacker|defender)(?:-(spear|sword))?$/.exec(String(key)); return m && { side: m[1], cls: m[2] || 'blade' }; };
 export const GENERIC_WEAPON = {

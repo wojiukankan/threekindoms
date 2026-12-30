@@ -1,4 +1,4 @@
-import { t } from '../../../src/core/i18n.js';
+import { t } from '../../../engine/core/i18n.js';
 
 // The original's ruler-select 秘技 (hold START, ↑↓←→ ×3 at 「クンシュを えらんでください」, before A):
 // the player ruler's seat city starts maxed, every level. Read from the unmodified ROM in FCEUmm

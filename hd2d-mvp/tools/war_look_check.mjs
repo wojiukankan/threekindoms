@@ -158,7 +158,7 @@ async function run(sc) {
       return { cells, corners, W: innerWidth, H: innerHeight };
     });
     Object.assign(geo, await page.evaluate(async (sc) => {
-      const { MONTHS } = await import('./src/seasons.js'), { data } = await import('./src/core/game.js');
+      const { MONTHS } = await import('./engine/seasons.js'), { data } = await import('./engine/core/game.js');
       return { snowing: data().cities[sc.city].lat > MONTHS[sc.month].snow - 0.6, blossomMonth: MONTHS[sc.month].blossom > 0 };
     }, sc));
     await page.waitForTimeout(700);

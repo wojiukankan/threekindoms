@@ -2,7 +2,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
+import * as G from '../engine/core/game.js';
 
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 const store = new Map();

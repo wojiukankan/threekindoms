@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Runtime } from '../src/mod/runtime.js';
-import { discover, loadPlugins } from '../src/mod/loader.js';
+import { Runtime } from '../engine/mod/runtime.js';
+import { discover, loadPlugins } from '../engine/mod/loader.js';
 
 test('load only enabled modules, dispose on reload and avoid duplicate registrations', async () => {
   const r = new Runtime(), log = [];
@@ -18,7 +18,7 @@ test('load only enabled modules, dispose on reload and avoid duplicate registrat
   assert.equal(r.entries('example').length, 2);
 });
 
-import { plan } from '../src/mod/order.js';
+import { plan } from '../engine/mod/order.js';
 test('dependencies precede priority, async handlers run in order, modifiers compose', async () => {
   const r = new Runtime(), log = [];
   const { ordered, unresolved } = plan([

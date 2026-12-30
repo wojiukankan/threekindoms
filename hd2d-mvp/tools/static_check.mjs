@@ -1,14 +1,14 @@
 // Static gate, no browser, no dependencies, about a second:  node hd2d-mvp/tools/static_check.mjs
 // Exit 0 when everything holds, otherwise one line per violation and exit 1.
-//   1. src/**/*.js: the static import graph (import … from, import '…', export … from) has no cycle. Dynamic import()
+//   1. engine/**/*.js: the static import graph (import … from, import '…', export … from) has no cycle. Dynamic import()
 //      is listed separately and never counts as an edge.
-//   2. src/core/**/*.js imports only other files under src/core/ (no three, no bare package, nothing outside core/).
+//   2. engine/core/**/*.js imports only other files under engine/core/ (no three, no bare package, nothing outside core/).
 //   3. The build and mirror hooks still hit: every WEBP entry of desktop/build-app.mjs (its `in` file exists and holds
 //      ref[0]) and, in the private repository, every public.json rule of tools/opensource works in export order.
-//      Every relative specifier (static or dynamic) must resolve: to a .js under src/, or, for a target outside src/ or not
+//      Every relative specifier (static or dynamic) must resolve: to a .js under engine/, or, for a target outside engine/ or not
 //      a .js (../data/x.json, ../assets/...), to a file that exists. Otherwise: `broken import: <from> -> <spec>`.
-//   4. src/zhtable.js (繁體) has every character of the shipped text that 繁體 writes differently (checkZhHant).
-//   5. No file under src/ but core/game.js reads the ROM template's 体力 (D.officers[id].hp, data().officers[id].hp): the
+//   4. engine/zhtable.js (繁體) has every character of the shipped text that 繁體 writes differently (checkZhHant).
+//   5. No file under engine/ but core/game.js reads the ROM template's 体力 (D.officers[id].hp, data().officers[id].hp): the
 //      cap is the record's own once the save editor sets it, so a bar or a check reads it through maxHp(o) (checkTemplateHp,
 //      docs/dev/pitfalls/intended.md). Only the direct read is seen: a template entry held in a variable first is not.
 //   6. data/thanks.txt is well formed and holds every ID credited in a commit subject; every file name the agent docs
@@ -28,17 +28,17 @@ const MVP = resolve(HERE, '..');
 // The mirror omits this private directory. A broken exporter in the private tree still fails the gate.
 const mirrorTools = existsSync(new URL('./opensource/', import.meta.url)) ? await import('./opensource/export.mjs') : null;
 
-// Allowed import cycles, as the sorted member list (paths relative to src/) joined by ' | '.
+// Allowed import cycles, as the sorted member list (paths relative to engine/) joined by ' | '.
 export const ALLOW_CYCLES = new Map([]);
 // Allowed core imports, 'core/file.js -> specifier'.
 export const ALLOW_CORE = new Map([]);
-// Allowed template-hp reads, 'file.js:line' (relative to src/) -> why.
+// Allowed template-hp reads, 'file.js:line' (relative to engine/) -> why.
 export const ALLOW_TEMPLATE_HP = new Map([]);
 
 const STATIC = /^\s*(?:import\s+(?:[^'";]+?\s+from\s+)?|export\s+(?:\{[^}]*\}|\*(?:\s+as\s+\w+)?)\s+from\s+)["']([^"']+)["']/gm;
 const DYNAMIC = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
 // Comment stripper only: it does not understand strings or regex literals, so a `/*` and `*/` pair inside one swallows the
-// text between them. src/ has no such case today.
+// text between them. engine/ has no such case today.
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 
 const listJs = (dir) => readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => f.split(sep).join('/')).sort();
@@ -53,7 +53,7 @@ export function readModules(srcDir) {
   return files;
 }
 
-// A relative specifier resolved to a path relative to src/ ('core/game.js'); null for a bare package specifier.
+// A relative specifier resolved to a path relative to engine/ ('core/game.js'); null for a bare package specifier.
 const resolveSpec = (from, spec) => (spec.startsWith('.') ? relative('.', join(dirname(from), spec)).split(sep).join('/') : null);
 
 // Strongly connected components with more than one member (or a self import), as sorted member lists.
@@ -83,13 +83,13 @@ export function coreViolations(files) {
     for (const spec of [...m.statics, ...m.dynamics]) {
       const t = resolveSpec(f, spec);
       if (t === null) bad.push(`${f} -> ${spec} (bare package; core stays free of three and the DOM)`);
-      else if (!t.startsWith('core/')) bad.push(`${f} -> ${spec} (outside src/core/)`);
+      else if (!t.startsWith('core/')) bad.push(`${f} -> ${spec} (outside engine/core/)`);
     }
   }
   return bad;
 }
 
-// Relative imports whose target is nowhere (findCycles drops these silently). srcDir lets a target outside src/ or a
+// Relative imports whose target is nowhere (findCycles drops these silently). srcDir lets a target outside engine/ or a
 // non-.js file (a json, an asset) count when it exists on disk; without it only the files in the graph resolve.
 export function brokenImports(files, srcDir = null) {
   const bad = [];
@@ -133,17 +133,17 @@ export function checkWebp(mvp = MVP) {
   return errors;
 }
 
-// 繁體 (系统 → 文字): every character of the shipped text that 繁體 writes differently has its entry in src/zhtable.js, so
+// 繁體 (系统 → 文字): every character of the shipped text that 繁體 writes differently has its entry in engine/zhtable.js, so
 // new text never shows a 简体 character in 繁體. A new word the table lacks is not caught (characters convert one by one
 // there); rebuild the table before a release (docs/dev/release.md).
 export async function checkZhHant(mvp = MVP) {
   const { shippedText, runs, ST_KEYS, TABLE } = await import('./zh_hant_table.mjs');
-  if (resolve(TABLE) !== join(mvp, 'src', 'zhtable.js')) return [];
+  if (resolve(TABLE) !== join(mvp, 'engine', 'zhtable.js')) return [];
   const keys = new Set([...readFileSync(ST_KEYS, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).join('')]);
   const { default: table } = await import(`${new URL(`file://${TABLE}`).href}?t=${Date.now()}`);
   const miss = new Set();
   for (const r of runs(shippedText())) for (const c of r) if (keys.has(c) && !(c in table.chars)) miss.add(c);
-  return miss.size ? [`src/zhtable.js lacks ${miss.size} character(s) the text now uses (${[...miss].slice(0, 20).join('')}): run node hd2d-mvp/tools/zh_hant_table.mjs`] : [];
+  return miss.size ? [`engine/zhtable.js lacks ${miss.size} character(s) the text now uses (${[...miss].slice(0, 20).join('')}): run node hd2d-mvp/tools/zh_hant_table.mjs`] : [];
 }
 
 // D.officers[id].hp, D?.officers?.[id]?.hp, data().officers[id].hp, G.data().officers[id].hp; not g.officers[id].hp (current 体力).
@@ -164,7 +164,7 @@ export function checkTemplateHp(srcDir, allow = ALLOW_TEMPLATE_HP) {
 }
 
 export function runAll(mvp = MVP) {
-  const src = join(mvp, 'src'), root = resolve(mvp, '..');
+  const src = join(mvp, 'engine'), root = resolve(mvp, '..');
   const files = readModules(src);
   const dyn = [...files].flatMap(([f, m]) => m.dynamics.map((d) => `${f} -> ${d}`));
   const errors = [

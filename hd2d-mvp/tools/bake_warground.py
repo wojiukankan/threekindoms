@@ -4,7 +4,7 @@
 #              the half-offset copy is blended in over a ragged band along the edges);
 #   cliff    → cliff.webp, 1024 x 320, seamless left to right;
 #   cliff-tier → cliff-tier.webp, 1024 x 427, the mesa faces (a unit tall, moss lip on top), seamless left to right;
-#   castle, village → keyed and cropped props (the 2D war map, src/warmap2d.js);
+#   castle, village → keyed and cropped props (the 2D war map, engine/warmap2d.js);
 #   trees*   → trees*.webp atlas + trees*.json ({w, h, rects: [[x, y, w, h, kind], ...]}), magenta keyed out,
 #              each tree cropped from its cell of the 4 x 3 sheet (kind: 'broad' or 'pine' for the last row).
 #   python3 hd2d-mvp/tools/bake_warground.py [name ...]

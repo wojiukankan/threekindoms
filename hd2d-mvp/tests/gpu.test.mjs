@@ -41,7 +41,7 @@ test('a 白兵 and a 单挑 staged again leave nothing more on the GPU', async (
   const p = await game.open();
   const r = await p.evaluate(async () => {
     const { debug, tview, G } = window.__game, out = { t: [], d: [] }, R = debug.renderer, dv = debug.duelView;
-    const { Tactical } = await import('./src/core/tactical.js');
+    const { Tactical } = await import('./engine/core/tactical.js');
     const g = G.newGame(4, 1, 3), looks = { a: 'attacker', d: 'defender' };
     const mem = () => [R.info.memory.geometries, R.info.memory.textures];
     tview.setPlace({ month: 2, city: 12 }); await tview.ready(); debug.show('tview');

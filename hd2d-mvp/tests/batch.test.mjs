@@ -1,11 +1,11 @@
-// Commands carried out several times from one confirmation (宙斯之刃@bilibili, 2026-11-16; src/core/batch.js): each time is the
+// Commands carried out several times from one confirmation (宙斯之刃@bilibili, 2026-11-16; engine/core/batch.js): each time is the
 // command itself, so a run leaves the game exactly as giving the same commands one by one would, and stops where the next could
 // not be given. Rules only, in Node.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import * as B from '../src/core/batch.js';
+import * as G from '../engine/core/game.js';
+import * as B from '../engine/core/batch.js';
 
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);
@@ -124,8 +124,8 @@ test('搜索 n times adds up the finds and stops at the first who is met', () =>
 
 // ---------- 计略 several times in a row (羽之@devblog, 2026-11-18; B.castRun) ----------
 // Each time is field.cast itself: the same rolls in the same order, the same mobility, experience and levels as casting one by one.
-import { Field, FOREST } from '../src/core/field.js';
-import { setupWar } from '../src/core/warcore.js';
+import { Field, FOREST } from '../engine/core/field.js';
+import { setupWar } from '../engine/core/warcore.js';
 
 // A field where the caster stands at (10,10) on forest and one foe at (12,10) with plenty of soldiers; a second foe beside him.
 function war(seed = 11) {

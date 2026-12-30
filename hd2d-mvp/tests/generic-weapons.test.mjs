@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { startGame, newCampaign, closeMessages } from './game.mjs';
-import { genericArt } from '../src/core/pack.js';
+import { genericArt } from '../engine/core/pack.js';
 
 const MVP = new URL('../', import.meta.url);
 const json = (p) => JSON.parse(fs.readFileSync(new URL(p, MVP), 'utf8'));
@@ -67,7 +67,7 @@ test('in the 白兵 and the 单挑 a generic officer rides with the weapon he ho
   assert.ok(field.some((s) => /^duel\/attacker-spear(-|$)/.test(s)) && field.some((s) => /^duel\/defender-sword(-|$)/.test(s)), field.join(' '));
   assert.ok(!field.some((s) => /^duel\/(attacker|defender)(-turn|-wheel)?$/.test(s)), `no glaive: ${field.join(' ')}`);
   const duel = await page.evaluate(async ([a, d]) => {
-    const { debug, G, g } = window.__game, dv = debug.duelView, { Tactical } = await import('./src/core/tactical.js');
+    const { debug, G, g } = window.__game, dv = debug.duelView, { Tactical } = await import('./engine/core/tactical.js');
     dv.setPlace({ month: 2, city: 12, siege: null }); debug.show('dview');
     await dv.enter(new Tactical(g, a, d, 2, G.rng(g), { human: 'a' }), { a: 'attacker', d: 'defender' });
   }, plain.slice(0, 2)).then(() => drawn(page, 'duel'));
@@ -89,7 +89,7 @@ test('on the war map a generic officer marches with his weapon and changes it at
   const c = D.cities.find((x) => (D.villages[x.id] || []).some((v) => v.kind === 'weapon_shop') && (x.field_shop || []).some((e) => e >= 16 && e < 24 && e !== 22));
   const spear = c.field_shop.find((e) => e >= 16 && e < 24 && e !== 22); // 22 狼牙枪 wants 武力 90
   const page = await game.open();
-  await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(page, '刘备');
   const me = await page.evaluate(([cid, plain]) => {
     const { g, debug } = window.__game, home = g.factions[g.player].city;

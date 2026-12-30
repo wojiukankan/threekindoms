@@ -4,13 +4,13 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-import * as G from '../src/core/game.js';
+import * as G from '../engine/core/game.js';
 const fixtures = JSON.parse(fs.readFileSync(process.argv[2]));
 const original = JSON.parse(fs.readFileSync(new URL('../data/game-data.json', import.meta.url)));
 let draw;
-const source = new vm.SourceTextModule(fs.readFileSync(new URL('../src/core/ai.js', import.meta.url), 'utf8'));
+const source = new vm.SourceTextModule(fs.readFileSync(new URL('../engine/core/ai.js', import.meta.url), 'utf8'));
 await source.link(async (specifier) => {
-  const values = specifier === './game.js' ? { ...G, rng: () => draw } : await import(new URL(`../src/core/${specifier.slice(2)}`, import.meta.url));
+  const values = specifier === './game.js' ? { ...G, rng: () => draw } : await import(new URL(`../engine/core/${specifier.slice(2)}`, import.meta.url));
   return new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); });
 });
 await source.evaluate();

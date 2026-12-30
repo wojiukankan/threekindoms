@@ -1,4 +1,4 @@
-// The gamepad (src/pad.js, app.js "Gamepad"): a whole campaign start, the 战略地图 and the war map played on a pad alone.
+// The gamepad (engine/pad.js, app.js "Gamepad"): a whole campaign start, the 战略地图 and the war map played on a pad alone.
 // The page gets a fake standard pad (navigator.getGamepads) before it boots; padTap / padHold / padDir press its buttons for a
 // few frames, as a player would.
 import { test, before, after } from 'node:test';

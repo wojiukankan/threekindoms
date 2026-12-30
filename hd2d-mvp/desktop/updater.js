@@ -21,7 +21,7 @@ const PACK_ID = /^(desktop|mobile)-(\d{1,4}\.\d{1,4}\.\d{1,4})$/;
 const KEY_ID = /^k[1-9]$/;
 // The code layer: the package's own code, data and pages. A version's layer has all of them, so where it is active these paths
 // come from it alone (a file the new version dropped is gone, not served from the package below).
-const CODE_PATH = /^(src\/|data\/|mods\/|index\.html$|save-editor\.html$|build\.json$|assets\/manifest\.json$)/;
+const CODE_PATH = /^(src\/|engine\/|data\/|mods\/|index\.html$|save-editor\.html$|build\.json$|assets\/manifest\.json$)/;
 // The original game's music and the Suno remix: in the package only, never in an update (desktop/README.md: not for public
 // distribution), so they are neither in a snapshot nor ever in a pack.
 const PRIVATE_AUDIO = /^assets\/audio\/(original|remix)\//;

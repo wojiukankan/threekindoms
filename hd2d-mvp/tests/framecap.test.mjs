@@ -1,7 +1,7 @@
-// The frame cap (src/framecap.js): how many frames a second each display refresh rate draws under 60 and 不限.
+// The frame cap (engine/framecap.js): how many frames a second each display refresh rate draws under 60 and 不限.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pacer } from '../src/framecap.js';
+import { pacer } from '../engine/framecap.js';
 
 // Frames drawn in one second of a display refreshing at `refresh` Hz, with a little jitter on each vsync.
 const drawn = (refresh, hz) => {
@@ -31,11 +31,11 @@ test('30 节能 is optional, paces the normal loop and survives a reload', async
   const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
   t.after(() => { if (original) Object.defineProperty(globalThis, 'localStorage', original); else delete globalThis.localStorage; });
-  const { frameCap } = await import('../src/framecap.js?fresh');
+  const { frameCap } = await import('../engine/framecap.js?fresh');
   assert.equal(frameCap.value, '60');
   frameCap.toggle();
   assert.equal(frameCap.value, '30');
-  const reloaded = await import('../src/framecap.js?reload');
+  const reloaded = await import('../engine/framecap.js?reload');
   assert.equal(reloaded.frameCap.value, '30');
   for (const refresh of [60, 90, 120]) {
     const due = reloaded.pacer();
@@ -43,7 +43,7 @@ test('30 节能 is optional, paces the normal loop and survives a reload', async
   }
   reloaded.frameCap.toggle();
   assert.equal(reloaded.frameCap.value, 'off');
-  assert.equal((await import('../src/framecap.js?uncapped')).frameCap.value, 'off');
+  assert.equal((await import('../engine/framecap.js?uncapped')).frameCap.value, 'off');
   reloaded.frameCap.toggle();
   assert.equal(reloaded.frameCap.value, '60');
 });

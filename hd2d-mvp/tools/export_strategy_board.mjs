@@ -1,4 +1,4 @@
-// The 战略地图 as the game builds it (src/worldmap.js, src/strategy.js), exported for the Blender sand table
+// The 战略地图 as the game builds it (engine/worldmap.js, engine/strategy.js), exported for the Blender sand table
 // (tools/blender_sandtable.py): one source for the geography, so the baked board and the game always agree.
 //   node hd2d-mvp/tools/export_strategy_board.mjs [out_dir] [--url http://localhost:8677/hd2d-mvp/?mute]
 // Writes <out>/board.json (ground heightfield with its UVs, water, roads, cities with their key and tier, trees) and

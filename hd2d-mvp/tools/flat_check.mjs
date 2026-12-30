@@ -1,4 +1,4 @@
-// The flat painted war map (src/warmap2d.js) as the player meets it, at the common window sizes: the HUD never
+// The flat painted war map (engine/warmap2d.js) as the player meets it, at the common window sizes: the HUD never
 // covers a playable cell, every general stands on the board, a click on a gold cell moves the selected general
 // there (with dust kicked up on the way), and a 白兵 cut-in is not hidden under the map. Exit 1 on a failure.
 //   node hd2d-mvp/tools/flat_check.mjs [--url http://localhost:8679/hd2d-mvp/] [--city 4] [--month 5] [--shots dir]
@@ -43,7 +43,7 @@ for (const [i, size] of SIZES.entries()) {
   // Once: end the days until the enemy attacks; the cut-in must show with the map layer hidden, and the map come back.
   if (i === 0) {
     // At 4× (the 白兵 takes the game speed as it opens): at the original's pace it runs past the wait.
-    await page.evaluate(async () => (await import('./src/pace.js')).setPace(4));
+    await page.evaluate(async () => (await import('./engine/pace.js')).setPace(4));
     let seen = false;
     for (let day = 0; day < 8 && !seen; day++) {
       await page.evaluate(() => window.__game.war.endTurn());
@@ -66,7 +66,7 @@ for (const [i, size] of SIZES.entries()) {
         back = await page.evaluate(() => document.body.classList.contains('flat2d') && !document.body.classList.contains('cine'));
         await page.waitForTimeout(200);
       }
-      await page.evaluate(async () => (await import('./src/pace.js')).setPace(1));
+      await page.evaluate(async () => (await import('./engine/pace.js')).setPace(1));
       if (back) {
         await page.waitForTimeout(1200);
         // The board is what shows round whatever comes next (the next day, or the settlement if the war ended).

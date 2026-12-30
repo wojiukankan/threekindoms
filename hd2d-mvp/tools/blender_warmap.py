@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# A battlefield built in Blender and rendered as the flat war map's picture (src/warmap2d.js), in place of a
+# A battlefield built in Blender and rendered as the flat war map's picture (engine/warmap2d.js), in place of a
 # whole-map AI painting: the ground is the map's own terrain (rivers cut in, hills raised as cliffed plateaus),
 # set pieces stand on their cells (castle, villages, woods, rocks), and a season is a switch on the same scene
 # (snow on what faces up, leaf colour, bare broadleaf trees), so every season of a field lines up exactly.

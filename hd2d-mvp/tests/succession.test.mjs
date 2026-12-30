@@ -4,13 +4,13 @@ import '../tools/load_official.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import * as G from '../src/core/game.js';
+import * as G from '../engine/core/game.js';
 import { startGame, newCampaign, saveCampaign, resumeCampaign, closeMessages } from './game.mjs';
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);
-// The war view's modules (src/war/, split out of src/warview.js), read with it wherever the sources are searched; none before the split.
-const warDir = new URL('../src/war/', import.meta.url);
-const WAR = existsSync(warDir) ? readdirSync(warDir).filter((f) => f.endsWith('.js')).map((f) => `src/war/${f}`) : [];
+// The war view's modules (engine/war/, split out of engine/warview.js), read with it wherever the sources are searched; none before the split.
+const warDir = new URL('../engine/war/', import.meta.url);
+const WAR = existsSync(warDir) ? readdirSync(warDir).filter((f) => f.endsWith('.js')).map((f) => `engine/war/${f}`) : [];
 
 // The faction's ruler dies and a serving officer inherits; returns the two names.
 function succeed(g, f) {
@@ -51,16 +51,16 @@ test('an older record, with no note of who a fallen house fell under, still name
 });
 
 test('every caller hands the game over, and none reads the scenario name', () => {
-  const strategy = ['strategy', 'strategyroads', 'strategycities', 'strategysky', 'strategymarks', 'strategywar'].map((n) => `src/${n}.js`);
-  for (const file of ['src/app.js', ...strategy, 'src/warview.js', ...WAR, 'save-editor.html', 'tools/sim_core.mjs', 'tools/sim_game.mjs']) {
+  const strategy = ['strategy', 'strategyroads', 'strategycities', 'strategysky', 'strategymarks', 'strategywar'].map((n) => `engine/${n}.js`);
+  for (const file of ['engine/app.js', ...strategy, 'engine/warview.js', ...WAR, 'save-editor.html', 'tools/sim_core.mjs', 'tools/sim_game.mjs']) {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(src, /\bG\.factionName\((?![\w.]+, )/, file);
   }
-  for (const file of [...strategy, 'src/warview.js', ...WAR, 'tools/sim_core.mjs']) {
+  for (const file of [...strategy, 'engine/warview.js', ...WAR, 'tools/sim_core.mjs']) {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(src, /(?<![.\w])factionName\((?![\w.]+, )/, file);
   }
-  assert.match(readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), /const factionName = \(f\) => G\.factionName\(g, f\);/);
+  assert.match(readFileSync(new URL('../engine/app.js', import.meta.url), 'utf8'), /const factionName = \(f\) => G\.factionName\(g, f\);/);
 });
 
 let game;

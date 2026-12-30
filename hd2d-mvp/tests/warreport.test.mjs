@@ -3,10 +3,10 @@ import '../tools/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { Field } from '../src/core/field.js';
-import { setupWar, resolveWar } from '../src/core/warcore.js';
-import { warFate } from '../src/warreport.js';
+import * as G from '../engine/core/game.js';
+import { Field } from '../engine/core/field.js';
+import { setupWar, resolveWar } from '../engine/core/warcore.js';
+import { warFate } from '../engine/warreport.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 function battle(side = 'def', { fire = false } = {}) {

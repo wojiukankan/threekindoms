@@ -15,7 +15,7 @@ const at = (page) => page.evaluate(() => { const a = document.activeElement; ret
 test('left and right keep to their row: the 人物志 filters and the 搜索 count', async () => {
   const page = await game.open('', { setup: XBOX });
   page.setDefaultTimeout(8000);
-  await page.evaluate(async () => { (await import('./src/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(page);
   await page.waitForFunction(() => !document.querySelector('.banner, .shade'));
   await page.evaluate(() => { window.__game.g.books = 12; });

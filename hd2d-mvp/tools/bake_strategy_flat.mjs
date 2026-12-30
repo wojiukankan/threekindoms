@@ -216,7 +216,7 @@ async function regionRoutes(context, region, HD2D) {
   await context.route(/\/mods\/region-bake\/[a-z]+\.json$/, (r) => (r.request().url().endsWith('/pack.json')
     ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'region-bake', name: '地块烘焙', version: '1.0.0', game: 1, regions: [region] }) })
     : r.fulfill({ status: 404 })));
-  // A region opened as several boards (its spec's `with`: japan with the north strip) has them all, as src/core/pack.js regionBoards.
+  // A region opened as several boards (its spec's `with`: japan with the north strip) has them all, as engine/core/pack.js regionBoards.
   const box = (b) => ({ lon: [b[0], b[1]], lat: [b[2], b[3]] }), boards = spec.with ? Object.fromEntries([...spec.with.map((m) => [m, box(JSON.parse(readFileSync(join(HD2D, 'tools/regions', `${m}.json`), 'utf8')).box)]), [region, box(spec.box)]]) : null;
   await context.route(/\/assets\/ai\/sandtable\/regions\/index\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ [region]: boards ? { boards } : { lon: [w, e], lat: [s, n] } }) }));
 }

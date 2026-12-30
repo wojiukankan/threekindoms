@@ -12,7 +12,7 @@ after(() => game?.close());
 test('the war map draws less rain and a softer flash than the month gives the other scenes', async () => {
   const page = await game.open();
   const r = await page.evaluate(async () => {
-    const THREE = await import('three'), { createWeather } = await import('./src/weather.js'), { WAR_RAIN } = await import('./src/war/shared.js'), { createSky2d } = await import('./src/skyfx2d.js');
+    const THREE = await import('three'), { createWeather } = await import('./engine/weather.js'), { WAR_RAIN } = await import('./engine/war/shared.js'), { createSky2d } = await import('./engine/skyfx2d.js');
     const run = (opts) => { const scene = new THREE.Scene(), w = createWeather(scene, opts); w.set({ rain: 1, thunder: 0 }); w.update(0.016, 1, new THREE.Vector3(), 20);
       const rain = scene.children.find((o) => o.isLineSegments), p = rain.geometry.attributes.position.array;
       return { n: rain.geometry.drawRange.count / 2, alpha: rain.material.opacity, len: Math.hypot(p[3] - p[0], p[4] - p[1]) }; };

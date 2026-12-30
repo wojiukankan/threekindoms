@@ -1,21 +1,21 @@
-// The help's, the settings rows' and the shell's small display tables are read when shown (src/core/i18n.js): the same exported
+// The help's, the settings rows' and the shell's small display tables are read when shown (engine/core/i18n.js): the same exported
 // tables give the zh-Hans text exactly as before and English after setLocale('en'), and the 战略地图 puts a city on the bank its
 // data names by river key (base-map.json "bank": ["xiang_river", "left"]).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { setLocale, table } from '../src/core/i18n.js';
+import { setLocale, table } from '../engine/core/i18n.js';
 
-const { RECORD_ACTIONS } = await import('../src/padrecords.js');
-const { UI_SIZES } = await import('../src/uiscale.js');
-const { LABEL_SIZES, labelSizeText } = await import('../src/labelsize.js');
-const { PACES, paceLabel } = await import('../src/pace.js');
-const { PRESETS, WAR_VIEWS } = await import('../src/quality.js');
-const { frameCap } = await import('../src/framecap.js');
-const { ART_SETS } = await import('../src/artset.js');
-const { glyphOf } = await import('../src/pad.js');
-const { Audio } = await import('../src/audio.js');
-const { RIVERS, placeCities } = await import('../src/china.js');
+const { RECORD_ACTIONS } = await import('../engine/padrecords.js');
+const { UI_SIZES } = await import('../engine/uiscale.js');
+const { LABEL_SIZES, labelSizeText } = await import('../engine/labelsize.js');
+const { PACES, paceLabel } = await import('../engine/pace.js');
+const { PRESETS, WAR_VIEWS } = await import('../engine/quality.js');
+const { frameCap } = await import('../engine/framecap.js');
+const { ART_SETS } = await import('../engine/artset.js');
+const { glyphOf } = await import('../engine/pad.js');
+const { Audio } = await import('../engine/audio.js');
+const { RIVERS, placeCities } = await import('../engine/china.js');
 after(() => setLocale('zh-Hans'));
 
 const texts = () => ({

@@ -1,4 +1,4 @@
-// The boot splash (src/bootsplash.js): the 0-BIT cartridge seats on the original's boot chime (98×3, sfx-chime), scheduled
+// The boot splash (engine/bootsplash.js): the 0-BIT cartridge seats on the original's boot chime (98×3, sfx-chime), scheduled
 // on the audio clock ahead of the picture, and the title with its music follows it; a key skips it before the chime sounds.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ before(async () => { game = await startGame(); });
 after(() => game?.close());
 
 // Every buffer source asked to start: when, on the context clock, and its length (the chime file is 0.68 s).
-// Playwright pages start at the title (src/app.js): ask for the splash.
+// Playwright pages start at the title (engine/app.js): ask for the splash.
 const spy = (ctx) => ctx.addInitScript(() => {
   window.__splash = true; window.__starts = [];
   const start = AudioBufferSourceNode.prototype.start, stop = AudioBufferSourceNode.prototype.stop;

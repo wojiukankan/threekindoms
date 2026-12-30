@@ -16,8 +16,8 @@ export const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-
 // path (relative to hd2d-mvp/) → why Chinese is allowed there. A directory entry ends in /.
 export const ALLOW = {
   'locales/': 'the display tables themselves',
-  'src/core/locales/': 'the display tables, bundled (tools/i18n_build.mjs)',
-  'src/zhtable.js': '简体 → 繁體 conversion table (generated, display)',
+  'engine/core/locales/': 'the display tables, bundled (tools/i18n_build.mjs)',
+  'engine/zhtable.js': '简体 → 繁體 conversion table (generated, display)',
   'tools/zh_hant_overrides.json': 'conversion table overrides (display)',
   'tools/zh_hant_st_keys.txt': 'conversion table input (display)',
   'tools/zh_hant_table.mjs': 'builds the conversion table',
@@ -30,10 +30,10 @@ export const ALLOW = {
 };
 // file → literal strings allowed in it (each with its reason in a comment where it stands).
 export const ALLOW_STRINGS = {
-  'src/lang.js': ['简体', '繁體'], // each language's own name for itself, in its own script
-  'src/titlescreen.js': ['三国志'], // the painted logo's lettering (art; English adds a Latin line under it)
-  'src/core/game.js': ['平', '山', '水'], // SAVE_VERSION 1 → 2 migration of older records
-  'src/core/pack.js': ['平', '山', '水'], // format-1 packs (fromLegacy)
+  'engine/lang.js': ['简体', '繁體'], // each language's own name for itself, in its own script
+  'engine/titlescreen.js': ['三国志'], // the painted logo's lettering (art; English adds a Latin line under it)
+  'engine/core/game.js': ['平', '山', '水'], // SAVE_VERSION 1 → 2 migration of older records
+  'engine/core/pack.js': ['平', '山', '水'], // format-1 packs (fromLegacy)
 };
 // The upstream repository also keeps its own credit handles and package metadata.
 // Those labels are replaced when it is exported and are absent from the mirror.
@@ -158,11 +158,11 @@ export function lintFile(file) {
   return hits.filter((h) => !ok.has(h.text)).map((h) => ({ file: rel, ...h }));
 }
 
-// The files the game ships or reads: src/, desktop/ (its own code), data/, mods/, the pages, and the tools' JSON config.
+// The files the game ships or reads: engine/, desktop/ (its own code), data/, mods/, the pages, and the tools' JSON config.
 export function files() {
   const out = [];
   const walk = (d) => { for (const e of readdirSync(d)) { if (SKIP_DIR.has(e)) continue; const p = join(d, e), st = statSync(p); if (st.isDirectory()) walk(p); else if (/\.(m?js|cjs|css|html|json)$/.test(e)) out.push(p); } };
-  for (const d of ['src', 'desktop', 'data', 'mods', 'locales']) walk(join(MVP, d));
+  for (const d of ['engine', 'desktop', 'data', 'mods', 'locales']) walk(join(MVP, d));
   // The art's lists (assets/**/*.json: indexes, sprite metadata) are configuration too.
   // source/ holds generator inputs that never ship (desktop/build-app.mjs SKIP); some are only on the machine that bakes (gitignored).
   const walkJson = (d) => { for (const e of readdirSync(d)) { if (e === 'source') continue; const p = join(d, e), st = statSync(p); if (st.isDirectory()) walkJson(p); else if (e.endsWith('.json')) out.push(p); } };

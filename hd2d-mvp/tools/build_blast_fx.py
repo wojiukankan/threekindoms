@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut the shipped 爆炎 set from the chosen takes of tools/gen_blast_fx_api.py (src/blastfx.js plays it).
+"""Cut the shipped 爆炎 set from the chosen takes of tools/gen_blast_fx_api.py (engine/blastfx.js plays it).
 
   python3 hd2d-mvp/tools/build_blast_fx.py [--bomb bomb-1] [--burst burst-0] [--scorch scorch-0]
 

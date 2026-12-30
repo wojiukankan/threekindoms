@@ -1,5 +1,5 @@
 // Every module the game, its pages and its tools load parses: an early error (a name declared twice at the top of a module,
-// as two merged branches once did in src/app.js) stops the whole page before any browser test can say why.
+// as two merged branches once did in engine/app.js) stops the whole page before any browser test can say why.
 //   node --test hd2d-mvp/tests/parse.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,11 +11,11 @@ import { fileURLToPath } from 'node:url';
 const MVP = fileURLToPath(new URL('..', import.meta.url));
 const walk = (d) => readdirSync(d).flatMap((e) => { const p = join(d, e); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
-test('every module under src/ and desktop/, and each page\'s inline module, parses', () => {
-  const files = [...walk(join(MVP, 'src')), ...walk(join(MVP, 'desktop')).filter((f) => !/node_modules|[\\/](app|release)[\\/]/.test(f))]
+test('every module under engine/ and desktop/, and each page\'s inline module, parses', () => {
+  const files = [...walk(join(MVP, 'engine')), ...walk(join(MVP, 'desktop')).filter((f) => !/node_modules|[\\/](app|release)[\\/]/.test(f))]
     .filter((f) => /\.(m?js|cjs)$/.test(f));
   const bad = [];
-  // src/ is ES modules in files with no "type" to say so: `node --check file.js` would read them as CommonJS, fall back to a
+  // engine/ is ES modules in files with no "type" to say so: `node --check file.js` would read them as CommonJS, fall back to a
   // module and skip its early errors, so a module is checked from stdin as one. desktop/'s shell (main, preload, updater) is CommonJS.
   const isModule = (f) => /\.mjs$/.test(f) || (/\.js$/.test(f) && /^\s*(import|export)\b/m.test(readFileSync(f, 'utf8')));
   for (const f of files) {

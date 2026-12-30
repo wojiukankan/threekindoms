@@ -184,7 +184,7 @@ test('an envoy\'s offer accepted: the ruler, 喜', async () => {
 test('搜索 turns up someone who names a price: whoever went out, 喜, before the 求仕 question', async () => {
   const { me } = await stock();
   const saved = await page.evaluate(async () => {
-    const { g } = window.__game, D = (await import('./src/core/game.js')).data(), home = g.factions[g.player].city;
+    const { g } = window.__game, D = (await import('./engine/core/game.js')).data(), home = g.factions[g.player].city;
     const taken = new Set(Object.values(D.rules.search_preference).flat());
     const o = g.officers.find((x) => x.status === 1 && !taken.has(x.id)); // not yet out in the world
     o.status = 0; o.loc = home; window.__ronin = o.id;
@@ -235,7 +235,7 @@ test('计略: the player\'s caster 喜 / 忧, the enemy\'s target 忧 / 喜; 十
   const p = await game.open('&flat'); await toWar(p);
   for (const [mine, hit, mood] of [[true, true, 'joy'], [true, false, 'grief'], [false, true, 'grief'], [false, false, 'joy']]) {
     await p.evaluate(async ({ mine, hit }) => {
-      const P = await import('./src/pace.js'); P.setPace(4);
+      const P = await import('./engine/pace.js'); P.setPace(4);
       const w = window.__game.war, f = w.field, foe = f.alive.find((u) => u.side !== f.human), me = f.alive.find((u) => u.side === f.human);
       window.__who = me.id;
       const res = hit ? { ok: true, hit: true, name: '火计', lines: ['损兵 120'], hits: [{ u: mine ? foe : me, soldiers: -120 }] } : { ok: true, hit: false, name: '火计', lines: [], hits: [] };
@@ -244,7 +244,7 @@ test('计略: the player\'s caster 喜 / 忧, the enemy\'s target 忧 / 喜; 十
     const w = await nextWindow(p), who = await p.evaluate(() => window.__who);
     assert.deepEqual([w.who, w.mood], [who, mood], JSON.stringify({ mine, hit }));
     if (!hit) assert.match(w.text, mine ? /非常抱歉/ : /失败了/);
-    await p.evaluate(async () => { document.querySelector('.panel.msg')?.click(); await window.__cast; (await import('./src/pace.js')).setPace(1); });
+    await p.evaluate(async () => { document.querySelector('.panel.msg')?.click(); await window.__cast; (await import('./engine/pace.js')).setPace(1); });
   }
   // The player walks into a hidden ambush on forest beside him: his own face, 忧.
   const at = await p.evaluate(() => {

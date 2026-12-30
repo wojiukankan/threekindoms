@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish storyboard 演出 (tools/gen_storyboard_api.py) as a frame atlas the game plays (src/vignette.js).
+"""Publish storyboard 演出 (tools/gen_storyboard_api.py) as a frame atlas the game plays (engine/vignette.js).
 
   python3 hd2d-mvp/tools/build_storyboards.py <scene> [--w 640] [--colors 192] [--dry out_dir]
 

@@ -1,6 +1,6 @@
-// Prompt source for the storyboard 演出 (src/vignette.js): one locked-camera shot painted as a 3×3 sheet of nine
+// Prompt source for the storyboard 演出 (engine/vignette.js): one locked-camera shot painted as a 3×3 sheet of nine
 // consecutive frames, so figures and scene share one drawing, one light and one scale. Each story follows what the
-// command or 计略 does in the rules (src/core/field.js STRAT_INFO for 计略).
+// command or 计略 does in the rules (engine/core/field.js STRAT_INFO for 计略).
 //   node hd2d-mvp/tools/storyboard_prompts.mjs <scene>           → prints the prompt
 //   node hd2d-mvp/tools/storyboard_prompts.mjs <scene> --refs    → reference paths, relative to hd2d-mvp/
 //   node hd2d-mvp/tools/storyboard_prompts.mjs --list            → scene names
@@ -63,7 +63,7 @@ export const SCENES = {
       'The first tiny green shoots stand in the furrows. He leans on the hoe and wipes his brow.',
       'Rows of bright young green crops fill the new field, shining in the sun. He stands with the hoe on his shoulder, looking over it.']) },
 
-  // ---------- 计略 (STRAT_INFO in src/core/field.js says what each does) ----------
+  // ---------- 计略 (STRAT_INFO in engine/core/field.js says what each does) ----------
   // 陷阱: 敌将受伤，目标在森林或山地.
   'st-trap': { old: 'st-trap', prompt: sheet(
     'A rocky mountain path climbing from the left foreground to the right between boulders and scrub pines, in grey morning light. Near the middle of the path the ground looks exactly like the rest of the path: a pit lies under it, perfectly hidden. Until frame 4 there is NO visible hole, no stakes, no branches and no edge anywhere on the path. A low boulder stands at the left.',
@@ -247,7 +247,7 @@ export const SCENES = {
       'Every camp to the horizon is burning. The sky is red and black smoke streams sideways.',
       'A single wall of fire fills the valley from end to end, driven by the wind. The three raiders stand on the burnt slope as dark silhouettes.']) },
 
-  // ---------- 命令 (DESC in src/app.js says what each does) ----------
+  // ---------- 命令 (DESC in engine/app.js says what each does) ----------
   // 开发·产业 (FC: a miner drives a chisel into a cave wall).
   industry: { old: 'industry', prompt: sheet(
     'Inside a mine gallery cut into reddish rock, timber props holding up the roof, oil lamps on pegs giving warm flickering light. A rough rock face fills the right, a timber track and an empty wooden ore cart wait at the lower left; the tunnel recedes into darkness at the far left.',
@@ -497,7 +497,7 @@ export const SCENES = {
       'He stops, and rips the paper from the board, reading it. His face darkens.',
       'He crushes it in his fist, glaring at the lord\'s gate in the distance.',
       'He stands alone in the emptied street under the lanterns, staring at the far gate with distrust. Inside the wine shop the spy quietly raises his cup.']) },
-  // 记录: the writing is the date set by the game itself (src/vignette.js write), on the paper left blank here.
+  // 记录: the writing is the date set by the game itself (engine/vignette.js write), on the paper left blank here.
   record: { old: 'record', prompt: sheet(
     'Seen from slightly above, a dark lacquered wooden writing table in warm candlelight, with deep shadow beyond it. An ink stone with red cinnabar ink and a brush on a brush rest stand at the top left corner of the table. A candle stands at the top right. The brush lies on its rest in frames 1 to 5, and from frame 6 on the rest is empty.',
     'Nobody appears in the picture. Only the scroll, which has a heavy wooden roller with red-brown silk wrapping and turned end-caps, and two hands in dark red sleeves. Hands appear only in frames 2 to 6. The camera and the table never move, and the scroll, once open in frame 5, stays exactly in place.',
@@ -577,7 +577,7 @@ export const SCENES = {
       'He waves the banner in a wide arc over his head, cloth curling.',
       'The banner streams out full and flat to the right, he holds it high and steady, mouth open in a cry of victory.',
       'He stands holding the banner high against the clear blue sky, the cloth streaming out, the cheering soldiers below him, in bright light.']) },
-  // 出阵 (src/app.js expedition): the player's army marches out of its own city to war (82游戏电影圈的TONY老师@devblog #818).
+  // 出阵 (engine/app.js expedition): the player's army marches out of its own city to war (82游戏电影圈的TONY老师@devblog #818).
   // A new place, unlike 征兵's drill yard inside the walls: outside the gate at dawn, the column leaving down the road.
   // It ends on the march, before anything is known of the battle. `old: 'sortie'` lends the earlier war painting's palette only.
   // Painted by Codex (tools/gen_storyboard_codex.sh, 1536×1024, so each frame is enlarged a little to 640). Take a (sheet-a.png)
@@ -595,7 +595,7 @@ export const SCENES = {
       'The general leads the column along the road toward the right, a little dust rising under the marching feet; the bridge and gateway are full of marching soldiers.',
       'The general nears the right side where the road bends into the hills, pointing ahead with his spear toward the distant mountains.',
       'A long column with a forest of red banners stretches the whole length of the road from the open gate to the hills at the right, the general small at its head near the right edge with nobody ahead of him on the road, all marching away under the rising sun. The gate stands open and the drummer on the wall still beats the drum.']) },
-  // 旱灾 (src/app.js showEvent 'disaster'): the land itself drying out.
+  // 旱灾 (engine/app.js showEvent 'disaster'): the land itself drying out.
   drought: { old: 'drought', prompt: sheet(
     'A farming valley at midday in summer: terraced paddy fields, an irrigation ditch with a wooden water wheel, a thatched farmhouse and a few trees in the distance. The sun stands high in a sky that starts pale blue. The whole sequence shows the same place getting worse.',
     'A gaunt farmer in a patched hemp tunic and rolled trousers, conical straw hat, barefoot, with a carrying pole and two buckets.',
@@ -608,7 +608,7 @@ export const SCENES = {
       'He sits back, looking up at the fierce sun, his hat fallen off. Trees have lost their leaves.',
       'He stands holding up a fistful of dry earth, which crumbles and blows away through his fingers.',
       'The whole valley is deep polygonal cracks and flattened yellow straw under a white sun, and the farmer stands small and still among it, an empty bucket lying on its side at his feet.']) },
-  // 洪水 (src/app.js showEvent 'disaster'): the river breaks through into the town.
+  // 洪水 (engine/app.js showEvent 'disaster'): the river breaks through into the town.
   flood: { old: 'flood', prompt: sheet(
     'A riverside market town of white-walled, grey-tiled houses, with a stone bridge at the right and an earthen dyke across the distance holding back the river, under a dark slate storm sky with slanting rain. A street runs through the foreground.',
     'A villager in a short tunic, straw rain cape and conical straw hat, with a cloth sack, in the street. A few small figures who run. The house he finally climbs onto is already there in frame 1: one wide low white house at the left of the middle distance, one third of the panel wide, with a dark tiled roof, drawn at exactly that same width, size and position in all nine panels, including frames 6 and 7. No building appears, grows or widens at any point, and the buildings only sink as the water rises. The dyke stays broken: once the gap opens in frame 2, the same gap with brown water pouring through it is visible at the same place in every later panel, 3 to 9, widening only, never closed or hidden.',
@@ -624,11 +624,11 @@ export const SCENES = {
 };
 
 // The last frame (from 0) that does not yet tell the outcome, for scenes whose outcome can go the other way: a 计略 or
-// mission that fails plays up to here and the result window takes over (src/vignette.js story).
+// mission that fails plays up to here and the result window takes over (engine/vignette.js story).
 const ATTEMPT = { 'st-fire': 3, 'st-trap': 2, 'st-ruse': 3, 'st-ambush': 3, 'st-rapids': 3, 'st-firearrow': 3, 'st-feint': 5, 'st-strife': 1, 'st-lure': 5,
   'st-rock': 2, 'st-chain': 2, 'st-encircle': 5, 'st-water': 3, 'st-bow': 2, 'st-firestorm': 3, 'st-magic': 2, search: 3, ally: 3, poach: 4, discord: 2 };
 
-// What the game draws over a scene, kept in its index entry (src/vignette.js write()). Coordinates are in the 640-wide frame.
+// What the game draws over a scene, kept in its index entry (engine/vignette.js write()). Coordinates are in the 640-wide frame.
 const EXTRA = {
   record: { text: { quad: [[82, 103], [240, 78], [548, 262], [328, 348]], u: 0.88, du: 0.19, v: 0.7, dv: 0.15, su: 0.18, sv: 0.11, from: 0.62, to: 0.92 } },
 };

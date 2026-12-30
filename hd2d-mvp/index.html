@@ -13,7 +13,7 @@
   "three/addons/": "./vendor/three/examples/jsm/"
 } }
 </script>
-<link rel="stylesheet" href="src/ui.css?v=28">
+<link rel="stylesheet" href="engine/ui.css?v=28">
 </head>
 <body data-screen="title">
 <div id="stage"></div>
@@ -23,11 +23,11 @@
 <div id="tip" class="panel" hidden></div>
 <div id="fade"></div>
 <script type="module">
-// The window's title in the language chosen (src/lang.js picks it, as app.js's first import does; 繁體 converts it as it is set).
-import './src/lang.js';
-import { t } from './src/core/i18n.js';
+// The window's title in the language chosen (engine/lang.js picks it, as app.js's first import does; 繁體 converts it as it is set).
+import './engine/lang.js';
+import { t } from './engine/core/i18n.js';
 document.title = t('page.title');
 </script>
-<script type="module" src="src/app.js"></script>
+<script type="module" src="engine/app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // No pack ⇒ nothing changes (AGENTS.md rule 4, docs/战略地图数据包扩展设计_2026-11-17.md §2): the same seeded campaigns on a
-// frozen copy of the rules core from before a change and on src/core now, compared as whole game records after every turn.
-//   git archive <commit> hd2d-mvp/src hd2d-mvp/data | tar -x -C /tmp/before
+// frozen copy of the rules core from before a change and on engine/core now, compared as whole game records after every turn.
+//   git archive <commit> hd2d-mvp/engine hd2d-mvp/data | tar -x -C /tmp/before
 //   node hd2d-mvp/tools/pack_parity.mjs --before /tmp/before/hd2d-mvp [--seeds 12] [--months 72] [--from-v1]
 // --from-v1: the before side predates the symbol data (record version 1, an officer's 兵种 written 平/山/水); its records are
 // compared as version 2, the way core/game.js MIGRATIONS[1] lifts such a record (the army read back to its symbol).
@@ -9,17 +9,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { symbolOf } from '../src/core/i18n.js';
+import { symbolOf } from '../engine/core/i18n.js';
 
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; };
 const MVP = fileURLToPath(new URL('..', import.meta.url));
-const before = arg('before'); if (!before) throw Error('--before <dir with src/ and data/> is required');
+const before = arg('before'); if (!before) throw Error('--before <dir with engine/ and data/> is required');
 const seeds = Number(arg('seeds', 12)), months = Number(arg('months', 72)), fromV1 = args.includes('--from-v1');
 const ARMIES = new Set(['plain', 'mountain', 'water']);
 const asV2 = (g) => (g.version !== 1 ? g : { ...g, version: 2, officers: g.officers?.map((o) => (o?.army != null && !ARMIES.has(o.army) ? { ...o, army: symbolOf('army', o.army, 'zh-Hans') ?? o.army } : o)) });
 
 async function engine(root, mergeMap, record = (g) => g) {
-  const core = path.join(root, 'src/core'), imp = (f) => import(pathToFileURL(path.join(core, f)));
+  const core = path.join(root, 'engine/core'), imp = (f) => import(pathToFileURL(path.join(core, f)));
   const [G, A, W, F] = await Promise.all(['game.js', 'ai.js', 'warcore.js', 'field.js'].map(imp));
   const D = JSON.parse(fs.readFileSync(path.join(root, 'data/game-data.json')));
   if (mergeMap) (await imp('pack.js')).withBaseMap(D, JSON.parse(fs.readFileSync(path.join(root, 'data/base-map.json'))));

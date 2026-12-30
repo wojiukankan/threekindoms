@@ -16,7 +16,7 @@ test('the threat forecast is what the enemy can strike when the turn passes, on 
   try {
     await newCampaign(p);
     const out = await p.evaluate(async () => {
-      const { Field, ATTACK_COST } = await import('./src/core/field.js'), { g: g0, debug } = window.__game, bad = [], DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+      const { Field, ATTACK_COST } = await import('./engine/core/field.js'), { g: g0, debug } = window.__game, bad = [], DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
       let n = 0, cells = 0, draws = 0; const rand = Math.random; Math.random = () => { draws++; return rand(); };
       try {
         for (let k = 0; k < 30; k++) for (const human of ['att', 'def']) {
@@ -50,7 +50,7 @@ test('the threat forecast is what the enemy can strike when the turn passes, on 
 
 async function openWar(view) {
   game ??= await startGame(); const p = await game.open();
-  await p.evaluate(async (view) => { (await import('./src/quality.js')).warView.set(view); (await import('./src/pace.js')).setPace(4); }, view);
+  await p.evaluate(async (view) => { (await import('./engine/quality.js')).warView.set(view); (await import('./engine/pace.js')).setPace(4); }, view);
   await newCampaign(p);
   await p.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;
@@ -122,7 +122,7 @@ for (const view of ['3d', 'flat']) test(`${view}: the threat view shows the fore
       await idle(p);
       const post = await p.evaluate(() => { const w = window.__game.war, f = w.field, me = window.__me, G = window.__game.G; return { at: [me.x, me.y], foes: f.adjacentEnemies(me).map((e) => e.id), pool: f.pool[f.human] }; });
       assert.deepEqual(post.at, pre.hit); assert.equal(post.pool, pre.left, 'the pool left is what the preview said');
-      const names = await p.evaluate(async (ids) => { const { name } = await import('./src/core/game.js'); return ids.map((i) => name(i)); }, post.foes);
+      const names = await p.evaluate(async (ids) => { const { name } = await import('./engine/core/game.js'); return ids.map((i) => name(i)); }, post.foes);
       assert.match(pre.tip, /到此可攻击/); for (const nm of names) assert.ok(pre.tip.includes(nm), `the preview named ${nm}: ${pre.tip}`);
       assert.match(pre.tip, pre.left >= 2 ? new RegExp(`够攻击 ${Math.floor(pre.left / 2)} 次`) : /不够攻击/);
     } finally { stop(); }
@@ -138,7 +138,7 @@ test('3D: a name tag is its general; a double click on an enemy\'s only asks; T 
     await p.evaluate(() => { const w = window.__game.war; w.cancel(); w.zoom(-100); }); await warRest(p); await p.waitForTimeout(400);
     const tagOf = (id) => p.evaluate((id) => { const w = window.__game.war, u = w.field.units.find((x) => x.id === id), s = w.screenOf(u.x, u.y); let best = null, bd = Infinity;
       for (const el of document.querySelectorAll('.tag')) { const r = el.getBoundingClientRect(); if (!r.width) continue; const d = Math.hypot(r.left + r.width / 2 - s.x, r.bottom - (s.y - s.rise * 1.3)); if (d < bd && el.textContent.includes(window.__names[id])) { bd = d; best = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } } return best; }, id);
-    const who = await p.evaluate(async () => { const { name } = await import('./src/core/game.js'); const w = window.__game.war, f = w.field; window.__names = Object.fromEntries(f.units.map((u) => [u.id, name(u.id)])); const mine = f.alive.filter((u) => u.side === f.human); return { a: mine[0].id, b: mine.at(-1).id }; });
+    const who = await p.evaluate(async () => { const { name } = await import('./engine/core/game.js'); const w = window.__game.war, f = w.field; window.__names = Object.fromEntries(f.units.map((u) => [u.id, name(u.id)])); const mine = f.alive.filter((u) => u.side === f.human); return { a: mine[0].id, b: mine.at(-1).id }; });
     for (const id of [who.b, who.a]) {
       await p.evaluate((id) => { const w = window.__game.war, u = w.field.units.find((x) => x.id === id); w.centreOn(u.x, u.y); }, id); await warRest(p); await p.waitForTimeout(300);
       const at = await tagOf(id); assert.ok(at, `the tag of ${id} is on screen`);

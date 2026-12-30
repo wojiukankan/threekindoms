@@ -1,5 +1,5 @@
 #!/bin/zsh
-# The far side of the field for the 单挑 scene on open ground (src/duelview.js), one per 白兵 terrain, painted
+# The far side of the field for the 单挑 scene on open ground (engine/duelview.js), one per 白兵 terrain, painted
 # with GPT image through the Codex CLI's imagegen (ChatGPT login, no API key). Each is a horizontally tileable
 # front elevation on a flat magenta key, cut out and reduced by tools/build_duelsets.py. Painted in early
 # summer green: the duel view recolours foliage for the month (seasons.js), as it does the trees and grass.

@@ -100,7 +100,7 @@ test('in a war all 30 rows (中断战斗 too) can be clicked at every window siz
   assert.deepEqual(page.errors, []);
 });
 
-// A phone shows one group at a time as a two-column grid (src/phone.css): the desktop's shared rows (声音｜曲目, 地名｜欣赏模式)
+// A phone shows one group at a time as a two-column grid (engine/phone.css): the desktop's shared rows (声音｜曲目, 地名｜欣赏模式)
 // once sat in one cell there, both buttons in half of it and 曲目 Remix on two lines (2026-11-18). Each button is a whole cell.
 test('phone: every row of every tab of the menu is at least one cell of its grid wide', async () => {
   const p = await game.open('&phone', { setup: (c) => c.addInitScript(() => { localStorage.setItem('hd2d-quality', 'low'); localStorage.setItem('hd2d-quality-asked', '1'); }) });
@@ -138,7 +138,7 @@ test('phone high quality draws the 3D map at a fixed 30 without HD-2D, even with
     assert.equal(await p.locator('.sysmenu-list button').filter({ hasText: /^(HD-2D|帧率)/ }).count(), 0);
     assert.ok(await p.locator('.sysmenu-list button').filter({ hasText: /^画质.*高/ }).count());
     const actual = await p.evaluate(async () => {
-      const { frameCap, pacer } = await import('./src/framecap.js');
+      const { frameCap, pacer } = await import('./engine/framecap.js');
       const due = pacer();
       frameCap.toggle();
       const { strategy, debug } = window.__game;

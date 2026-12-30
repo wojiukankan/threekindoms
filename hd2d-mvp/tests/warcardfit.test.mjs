@@ -17,7 +17,7 @@ for (const [view, q] of [['3D', ''], ['flat', '&flat']]) {
   test(`${view}: the attack's two general cards keep everything inside at every width`, async () => {
     game ??= await startGame({ width: 1280, height: 720 });
     p = await game.open(q);
-    await p.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+    await p.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
     await newCampaign(p, '曹操');
     await p.evaluate(() => {
       const { g, G, debug } = window.__game, home = g.factions[g.player].city;
@@ -34,7 +34,7 @@ for (const [view, q] of [['3D', ''], ['flat', '&flat']]) {
     } finally { stop(); }
     // a general of ours with two enemies beside him (the commander one of them), on plain ground
     await p.evaluate(async () => {
-      const F = await import('./src/core/field.js'), wv = window.__game.war, f = wv.field;
+      const F = await import('./engine/core/field.js'), wv = window.__game.war, f = wv.field;
       const me = f.alive.find((u) => u.side === f.human), foes = f.alive.filter((u) => u.side !== f.human).sort((a, b) => Number(!!b.commander) - Number(!!a.commander));
       const free = (x, y) => f.inside(x, y) && !f.unitAt(x, y) && f.terr(x, y) === F.PLAIN;
       let s = null;

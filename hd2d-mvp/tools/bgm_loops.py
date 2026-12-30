@@ -10,7 +10,7 @@ side match best in harmony (beat-synchronous chroma) and sound (log-band spectra
 towards longer loops: the ear judged a tight 50 s loop at the song's own section repeat smoother than a 100 s
 one that only nearly matched (remix strategy, 2026-10-28). The cut sits just before the shared beat, with an
 80 ms equal-power blend that ends as the note starts. A song with nothing close to a repeat instead fades its
-last 1.2 s under its untouched opening ('head'). src/audio.js plays x[0:B] + blend(x[B:B+X] out, x[A:A+X] in)
+last 1.2 s under its untouched opening ('head'). engine/audio.js plays x[0:B] + blend(x[B:B+X] out, x[A:A+X] in)
 and loops [A+X, B+X].
 --audition writes each seam as a stereo wav, 10 s either side of the cut, for listening (never in dev runs).
 """

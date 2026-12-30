@@ -5,9 +5,9 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import * as P from '../src/core/pack.js';
-import * as G from '../src/core/game.js';
-import { setLocale } from '../src/core/i18n.js';
+import * as P from '../engine/core/pack.js';
+import * as G from '../engine/core/game.js';
+import { setLocale } from '../engine/core/i18n.js';
 import { startGame, newCampaign } from './game.mjs';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url));

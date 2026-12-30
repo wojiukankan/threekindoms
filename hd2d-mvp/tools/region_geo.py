@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # An overseas region's geography for the sand table (docs/战略地图数据包扩展设计_2026-11-17.md §5.5), in the shape of
-# src/china.js: land polygons and rivers clipped to the region's box and thinned to the board's grain, its lakes and ranges
-# from the region's spec (tools/regions/<name>.json). Writes src/regions/<name>.js.
+# engine/china.js: land polygons and rivers clipped to the region's box and thinned to the board's grain, its lakes and ranges
+# from the region's spec (tools/regions/<name>.json). Writes engine/regions/<name>.js.
 # Names are symbols: each river, lake and range has a `key` whose display names are locales/<locale>/geo.json (geo.<key>), and
-# the region's title is locales/<locale>/region.json (region.<name>): nameOf('geo', r.key), nameOf('region', name) (src/core/i18n.js).
+# the region's title is locales/<locale>/region.json (region.<name>): nameOf('geo', r.key), nameOf('region', name) (engine/core/i18n.js).
 #   python3 -I hd2d-mvp/tools/region_geo.py hd2d-mvp/tools/regions/<name>.json --land <ne_10m_land.geojson> --rivers <ne_10m_rivers_lake_centerlines.geojson>
 # The Natural Earth files (public domain, naturalearthdata.com) are inputs only; they are not kept in the repository.
 import json, math, os, sys
@@ -87,7 +87,7 @@ def join(rs):
             if merged: break
     return rs
 if J: rivers = join(rivers)
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'regions', f"{spec['name']}.js")
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'engine', 'regions', f"{spec['name']}.js")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 data = {'name': spec['name'], 'box': box, 'land': land, 'rivers': rivers, 'lakes': spec.get('lakes', []), 'ranges': spec.get('ranges', [])}
 if 'coast' in spec: data['coast'] = spec['coast']  # worldmap.js coastRise

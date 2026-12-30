@@ -1,4 +1,4 @@
-"""Slice a war-map march sheet (tools/gen_march_frames_codex.sh) into the strip src/warview.js plays.
+"""Slice a war-map march sheet (tools/gen_march_frames_codex.sh) into the strip engine/warview.js plays.
 
   python3 hd2d-mvp/tools/slice_march_frames.py <attacker|defender> [--height 96] [--colors 48] [--mirror back,front]
 

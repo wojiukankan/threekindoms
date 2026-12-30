@@ -48,9 +48,9 @@ window.__perf = async (rounds) => {
   const post = __game.debug.post, comp = post.composer, r = comp.renderer, gl = r.getContext(), scene = comp.passes[0].scene;
   const px = new Uint8Array(4), finish = () => { const rfb = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, rfb); };
   const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
-  // The flat war map (src/warmap2d.js) draws on its own 2D canvas and renders no 3D frame at all (app.js): its
+  // The flat war map (engine/warmap2d.js) draws on its own 2D canvas and renders no 3D frame at all (app.js): its
   // frame is the view's update with that canvas read back (drained) instead; the stage switches change nothing.
-  // The flat 战略地图 (src/strategyflat.js) is the same, on its canvas.
+  // The flat 战略地图 (engine/strategyflat.js) is the same, on its canvas.
   const screen = document.body.dataset.screen, flat = screen === 'war' && __game.war?.flat ? __game.war : screen === 'strategy' && __game.strategy.flat ? __game.strategy : null;
   const cv2 = flat && document.querySelector(flat === __game.war ? '.flatwar canvas' : '.flatstrategy canvas').getContext('2d');
   const one = flat ? () => { flat.update(1 / 60); cv2.getImageData(0, 0, 1, 1); } : () => { post.render(); finish(); };

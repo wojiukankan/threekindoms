@@ -175,7 +175,7 @@ for i, (s, ax, n) in enumerate(zip(frames, anchors, FRAMES_C)):
 strip.save(ship + '-c.png')
 json.dump({'frames': FRAMES_C, 'cell': [cellW, cellH], 'anchor': A, 'figH': M['figH'], 'base': base, 'tips': tips, 'take': a.take, 'picks': picks},
           open(ship + '-c.json', 'w'), ensure_ascii=False, indent=1)
-# The riders who have this sheet, for the game's loader (src/app.js asks only for these).
+# The riders who have this sheet, for the game's loader (engine/app.js asks only for these).
 lst = os.path.join(MVP, 'assets/ai/sprites/duel/extra.json')
 keys = sorted({f[:-7] for f in os.listdir(os.path.dirname(lst)) if f.endswith('-c.json')})
 json.dump(keys, open(lst, 'w'))

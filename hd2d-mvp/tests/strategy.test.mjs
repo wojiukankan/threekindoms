@@ -10,7 +10,7 @@ before(async () => { game = await startGame(); page = await game.open(); await n
 after(() => game?.close());
 
 test('the rules core never imports presentation code', () => {
-  const dir = new URL('../src/core/', import.meta.url);
+  const dir = new URL('../engine/core/', import.meta.url);
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.js'))) {
     const src = readFileSync(new URL(f, dir), 'utf8');
     assert.doesNotMatch(src, /from '\.\.\/(pace|ui|app|vignette|warview|war\/\w+|tacticalhud|tacticalview|strategyview)\.js'/, f);
@@ -149,7 +149,7 @@ test('the sand table shows no road until asked: none in its ground, none drawn, 
 
 test('tree LODs drop only isolated instances and keep the shared near footprint', async () => {
   const r = await page.evaluate(async () => {
-    const { TREE_ISOLATED_RADIUS, TREE_ISOLATED_MAX_NEIGHBORS } = await import(new URL('src/sandtable.js', location.href).href);
+    const { TREE_ISOLATED_RADIUS, TREE_ISOLATED_MAX_NEIGHBORS } = await import(new URL('engine/sandtable.js', location.href).href);
     const meta = await (await fetch('assets/ai/sandtable/board/board.json')).json(), points = [];
     for (const kind of ['tree-broad', 'tree-pine', 'grove']) { const a = meta.pieces[kind] ?? []; for (let i = 0; i < a.length; i += 6) points.push([a[i], a[i + 2]]); }
     const bins = new Map(), cell = (x, z) => `${x},${z}`;
@@ -234,7 +234,7 @@ test('the 人物志 lists each officer\'s 体力上限 as 体', async () => {
   await page.evaluate((hp) => { const { g } = window.__game, [a, b] = g.cities[g.factions[g.player].city].officers; g.officers[a].hp = hp; delete g.officers[b].maxHp; }, want.hp);
 });
 
-// The help tells the keys it used to leave out (feedback R11, 2026-11-02): on its 操作 page (src/controls.js), 键鼠, across
+// The help tells the keys it used to leave out (feedback R11, 2026-11-02): on its 操作 page (engine/controls.js), 键鼠, across
 // the scene tabs, each key cap beside what it does.
 test('the 说明 tells the menu number keys, T, Alt, Esc and the 资料', async () => {
   await page.click('.sysmenu-btn'); await page.locator('.sysmenu-list button', { hasText: '说明' }).click();
@@ -261,7 +261,7 @@ for (const speed of [1, 4]) {
     let r;
     try {
       r = await page.evaluate(async (speed) => {
-        const P = await import('./src/pace.js'); P.setPace(speed);
+        const P = await import('./engine/pace.js'); P.setPace(speed);
         const g = window.__game.g, f = g.factions.findIndex((x, i) => i !== g.player && x && !x.dead && g.cities.some((c) => c.faction === i));
         let seen = false; const watch = setInterval(() => { seen ||= !!document.querySelector('.aiturn b')?.textContent.includes('战略中'); }, 20);
         // events the turn shows (an AI war, a disaster) play on top of the 90 frames, so their time is taken off

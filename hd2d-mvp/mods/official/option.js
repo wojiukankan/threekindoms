@@ -1,6 +1,6 @@
 // Reuse the original display tables, including translated command names.
-import { t } from '../../src/core/i18n.js';
-import { actName } from '../../src/acts.js';
+import { t } from '../../engine/core/i18n.js';
+import { actName } from '../../engine/acts.js';
 
 export function option(mod, id, key, { row = key, refresh, change, category } = {}) {
   mod.secrets.register({

@@ -23,8 +23,8 @@ test('a 单挑 plays the original sound of each action, the same on a hit and a 
   await spy(page);
   const r = await page.evaluate(async () => {
     const { debug, G } = window.__game, dv = debug.duelView, out = {};
-    const { Tactical } = await import('./src/core/tactical.js');
-    (await import('./src/pace.js')).setPace(4);
+    const { Tactical } = await import('./engine/core/tactical.js');
+    (await import('./engine/pace.js')).setPace(4);
     const g = G.newGame(4, 1, 3), battle = new Tactical(g, 38, 51, 2, G.rng(g), { human: 'a' });
     dv.setPlace({ month: 2, city: 12, siege: null }); debug.show('dview');
     const take = () => window.__sounds.splice(0);
@@ -41,7 +41,7 @@ test('a 单挑 plays the original sound of each action, the same on a hit and a 
     await run('tauntMiss', { cmd: 'taunt', hit: false });
     await run('persuade', { cmd: 'persuade', out: 1 });
     await run('chased', { cmd: 'retreat', hit: true, dmg: 6 });
-    (await import('./src/pace.js')).setPace(1);
+    (await import('./engine/pace.js')).setPace(1);
     return out;
   });
   assert.deepEqual(r.enter, [], `the riders come in under the duel theme alone: ${r.enter}`);
@@ -65,7 +65,7 @@ test('a 白兵 volley sounds as it looses and again as the arrows land', async (
   await spy(page);
   const r = await page.evaluate(async () => {
     const { tview, G, debug } = window.__game;
-    const { Tactical } = await import('./src/core/tactical.js');
+    const { Tactical } = await import('./engine/core/tactical.js');
     const g = G.newGame(4, 1, 3); g.officers[38].soldiers = g.officers[51].soldiers = 900; const b = new Tactical(g, 38, 51, 2, G.rng(g), { human: 'a' }); b.deploy();
     tview.setPlace({ month: 2, city: 12 }); await tview.ready(); debug.show('tview');
     tview.build(b, { a: 'attacker', d: 'defender' });
@@ -164,7 +164,7 @@ test('a 白兵 general taken by encirclement plays the original capture phrase o
   assert.deepEqual(await heard(p), ['cue:cue-capture']);
   // no phrase file: the theme stops and the result phrase's stand-in plays
   const fallback = await p.evaluate(async () => {
-    const { captureSound } = await import('./src/tacticalhud.js'), out = [];
+    const { captureSound } = await import('./engine/tacticalhud.js'), out = [];
     captureSound({ cue: () => false, stopBgm: () => out.push('stop'), sfx: (k) => out.push(k) });
     return out;
   });
@@ -176,7 +176,7 @@ test('a 白兵 general taken by encirclement plays the original capture phrase o
 test('the player\'s month and war day begin without the war-start phrase', async () => {
   const p = await game.open();
   await spy(p);
-  await p.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await p.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(p);
   await p.waitForSelector('.banner', { state: 'detached', timeout: 10000 }).catch(() => {});
   assert.ok(!(await heard(p)).includes('sfx-horn'), 'the month banner is silent');
@@ -209,7 +209,7 @@ test('the player\'s month and war day begin without the war-start phrase', async
 // the 升级 phrase under the original sounds. The cut is given no battle, so it throws once the entry has played.
 test('the 白兵 cut-in from the war map plays no phrase, only the 白兵 theme', async () => {
   const p = await game.open();
-  await p.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await p.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(p);
   await p.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;
@@ -242,7 +242,7 @@ test('the 白兵 cut-in from the war map plays no phrase, only the 白兵 theme'
 const persuadeExits = [[2, '退出单挑', 83], [3, '双方收兵', 65], [4, '转营', 30]];
 for (const [outcome, label, loyalty] of persuadeExits) test(`关羽说服文丑：${label}的退场配乐`, async () => {
   const p = await game.open();
-  await p.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await p.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(p);
   await p.evaluate(() => {
     const { g, debug } = window.__game;
@@ -324,7 +324,7 @@ test('关羽主动降参于文丑：确认时播放一次被俘乐句，结算�
 
 test('a 单挑 that ends in a death plays the result phrase whoever fell; a retreat plays nothing', async () => {
   const r = await page.evaluate(async () => {
-    const { duelEndSound } = await import('./src/tacticalhud.js');
+    const { duelEndSound } = await import('./engine/tacticalhud.js');
     return { mineDied: duelEndSound({ dead: 1, winner: 2 }), foeDied: duelEndSound({ dead: 2, winner: 1 }), captured: duelEndSound({ captured: 1, winner: 2 }),
       fled: duelEndSound({ retreated: 1, winner: 2 }), foeFled: duelEndSound({ retreated: 2, winner: 1 }) };
   });
@@ -333,7 +333,7 @@ test('a 单挑 that ends in a death plays the result phrase whoever fell; a retr
 
 test('every sound with only an original file has a stand-in when the file is missing', async () => {
   const r = await page.evaluate(async () => {
-    const { Audio } = await import('./src/audio.js'), m = await (await fetch('assets/manifest.json')).json(), a = new Audio({}, {});
+    const { Audio } = await import('./engine/audio.js'), m = await (await fetch('assets/manifest.json')).json(), a = new Audio({}, {});
     a.ctx = new AudioContext(); a.sfxGain = a.ctx.createGain();
     const out = {};
     for (const [k, list] of Object.entries(m.audio)) {

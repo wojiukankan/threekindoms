@@ -59,7 +59,7 @@ test('the 2D map: a tag and a seat for every city, the new ones included', async
 
 test('a war on a new town is fought on the battlefield it borrows', async () => {
   const page = await game.open('&pack=test-faction', { setup: servePack });
-  await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(page, '孙策');
   const war = await page.evaluate(() => {
     const { g, G, debug } = window.__game, to = 30; // 会稽, held by 越, on the road from 建业

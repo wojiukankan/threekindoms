@@ -3,10 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { setOfficer, setCity, setAlliance, checkRecord, hpText, officerFields } from '../src/core/saveedit.js';
-import { mergePack, withBaseMap } from '../src/core/pack.js';
-import { aiTurn } from '../src/core/ai.js';
+import * as G from '../engine/core/game.js';
+import { setOfficer, setCity, setAlliance, checkRecord, hpText, officerFields } from '../engine/core/saveedit.js';
+import { mergePack, withBaseMap } from '../engine/core/pack.js';
+import { aiTurn } from '../engine/core/ai.js';
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);
 

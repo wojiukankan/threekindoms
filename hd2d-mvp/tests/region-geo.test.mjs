@@ -1,14 +1,14 @@
-// An extension region's geography (src/regions/, made by tools/region_geo.py from Natural Earth): known seats fall on its land,
+// An extension region's geography (engine/regions/, made by tools/region_geo.py from Natural Earth): known seats fall on its land,
 // its straits and open water on the sea, and it lies against the original board without overlapping it
 // (docs/战略地图数据包扩展设计_2026-11-17.md §5.5, docs/战略地图右侧扩展_方案_2026-11-17.md, docs/战略地图日本地块_方案_2026-11-17.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { landOf, isLand } from '../src/china.js';
+import { landOf, isLand } from '../engine/china.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import east from '../src/regions/east.js';
-import japan from '../src/regions/japan.js';
-import north from '../src/regions/north.js';
+import east from '../engine/regions/east.js';
+import japan from '../engine/regions/japan.js';
+import north from '../engine/regions/north.js';
 
 test('the east strip: towns on land, straits at sea, flush against the original board', () => {
   const land = landOf(east.land);
@@ -31,10 +31,10 @@ test('the east strip: towns on land, straits at sea, flush against the original 
 
 // 黄海道's west tip reaches lon 125, where the original board has open sea; the strip's heights ease into the original's there, and
 // some of that land sinks under the sea on both maps. The pack check reads the same eased heights, so a town cannot pass it there
-// and then stand in the sea (src/regionseam.js, tools/check_pack.mjs).
+// and then stand in the sea (engine/regionseam.js, tools/check_pack.mjs).
 test('the pack check sees the east strip\'s seam as both maps stand it', async () => {
   const { boardsFor } = await import('../tools/check_pack.mjs');
-  const { gridHeightAt } = await import('../src/regionseam.js');
+  const { gridHeightAt } = await import('../engine/regionseam.js');
   const A = fileURLToPath(new URL('../assets/ai/sandtable/', import.meta.url));
   const eased = boardsFor(['east']).east, meta = JSON.parse(readFileSync(`${A}regions/east/board.json`)), h = new Uint16Array(readFileSync(`${A}regions/east/height.bin`).buffer.slice(0));
   const raw = { sea: meta.sea, heightAt: gridHeightAt(meta, Float32Array.from(h.subarray(0, meta.grid[0] * meta.grid[1]), (v) => meta.h[0] + v / 65535 * (meta.h[1] - meta.h[0]))) };
@@ -66,7 +66,7 @@ test('japan and the north strip: towns on land, seas at sea, the two boards and 
   for (const L of japan.lakes) assert.ok(land(L.lon, L.lat), `${L.key} lies inland`);
 });
 
-// The two boards are eased into the original and into each other where they meet (src/regionseam.js): on the north seam (43°N) and
+// The two boards are eased into the original and into each other where they meet (engine/regionseam.js): on the north seam (43°N) and
 // on japan's west seam beside the north strip, the heights either side agree, as both maps and the pack check stand them.
 test('the pack check sees japan\'s seams as both maps stand them', async () => {
   const { boardsFor } = await import('../tools/check_pack.mjs');

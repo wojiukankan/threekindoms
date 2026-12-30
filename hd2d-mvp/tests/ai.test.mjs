@@ -4,9 +4,9 @@ import '../tools/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { aiTurn } from '../src/core/ai.js';
-import { Tactical } from '../src/core/tactical.js';
+import * as G from '../engine/core/game.js';
+import { aiTurn } from '../engine/core/ai.js';
+import { Tactical } from '../engine/core/tactical.js';
 
 const original = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 const io = { event: async () => {}, war: async () => assert.fail('this fixture must not launch a war'), afterWar: async () => {} };
@@ -294,7 +294,7 @@ test('the AI takes about as many empty cities as the original in five years', as
   const runs = [['years-5p-cao', 2, 2, 9], ['years-5p-dong', 0, 0, 10], ['years-5p-g1', 4, 1, 8], ['years-5p-g4', 4, 1, 9],
     ['years-5p-liuzhang', 5, 2, 7], ['years-5p', 4, 0, 10], ['years-5p-yuan', 1, 1, 9]]
     .map(([run, player, level, n]) => ({ run, player, level, changes: { 空城占领: n } }));
-  const { resolveWar } = await import('../src/core/warcore.js'), { Field } = await import('../src/core/field.js');
+  const { resolveWar } = await import('../engine/core/warcore.js'), { Field } = await import('../engine/core/field.js');
   for (const o of runs) {
     const taken = [];
     for (let seed = 1; seed <= SEEDS; seed++) {

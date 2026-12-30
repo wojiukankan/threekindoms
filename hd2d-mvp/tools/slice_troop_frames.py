@@ -1,4 +1,4 @@
-"""Slice a 白兵 troop action sheet (tools/gen_troop_frames_codex.sh) into the strip src/tacticalview.js plays.
+"""Slice a 白兵 troop action sheet (tools/gen_troop_frames_codex.sh) into the strip engine/tacticalview.js plays.
 
   python3 hd2d-mvp/tools/slice_troop_frames.py <side>-<kind>[-v2][-turn] [--height N]
   python3 hd2d-mvp/tools/slice_troop_frames.py --duel <officer_id|attacker|defender>   (a general's -turn sheet)
@@ -216,7 +216,7 @@ if not a.duel:  # the duel index belongs to slice_duel_frames.py
     keys = sorted(f[:-5] for f in os.listdir(out) if f.endswith('.json') and f not in ('index.json', 'looks.json') and not f.endswith('-turn.json')
                   and f[:-5].split('-')[1] in FRAMES)
     json.dump(keys, open(os.path.join(out, 'index.json'), 'w'))
-    # The extended looks have their own list, read only when a pack's faction wears one (src/app.js loadTroopLooks); the
+    # The extended looks have their own list, read only when a pack's faction wears one (engine/app.js loadTroopLooks); the
     # release packages leave it and the strips out (desktop/build-app.mjs), so there the squads wear the original kinds.
     looks = sorted(f[:-5] for f in os.listdir(out) if f.endswith('.json') and f not in ('index.json', 'looks.json') and not f.endswith('-turn.json')
                    and f[:-5].split('-')[1] in LOOK_KIND)

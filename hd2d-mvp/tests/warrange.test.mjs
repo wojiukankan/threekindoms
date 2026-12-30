@@ -10,7 +10,7 @@ after(async () => { await game?.close(); });
 // A war on the player's turn (as tests/warsplit.test.mjs opens one), one of ours selected with the pool full.
 async function openWar(view) {
   game ??= await startGame(); const p = await game.open();
-  await p.evaluate(async (view) => { (await import('./src/quality.js')).warView.set(view); }, view);
+  await p.evaluate(async (view) => { (await import('./engine/quality.js')).warView.set(view); }, view);
   await newCampaign(p);
   await p.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;

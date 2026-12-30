@@ -1,4 +1,4 @@
-// An overseas region's procedural board (src/worldmap.js with src/regions/<name>.js), exported for its sand-table bake as
+// An overseas region's procedural board (engine/worldmap.js with engine/regions/<name>.js), exported for its sand-table bake as
 // tools/export_strategy_board.mjs exports the original's: board.json (ground heightfield with its UVs, water, trees), ground.png
 // and mask.png. A region has no cities and no roads (docs/战略地图数据包扩展设计_2026-11-17.md §5.5): packs place them at run time.
 //   node hd2d-mvp/tools/export_region_board.mjs <name> [out_dir] [--shot <png>]
@@ -23,8 +23,8 @@ try {
   const page = await game.open('&pack=none');
   const res = await page.evaluate(async (name) => {
     const THREE = await import('three');
-    const { buildWorld } = await import('./src/worldmap.js');
-    const geo = (await import(`./src/regions/${name}.js`)).default;
+    const { buildWorld } = await import('./engine/worldmap.js');
+    const geo = (await import(`./engine/regions/${name}.js`)).default;
     const S = new THREE.Scene();
     buildWorld(S, [], 5, geo);
     S.updateMatrixWorld(true);

@@ -4,10 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { Field, FOREST } from '../src/core/field.js';
-import { RNG_TABLE, roll100, realChance } from '../src/core/origrng.js';
-import { setupWar } from '../src/core/warcore.js';
+import * as G from '../engine/core/game.js';
+import { Field, FOREST } from '../engine/core/field.js';
+import { RNG_TABLE, roll100, realChance } from '../engine/core/origrng.js';
+import { setupWar } from '../engine/core/warcore.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 // A field where the caster stands at (10,10) and `n` foes stand in a row from (12,10) on forest, every roll 0 (a hit, the least loss).

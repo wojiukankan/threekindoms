@@ -171,7 +171,7 @@ out = os.path.join(out_dir, f'{a.key}-{a.kind}')
 strip.save(out + '.png')
 json.dump({'frames': FRAMES, 'cell': [cellW, cellH], 'anchor': A, 'figH': M['figH'], 'base': base},
           open(out + '.json', 'w'), ensure_ascii=False, indent=1)
-if not a.out:  # the riders who have this card, for the game's loader (src/app.js asks only for these)
+if not a.out:  # the riders who have this card, for the game's loader (engine/app.js asks only for these)
     d = os.path.dirname(ship); suf = f'-{a.kind}.json'
     json.dump(sorted({f[:-len(suf)] for f in os.listdir(d) if f.endswith(suf)}), open(os.path.join(d, f'{a.kind}.json'), 'w'))
 print(a.key, a.kind, 'cell', cellW, cellH, 'base', {k: v for k, v in base.items() if v}, 'colours', len(cols))

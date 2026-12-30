@@ -5,9 +5,9 @@ import '../tools/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { setupWar, resolveWar } from '../src/core/warcore.js';
-import { Field } from '../src/core/field.js';
+import * as G from '../engine/core/game.js';
+import { setupWar, resolveWar } from '../engine/core/warcore.js';
+import { Field } from '../engine/core/field.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 const CAO = 131, MAO = 32, F = 2, LIU = 4; // 曹操, 夏侯楙 (head of 曹操's queue, 196), their house, 刘备's house

@@ -1,12 +1,12 @@
 // D176 (一光年的距离@devblog #642, 2026-11-22): a city whose 防灾 is full (99) takes no loss from a 旱灾 / 洪水, and the
 // original says so (18:4D 「しかし ゴアンシンください／ヒガイは ありませんでした」, the governor glad). The settlement skipped the
-// loss but wrote the city into the event as [cid, 0], and the window reads 10 as "held" (src/app.js showEvent), so the
+// loss but wrote the city into the event as [cid, 0], and the window reads 10 as "held" (engine/app.js showEvent), so the
 // player was told 「大事不好」 with a grieving governor. Rule layer: the real settlement at 防灾 99, 98 and 0 for both
 // kinds; what the window makes of it is tests/moods.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
+import * as G from '../engine/core/game.js';
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);
 

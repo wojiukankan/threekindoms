@@ -1,4 +1,4 @@
-// Screenshot the flat painted war map (src/warmap2d.js) for review: a new game, 曹操's side marched on
+// Screenshot the flat painted war map (engine/warmap2d.js) for review: a new game, 曹操's side marched on
 // the city in the given month, deployment skipped, the commander selected so his reach shows.
 //   node hd2d-mvp/tools/flat_shot.mjs <out.png> [--city 4] [--month 3] [--url …] [--size 1440x900] [--hover x,y]
 import { launchChrome } from './headless.mjs';

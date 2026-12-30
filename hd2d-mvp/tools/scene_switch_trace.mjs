@@ -4,7 +4,7 @@
 // attacker and as defender.
 //
 // Muted headless Chrome (tools/headless.mjs, ?mute). Per transition it records Long Animation Frames (and longtasks),
-// the game's phase measures (performance.measure 'war:*', 'tac:*', 'duel:*' in src/warview.js, tacticalview.js,
+// the game's phase measures (performance.measure 'war:*', 'tac:*', 'duel:*' in engine/warview.js, tacticalview.js,
 // warplate.js, duelview.js), every post.render() call with the shader programs it added, and a CDP CPU profile; the
 // profile's samples are put on the page clock so each long frame gets its phases, cost categories (shader compile,
 // texture / buffer upload, 2D canvas, GC, JS) and hottest functions with file and line.
@@ -106,7 +106,7 @@ function attribute(samples, from, to, measures) {
     const leaf = s.stack.find((f) => f.url || !['(program)'].includes(f.functionName)) ?? s.stack[0];
     if (leaf) self.set(short(leaf), (self.get(short(leaf)) ?? 0) + s.dt);
     const seen = new Set();
-    for (const f of s.stack) if (/\/src\//.test(f.url)) { const k = short(f); if (!seen.has(k)) { seen.add(k); incl.set(k, (incl.get(k) ?? 0) + s.dt); } }
+    for (const f of s.stack) if (/\/engine\//.test(f.url)) { const k = short(f); if (!seen.has(k)) { seen.add(k); incl.set(k, (incl.get(k) ?? 0) + s.dt); } }
     // innermost game phase measure holding the sample
     const m = measures.filter((x) => x.start <= s.t && s.t < x.start + x.dur).sort((a, b) => a.dur - b.dur)[0];
     const p = m ? m.name : 'outside measures';

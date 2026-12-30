@@ -33,7 +33,7 @@ test('enable growth in manager, reload, pick secret and play with a data pack', 
       }), [32,true,'1.0.0',83,71]);
     } finally { stop(); }
     await page.evaluate(async () => {
-      const {mods} = await import('./src/mod/runtime.js');
+      const {mods} = await import('./engine/mod/runtime.js');
       await mods.install({ id:'fixture' }, { register(m) {
         m.ui.menu('faction', { id:'info', label:'测试面板', onClick:ctx => ctx.ui.dialog({
           title:'扩展', text:'选择', choices:['完成'],

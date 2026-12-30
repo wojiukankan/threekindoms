@@ -1,5 +1,5 @@
 // Prompt source for the 命令演出 vignettes (the framed picture the original plays when a 命令书 is
-// spent; see src/vignette.js). Each scene is a still background plus cut-out layers (an actor's 2-pose
+// spent; see engine/vignette.js). Each scene is a still background plus cut-out layers (an actor's 2-pose
 // loop, a prop) generated with GPT image through Codex, then keyed and reduced by build_vignettes.py.
 //   node hd2d-mvp/tools/vignette_prompts.mjs <scene> <layer>   → prints the prompt
 //   node hd2d-mvp/tools/vignette_prompts.mjs --list             → "scene layer" per line
@@ -165,7 +165,7 @@ ${CUT('magenta')}` },
     'actor-0': pose0('two Han-dynasty cavalrymen galloping to the RIGHT side by side, seen from the side: in front a general in lamellar armour and a red-plumed helmet on a dark bay warhorse, holding a long ji halberd raised forward; a little behind and to the left a rider in a leather cap with a spear and a small red pennant. Dust kicked up under the hooves.', 'gallop phase with the horses\' legs gathered under their bodies, the halberd held high', 'sortie'),
     'actor-1': pose1('gallop phase with both horses\' legs fully stretched out front and back, the halberd levelled forward'),
   } },
-  // 旱灾 / 洪水 (src/app.js showEvent 'disaster'): the struck land itself, shown while the message tells who was hit.
+  // 旱灾 / 洪水 (engine/app.js showEvent 'disaster'): the struck land itself, shown while the message tells who was hit.
   drought: { loop: loop([0.6, 0.45]), layers: {
     bg: plate('no command: it is the event picture shown when a drought strikes a province', 'A parched farming valley at midday in a summer drought: a fierce white sun high in a pale, hazy, colourless sky; terraced paddy fields cracked into deep polygonal plates of dry grey-brown mud, rice stalks withered yellow and flattened; a dry irrigation ditch with a stranded wooden water wheel; a few leafless trees and a thatched farmhouse in the distance shimmering in the heat haze; harsh short shadows.', OPEN),
     'actor-0': pose0('a gaunt Han-dynasty farmer in a faded, patched hemp tunic and rolled-up trousers, conical straw hat pushed back, barefoot; an empty wooden water bucket on a carrying pole lies at his feet; facing the viewer three-quarter right.', 'standing and shading his eyes with his right hand, squinting up at the burning sky, his left hand hanging limp'),
@@ -198,7 +198,7 @@ Reference image 1 is an approved sprite of a different subject: match ONLY its p
     },
   },
 
-  // ---------- 计略演出 (war-map strategies; src/warview.js STRAT_SCENE plays one per 计略, each its own) ----------
+  // ---------- 计略演出 (war-map strategies; engine/warview.js STRAT_SCENE plays one per 计略, each its own) ----------
   // 火计: a soldier hurls a torch into the enemy's dry camp (code-side flames on top).
   'st-fire': { loop: loop([0.4, 0.28]), layers: {
     bg: plate('a fire attack (火計) on the enemy', 'Dry autumn grassland at dusk below a pine-wooded slope; an enemy field camp of canvas tents and a wooden palisade fills the right half, war banners hanging limp; tall dry reeds and straw bundles in the foreground; a hazy orange evening sky.', OPEN),

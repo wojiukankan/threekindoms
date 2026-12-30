@@ -9,7 +9,7 @@ let game;
 after(async () => { await game?.close(); });
 async function openWar(size) {
   game = await startGame(size); const p = await game.open();
-  await p.evaluate(async () => { (await import('./src/quality.js')).warView.set('3d'); (await import('./src/pace.js')).setPace(4); try { localStorage.removeItem('hd2d-minimap'); } catch {} });
+  await p.evaluate(async () => { (await import('./engine/quality.js')).warView.set('3d'); (await import('./engine/pace.js')).setPace(4); try { localStorage.removeItem('hd2d-minimap'); } catch {} });
   await newCampaign(p);
   await p.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;
@@ -63,7 +63,7 @@ test('wheel, lens, minimap, double click and the enemy\'s turn on the 3D war map
     const v1 = await view(p);
     assert.ok(Math.abs(v1.target[0] - (cell.x - 15.5)) < 0.6 && Math.abs(v1.target[2] - (cell.y - 9 + 1)) < 0.6, `the view's middle is on the pressed cell: ${JSON.stringify(v1.target)}`);
     assert.notDeepEqual((await p.evaluate(() => window.__game.warNav.probe())).quad, q0, 'the frame on the minimap moved with it');
-    // A double click on a general's card centres him and keeps the step (not on the map: see src/app.js).
+    // A double click on a general's card centres him and keeps the step (not on the map: see engine/app.js).
     const dbl = await p.evaluate(() => { const w = window.__game.war, f = w.field, me = f.side(f.human)[0]; w.clickCell(me.x, me.y); w.centreOn(me.x > 16 ? me.x - 6 : me.x + 6, me.y); return { x: me.x, y: me.y }; });
     await warRest(p); const z0 = (await view(p)).zoom;
     await p.locator('.unitpanel:not(.compare) img').first().dblclick(); await warRest(p);

@@ -1,6 +1,6 @@
 // Choosing a 计略's target on a phone (player feedback of 2026-11-17, a 0.3.6 phone video: 要击 and 陷阱 on 文丑 "could not be
 // used"). Two faults: the map's first tap after the quick second tap that chose the 计略 was taken for a double click
-// (src/commitguard.js read the click count of the tap before, the finger's mouse events coming after its pointerup); and the
+// (engine/commitguard.js read the click count of the tap before, the finger's mouse events coming after its pointerup); and the
 // panel's hint was hidden on a short screen while the lone target's row, focused, looked picked and 施展 sat greyed, saying nothing.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -146,7 +146,7 @@ test('phone: a toast stands clear of the 计略 panel and of the target\'s card'
     await page.setViewportSize({ width: 667, height: 360 }); await page.waitForTimeout(400);
     await page.addStyleTag({ content: 'body.phone .actpanel { min-height: calc(var(--vh) - var(--gt) - 40px - var(--gb)); }' });
     const told = async () => {
-      await page.evaluate(async () => { (await import('./src/ui.js')).toast('选择火计的目标（紫色格或名单）', 6000); });
+      await page.evaluate(async () => { (await import('./engine/ui.js')).toast('选择火计的目标（紫色格或名单）', 6000); });
       await page.waitForTimeout(350);
       return page.evaluate(() => {
         const r = (q) => { const e = document.querySelector(q); if (!e || getComputedStyle(e).display === 'none') return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };

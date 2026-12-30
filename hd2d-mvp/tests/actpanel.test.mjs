@@ -1,6 +1,6 @@
 // The action panel and its confirmation (docs/战场操作与白兵入口优化方案_2026-11-10_D32.md; feedback D32, kevin@devblog,
 // 仔仔周@devblog). A 计略 is chosen, its target picked and the cast confirmed at one place at the left edge; the cast takes a new
-// input of its own (src/commitguard.js): never the second click of a double or triple click (whatever the system's double-click
+// input of its own (engine/commitguard.js): never the second click of a double or triple click (whatever the system's double-click
 // time), never a held key or a key's auto-repeat, never a press from before the confirmation that is let go after it; and a
 // new click, a new Enter or a new press of the pad's confirm casts once, spending once. Browsing spends nothing and draws no
 // random number. The 3D camera keeps the targets right of the panel and moves only when it must or is asked to.
@@ -24,7 +24,7 @@ const padBtn = (page, k, on) => page.evaluate(([i, on]) => window.__fakePad.set(
 // call to the field's random numbers is counted (window.__rolls), and the cast itself is stubbed to count casts (window.__casts).
 async function setup(query = '', opts = {}) {
   const page = await game.open(query, { clock: true, ...opts });
-  await page.evaluate(async () => { (await import('./src/pace.js')).setPace(4); (await import('./src/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
   await newCampaign(page);
   await page.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;
@@ -41,7 +41,7 @@ async function setup(query = '', opts = {}) {
     await page.waitForFunction(() => { const f = window.__game.war.field; return f.turn === f.human && !document.querySelector('.banner, .panel.msg'); }, null, { timeout: 30000 });
   } finally { stop(); }
   const ok = await page.evaluate(async () => {
-    const F = await import('./src/core/field.js'), w = window.__game.war, f = w.field;
+    const F = await import('./engine/core/field.js'), w = window.__game.war, f = w.field;
     const me = f.alive.filter((u) => u.side === f.human).sort((a, b) => f.O(b.id).int - f.O(a.id).int)[0], foes = f.alive.filter((u) => u.side !== f.human);
     const free = (x, y) => f.inside(x, y) && !f.unitAt(x, y) && f.terr(x, y) === F.PLAIN;
     let spot = null;
@@ -279,7 +279,7 @@ test('U01 / U02 / U07: the panel keeps one place through the steps and the camer
   await page.context().close();
 });
 
-// The 计略 steps keep the card's hint line with no text in it but where the target is picked (src/warcard.js hint ''): the card,
+// The 计略 steps keep the card's hint line with no text in it but where the target is picked (engine/warcard.js hint ''): the card,
 // and the 3D panel sized from its top, hold still from the list through the confirmation (no full-width space standing in).
 for (const query of ['', '&flat']) test(`the card's hint line holds its place through the 计略 list, targets and confirmation, empty but for the targets (${query ? 'flat' : '3D'})`, async () => {
   const page = await setup(query);
@@ -339,7 +339,7 @@ test('U03: a long target list at the smallest window walks row by row, each in v
   const page = await setup('');
   // Every enemy (up to 10) moved into 火计's reach on plain ground.
   const n = await page.evaluate(async () => {
-    const F = await import('./src/core/field.js'), w = window.__game.war, f = w.field, { me } = window.__k;
+    const F = await import('./engine/core/field.js'), w = window.__game.war, f = w.field, { me } = window.__k;
     const foes = f.alive.filter((u) => u.side !== f.human).slice(0, 10), top = w.probe().top;
     const cells = [];
     for (let r = 1; r <= 5 && cells.length < foes.length; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
@@ -373,7 +373,7 @@ test('U04: targets packed together are told apart by the list; a hovered one lig
   const page = await setup('');
   // The three foes on cells side by side, the camera turned so they stand in a row behind one another.
   await page.evaluate(async () => {
-    const F = await import('./src/core/field.js'), w = window.__game.war, f = w.field, { me, foes } = window.__k, top = w.probe().top;
+    const F = await import('./engine/core/field.js'), w = window.__game.war, f = w.field, { me, foes } = window.__k, top = w.probe().top;
     const free = (x, y) => f.inside(x, y) && (!f.unitAt(x, y) || foes.includes(f.unitAt(x, y))) && f.terr(x, y) === F.PLAIN;
     const row = [[me.x + 3, me.y], [me.x + 3, me.y + 1], [me.x + 3, me.y + 2], [me.x + 3, me.y - 1]].filter(([x, y]) => free(x, y)).slice(0, 3);
     foes.forEach((e, i) => { if (row[i]) [e.x, e.y] = row[i]; });

@@ -190,7 +190,7 @@ test('on 城战 the defending archers stand on the towers\' decks', async () => 
   await page.locator('.tq-form').first().click(); await page.locator('.tq-deploy:not(.arming)').click();
   await page.waitForSelector('.tq-start button', { timeout: 30000 });
   const r = await page.evaluate(async () => {
-    const { towersOf, TOWER } = await import('./src/tacticalground.js'), b = window.__tq, T = towersOf(b.map, 16, 10);
+    const { towersOf, TOWER } = await import('./engine/tacticalground.js'), b = window.__tq, T = towersOf(b.map, 16, 10);
     const kinds = Object.fromEntries(['deck', 'stair', 'wall'].map((k) => [k, [...T].filter(([, c]) => c.kind === k).map(([key]) => key)]));
     // each archer's figure by its tag (at its feet), matched to its cell by the board's x and y in world units
     const v = window.__game.tview, feet = [];
@@ -562,7 +562,7 @@ test('a formation pick keeps the ground and makes the men again; the same field 
   };
   const first = await fight(2);
   assert.equal(first.after.ground, first.before.ground, 'the ground mesh stays through the pick');
-  // while the formation is chosen only our men stand on the field, as in the original (src/tacticalhud.js redeploy)
+  // while the formation is chosen only our men stand on the field, as in the original (engine/tacticalhud.js redeploy)
   assert.equal(first.before.tags, first.after.own, 'only our squads are on the field during the pick');
   assert.equal(first.after.tags, first.after.units, 'every squad of both sides has its tag after the pick, none left over');
   const second = await fight(1);
@@ -578,7 +578,7 @@ test('a formation pick keeps the ground and makes the men again; the same field 
 
 // Shader prewarm (2026-11-07): a 白兵 field compiles its shaders while the cut-in still covers it (app.js prewarm), so its first
 // frame no longer stops to compile them (15 programs on a cold field before, a 150–350 ms frame); the loop draws nothing meanwhile.
-// 爆炎's bomb, explosion, flash, shockwave and scorch (src/blastfx.js) are compiled with the field: the first throw
+// 爆炎's bomb, explosion, flash, shockwave and scorch (engine/blastfx.js) are compiled with the field: the first throw
 // makes no shader program of its own, which would stall the frame it lands on.
 test('the first 爆炎 makes no new shader program', async () => {
   const page = await open('a');

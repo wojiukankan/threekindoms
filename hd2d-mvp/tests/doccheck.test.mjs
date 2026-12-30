@@ -31,9 +31,9 @@ test('thanks.txt: blank line, comment, unknown platform, spaces and duplicates a
 
 test('a credited commit that changed the game needs its line; a docs-only check does not; an unused allow entry is reported', () => {
   const commits = [
-    { hash: 'aaaaaaaa1', subject: '修好了（甲@devblog）', files: ['hd2d-mvp/src/core/game.js'] },
+    { hash: 'aaaaaaaa1', subject: '修好了（甲@devblog）', files: ['hd2d-mvp/engine/core/game.js'] },
     { hash: 'bbbbbbbb2', subject: '核实了（乙@devblog）', files: ['hd2d-mvp/docs/x.md'] },
-    { hash: 'cccccccc3', subject: '修好了（丙@bilibili）', files: ['hd2d-mvp/src/app.js'] },
+    { hash: 'cccccccc3', subject: '修好了（丙@bilibili）', files: ['hd2d-mvp/engine/app.js'] },
   ];
   const { errors, used } = thanksMissing(commits, new Set(['丙@bilibili']), new Map());
   assert.deepEqual(errors, ['commit aaaaaaaa 甲@devblog: credited in the subject but not a line of hd2d-mvp/data/thanks.txt']);
@@ -42,7 +42,7 @@ test('a credited commit that changed the game needs its line; a docs-only check 
 });
 
 test('a backticked file name in a doc must be tracked; paths, bare names and placeholders are told apart', () => {
-  const tracked = ['hd2d-mvp/src/core/game.js', 'hd2d-mvp/tests/search.test.mjs'];
+  const tracked = ['hd2d-mvp/engine/core/game.js', 'hd2d-mvp/tests/search.test.mjs'];
   const doc = '`core/game.js` `game.js` `tests/search.test.mjs:12` `tests/gone.test.mjs` `vanished.js` `release/X.Y.Z.json` `<名字>.json`';
   assert.deepEqual(unresolvedRefs(doc, tracked), ['tests/gone.test.mjs', 'vanished.js']);
 });

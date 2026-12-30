@@ -5,8 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import * as G from '../src/core/game.js';
-import { Field, STRATS, stratCount } from '../src/core/field.js';
+import * as G from '../engine/core/game.js';
+import { Field, STRATS, stratCount } from '../engine/core/field.js';
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);
 const evidence = new URL('../../research/war-ai-decisions.json', import.meta.url);

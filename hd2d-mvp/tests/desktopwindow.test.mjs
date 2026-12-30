@@ -92,7 +92,7 @@ test('the title\'s 系统 menu has 全屏 and 退出游戏, all rows in the wind
 });
 
 test('系统 → 界面大小 sits beside 全屏, names its zoom and cycles 标准 → 大 → 小 → 中, told to the shell and remembered', async () => {
-  // The page told the shell its size as it loaded, before the first paint (src/uiscale.js).
+  // The page told the shell its size as it loaded, before the first paint (engine/uiscale.js).
   assert.equal(await page.evaluate(() => window.__desk.firstUi), 'normal');
   await calls();
   await openMenu();

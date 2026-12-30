@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Seasonal horizon panoramas for the battle scenes (war map, 白兵, 单挑), painted with GPT image through
 # the Codex CLI's imagegen (ChatGPT login, no API key). The plate wraps a cylinder behind the diorama;
-# src/backdrop.js picks one by month and latitude (seasons.js).
+# engine/backdrop.js picks one by month and latitude (seasons.js).
 #   hd2d-mvp/tools/gen_backdrops_codex.sh [key ...]     keys: spring summer rain autumn winter winter-south
 # Output: assets/ai/backdrops/source/<key>.png (full size, local); tools/build_backdrops.py publishes webp.
 set -e

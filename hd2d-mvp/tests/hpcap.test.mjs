@@ -21,7 +21,7 @@ test('the 单挑 name plate is full at the edited cap and half at half of it', a
   await page.waitForSelector('.tq-start button', { timeout: 30000 });
   await page.locator('.tq-start button:not(.arming)').click();
   const tpl = await page.evaluate(async (cap) => {
-    const { setOfficer } = await import('./src/core/saveedit.js');
+    const { setOfficer } = await import('./engine/core/saveedit.js');
     const b = window.__tq, g = window.__game.g, out = {};
     for (const s of ['a', 'd']) { const X = b.side[s]; out[s] = window.__game.G.data().officers[X.id].hp; setOfficer(g, X.id, 'hp', cap); X.hp = X.o.hp; }
     b.side.d.hp = cap / 2; // the foe comes in hurt, at half his cap
@@ -43,7 +43,7 @@ async function war(query) {
   const page = await game.open(query);
   await newCampaign(page, '曹操');
   const ids = await page.evaluate(async (cap) => {
-    const { setOfficer } = await import('./src/core/saveedit.js');
+    const { setOfficer } = await import('./engine/core/saveedit.js');
     const { g, debug } = window.__game, cs = g.cities, k = 4;
     const from = cs.findIndex((c, i) => i !== k && c.officers.length > 2 && c.faction !== cs[k].faction && c.faction !== 0);
     const ids = cs[from].officers.slice(0, 3);

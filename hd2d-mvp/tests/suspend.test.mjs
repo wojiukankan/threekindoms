@@ -1,4 +1,4 @@
-// 战场中断 (src/core/suspend.js): a war broken off on the player's own turn goes back to the title and is taken up from
+// 战场中断 (engine/core/suspend.js): a war broken off on the player's own turn goes back to the title and is taken up from
 // 继续战斗 exactly where it stood (field, game and seed), once; a new game or a record gives it up only when the player says so.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
