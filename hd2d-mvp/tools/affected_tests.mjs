@@ -6,11 +6,11 @@
 //   node hd2d-mvp/tools/affected_tests.mjs [base] --cmd         one node --test command line (empty when none)
 // A file no rule names runs everything, so a new module is never skipped by accident. The full suite still runs
 // once before a branch is merged; this is for the runs while a change is being made.
-// engine/app.js, engine/ui.js and engine/ui.css: the browser tests open the whole page, so no import graph says which of them a change
+// engine/app.js, engine/ui/components/ui.js and engine/ui/layout/ui.css: the browser tests open the whole page, so no import graph says which of them a change
 // touches. They get the base war / strategy / command, plus tests picked by what the changed lines (and the function each hunk sits
 // in, from git's hunk header) mention: the identifiers in APP_AREAS below, one entry per area of app.js. A new area or function in
 // app.js needs a keyword here, or its tests are not picked until the full run (docs/dev/pitfalls/tests.md). Any change to ui.css
-// picks the CSS-reading tests. engine/phone.js and engine/phone.css have no rule of their own on purpose: they fall to the last rule and
+// picks the CSS-reading tests. engine/ui/layout/phone.js and engine/ui/layout/phone.css have no rule of their own on purpose: they fall to the last rule and
 // run everything, as the phone layout is read by tests all over.
 // Phase 1 will split engine/app.js into engine/app/*.js: give each submodule its own path rule then (tests picked by path), do not
 // lean on the keywords above or on the last-rule catch-all.
@@ -31,7 +31,7 @@ const CLICKPATH = /shop|武器|equip|weapon|armou?r|unitacts|clickCell|deploy|�
 // modules under engine/renderer/war/) or to what it draws with can show in any of them, not only in war.test.
 const WARSET = ['warsplit', 'actpanel', 'strike', 'seethrough', 'suspend', 'strategyflat', 'casttarget', 'gamepad', 'levelup', 'repeat', 'quick-save-war', 'gpu',
   'retreatcount', 'moods', 'sysmenu', 'war', 'sfx', 'unitacts', 'titlelayout', 'warshop', 'warreport-ui', 'warreport', 'warcardfit', 'succession', 'strategy'];
-// Each area of engine/app.js and engine/ui.js: the tests that cover it, and the identifiers (function, constant, element, API names)
+// Each area of engine/app.js and engine/ui/components/ui.js: the tests that cover it, and the identifiers (function, constant, element, API names)
 // whose lines or enclosing function mean a change to it. Every identifier here is one that exists in the source.
 export const APP_AREAS = [
   { tests: ['sysmenu'], re: /sysButtons|sysmenu|syncHd2dRow|hd2dRow|hd2dText|toggleHd2d|syncQualityRows|quitGame|shellQuit|quitKeys|fullscreen|NativeShell|__nativeBack|window\.desktop|leaveGame|backToTitle|gameVersion|\bhelp\(|resetCamera|SHAKES/ },
@@ -99,11 +99,11 @@ const RULES = [
   { path: /^hd2d-mvp\/engine\/(?:renderer\/war\/(?:warview|warmap2d|warplate)|renderer\/effects\/(?:seethrough|post)|renderer\/quality)\.js$/, tests: WARSET, when: { warshop: CLICKPATH } },
   { path: /^hd2d-mvp\/engine\/(?:renderer\/war\/(?:warview|warplate)|renderer\/effects\/seethrough)\.js$/, tests: ['seethrough'] },
   { path: /^hd2d-mvp\/engine\/renderer\/environment\/skyfx2d\.js$/, tests: ['war', 'strategyflat'] },
-  { path: /^hd2d-mvp\/engine\/warcard\.js$/, tests: ['war', 'warshop'] },
-  { path: /^hd2d-mvp\/engine\/pace\.js$/, tests: ['pace', 'war'] },
+  { path: /^hd2d-mvp\/engine\/ui\/panels\/warcard\.js$/, tests: ['war', 'warshop'] },
+  { path: /^hd2d-mvp\/engine\/ui\/pace\.js$/, tests: ['pace', 'war'] },
   { path: /^hd2d-mvp\/engine\/renderer\/duel\/(skirmish|duel)\w*\.js$/, tests: ['skirmish'] },
-  { path: /^hd2d-mvp\/engine\/ui\.css$/, tests: ['war', 'strategy', 'command', ...CSS_TESTS], when: { warshop: CLICKPATH } },
-  { path: /^hd2d-mvp\/engine\/(app|ui)\.js$/, tests: ['war', 'strategy', 'command'], ctx: true, when: { warshop: CLICKPATH, ...areaWhen(APP_AREAS) } },
+  { path: /^hd2d-mvp\/engine\/ui\/layout\/ui\.css$/, tests: ['war', 'strategy', 'command', ...CSS_TESTS], when: { warshop: CLICKPATH } },
+  { path: /^hd2d-mvp\/engine\/(app|ui\/components\/ui)\.js$/, tests: ['war', 'strategy', 'command'], ctx: true, when: { warshop: CLICKPATH, ...areaWhen(APP_AREAS) } },
   { path: /^hd2d-mvp\/engine\/assets\.js$/, tests: ['war', 'strategy'], when: { warshop: /equip/i } },
   { path: /^hd2d-mvp\/assets\/ai\/icon\/equip\//, tests: ['warshop'] },
   // The display tables are read by every screen, as the data are; their tools and the overseas regions' specs by the i18n test.

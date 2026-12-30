@@ -9,8 +9,8 @@
 //       is 随画质 (warView below), the war map the flat painted one (from the next war).
 // When the 战略地图 or the war map runs slowly the game offers the next preset down once, in a corner notice the player can
 // take or ignore; it never switches by itself.
-import { h } from '../ui.js';
-import { PHONE, TOUCH } from '../phone.js';
+import { h } from '../ui/components/ui.js';
+import { PHONE, TOUCH } from '../ui/layout/phone.js';
 import { t } from '../core/i18n.js';
 
 const HIGH_PIXELS = 3.7e6, MEDIUM_PIXELS = 2.3e6; // 2560×1440 and about 2020×1140: on an M4 a frame is about 4 ms + 4.9 ms per million pixels

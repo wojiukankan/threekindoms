@@ -4,13 +4,13 @@
 // automatically whenever the action panel (.actpanel: 计略 / 攻击) is open.
 // On the desktop 2D flat map the board is never shrunk for the roster: when horizontal margin is enough to clear it,
 // the board shifts right and the roster starts open; otherwise the flat map starts collapsed (N or click to toggle).
-import { CASTLE, ATTACK_COST, STRATS } from './core/battle/field.js';
-import { name, maxHp as maxHpOf, villageName } from './core/game/game.js';
-import { t, tn } from './core/i18n.js';
-import { holdName, villageMark, SHOP_KINDS } from './renderer/war/shared.js';
-import { readFlag, writeFlag, PREF } from './prefs.js';
-import { PHONE } from './phone.js';
-import { FLAT_INSET } from './renderer/war/warmap2d.js';
+import { CASTLE, ATTACK_COST, STRATS } from '../../core/battle/field.js';
+import { name, maxHp as maxHpOf, villageName } from '../../core/game/game.js';
+import { t, tn } from '../../core/i18n.js';
+import { holdName, villageMark, SHOP_KINDS } from '../../renderer/war/shared.js';
+import { readFlag, writeFlag, PREF } from '../prefs.js';
+import { PHONE } from '../layout/phone.js';
+import { FLAT_INSET } from '../../renderer/war/warmap2d.js';
 
 const ROSTER_W = 168; // desktop panel width (px); left 12 + 168 + 8 gap = 188 px leftClear on 2D
 const ROSTER_CLEAR = 12 + ROSTER_W + 8;

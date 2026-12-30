@@ -374,7 +374,7 @@ export class Audio {
   }
 
   // A decoded effect started at a time on the context's clock, for a sound a picture must land on (the boot splash's
-  // chime, engine/bootsplash.js); returns the source so a skip can stop it before it is heard.
+  // chime, engine/ui/panels/bootsplash.js); returns the source so a skip can stop it before it is heard.
   sfxAt(buf, when) {
     const s = this.ctx.createBufferSource(); s.buffer = buf; s.connect(this.sfxGain); s.start(Math.max(when, this.ctx.currentTime));
     return s;

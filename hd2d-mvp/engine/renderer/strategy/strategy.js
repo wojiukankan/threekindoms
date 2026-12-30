@@ -1,7 +1,7 @@
 // 战略地图 diorama in the war map's HD-2D style: the landscape (engine/renderer/strategy/worldmap.js) with the 30 ROM cities on their
 // real Eastern Han seats (engine/renderer/strategy/china.js, checked by tools/check_geo.mjs) and the 64 roads, coloured from the live
 // game state.
-import { viewport } from '../../viewport.js';
+import { viewport } from '../../ui/layout/viewport.js';
 import * as THREE from 'three';
 // Keep shared texture modules in their original evaluation order.
 import '../effects/fx.js';

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # The ending's full-screen paintings, through the Codex CLI's imagegen (ChatGPT login, no API key), one at a time.
-# engine/ending.js shows them full screen with its text over the lower part, so that part stays quiet, and the sides may be
+# engine/ui/panels/ending.js shows them full screen with its text over the lower part, so that part stays quiet, and the sides may be
 # cropped on a wide window. The ruler can be anyone, so no figure has a readable face.
 #   hd2d-mvp/tools/gen_ending_codex.sh [key ...]     keys: dusk dawn hall fallen
 # Output: assets/ai/ending/source/<key>.png (full size, local); tools/build_ending.py publishes webp.

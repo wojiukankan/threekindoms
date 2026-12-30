@@ -1,4 +1,4 @@
-// Battlefield general roster (engine/warroster.js, 远逝的夏日@devblog):
+// Battlefield general roster (engine/ui/panels/warroster.js, 远逝的夏日@devblog):
 // Covers 3D desktop (including integer-row snapping at 1024×600), 2D flat desktop (never shrinks board; shifts right
 // when horizontal margin can clear the roster, defaults collapsed when width-limited), and phone pull-down drawer
 // (outside-tap swallow, dynamic --roster-w toast clearance, auto-close on pick, Esc closes drawer first).
@@ -15,8 +15,8 @@ async function openBattle({ width, height, query = '', side = 'att', count = 10 
   await p.evaluate(async (isFlat) => {
     const { warView } = await import('./engine/renderer/quality.js');
     if (!isFlat) warView.set('3d');
-    (await import('./engine/pace.js')).setPace(4);
-    (await import('./engine/vignette.js')).setVignettes(false);
+    (await import('./engine/ui/pace.js')).setPace(4);
+    (await import('./engine/ui/panels/vignette.js')).setVignettes(false);
     try { localStorage.removeItem('hd2d-war-roster'); localStorage.removeItem('hd2d-minimap'); } catch {}
   }, query.includes('flat'));
   await newCampaign(p, '曹操');

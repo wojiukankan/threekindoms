@@ -1,5 +1,5 @@
 // Prompt source for the 命令演出 vignettes (the framed picture the original plays when a 命令书 is
-// spent; see engine/vignette.js). Each scene is a still background plus cut-out layers (an actor's 2-pose
+// spent; see engine/ui/panels/vignette.js). Each scene is a still background plus cut-out layers (an actor's 2-pose
 // loop, a prop) generated with GPT image through Codex, then keyed and reduced by build_vignettes.py.
 //   node hd2d-mvp/tools/vignette_prompts.mjs <scene> <layer>   → prints the prompt
 //   node hd2d-mvp/tools/vignette_prompts.mjs --list             → "scene layer" per line

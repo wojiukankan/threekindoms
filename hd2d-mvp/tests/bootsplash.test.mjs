@@ -1,4 +1,4 @@
-// The boot splash (engine/bootsplash.js): the 0-BIT cartridge seats on the original's boot chime (98×3, sfx-chime), scheduled
+// The boot splash (engine/ui/panels/bootsplash.js): the 0-BIT cartridge seats on the original's boot chime (98×3, sfx-chime), scheduled
 // on the audio clock ahead of the picture, and the title with its music follows it; a key skips it before the chime sounds.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

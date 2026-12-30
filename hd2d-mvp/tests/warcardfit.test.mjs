@@ -17,7 +17,7 @@ for (const [view, q] of [['3D', ''], ['flat', '&flat']]) {
   test(`${view}: the attack's two general cards keep everything inside at every width`, async () => {
     game ??= await startGame({ width: 1280, height: 720 });
     p = await game.open(q);
-    await p.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+    await p.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
     await newCampaign(p, '曹操');
     await p.evaluate(() => {
       const { g, G, debug } = window.__game, home = g.factions[g.player].city;

@@ -2,10 +2,10 @@
 // with both armies and the frame the camera shows, a marker at the screen's edge for each general outside the picture, and
 // (off unless switched on in the minimap's head) scrolling when the pointer rests at the window's edge. All of it reads the war and moves only
 // the camera: nothing here touches the rules. The flat painted map shows the whole field at once and has none of this.
-import { W, H, FOREST, SAND, PLAIN, RIVER, MOUNT, CASTLE } from './core/battle/field.js';
-import { name } from './core/game/game.js';
-import { t } from './core/i18n.js';
-import { nameMark } from './renderer/war/shared.js';
+import { W, H, FOREST, SAND, PLAIN, RIVER, MOUNT, CASTLE } from '../../core/battle/field.js';
+import { name } from '../../core/game/game.js';
+import { t } from '../../core/i18n.js';
+import { nameMark } from '../../renderer/war/shared.js';
 
 const CELL = 6, MINI_KEY = 'hd2d-minimap', EDGE_KEY = 'hd2d-edgescroll';
 const GROUND = { [FOREST]: '#3c6434', [SAND]: '#b9a26c', [PLAIN]: '#76924a', [RIVER]: '#3b6ca3', [MOUNT]: '#6b6658', [CASTLE]: '#d9a24c' };

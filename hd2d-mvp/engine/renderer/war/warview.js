@@ -115,7 +115,7 @@ export function createWarView(ctx, field) {
     // The enemy's threat range (R held, or the 威胁 button): see update above and engine/renderer/war/overlay.js setThreat.
     setThreatView(on) { wv.threatOn = !!on; },
     screenOf: wv.screenOf, screenAxes: wv.screenAxes, pan: wv.pan,
-    centreOn: wv.centreOn, viewQuad: wv.viewQuad, // the minimap, the edge markers and a double click (engine/warnav.js, engine/app.js)
+    centreOn: wv.centreOn, viewQuad: wv.viewQuad, // the minimap, the edge markers and a double click (engine/ui/panels/warnav.js, engine/app.js)
     undo: wv.undo, endTurn: wv.endTurn, retreat: wv.retreat, hold: wv.hold, service: wv.service, shop: wv.shop, clickCell: wv.clickCell, chooseStrategy: wv.chooseStrategy,
     openStrategies: wv.openStrategies, commitCast: wv.commitCast, runCount: wv.runCount, openAttacks: wv.openAttacks, commitAttack: wv.commitAttack, attack: wv.commitAttack, locate: wv.locate,
     keepInView: wv.keepInView, seenClearAt: wv.seenClearAt, recast: wv.recast, finishDeploy: wv.finishDeploy, cancel: wv.cancel, st: wv.st,

@@ -1,4 +1,4 @@
-// Capture the boot splash (engine/bootsplash.js) for review and check that the picture lands on the chime:
+// Capture the boot splash (engine/ui/panels/bootsplash.js) for review and check that the picture lands on the chime:
 //  1. sync: the splash as it plays; the frame where the cartridge seats is compared with when the chime's first sample
 //     reaches the speakers (the scheduled start plus the file's lead-in, on the output clock).
 //  2. stills with the splash clock pinned (window.__splashAt) across the cue.

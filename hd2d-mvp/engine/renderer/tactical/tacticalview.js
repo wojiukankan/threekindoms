@@ -5,7 +5,7 @@
 // shadow from a sun-facing proxy and sits in a soft contact shadow, shaded darker at the feet with a warm rim
 // on the lit edge, so the sprites read as standing in the light rather than pasted over it. The DOM console
 // lives in app.js.
-import { PHONE } from '../../phone.js';
+import { PHONE } from '../../ui/layout/phone.js';
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { unitTex, canvasTex, rng } from '../pixel.js';

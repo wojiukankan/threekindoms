@@ -1,4 +1,4 @@
-// The phone build of the HUD (docs/手机H5适配设计_2026-11-14.md): a landscape touch layout over the same DOM, in engine/phone.css
+// The phone build of the HUD (docs/手机H5适配设计_2026-11-14.md): a landscape touch layout over the same DOM, in engine/ui/layout/phone.css
 // under body.phone. PHONE is decided once, at load: a touch-only device or a mobile device with touch, whose short side is under 600 CSS px (a tablet
 // keeps the desktop layout), or ?phone on a desktop browser for the tools and tests (?phone=0 turns it off on a phone).
 // Nothing here runs on a desktop window: PHONE is false and the body gets no class.
@@ -48,14 +48,14 @@ export function safeArea() {
 // The margins the HUD keeps: inside the safe area, and never tighter than 10 px (8 at the bottom, above the home bar).
 export function margins() { const s = safeArea(); return { l: Math.max(10, s.l), r: Math.max(10, s.r), t: Math.max(6, s.t), b: Math.max(8, s.b) }; }
 function applyMargins() {
-  const m = margins(), st = document.body.style; // on <body>: engine/phone.css gives the tokens their fallbacks there
+  const m = margins(), st = document.body.style; // on <body>: engine/ui/layout/phone.css gives the tokens their fallbacks there
   st.setProperty('--g', `${m.l}px`); st.setProperty('--gr', `${m.r}px`); st.setProperty('--gt', `${m.t}px`); st.setProperty('--gb', `${m.b}px`);
   // The page's height as the browser shows it now (Safari's bars come and go): the layout follows innerHeight, not 100vh.
   st.setProperty('--vh', `${innerHeight}px`);
 }
 
 if (TOUCH && globalThis.document) {
-  // engine/ui.css gives the maps under body.touch their touch-action: none.
+  // engine/ui/layout/ui.css gives the maps under body.touch their touch-action: none.
   document.body.classList.add('touch');
   document.documentElement.style.overscrollBehavior = 'none';
   // The page itself never zooms or scrolls: two fingers belong to the map (iOS Safari ignores user-scalable=no).
@@ -70,12 +70,12 @@ export let cityFold = () => null;
 if (PHONE && globalThis.document) {
   document.body.classList.add('phone'); document.documentElement.classList.add('phone'); // html.phone: phone.css's page-level rules
   // The phone's stylesheet is fetched here, on a phone only. A desktop window never loads it: its rules would match nothing there,
-  // but they still cost the browser a little on every redraw of the HUD (its :has() selectors, before engine/hasstate.js took their
+  // but they still cost the browser a little on every redraw of the HUD (its :has() selectors, before engine/ui/layout/hasstate.js took their
   // place, made tests/strategyflat's title-to-record ease a frame late, 2026-11-14).
   document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./phone.css?v=18', import.meta.url).href }));
   applyMargins();
   for (const t of ['resize', 'orientationchange']) addEventListener(t, () => { applyMargins(); setTimeout(applyMargins, 300); });
-  // (Double-tap zoom is turned off in engine/phone.css with touch-action, which leaves a quick second tap its click.)
+  // (Double-tap zoom is turned off in engine/ui/layout/phone.css with touch-action, which leaves a quick second tap its click.)
   // A tap on the city panel's header or on a general's card (not on a button in it) folds it open and shut; the state
   // is on <body> so it outlives the HUD's redraws.
   // The city panel has three states (bili_20035525053@bilibili, 2026-11-28: the folded numbers still stood over the map):

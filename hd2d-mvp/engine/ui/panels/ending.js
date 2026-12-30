@@ -4,11 +4,11 @@
 // to those people, not earned by the player. Paintings: tools/gen_ending_codex.sh → build_ending.py.
 // A click or key finishes what is being written, or moves on; nothing here can skip the result by accident, since the
 // hall waits for its own click and the input is ignored for a moment after each screen opens.
-import { name, equipName } from './core/game/game.js';
-import { h, avatar, frame } from './ui.js';
+import { name, equipName } from '../../core/game/game.js';
+import { h, avatar, frame } from '../components/ui.js';
 // The 鸣谢 and makers are players' own names: rawText keeps them as written in 繁體 too.
-import { rawText } from './lang.js';
-import { t, tn } from './core/i18n.js';
+import { rawText } from '../../lang.js';
+import { t, tn } from '../../core/i18n.js';
 
 const ART = { dusk: 'assets/ai/ending/dusk.webp', dawn: 'assets/ai/ending/dawn.webp', court: 'assets/ai/ending.webp', hall: 'assets/ai/ending/hall.webp', fallen: 'assets/ai/ending/fallen.webp' };
 const MAKERS = ['tianlin@GitHub'];

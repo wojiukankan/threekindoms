@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish the title lettering (tools/gen_title_logo_codex.sh) for engine/titlescreen.js.
+"""Publish the title lettering (tools/gen_title_logo_codex.sh) for engine/ui/panels/titlescreen.js.
 
 Keys out the flat magenta ground, crops to the plate, scales it to the title's pixel grid (HEIGHT pixels tall,
 the opening scales them up crisp) with a hard alpha edge, and writes assets/ai/title-logo.webp plus

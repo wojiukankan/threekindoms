@@ -2,7 +2,7 @@
 # The title's 三国志 lettering on its leafy plate, painted through the Codex CLI's imagegen (ChatGPT login, no API key).
 # Reference 1 is the three characters set in heavy brush lettering (Weibei, below), so the painting keeps every stroke;
 # reference 2 is the title band, for the pixel look. tools/build_title_logo.py keys out the flat magenta ground and
-# publishes assets/ai/title-logo.webp; engine/titlescreen.js draws it in its stone, flash and gold looks.
+# publishes assets/ai/title-logo.webp; engine/ui/panels/titlescreen.js draws it in its stone, flash and gold looks.
 #   hd2d-mvp/tools/gen_title_logo_codex.sh [take]      output: assets/ai/title-source/logo[-take].png (local)
 #   REF_ONLY=ref.png hd2d-mvp/tools/gen_title_logo_codex.sh x      only writes the lettering reference
 set -e

@@ -1,16 +1,16 @@
-import { controllers } from './mod/ui/controllers.js';
+import { controllers } from '../../mod/ui/controllers.js';
 // 白兵 command console and battle loop. The player commands one side of a core/battle/tactical.js battle:
 // formation, standing orders per troop type (前进/后退/待机/包围), six tactics, pause / speed / auto,
 // full withdrawal, 挑发 answers and the 单挑 menu (played in its own scene, engine/renderer/duel/duelview.js). The other side follows the original AI schedule.
-import { PHONE, phoneTouch } from './phone.js';
-import { h, avatar, figure, keyName } from './ui.js';
-import { COMMANDS, TACTICS, FORMATIONS, KINDS } from './core/battle/tactical.js';
-import { ORIGINAL, paceSpeed } from './pace.js';
-import { realChance } from './core/random/origrng.js';
-import { stage as markStage, fresh, GUARD } from './commitguard.js'; // `stage` is runTactical's 单挑 stage below
-import { maxHp, armyName, equipName } from './core/game/game.js';
-import { zh } from './lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
-import { t, tn } from './core/i18n.js';
+import { PHONE, phoneTouch } from '../layout/phone.js';
+import { h, avatar, figure, keyName } from '../components/ui.js';
+import { COMMANDS, TACTICS, FORMATIONS, KINDS } from '../../core/battle/tactical.js';
+import { ORIGINAL, paceSpeed } from '../pace.js';
+import { realChance } from '../../core/random/origrng.js';
+import { stage as markStage, fresh, GUARD } from '../components/commitguard.js'; // `stage` is runTactical's 单挑 stage below
+import { maxHp, armyName, equipName } from '../../core/game/game.js';
+import { zh } from '../../lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
+import { t, tn } from '../../core/i18n.js';
 
 // The formation each of the player's generals deployed last, and the army's last (D32 §7): the picker starts on it, so a player
 // who keeps to one formation deploys with one press, as before. For this game only (app.js begin clears it).
@@ -66,7 +66,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   // The 白兵 plays at half the rate its button reads: the player found the old 0.5× right for 1× and the old 1×
   // for 2× (playtest, 2026-10-29), so 1× is twice the 480-frame round measured in the original.
   const rate = () => speed / 2;
-  view.setSpeed(rate()); // starts at the 游戏速度 (engine/pace.js); the 0.5×–4× buttons change it for this battle
+  view.setSpeed(rate()); // starts at the 游戏速度 (engine/ui/pace.js); the 0.5×–4× buttons change it for this battle
   const resume = () => { const w = wake; wake = null; w?.(); };
   let opening = null; // the 开始交战 prompt while the opening pause holds
   let pauseClock = () => {}; // the round pace's stopwatch (set by the loop)
@@ -322,7 +322,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       return view.setInsets?.(control.active ? top.getBoundingClientRect().bottom + 4 : 30, Math.max(0, innerHeight - low.getBoundingClientRect().top + 2), left && left + 4, fold?.width ? innerWidth - fold.left + 4 : 0);
     }
     view.setInsets?.(top.getBoundingClientRect().bottom + 8, Math.max(0, innerHeight - con.getBoundingClientRect().top + 20)); }; // 20: the last row's tags hang some 12 px below its ground
-  // Closed up (.tight, engine/ui.css) whenever the full console and cards leave less than the board fills at this width (about half of it):
+  // Closed up (.tight, engine/ui/layout/ui.css) whenever the full console and cards leave less than the board fills at this width (about half of it):
   // asked of the space itself, so there is no window size at which a little more room makes the field smaller. Always measured in the full form,
   // or it would flip back and forth. Wider than 1100 px the console is one row already.
   const fit = () => {
@@ -560,7 +560,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   await banner(t('tactical.banner_start'), looks[hs] === 'attacker' ? '#6ab8ff' : '#ff8a70');
   if (paused) {
     opening = h('div', { class: 'tq-ask tq-start' },
-      // Phone: a short line, so the prompt keeps clear of the orders beside it (devblog #786 黑色风车; engine/phone.css .tq-start)
+      // Phone: a short line, so the prompt keeps clear of the orders beside it (devblog #786 黑色风车; engine/ui/layout/phone.css .tq-start)
       PHONE ? h('p', {}, t('tactical.ready'), choosing ? null : h('small', {}, t('tactical.ready_castle_phone', { who: name(S.id) })), h('br'), h('small', {}, t('tactical.ready_hint_phone')))
         : h('p', {}, t('tactical.ready'), choosing ? null : h('small', {}, t('tactical.ready_castle', { who: name(S.id) })), h('br'), h('small', {}, t('tactical.ready_hint')), h('br'), h('small', {}, t('tactical.ready_alt'))),
       h('div', {}, h('button', { class: 'tq-btn primary arming', 'data-pad': 'start', onclick: (e) => begin(e) }, t('tactical.begin'), h('kbd', {}, t('tactical.key_space')))));
@@ -576,7 +576,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     if (!e.repeat) setPaused(!(paused || holding));
   };
   addEventListener('keydown', spaceKey);
-  // Phone: held upright the game is covered by 请把手机横过来 (engine/phone.css), so a fight under way stops there; the player resumes it.
+  // Phone: held upright the game is covered by 请把手机横过来 (engine/ui/layout/phone.css), so a fight under way stops there; the player resumes it.
   const upright = PHONE ? matchMedia('(orientation: portrait)') : null;
   const turned = () => { if (upright.matches && begun && !paused && !holding && (!battle.over || acting) && !battle.duel) setPaused(true); };
   upright?.addEventListener('change', turned);

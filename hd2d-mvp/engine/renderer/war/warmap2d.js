@@ -10,13 +10,13 @@ import { W, H, FOREST, RIVER, MOUNT, CASTLE } from '../../core/battle/field.js';
 import { name, maxHp } from '../../core/game/game.js';
 import { createSky2d } from '../environment/skyfx2d.js';
 import { rng } from '../pixel.js';
-import { PHONE, TOUCH, FLAT_DPR, margins } from '../../phone.js';
-import { labelK } from '../../labelsize.js';
+import { PHONE, TOUCH, FLAT_DPR, margins } from '../../ui/layout/phone.js';
+import { labelK } from '../../ui/layout/labelsize.js';
 import { t } from '../../core/i18n.js';
 
 const KIND = ['forest', 'sand', 'grass', 'river', 'hill', 'castle'];
 // px kept for the HUD strips (ui.css body.flat2d). Under 1200 px the foe's card stacks as a strip above ours (ui.css .unitpanel.compare), so the bottom strip is that much taller.
-// A phone has no strips (engine/phone.css): the board takes the whole height and the HUD floats in the corners over it; the
+// A phone has no strips (engine/ui/layout/phone.css): the board takes the whole height and the HUD floats in the corners over it; the
 // player drags and pinches the board to bring a cell out from under a corner.
 export const FLAT_INSET = PHONE ? { top: 4, get bottom() { return Math.max(4, margins().b - 4); }, get side() { return Math.min(margins().l, margins().r); } }
   : { top: 46 /* at least: setInsets() below, as the bar takes more lines */, get bottom() { return innerWidth <= 1200 ? 196 : 128; }, side: 12 };
@@ -628,7 +628,7 @@ export function flatten(war, G, blankScene) {
     // A hidden window still moves the war on (app.js runs it 30 times a second) but paints nothing, as the 3D views.
     update(dt) { time += dt; war.update(dt); if (TOUCH) follow(dt); if (!document.hidden) draw(); },
     hover(ndc) { return war.hoverCell(cellAt(ndc)); },
-    click(ndc, e) { const c = cellAt(ndc); if (c) war.clickCell(c.x, c.y, e); }, // the event goes on: engine/commitguard.js judges the click by it
+    click(ndc, e) { const c = cellAt(ndc); if (c) war.clickCell(c.x, c.y, e); }, // the event goes on: engine/ui/components/commitguard.js judges the click by it
     // A cell's centre on screen, in CSS px (tools click the map as a player would).
     screenOf: (x, y) => ({ x: box.x + (x + 0.5) * box.cw, y: box.y + (y + 0.5) * box.ch, cw: box.cw, ch: box.ch }),
     screenAxes: () => ({ x: [box.cw, 0], y: [0, box.ch] }), // one grid step on screen (the gamepad's cursor, app.js)

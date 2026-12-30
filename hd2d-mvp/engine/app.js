@@ -3,9 +3,9 @@
 // lang.js first: in 繁體 it patches the page's text sinks before any module below writes to them.
 import { toHans, lang, savedLang, setLang, LANGS, rawText } from './lang.js';
 import { t, tn, has } from './core/i18n.js';
-import { actName } from './acts.js';
-import { viewport } from './viewport.js';
-import { syncHas } from './hasstate.js'; // the state classes phone.css and ui.css select in place of :has() (old Android WebViews)
+import { actName } from './ui/components/acts.js';
+import { viewport } from './ui/layout/viewport.js';
+import { syncHas } from './ui/layout/hasstate.js'; // the state classes phone.css and ui.css select in place of :has() (old Android WebViews)
 import * as THREE from 'three';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { terrainTextures } from './renderer/pixel.js';
@@ -14,44 +14,44 @@ import { createQuality, savedQuality, warView } from './renderer/quality.js';
 import { frameCap, pacer } from './renderer/framecap.js';
 import { loadManifest, loadPixelTexture, equipIcon } from './assets.js';
 import { Audio } from './audio.js';
-import { playVignette, sceneFor, cueFor, sceneFrame, vignettesOn, setVignettes, recordText, warWindow } from './vignette.js';
-import { playUnification, playFall } from './ending.js';
+import { playVignette, sceneFor, cueFor, sceneFrame, vignettesOn, setVignettes, recordText, warWindow } from './ui/panels/vignette.js';
+import { playUnification, playFall } from './ui/panels/ending.js';
 import { createStrategy, colorOf } from './renderer/strategy/strategy.js';
 import { createStrategyFlat } from './renderer/strategy/strategyflat.js';
 import { createStrategyShell } from './renderer/strategy/strategyshell.js';
 import { loadSandtable } from './renderer/strategy/sandtable.js';
-import { createTitle } from './titlescreen.js';
-import { bootSplash } from './bootsplash.js';
+import { createTitle } from './ui/panels/titlescreen.js';
+import { bootSplash } from './ui/panels/bootsplash.js';
 import { createTacticalView } from './renderer/tactical/tacticalview.js';
 import { createDuelView } from './renderer/duel/duelview.js';
-import { runTactical, resetFormations } from './tacticalhud.js';
+import { runTactical, resetFormations } from './ui/panels/tacticalhud.js';
 import { createWarView } from './renderer/war/warview.js';
-import { createWarNav } from './warnav.js';
-import { createWarRoster } from './warroster.js';
+import { createWarNav } from './ui/panels/warnav.js';
+import { createWarRoster } from './ui/panels/warroster.js';
 import { loadWarGround } from './renderer/war/warplate.js';
 import { FLAT_INSET } from './renderer/war/warmap2d.js';
-import { PHONE, TOUCH, layoutStale, phoneTouch, cityFold, hint } from './phone.js';
-import { unitCard } from './warcard.js';
+import { PHONE, TOUCH, layoutStale, phoneTouch, cityFold, hint } from './ui/layout/phone.js';
+import { unitCard } from './ui/panels/warcard.js';
 import * as G from './core/game/game.js';
 import { genericArt } from './core/entity/pack.js';
 import * as B from './core/game/batch.js';
 import { aiTurn, aiDomestic } from './core/turn/ai.js';
 import { suspend, peekSuspend, takeSuspend, dropSuspend, withSuspendLock } from './core/save/suspend.js';
-import { warFate } from './warreport.js';
+import { warFate } from './ui/panels/warreport.js';
 import { setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
 import { Field, STRAT_INFO } from './core/battle/field.js';
-import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui.js';
+import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui/components/ui.js';
 import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './artset.js';
 import { MONTH_NAMES, SEASON_OF, WEATHER_OF } from './renderer/environment/seasons.js';
-import { ORIGINAL, PACES, paceSpeed, paceLabel, setPace, paced, hold } from './pace.js';
+import { ORIGINAL, PACES, paceSpeed, paceLabel, setPace, paced, hold } from './ui/pace.js';
 import { shakeLevel, setShakeLevel, onShake } from './renderer/effects/fx.js';
-import { labelSizeText, cycleLabelSize } from './labelsize.js';
-import { uiSizeOn, uiSizeLabel, uiSizeNote, onUiZoom, cycleUiSize } from './uiscale.js';
+import { labelSizeText, cycleLabelSize } from './ui/layout/labelsize.js';
+import { uiSizeOn, uiSizeLabel, uiSizeNote, onUiZoom, cycleUiSize } from './ui/layout/uiscale.js';
 import { RECORD_ACTIONS, recordAction, recordKey, configureRecordButton, resetRecordButtons } from './padrecords.js';
 import { controls, quickSaveKey } from './controls.js';
 import { createPad, sendKey, walk, focusFirst, firstIn, focusables, isControl, shown, glyphOf } from './pad.js';
-import { fresh as freshInput, padPressed, GUARD } from './commitguard.js';
-import { PREF, readFlag, writeFlag, readPref, writePref } from './prefs.js';
+import { fresh as freshInput, padPressed, GUARD } from './ui/components/commitguard.js';
+import { PREF, readFlag, writeFlag, readPref, writePref } from './ui/prefs.js';
 
 import { ui as modUI, buttons as modButtons } from './mod/ui/components.js';
 import { actions } from './mod/actions.js';
@@ -229,15 +229,15 @@ $('#stage').appendChild(renderer.domElement);
 }
 const labels = new CSS2DRenderer(); labels.domElement.className = 'labels'; $('#stage').appendChild(labels.domElement);
 const post = createPost(renderer, new THREE.Scene(), new THREE.PerspectiveCamera(), { direct: PHONE });
-// HD-2D 开/关 as left last time (engine/prefs.js). Kept while the flat 战略地图 shows the row as 不可用: the 白兵 and 单挑 still use it.
+// HD-2D 开/关 as left last time (engine/ui/prefs.js). Kept while the flat 战略地图 shows the row as 不可用: the 白兵 and 单挑 still use it.
 if (!PHONE) post.setEnabled(readFlag(PREF.hd2d, true));
 const toggleHd2d = () => { post.setEnabled(!post.enabled); writeFlag(PREF.hd2d, post.enabled); syncHd2dRow(); };
 // mode starts undefined, not null: until the first setMode() (the boot splash, the title loading) it must not equal war, which is
 // null outside a war, or every `mode === war` check would pass and reach into a missing war map (思念漂泊凛冬@bilibili, D86: a
 // mouse leaving the canvas during the boot threw from war.hoverCell).
 let mode, g = null, sel = null, war = null, sessionId = 0;
-let warNav = null; // the 3D war map's minimap, edge markers and edge scrolling (engine/warnav.js); none on the flat map
-let warRoster = null; // the war map's friendly general roster on the left (engine/warroster.js), both 3D and flat
+let warNav = null; // the 3D war map's minimap, edge markers and edge scrolling (engine/ui/panels/warnav.js); none on the flat map
+let warRoster = null; // the war map's friendly general roster on the left (engine/ui/panels/warroster.js), both 3D and flat
 // The 战略地图's UI colours turn with the map's month (ui.css body[data-season]): a new season eases in with it, unless the
 // map jumps to it. Other screens keep their own colours, whatever is set here.
 let seasonTurn = 0;
@@ -489,7 +489,7 @@ addEventListener('keyup', (e) => { if (keyName(e) === 't' && terrainHeld) { terr
 addEventListener('blur', () => { terrainHeld = false; terrainView(); });
 // The enemy's threat range (第 3 期): R held, or the 威胁 button pinned, shows the cells any one enemy general could strike when his
 // side next acts (core/battle/field.js threat); with the pointer on an enemy, his alone. A view only: nothing is rolled or changed.
-let threatHeld = false, threatPinned = readFlag(PREF.threat); // the pin is remembered (engine/prefs.js); R held is not
+let threatHeld = false, threatPinned = readFlag(PREF.threat); // the pin is remembered (engine/ui/prefs.js); R held is not
 const pinThreat = (on) => { threatPinned = on; writeFlag(PREF.threat, on); threatView(); };
 const threatView = () => { const on = threatHeld || threatPinned; document.body.classList.toggle('threat-view', on); $('.wardock .threatbtn')?.setAttribute('aria-pressed', String(threatPinned)); war?.setThreatView?.(on); };
 addEventListener('keydown', (e) => { if (keyName(e) === 'r' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && mode === war && war && !e.target.closest?.('input, .shade')) { threatHeld = true; threatView(); } });
@@ -546,7 +546,7 @@ addEventListener('keydown', (e) => {
     if (e.target.closest?.('.actpanel.confirm [data-run]')) { e.preventDefault(); war.commitCast(e); }
     // A button of the panel or of his card keeps its own Enter (a 计略 row, a target, 施展, 返回).
     else if (e.target.closest?.('.actpanel, .unitpanel .acts')) { /* the button's own */ }
-    // The cast waits for its confirmation: Enter gives it, if it is a new press (engine/commitguard.js), never a held one.
+    // The cast waits for its confirmation: Enter gives it, if it is a new press (engine/ui/components/commitguard.js), never a held one.
     else if (war.st?.confirm) { e.preventDefault(); war.commitCast(e); }
     // The same for the 攻击 asked about: Enter enters the 白兵, a new press only.
     else if (war.st?.strike) { e.preventDefault(); war.commitAttack(e); }
@@ -660,7 +660,7 @@ const pad = createPad({
       return;
     }
     // A press.
-    padPressed(); // engine/commitguard.js: this press began now, after whatever step is on screen
+    padPressed(); // engine/ui/components/commitguard.js: this press began now, after whatever step is on screen
     // 「按任意键」(the opening held for a first input) takes any button; Start skips a presentation as A does.
     if ($('.boot-press.on, .tt-press.on') || (k === 'start' && (zone === 'keys' || $('.boot')))) { sendKey('Enter'); return; }
     if (k === 'a') return padConfirm(zone);
@@ -1369,7 +1369,7 @@ function sysButtons() {
   const close = () => { list.hidden = true; removeEventListener('pointerdown', outside, true); };
   const outside = (e) => { if (!wrap.contains(e.target)) close(); };
   // A rule between groups; rows the current screen does not offer leave no empty group behind.
-  // Each group has a name: on a phone the menu shows one group at a time under a row of tabs (engine/phone.css), the tab last
+  // Each group has a name: on a phone the menu shows one group at a time under a row of tabs (engine/ui/layout/phone.css), the tab last
   // looked at first. Every row is built either way and stays in the list, so what looks a row up by its text still finds it.
   const group = (tab, ...rows) => { rows = rows.filter(Boolean); return rows.length ? h('div', { class: 'sysmenu-group', role: 'group', 'data-tab': tab, 'aria-label': sysTabName(tab) }, ...rows) : ''; };
   const showTab = (tab) => { sysTab = tab; for (const el of list.querySelectorAll('[data-tab]')) el.classList.toggle('on', el.dataset.tab === tab); for (const b of list.querySelectorAll('.sysmenu-tabs .btn')) b.setAttribute('aria-selected', String(b.dataset.tab === tab)); };
@@ -1823,7 +1823,7 @@ async function title() {
 
 async function setup() {
   clear(); document.body.dataset.screen = 'setup'; audio.playBgm('bgm-select');
-  // The rule switches start as the player left them last time (engine/prefs.js), each shown pressed or not; the 难度 and the 秘技 do not.
+  // The rule switches start as the player left them last time (engine/ui/prefs.js), each shown pressed or not; the 难度 and the 秘技 do not.
   const opts = (() => { try { const o = JSON.parse(readPref(PREF.setup)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } })();
   let level = 1, ruler = null;
   const modSecrets = opts.modSecrets ??= {};
@@ -1887,12 +1887,12 @@ async function begin(state, loaded, resume = null, { keepSuspend = false, notice
     await fade(true);
     document.body.dataset.screen = 'strategy';
     setMode(strategy); strategy.refresh(g); sel = null; playerPose = null;
-    // 道路总览 and 势力范围 as left last time (engine/prefs.js), from the campaign's first screen: the title's map shows neither.
+    // 道路总览 and 势力范围 as left last time (engine/ui/prefs.js), from the campaign's first screen: the title's map shows neither.
     if (strategy.roadsOn !== readFlag(PREF.roads)) strategy.roads(readFlag(PREF.roads));
     strategy.territoryOf?.(null);
     if (strategy.territoryOn !== readFlag(PREF.territory)) strategy.territory(readFlag(PREF.territory));
     hud.log = [];  // the log belongs to this game: not to one finished or left before it (title → 继续记录 after an ending)
-    resetFormations(); // the formations deployed last belong to this game too (engine/tacticalhud.js)
+    resetFormations(); // the formations deployed last belong to this game too (engine/ui/panels/tacticalhud.js)
     strategy.resetView(); strategy.focusCity(g.factions[g.player].city);
     hud(); audio.playBgm('bgm-strategy');
   } catch (error) {
@@ -1929,7 +1929,7 @@ async function begin(state, loaded, resume = null, { keepSuspend = false, notice
   await ending();
 }
 
-// Phone: the log box is put away (engine/phone.css); each line shows as a toast instead, and the whole log is under ☰ 系统.
+// Phone: the log box is put away (engine/ui/layout/phone.css); each line shows as a toast instead, and the whole log is under ☰ 系统.
 const log = (html) => { const box = $('.logbox'); if (box) box.prepend(h('p', { html })); if (PHONE && !/^<small|^\s*$/.test(html)) toast(html, 2400); };
 // The number beside the pips is exact: books left / this turn's capacity. The pips only show their rough proportion.
 // The largest rule grants 13 命令书 (11+ cities); drawing every one made the middle bar much wider than its neighbours.
@@ -1957,7 +1957,7 @@ function hud() {
     sysButtons(),
     h('div', { class: 'panel topbar' },
       h('span', { class: 'date' }, t('game.date_bar', { y: g.year, m: g.month + 1 }), h('span', { class: `season s${Math.floor(g.month / 3)}`, title: t('game.season_tip', { month: MONTH_NAMES[g.month], weather: WEATHER_OF(g.month) }) }, SEASON_OF(g.month), h('small', {}, WEATHER_OF(g.month)))),
-      // the words sit in their own spans: a phone puts them away (engine/phone.css), which it cannot do to bare text (D88)
+      // the words sit in their own spans: a phone puts them away (engine/ui/layout/phone.css), which it cannot do to bare text (D88)
       h('span', { class: 'who turn' }, h('i', { class: 'dot', style: { background: colorOf(turnF ?? pf) } }), h('span', {}, turnF === pf ? t('game.turn_mine', { ruler: name(g.factions[pf].ruler) }) : turnF == null ? t('game.turn_wait') : t('game.turn_other', { house: factionName(turnF) }))),
       turnF === pf ? h('span', { class: 'who' }, h('span', {}, t('game.orders')), bookPips(), h('b', {}, `${g.books}/${bookTotal}`)) : null,
       // two groups, one line on a wide screen (.resg is display: contents); a narrow phone puts 金 米 under 城 将 兵 (D88)
@@ -2012,7 +2012,7 @@ function placeStrategyHud() {
   if (top) document.body.style.setProperty('--hud-top', `${Math.round(top.bottom + 12)}px`); else document.body.style.removeProperty('--hud-top');
   if (panel) panel.style.maxHeight = '';
   fitStats(panel && $('.stats', panel));
-  if (PHONE) { if (dock) dock.style.left = ''; return; } // engine/phone.css places the dock and its list
+  if (PHONE) { if (dock) dock.style.left = ''; return; } // engine/ui/layout/phone.css places the dock and its list
   const d = visibleRect(dock);
   if (!d) return;
   const p0 = visibleRect(panel), p = p0 && p0.bottom > d.top - GAP ? p0 : null, e = visibleRect(end), half = d.width / 2;
@@ -2382,7 +2382,7 @@ function cityPanel(cid) {
     h('header', {}, h('h2', {}, cityName(cid)), G.cityOrigName(cid) ? h('span', { class: 'hint origname', title: t('game.orig_name_tip') }, t('game.orig_name', { name: G.cityOrigName(cid) })) : null, h('span', { class: 'owner', style: { background: colorOf(c.faction) } }, factionName(c.faction)),
       ruler != null && c.officers.includes(ruler) ? h('span', { class: 'hint' }, t('game.ruler_here')) : null,
       document.body.classList.contains('scouting') ? h('span', { class: 'tagc scouting-tag' }, t('game.scouting')) : null,
-      // On the phone ◂ tucks the panel away to a tab on the left edge (engine/phone.js, bili_20035525053@bilibili 2026-11-28).
+      // On the phone ◂ tucks the panel away to a tab on the left edge (engine/ui/layout/phone.js, bili_20035525053@bilibili 2026-11-28).
       PHONE ? h('kbd', { class: 'pad-only city-fold', 'data-glyph': 'y' }) : null, // a short Y folds it open and shut (phoneCityFold)
       PHONE ? h('button', { class: 'citymin', type: 'button', tabindex: '-1', title: t('game.city_fold_tip'), 'aria-label': t('game.city_fold_label') }, '◂') : null),
     PHONE ? h('div', { class: 'city-details' }, details) : details,
@@ -2502,7 +2502,7 @@ function battleProfiles(list, factions = {}) {
 // The names are read as a ruler's orders (2026-11-20): 施舍 sounded condescending, so 赈济; 移动 made officers into things to
 // be carried, so 调遣 (not 指派, which wants an errand and sits too near 任命); 病院 was the ROM's Japanese, so 医馆, like 书馆.
 // In code a group is its English id (data-tab: city 城, army 军, supply 仓, town 町, plot 谋) and a command its key (data-act,
-// runCommand: engine/acts.js); what the player reads is looked up where it is shown.
+// runCommand: engine/ui/components/acts.js); what the player reads is looked up where it is shown.
 const TABS = { city: ['develop', 'prevent', 'search', 'save'], army: ['march', 'move', 'conscript', 'troops', 'scout', 'appoint'], supply: ['transport', 'reward', 'alms'], town: ['buy_rice', 'sell_rice', 'sell_treasure', 'hospital', 'school', 'smithy'], plot: ['alliance', 'lure', 'sow'] };
 // The groups' names and each command's description and note are message ids (locales/*/cmdmenu.json, cmd.json), looked up
 // where they are shown; the commands' own names come from actName (acts.js).
@@ -2720,7 +2720,7 @@ async function spend(res, cid, sub, voice) {
   // Its phrase, then the theme from the top (T13), from the picture's first frame; with no picture, at once.
   const k = book ? cueFor(curAct, sub) : null, cue = () => { if (k) audio.cue(k); };
   // res.plain: no picture, as the original's 废除同盟.
-  // res.part: how far the picture goes when the mission has not (yet) succeeded (engine/vignette.js story).
+  // res.part: how far the picture goes when the mission has not (yet) succeeded (engine/ui/panels/vignette.js story).
   // res.quiet: the next control appears immediately in the toast's place (侦察's city picker).
   if (book && !res.plain) commandDock.hide?.();
   if (!(book && !res.plain && (await cmdVignette(caption(res), cid, sub, cue, res.part ?? (res.failed ? 'attempt' : undefined), res.books ?? 1)))) { cue(); if (!voice && !res.quiet) toast(res.ok ? `<strong>${res.msg}</strong>` : `<em>${res.msg}</em>`); }
@@ -3439,7 +3439,7 @@ async function fieldWar(w, humanSide, { after = { kind: humanSide === 'att' ? 'a
   warRoster?.dispose(); warRoster = createWarRoster(war, document.body, { blocking: () => blocking() || dialogOpen() });
   await prewarm(war); // under the fade
   terrainPinned = false; terrainView(); // each battle opens with its generals shown
-  // The 威胁 pin as the player left it (engine/prefs.js), on the 3D map, where its button is: the flat map has only R held (and a
+  // The 威胁 pin as the player left it (engine/ui/prefs.js), on the 3D map, where its button is: the flat map has only R held (and a
   // pad's Y), so a pin brought over from 3D would stay up there with no button to put it away.
   threatPinned = !war.flat && readFlag(PREF.threat); threatHeld = false; threatView();
   setMode(war); audio.playBgm('bgm-battle');
@@ -3645,7 +3645,7 @@ function warUi(field) {
         // 确认移动 stood where 退却 (or 治疗 50金) stands once he has moved: a thumb's quick run of taps on it must not run on into
         // that. The place's commands wake a moment after the move has played out.
         if (!ask && !busy && moveTapped) { moveTapped = false; actsHold = performance.now() + 700; }
-        // Asleep, a button lets the tap through to the stack under it (engine/phone.css), where it does nothing; every such tap keeps
+        // Asleep, a button lets the tap through to the stack under it (engine/ui/layout/phone.css), where it does nothing; every such tap keeps
         // the row asleep a little longer (the listener below), so the row wakes only once the thumb has stopped.
         const wake = (b) => { const left = actsHold - performance.now(); if (left > 0) setTimeout(() => wake(b), left); else b.classList.remove('asleep'); };
         if (!ask && (moveTapped || actsHold > performance.now())) for (const b of above) { b.classList.add('asleep'); if (!moveTapped) wake(b); }
@@ -3790,7 +3790,7 @@ function actPanel(info, was) {
     ] : [h('p', {}, ...rich(tn('actpanel.cost_left', Math.max(0, Math.floor((pool - targets.cost) / 2)), { cost: targets.cost, left: pool - targets.cost }))),
       h('p', { class: 'hint' }, pad.active ? padText((k) => t('actpanel.pick_target_pad', { a: k('a') })) : t('actpanel.pick_target'))];
     // 施展 stands in its place from the start, greyed until a target is picked, so the buttons never move between the steps.
-    // Picked, it is held off for a moment (engine/commitguard.js): the click or the key that picked the target does not cast.
+    // Picked, it is held off for a moment (engine/ui/components/commitguard.js): the click or the key that picked the target does not cast.
     // Phone (2026-11-17): the hint above is the line a short screen drops first, and a lone target's row, focused as the list
     // comes up, looks picked already; so before a pick the greyed button says what it waits for and, tapped, lights the list.
     const idle = PHONE && !confirm && !busy && !!targets?.rows.length;
@@ -3806,7 +3806,7 @@ function actPanel(info, was) {
       : h('p', { class: 'ap-runsum' }, ...rich(tn('actpanel.run_total', confirm.attacks, { total: confirm.cost * confirm.n, left: confirm.left })))) : null;
     // The panel grows by this row as the question comes up, so on the flat board (where it rises over the cells) a button of it can
     // come up under the pointer that picked the target: the second click of that double click, or a press from before, must not
-    // add a time (engine/commitguard.js). A quick run of clicks on the buttons themselves still counts each.
+    // add a time (engine/ui/components/commitguard.js). A quick run of clicks on the buttons themselves still counts each.
     if (fresh) runClickAt = 0;
     const runClick = (e, f) => { const at = performance.now(), ok = fresh2(e) || (e.detail >= 2 && at - runClickAt < 700); if (!ok) return; runClickAt = at; f(); };
     const run = confirm && confirm.max > 1 ? h('div', { class: 'ap-run', role: 'group', 'aria-label': t('actpanel.run_label') },
@@ -3847,7 +3847,7 @@ function nudgeTargets(btn) {
 function placePanel(el = $('.actpanel')) {
   if (!el || !war) return;
   syncHas(); // the cards' state classes (h-acts, h-actpanel) in place before they are measured, in the same task as the change
-  if (PHONE) { for (const k of ['width', 'top', 'height', 'bottom', 'maxHeight']) el.style[k] = ''; return; } // engine/phone.css places it
+  if (PHONE) { for (const k of ['width', 'top', 'height', 'bottom', 'maxHeight']) el.style[k] = ''; return; } // engine/ui/layout/phone.css places it
   el.style.width = `${panelWidth()}px`;
   if (war.flat) { el.style.top = ''; el.style.height = ''; el.style.bottom = `${FLAT_INSET.bottom + 4}px`; el.style.maxHeight = `${innerHeight - FLAT_INSET.top - FLAT_INSET.bottom - 12}px`; return; }
   const top = ($('.sysbtns')?.getBoundingClientRect().bottom ?? 96) + 10, card = $('.unitpanel:not(.compare)')?.getBoundingClientRect();
@@ -3924,7 +3924,7 @@ function besideUnit(u, acts, label = t('actpanel.cmds_of', { who: name(u.id) }),
     const busy = [...(fs?.marks ?? []).map((m) => (m.kind === 'move' || m.kind === 'path' ? { ...tile(war.screenOf(m.x, m.y), 0.7), w: plain } : { ...tile(war.screenOf(m.x, m.y)), w: 1 })),
       ...(fs?.units ?? []).filter((x) => x.visible && x.u !== u).flatMap((x) => stand(war.screenOf(Math.round(x.x), Math.round(x.y))).map((b) => ({ ...b, w: 1 })))];
     const mine = stand(c);
-    syncHas(); // h-acts, h-deploy and the like change the HUD's boxes: in place before they are read (engine/hasstate.js)
+    syncHas(); // h-acts, h-deploy and the like change the HUD's boxes: in place before they are read (engine/ui/layout/hasstate.js)
     const hud = $$('.warbar, .unitpanel, .wardock, .turnpair, .logbox, .sysbtns, .deploybtn, .unitacts, .warroster').filter((e) => e !== el && e.getClientRects().length).map((e) => { const b = e.getBoundingClientRect(); return { x0: b.left, x1: b.right, y0: b.top, y1: b.bottom }; });
     const top = three ? ($('.warbar')?.getBoundingClientRect().bottom ?? 0) + 6 : FLAT_INSET.top + 6, bottom = three ? innerHeight - 8 : innerHeight - FLAT_INSET.bottom - 6;
     const at = (sd, k) => {
@@ -4057,7 +4057,7 @@ function duelStage() {
 }
 function cineFlash() { const f = $('#cine .flash'); if (!f) return; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 
-// What the player sees of each rules event. AI events are timed to the original's windows (engine/pace.js).
+// What the player sees of each rules event. AI events are timed to the original's windows (engine/ui/pace.js).
 let aiShown = 0; // ms the current AI turn spent showing its events (io.aiTurn holds only the rest)
 async function showEvent(e) {
   const P = g.player;
@@ -4080,7 +4080,7 @@ async function showEvent(e) {
       addLog(t('io.disaster_log', { what, cities: e.list.map(([cid]) => cityName(cid)).join(t('io.list_sep')) || t('io.none') }));
       if (!e.list.length) break;
       // The struck cities are framed on the map and flash under 旱灾 / 洪水 while the land itself is shown (its
-      // picture, engine/vignette.js), then the window tells who was hit (playtest of 2026-10-31, F09). Presentation
+      // picture, engine/ui/panels/vignette.js), then the window tells who was hit (playtest of 2026-10-31, F09). Presentation
       // only: the rules core decided all of it. The original shows every 旱灾 / 洪水 for 286 frames, whoever it
       // strikes: someone else's closes by itself within them, the player's own waits for a key.
       const cids = e.list.map(([cid]) => cid), shot = mine.length ? mine.map(([cid]) => cid) : cids;

@@ -25,7 +25,7 @@
 :root:lang(zh-Hant) { --brush: "LXGW WenKai TC", "Noto Serif SC", serif; }
 /* English (系统 → 文字, ?lang=en; engine/lang.js sets <html lang="en">): Ma Shan Zheng is Chinese calligraphy, so the brush headings
    take the serif at a heavier weight, and the wide letter-spacing made for two to four characters closes up (an English heading
-   spaced like 武将 overflowed its panel). The title's lettering stays the painted 三国志 (engine/titlescreen.js). */
+   spaced like 武将 overflowed its panel). The title's lettering stays the painted 三国志 (engine/ui/panels/titlescreen.js). */
 :root:lang(en) { --brush: "Noto Serif SC", "Songti SC", serif; }
 :lang(en) :is(.logo, .setup h2, .level .lv-name, .ruler b, .citypanel header h2, .mappick h4, .modal h3, .msg h4, .banner span, .result h2, .unitpanel h3,
   #cine .nm b, .help h4, .deploybtn b, .tq-vs-side b, .tq-formation h2, .tq-formation .tq-deploy, .tq-form b, .tq-name, .tq-round b, .tq-kind, .tq-dcard b,
@@ -35,7 +35,7 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0907; color: var(--ink); font: 16px/1.55 var(--serif); }
 #stage canvas { display: block; }
-/* A touch device, phone or tablet (engine/phone.js TOUCH): the maps take every finger, so the browser does not claim two of them for
+/* A touch device, phone or tablet (engine/ui/layout/phone.js TOUCH): the maps take every finger, so the browser does not claim two of them for
    its own zoom or scroll and cancel our pointers mid-pinch; see docs/dev/pitfalls/ui-input.md. The page never double-tap zooms. */
 body.touch { touch-action: manipulation; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 body.touch #stage canvas, body.touch .ctag, body.touch .flatwar, body.touch .flatstrategy { touch-action: none; }
@@ -91,7 +91,7 @@ body.season-turning { transition: --panel 2.5s, --lacquer 2.5s, --lacquer-95 2.5
 .menu .btn:hover:not(:disabled), .menu .btn:focus-visible { box-shadow: inset 0 0 0 1px #00000080, 0 0 24px #f6a03c55; }
 .footnote { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: var(--dim); font-size: 14px; text-shadow: 0 1px 2px #000; }
 
-/* Title after the FC opening (engine/titlescreen.js): lettering on black, the band between two blue rules. */
+/* Title after the FC opening (engine/ui/panels/titlescreen.js): lettering on black, the band between two blue rules. */
 .tt { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #1a1410 0%, #060504 70%, #000 100%); }
 .tt-stage { position: absolute; inset: 0; }
 .tt-canvas { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; filter: drop-shadow(0 6px 10px #000c); transition: filter 1.2s; }
@@ -111,7 +111,7 @@ body.season-turning { transition: --panel 2.5s, --lacquer 2.5s, --lacquer-95 2.5
 .tt.band-on .tt-band::before { transform: none; top: -6px; } .tt.band-on .tt-band::after { transform: none; bottom: -6px; }
 .tt-band-img, .tt-sun, .tt-motes { position: absolute; inset: 0; clip-path: inset(50% 0 50% 0); transition: clip-path .6s cubic-bezier(.3,.6,.2,1) .4s; }
 .tt.band-on :is(.tt-band-img, .tt-sun, .tt-motes) { clip-path: inset(0 0 0 0); }
-.tt-band-img { background: url(../assets/ai/title-band.webp) center 58% / cover; animation: tt-pan 38s ease-in-out infinite alternate; }
+.tt-band-img { background: url(../../../assets/ai/title-band.webp) center 58% / cover; animation: tt-pan 38s ease-in-out infinite alternate; }
 .tt-sun { background: radial-gradient(ellipse 30% 70% at 4% 30%, #ffe2a070, #0000 70%), linear-gradient(#0000 60%, #1a0a0440); mix-blend-mode: screen; animation: tt-sun 7s ease-in-out infinite alternate; pointer-events: none; }
 .tt-motes { background-image: radial-gradient(1.5px 1.5px at 20% 70%, #ffe0a0c0, #0000), radial-gradient(1px 1px at 63% 40%, #ffe0a0a0, #0000), radial-gradient(1.5px 1.5px at 82% 76%, #ffe0a0b0, #0000), radial-gradient(1px 1px at 41% 58%, #ffe0a090, #0000);
   background-size: 260px 140px; animation: tt-drift 16s linear infinite; pointer-events: none; }
@@ -120,7 +120,7 @@ body.season-turning { transition: --panel 2.5s, --lacquer 2.5s, --lacquer-95 2.5
 @keyframes tt-drift { to { background-position: 260px -140px; } }
 .tt-press { position: absolute; left: 0; right: 0; z-index: 3; text-align: center; font: 600 18px var(--serif); letter-spacing: 6px; color: #ffe2a0; text-shadow: 0 2px 4px #000; opacity: 0; pointer-events: none; }
 .tt-press.on { animation: blink 1.6s ease-in-out infinite; opacity: 1; }
-/* The boot splash (engine/bootsplash.js) covers everything, the fade included, until the title takes over. */
+/* The boot splash (engine/ui/panels/bootsplash.js) covers everything, the fade included, until the title takes over. */
 .boot { position: fixed; inset: 0; z-index: 60; background: #000; cursor: pointer; }
 .boot canvas { display: block; width: 100%; height: 100%; }
 .boot-press { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font: 600 18px var(--serif); letter-spacing: 6px; color: #ffe2a0; text-shadow: 0 2px 4px #000; opacity: 0; pointer-events: none; }
@@ -211,7 +211,7 @@ body:not(.phone) .rulers { flex: 0 1 calc(var(--rows, 1) * 312px - 12px); min-he
 .books { display: flex; gap: 3px; } .books i { width: 9px; height: 14px; background: linear-gradient(#f2d48c, #a8803c); border-radius: 1px; box-shadow: 0 0 0 1px #0008; }
 .books i.used { background: #3a2c1e; }
 .res { display: flex; gap: 12px; color: var(--dim); font-size: 15px; } .res b { color: var(--ink); font-weight: 600; }
-.res .resg { display: contents; } /* engine/phone.css lays the two groups out on a narrow phone */
+.res .resg { display: contents; } /* engine/ui/layout/phone.css lays the two groups out on a narrow phone */
 .citypanel { top: var(--hud-top, 70px); left: 12px; width: 340px; max-height: calc(100% - 160px); display: flex; flex-direction: column; overflow-y: auto; }
 .citypanel header { padding: 12px 14px 8px; display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid rgb(var(--rule-rgb) / 0.502); }
 .citypanel header h2 { font: 30px var(--brush); letter-spacing: 3px; }
@@ -509,7 +509,7 @@ body.phone .modal > .help-version { top: 14px; right: 14px; }
 .unitpanel .bar.hp i { background: linear-gradient(#a6e07e, #5f9f3e); }
 .unitpanel dt { white-space: nowrap; }
 .unitpanel dl { display: grid; grid-template-columns: repeat(4, auto 1fr); gap: 1px 6px; margin: 2px 0; font-size: 14px; } .unitpanel dt { color: var(--dim); } .unitpanel dd { margin: 0; white-space: nowrap; }
-body:not(.flat2d) .unitpanel .info.h-narrow dl { font-size: 12.5px; column-gap: 3px; } /* .info at most 268 px wide (engine/hasstate.js; was @container) */ /* the foe's card squeezed beside ours just over 1200 px */
+body:not(.flat2d) .unitpanel .info.h-narrow dl { font-size: 12.5px; column-gap: 3px; } /* .info at most 268 px wide (engine/ui/layout/hasstate.js; was @container) */ /* the foe's card squeezed beside ours just over 1200 px */
 .unitpanel .gear { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 14px; border-top: 1px solid rgb(var(--rule-rgb) / 0.533); padding-top: 3px; }
 .unitpanel .gear.flash { animation: gearFlash .6s ease-out; }
 @keyframes gearFlash { 0% { background: #ffe08a66; box-shadow: 0 0 12px #ffe08a; } 100% { background: transparent; box-shadow: none; } }
@@ -517,7 +517,7 @@ body:not(.flat2d) .unitpanel .info.h-narrow dl { font-size: 12.5px; column-gap: 
 .unitpanel .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .unitpanel .chip { font-style: normal; font-size: 13px; line-height: 1.4; padding: 0 7px; border-radius: 2px; background: #4a1a12; border: 1px solid #b0503c; color: #ffd0c4; }
 .unitpanel .hint { font-size: 14px; } .unitpanel .hint.bad { color: var(--bad); }
-/* an empty hint line kept through the 计略 steps (engine/warcard.js): one line's height, so the card and the 3D panel sized from it hold still */
+/* an empty hint line kept through the 计略 steps (engine/ui/panels/warcard.js): one line's height, so the card and the 3D panel sized from it hold still */
 .unitpanel .hint.keep { min-height: 1.4em; min-height: 1lh; }
 /* Folded while the action panel is up on a short window (app.js warUnit): name, bars, gear and the how-to line. */
 .unitpanel.brief { grid-template-columns: minmax(0, 1fr); padding-block: 6px; } .unitpanel.brief > img, .unitpanel.brief dl, .unitpanel.brief .chips { display: none; }
@@ -539,7 +539,7 @@ body:not(.flat2d) .unitpanel .info.h-narrow dl { font-size: 12.5px; column-gap: 
 .tag { text-align: center; font-size: calc(13px * var(--label-k, 1)); text-shadow: 0 1px 2px #000; min-width: 44px; padding: 0 5px 2px; border-radius: 3px; background: #120c08a8;
   box-shadow: 0 0 0 1px rgb(var(--atk-rgb) / 0.55); }
 .tag { position: relative; transition: opacity .15s; }
-/* The 3D war map's minimap and the markers for generals outside the picture (engine/warnav.js). On <body>, under the dialogs. */
+/* The 3D war map's minimap and the markers for generals outside the picture (engine/ui/panels/warnav.js). On <body>, under the dialogs. */
 .warmini { position: fixed; right: 12px; bottom: 122px; z-index: 10; padding: 4px; border: 1px solid #6b5630; border-radius: 4px; background: rgba(20, 14, 8, .82); box-shadow: 0 2px 8px #0008; }
 .warmini canvas { display: block; cursor: pointer; border-radius: 2px; }
 .warmini-head { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 3px; }
@@ -553,7 +553,7 @@ body:not(.flat2d) .unitpanel .info.h-narrow dl { font-size: 12.5px; column-gap: 
 .waredge i { position: absolute; left: 50%; top: 50%; width: 0; height: 0; border: 6px solid transparent; border-left-color: #f4efe2; transform: translate(-50%, -50%) rotate(var(--a)) translateX(21px); pointer-events: none; }
 .waredge[hidden] { display: none; } .warmini[hidden] { display: none; } .warroster[hidden] { display: none; }
 body.cine .warmini, body.cine .waredges, body.cine .warroster, body.scenic .warmini, body.scenic .waredges, body.scenic .warroster, body:not([data-screen="war"]) .warmini, body:not([data-screen="war"]) .waredges, body:not([data-screen="war"]) .warroster { display: none; }
-/* Battlefield general roster (engine/warroster.js, 远逝的夏日@devblog): left column under ☰ 系统, yielding to .actpanel when 计略/攻击 opens. */
+/* Battlefield general roster (engine/ui/panels/warroster.js, 远逝的夏日@devblog): left column under ☰ 系统, yielding to .actpanel when 计略/攻击 opens. */
 .warroster { position: fixed; left: 12px; top: 106px; z-index: 5; width: 168px; display: flex; flex-direction: column; padding: 5px 6px 6px; gap: 4px; pointer-events: auto; }
 .warroster.shut { width: auto; padding: 3px 8px; gap: 0; }
 .warroster.shut.inline-top { padding: 3px 9px; }
@@ -760,7 +760,7 @@ body[data-screen="war"] .sysbtns { --sys-top: max(64px, calc(var(--warbar-b, 0px
 .tq-deploybar { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 14px; }
 .tq-peeknote { margin: 0; color: #d9cdb2; font-size: 15px; letter-spacing: .06em; text-shadow: 0 1px 4px #000; }
 .tq-formation .tq-deploy { padding: 10px 40px; font: 24px/1.1 var(--brush); letter-spacing: .14em; }
-/* 开始交战 is held off for a moment after it comes up (engine/commitguard.js GUARD): it fills in as it becomes pressable. */
+/* 开始交战 is held off for a moment after it comes up (engine/ui/components/commitguard.js GUARD): it fills in as it becomes pressable. */
 .tq-btn.arming { opacity: .55; animation: apArm .3s linear forwards; }
 .tq-form-svg { grid-row: 1 / 3; } .tq-form b { align-self: end; display: block; font: 28px/1.1 var(--brush); letter-spacing: .1em; color: #fff1d0; }
 .tq-form small { align-self: start; display: block; color: #cfc3a8; font-size: 13.5px; line-height: 1.45; margin-top: 4px; }
@@ -945,7 +945,7 @@ body.h-tq #ui-top.h-shade { z-index: 15; }
 
 /* battlefield labels */
 .tk { pointer-events: none; text-align: center; transform: translateY(-2px); }
-/* 系统 → 地图标签 (engine/labelsize.js) scales the bar with all that hangs on it (the kind glyph, the effect badges, the numbers) about its own middle:
+/* 系统 → 地图标签 (engine/ui/layout/labelsize.js) scales the bar with all that hangs on it (the kind glyph, the effect badges, the numbers) about its own middle:
    CSS2DRenderer owns .tk's transform, and these all sit inside .sb. */
 .tk .sb { position: relative; display: block; width: 44px; height: 6px; margin: 0 auto; transform: translateY(17px) scale(var(--label-k, 1)); border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 1px 3px rgba(0,0,0,.6); }
 /* The bar is the squad's strength out of 100, in ten segments of ten men (N09). */
@@ -1037,7 +1037,7 @@ body:not([data-screen="war"]) .warbar { display: none !important; }
   .tq-ctrl { margin-top: 6px; }
 }
 @media (max-width: 1100px) { .tq-row { grid-template-columns: 46px 1fr; } .tq-kind { white-space: nowrap; } .tq-kind small { font-size: 11px; margin-left: 1px; } }
-/* The closed-up 白兵 HUD (.tq.tight). engine/tacticalhud.js fit() sets it by measure: whenever the full console and cards leave the field
+/* The closed-up 白兵 HUD (.tq.tight). engine/ui/panels/tacticalhud.js fit() sets it by measure: whenever the full console and cards leave the field
    less height than the board fills at this width. It was a (max-height: 600px) rule (D217, CarlCarlXie@bilibili), and at 829×620, 20 px
    taller, the board came out 37% smaller than at 829×600. The orders and the tactics keep one line each and the cards close up.
    A phone has its own layout (phone.css). */
@@ -1287,7 +1287,7 @@ body.cine .unitacts, body.cine .actpanel { display: none; }
 .actpanel .ap-btns .ap-go { grid-column: 1 / -1; font-size: 15px; letter-spacing: 4px; }
 /* No 定位目标 (the flat map is all in view): 返回 and 施展 fit one row. */
 .actpanel .ap-btns:not(.h-aim) { grid-template-columns: auto minmax(0, 1fr); } .actpanel .ap-btns:not(.h-aim) .ap-go { grid-column: auto; }
-/* Held off for a moment after the target is picked (engine/commitguard.js GUARD): it fills in as it becomes pressable. */
+/* Held off for a moment after the target is picked (engine/ui/components/commitguard.js GUARD): it fills in as it becomes pressable. */
 .actpanel .ap-go.arming { opacity: .55; animation: apArm .3s linear forwards; } @keyframes apArm { to { opacity: 1; } }
 /* A short window (1024×600): the targets list keeps room for two rows; the hint under the summary goes (施展's own label and the card say it). */
 @media (max-height: 760px) { .actpanel .ap-sum .hint { display: none; } .actpanel .ap-sum p { line-height: 1.35; } .actpanel .ap-btns .btn { padding-top: 3px; padding-bottom: 3px; } .actpanel .ap-foot { gap: 4px; padding-top: 4px; } }
@@ -1299,7 +1299,7 @@ body.flat2d .logbox p { margin: 1px 0; padding-bottom: 1px; }
 body.flat2d .deploybtn { top: auto; bottom: 8px; left: calc(var(--cardw) + 24px); right: 396px; transform: none; }
 @media (max-width: 1200px) { body.flat2d .deploybtn { left: auto; right: 12px; bottom: 66px; width: 360px; } body.flat2d.h-deploy .logbox { display: none; } } /* the box takes the log's place above the dock while deploying */
 
-/* An AI faction's turn on the strategy map (the original's 「××军　戦略中」 window, engine/pace.js). */
+/* An AI faction's turn on the strategy map (the original's 「××军　戦略中」 window, engine/ui/pace.js). */
 .aiturn { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 12px); opacity: 0; transition: opacity .2s, transform .2s; z-index: 30;
   display: flex; align-items: center; gap: 12px; padding: 10px 26px 10px 14px; font: 600 20px/1 var(--serif); letter-spacing: 3px; pointer-events: auto; cursor: default; }
 .aiturn.in { opacity: 1; transform: translate(-50%, 0); }
@@ -1313,7 +1313,7 @@ body.scenic .labels * { pointer-events: none !important; }
 .scenic-exit { position: fixed; left: 16px; bottom: 16px; z-index: 20; display: flex; gap: 8px; align-items: center; opacity: .9; transition: opacity 1.2s; }
 .scenic-exit.dim { opacity: .35; } .scenic-exit:hover, .scenic-exit:focus-visible { opacity: 1; transition: opacity .2s; }
 
-/* ---------- The ending (engine/ending.js) ---------- */
+/* ---------- The ending (engine/ui/panels/ending.js) ---------- */
 .ending { position: fixed; inset: 0; z-index: 40; background: #000; overflow: hidden; outline: none; cursor: pointer; user-select: none; color: var(--ink); font-family: var(--serif); }
 .end-shot { position: absolute; inset: -3%; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.4s ease; animation: end-drift 34s ease-out both; }
 .end-shot.in { opacity: 1; }
@@ -1472,7 +1472,7 @@ body[data-glyph-art][data-input=pad] .dock .tabs::before { --gi: var(--gi-lb); -
 .ctl-call b { font-weight: 600; color: var(--gold); white-space: nowrap; }
 .ctl-fig { position: relative; container-type: inline-size; }
 .ctl-fig img { display: block; width: 100%; height: auto; }
-.ctl-on { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--fig-w, 400px) * .052); /* 5.2% of the figure's width (--fig-w from engine/hasstate.js; was 5.2cqw) */ line-height: 0; filter: drop-shadow(0 0 3px #000c); }
+.ctl-on { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--fig-w, 400px) * .052); /* 5.2% of the figure's width (--fig-w from engine/ui/layout/hasstate.js; was 5.2cqw) */ line-height: 0; filter: drop-shadow(0 0 3px #000c); }
 .ctl-call kbd.pg { flex: none; }
 .ctl-on kbd.pg { margin: 0 !important; }
 .ctl-lines { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }

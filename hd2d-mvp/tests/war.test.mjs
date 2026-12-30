@@ -47,7 +47,7 @@ after(() => game?.close());
 // caption and the text of any window on screen.
 async function cast(hit, speed = 1) {
   return page.evaluate(async ({ hit, speed }) => {
-    const P = await import('./engine/pace.js'); P.setPace(speed);
+    const P = await import('./engine/ui/pace.js'); P.setPace(speed);
     const w = window.__game.war, f = w.field, G = window.__game.G;
     const foe = f.alive.find((u) => u.side !== f.human), me = f.alive.find((u) => u.side === f.human);
     const res = hit ? { ok: true, hit: true, name: '火计', lines: [`${G.name(me.id)} 损兵 120`], hits: [{ u: me, soldiers: -120 }] }
@@ -64,7 +64,7 @@ async function cast(hit, speed = 1) {
 // player's own keeps his view, an enemy's still goes to it, as the player is not looking there.
 async function aimAfterCast(page, mine) {
   return page.evaluate(async (mine) => {
-    const P = await import('./engine/pace.js'); P.setPace(4);
+    const P = await import('./engine/ui/pace.js'); P.setPace(4);
     const w = window.__game.war, f = w.field, aim = () => w.probe().view;
     const me = f.alive.find((u) => u.side === f.human), foe = f.alive.find((u) => u.side !== f.human);
     for (let i = 0; i < 40 && aim().zoom === 'whole'; i++) w.zoom(-120);
@@ -107,7 +107,7 @@ test('the day opens with no one selected, and a click on an empty cell moves no 
     return { sel, bar, moved: f.alive.map(at).join(' ') !== before, spent: pool - f.pool[f.human] };
   });
   assert.deepEqual(await click(), { sel: null, bar: false, moved: false, spent: 0 }, 'the first day');
-  const day = await p.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); const w = window.__game.war, d = w.field.day; w.endTurn(); return d; });
+  const day = await p.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); const w = window.__game.war, d = w.field.day; w.endTurn(); return d; });
   const stop = closeMessages(p);
   try {
     await p.waitForFunction((d) => { const w = window.__game.war, f = w.field; return f.over || (f.day > d && f.turn === f.human && !w.st.busy); }, day, { timeout: 120000 });
@@ -127,7 +127,7 @@ test('at 4× the whole 计略 takes a quarter as long', async () => {
 // the war view's STRAT_FX recipe names.
 test('every 计略 has a picture and a board effect of its own, and all of them play', async () => {
   const r = await page.evaluate(async () => {
-    const P = await import('./engine/pace.js'), W = await import('./engine/renderer/war/warview.js'), F = await import('./engine/core/battle/field.js'); P.setPace(4);
+    const P = await import('./engine/ui/pace.js'), W = await import('./engine/renderer/war/warview.js'), F = await import('./engine/core/battle/field.js'); P.setPace(4);
     const w = window.__game.war, f = w.field;
     const foe = f.alive.find((u) => u.side !== f.human), me = f.alive.find((u) => u.side === f.human);
     const index = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
@@ -155,7 +155,7 @@ test('every 计略 has a picture and a board effect of its own, and all of them 
 for (const v of VIEWS) test(`with mobility for one 计略, a second cannot be cast, from the panel or the rules (${v})`, async () => {
   const page = await pageOf(v);
   const setup = await page.evaluate(async () => {
-    const P = await import('./engine/pace.js'); P.setPace(4);
+    const P = await import('./engine/ui/pace.js'); P.setPace(4);
     const w = window.__game.war, f = w.field;
     const me = f.alive.find((u) => u.side === f.human), e = f.alive.find((u) => u.side !== f.human);
     if (!f.legal(me, 0, e)) {
@@ -191,7 +191,7 @@ for (const v of VIEWS) test(`with mobility for one 计略, a second cannot be ca
     const pool = f.pool[f.human], soldiers = f.O(e.id).soldiers;
     w.chooseStrategy(0); const cast = w.st.cast;
     const res = f.cast(me, 0, e);
-    (await import('./engine/pace.js')).setPace(1);
+    (await import('./engine/ui/pace.js')).setPace(1);
     return { pool, cast, ok: res.ok, line: res.lines[0], spent: pool - f.pool[f.human], lost: soldiers - f.O(e.id).soldiers };
   });
   assert.equal(after.pool, 1, 'the first 火计 spent 6 of the 7');
@@ -252,7 +252,7 @@ for (const v of VIEWS) test(`the 计略 list tells each 计略's effect and cond
 for (const v of VIEWS) test(`a 计略 that hits raises each target's loss over him (${v})`, async () => {
   const page = await pageOf(v);
   await page.evaluate(async () => {
-    (await import('./engine/pace.js')).setPace(4);
+    (await import('./engine/ui/pace.js')).setPace(4);
     const w = window.__game.war, f = w.field, { me, e } = window.__t01;
     window.__t05 = { legal: f.legal, canCast: f.canCast, hit: f.hitChance, before: f.O(e.id).soldiers, seen: [] };
     f.legal = () => true; f.canCast = () => true; f.hitChance = () => 100; f.pool[f.human] = 30;
@@ -265,7 +265,7 @@ for (const v of VIEWS) test(`a 计略 that hits raises each target's loss over h
   const r = await page.evaluate(async () => {
     const w = window.__game.war, f = w.field, { e } = window.__t01, t = window.__t05;
     await new Promise((r) => setTimeout(r, 50)); while (w.st.busy) await new Promise((r) => setTimeout(r, 20));
-    t.mo.disconnect(); f.legal = t.legal; f.canCast = t.canCast; f.hitChance = t.hit; (await import('./engine/pace.js')).setPace(1);
+    t.mo.disconnect(); f.legal = t.legal; f.canCast = t.canCast; f.hitChance = t.hit; (await import('./engine/ui/pace.js')).setPace(1);
     for (let i = 0; i < 3 && (w.st.cast != null || w.st.menu); i++) w.cancel(); // with mobility left he is back on the targets (2026-11-18): out to his commands for the next case
     return { seen: t.seen, lost: t.before - f.O(e.id).soldiers };
   });
@@ -298,7 +298,7 @@ for (const v of VIEWS) test(`a click on an adjacent enemy asks before striking; 
   assert.match(r.asked.foeCard, new RegExp(r.name), 'the target\'s card stands beside ours while the attack is asked');
   assert.doesNotMatch(r.asked.panel, new RegExp(r.name), 'ours stays on the left');
   assert.deepEqual([r.put.pool, r.put.peek, r.put.prompt, r.put.sel], [30, null, false, true], 'cancelled for nothing, ours still selected');
-  await page.waitForTimeout(350); // past the confirmation's short guard (engine/commitguard.js)
+  await page.waitForTimeout(350); // past the confirmation's short guard (engine/ui/components/commitguard.js)
   await page.keyboard.press('Enter');
   const struck = await page.evaluate(async () => {
     const w = window.__game.war, f = w.field, { calls, real, home } = window.__t02, { me, e } = window.__t01;
@@ -668,7 +668,7 @@ test('no page errors', () => assert.deepEqual(page.errors, []));
 for (const q of ['', '&flat']) test(`on the war map${q}, after a day passes every tag shows the soldiers the rules hold`, async () => {
   const page = await game.open(q); await toWar(page);
   const day = await page.evaluate(async () => {
-    (await import('./engine/pace.js')).setPace(4);
+    (await import('./engine/ui/pace.js')).setPace(4);
     const { G, war: w } = window.__game, f = w.field, tick = f.endTurn.bind(f);
     const shown = [...document.querySelectorAll('.tag')].filter((t) => t.isConnected).map((t) => t.querySelector('b')?.textContent.replace('★', ''));
     const e = f.alive.find((u) => u.side !== f.human && (!w.flat ? shown.includes(G.name(u.id)) : true)); // the flat map draws its plaques on its canvas
@@ -680,7 +680,7 @@ for (const q of ['', '&flat']) test(`on the war map${q}, after a day passes ever
     await page.waitForFunction((d) => { const w = window.__game.war, f = w.field; return f.over || (f.day > d && f.turn === f.human && !w.st.busy); }, day, { timeout: 120000 });
   } finally { stop(); }
   const r = await page.evaluate(async () => {
-    (await import('./engine/pace.js')).setPace(1);
+    (await import('./engine/ui/pace.js')).setPace(1);
     const { G, war: w } = window.__game, f = w.field;
     const drained = G.name(window.__drained.id);
     // every tag on the page, read against the unit it names
@@ -699,7 +699,7 @@ for (const q of ['', '&flat']) test(`on the war map${q}, after a day passes ever
 for (const q of ['', '&flat']) test(`奇门 day beat${q}: a number rises over the target, the log tells it, the tag counts the days`, async () => {
   const page = await game.open(q); await toWar(page);
   const day = await page.evaluate(async () => {
-    (await import('./engine/pace.js')).setPace(4);
+    (await import('./engine/ui/pace.js')).setPace(4);
     const { G, war: w } = window.__game, f = w.field;
     const onScreen = w.flatState().units.filter((v) => v.visible).map((v) => v.u);
     const e = f.alive.find((u) => u.side !== f.human && onScreen.includes(u));
@@ -1053,7 +1053,7 @@ test('Tab looks straight down and Tab again restores the angle and zoom', async 
 test('turning or Tab during an AI march leaves the march whole and no page error', async () => {
   const p = await game.open(''); await toWar(p);
   try {
-    await p.evaluate(async () => { (await import('./engine/pace.js')).setPace(2); const w = window.__game.war; w.cancel(); w.endTurn(); });
+    await p.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(2); const w = window.__game.war; w.cancel(); w.endTurn(); });
     for (let i = 0; i < 40; i++) {
       if (await p.evaluate(() => { const f = window.__game.war.field; return f.turn === f.human || f.over; })) break;
       await p.keyboard.press(['q', 'Tab', 'e', 'Tab'][i % 4]); await p.waitForTimeout(250);

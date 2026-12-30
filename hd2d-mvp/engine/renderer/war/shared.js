@@ -7,13 +7,13 @@ import { W, H, STRATS } from '../../core/battle/field.js';
 import { t } from '../../core/i18n.js';
 
 // What holds a general in place (u.stopBy: the 计略's id, 虚兵 or 连环; a war saved before it was an id names it in text): his
-// tag, the general card and the roster (engine/warcard.js, engine/warroster.js) say it.
+// tag, the general card and the roster (engine/ui/panels/warcard.js, engine/ui/panels/warroster.js) say it.
 export const holdName = (u) => (typeof u.stopBy === 'number' ? STRATS[u.stopBy]?.name : u.stopBy) ?? t('war.held');
 // A village's sign (米 rice, 武 arms, 医 healer; 村 for a kind without one): the 3D plaque, the flat map's (war/probe.js) and the
 // roster's badge.
 export const SHOP_KINDS = new Set(['rice_shop', 'weapon_shop', 'hospital']);
 export const villageMark = (kind) => t(SHOP_KINDS.has(kind) ? `map.vmark_${kind}` : 'map.vmark_village');
-// A general's mark where one glyph is all that fits (the 战术 view's roundel, the edge marker of engine/warnav.js): his name's first
+// A general's mark where one glyph is all that fits (the 战术 view's roundel, the edge marker of engine/ui/panels/warnav.js): his name's first
 // character; a name in Latin letters (English) gives its two initials instead (Cao Cao CC, Zhao Yun ZY; one word, its first two).
 export function nameMark(nm) {
   if (!/^\p{Script=Latin}/u.test(nm)) return [...nm][0] ?? '?';

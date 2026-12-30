@@ -4,8 +4,8 @@
 //    command list showed the map straight through (好心的王er狗@bilibili, 2026-11-17). Write rgb(var(--x-rgb) / a), with the
 //    triplet beside its colour in ui.css, or a worked-out colour (--lacquer-95, --tq-me-lt45, …).
 //  - :has() (105): a rule with it is dropped whole, with every selector listed beside it; in JS, querySelector throws. Select a
-//    state class from engine/hasstate.js instead.
-//  - @container and the cq* units (105): engine/hasstate.js measures the width with a ResizeObserver.
+//    state class from engine/ui/layout/hasstate.js instead.
+//  - @container and the cq* units (105): engine/ui/layout/hasstate.js measures the width with a ResizeObserver.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

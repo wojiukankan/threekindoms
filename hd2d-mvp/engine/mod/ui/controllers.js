@@ -1,6 +1,6 @@
 import { mods } from '../runtime.js';
 import { buttons } from './components.js';
-import { h } from '../../ui.js';
+import { h } from '../../ui/components/ui.js';
 import { local } from './manager.js';
 
 // The loop owns animation and settlement. A controller supplies one decision

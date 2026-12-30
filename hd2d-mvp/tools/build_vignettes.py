@@ -5,7 +5,7 @@
 Input:  assets/ai/vignettes/source/<scene>/<layer>.png (full-size GPT output, gen_vignette_codex.sh)
 Output: assets/ai/vignettes/<scene>/<layer>.png   pixel assets in the 320×213 picture space
         assets/ai/vignettes/source/<scene>/<layer>.webp   reduced source copy (committed)
-        assets/ai/vignettes/index.json            layout the game reads (engine/vignette.js)
+        assets/ai/vignettes/index.json            layout the game reads (engine/ui/panels/vignette.js)
 
 The background is box-downscaled to 320×213 and quantized; cut-outs are keyed (flood fill of the
 flat key colour from the border, then despill), and every frame of a loop is scaled by ONE factor so

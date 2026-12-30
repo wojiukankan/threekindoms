@@ -1,6 +1,6 @@
-/* The phone layout (landscape, touch), applied under body.phone only: engine/phone.js adds the class on a touch-only device with
+/* The phone layout (landscape, touch), applied under body.phone only: engine/ui/layout/phone.js adds the class on a touch-only device with
    a short side under 600 CSS px, or under ?phone. A desktop window never matches a rule here. The same DOM as the desktop
-   HUD (engine/ui.css), rearranged: status along the top, the thing selected at the bottom left, its actions at the bottom right
+   HUD (engine/ui/layout/ui.css), rearranged: status along the top, the thing selected at the bottom left, its actions at the bottom right
    (the thumbs), nothing in the middle. Tokens from phone.js: --g / --gr / --gt / --gb are the left, right, top and bottom
    margins inside the safe area; --vh is the page's height as shown now. --hit is the smallest thing a finger is asked to hit. */
 body.phone { --hit: 44px; --vh: 100vh; --g: 10px; --gr: 10px; --gt: 6px; --gb: 8px; -webkit-text-size-adjust: 100%; overscroll-behavior: none;
@@ -107,7 +107,7 @@ body.phone.city-open .citypanel > .roster:empty { display: none; }
   body.phone.city-open .citypanel > .roster { padding-inline: 4px; }
   body.phone.city-open .citypanel .off { padding-inline: 2px; column-gap: 6px; } body.phone.city-open .citypanel .off img { width: 34px; height: 41px; }
 }
-/* ◂ tucks the panel away to a tab on the left edge, the city's name and ▸ (engine/phone.js; bili_20035525053@bilibili, 2026-11-28).
+/* ◂ tucks the panel away to a tab on the left edge, the city's name and ▸ (engine/ui/layout/phone.js; bili_20035525053@bilibili, 2026-11-28).
    It stands after 详情 ▴ / 收起 ▾, and is put away on the tab itself; the tab comes back as the folded numbers. */
 body.phone .citypanel header::after { order: 1; }
 /* The short Y's glyph beside 详情 ▴ / 收起 ▾ with a pad in hand (app.js phoneCityFold); kbd.pad-only is hidden otherwise. */
@@ -284,7 +284,7 @@ body.phone .tq-kind { min-width: 1.9em; text-align: right; }
 body.phone .warbar, body.phone.flat2d .warbar { flex-wrap: nowrap; white-space: nowrap; }
 body.phone .topbar > * { flex: none; } body.phone .topbar .res { flex: 0 1 auto; min-width: 0; overflow: hidden; }
 body.phone .topbar .res > span { white-space: nowrap; }
-/* iOS Safari: a tap reaches the document's click handler (engine/phone.js) only from an element it takes for clickable; and it zooms
+/* iOS Safari: a tap reaches the document's click handler (engine/ui/layout/phone.js) only from an element it takes for clickable; and it zooms
    the page in on a focused field whose text is under 16 px, which the player could not undo (the page's own zoom is off). */
 body.phone .citypanel header, body.phone .unitpanel { cursor: pointer; }
 body.phone input, body.phone select, body.phone textarea, body.phone .modal .amount { font-size: 16px; }
@@ -548,7 +548,7 @@ body.phone .tq-orders.h-row { z-index: 5; } body.phone .tq-orders .tq-row.open {
 /* the shortest phones (568×320): the cells a little lower, so the five still keep under the top cards */
 @media (max-height: 340px) { body.phone .tq-orders .tq-row:not(.open) .tq-cmd.on, body.phone .tq-orders .tq-fold, body.phone .tq-orders .tq-aifold, body.phone .tq-orders .tq-row.open .tq-kind, body.phone .tq-orders .tq-cmd { min-height: 34px; } }
 
-/* ---------- 片尾 (engine/ending.js) ----------
+/* ---------- 片尾 (engine/ui/panels/ending.js) ----------
    A phone held sideways is under ui.css's 720 px, whose stacked ending (frame above, numbers below) is for a narrow window
    and runs off the bottom of a 360 px screen: here the portrait and its numbers stand side by side, sized to the height. */
 body.phone .end-result, body.phone .end-card { flex-direction: row; justify-content: center; align-items: center; gap: 4vw; padding: 2vh 5vw; }

@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 import { setLocale, table } from '../engine/core/i18n.js';
 
 const { RECORD_ACTIONS } = await import('../engine/padrecords.js');
-const { UI_SIZES } = await import('../engine/uiscale.js');
-const { LABEL_SIZES, labelSizeText } = await import('../engine/labelsize.js');
-const { PACES, paceLabel } = await import('../engine/pace.js');
+const { UI_SIZES } = await import('../engine/ui/layout/uiscale.js');
+const { LABEL_SIZES, labelSizeText } = await import('../engine/ui/layout/labelsize.js');
+const { PACES, paceLabel } = await import('../engine/ui/pace.js');
 const { PRESETS, WAR_VIEWS } = await import('../engine/renderer/quality.js');
 const { frameCap } = await import('../engine/renderer/framecap.js');
 const { ART_SETS } = await import('../engine/artset.js');

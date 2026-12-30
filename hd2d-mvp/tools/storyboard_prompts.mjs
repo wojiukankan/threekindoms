@@ -1,4 +1,4 @@
-// Prompt source for the storyboard 演出 (engine/vignette.js): one locked-camera shot painted as a 3×3 sheet of nine
+// Prompt source for the storyboard 演出 (engine/ui/panels/vignette.js): one locked-camera shot painted as a 3×3 sheet of nine
 // consecutive frames, so figures and scene share one drawing, one light and one scale. Each story follows what the
 // command or 计略 does in the rules (engine/core/battle/field.js STRAT_INFO for 计略).
 //   node hd2d-mvp/tools/storyboard_prompts.mjs <scene>           → prints the prompt
@@ -497,7 +497,7 @@ export const SCENES = {
       'He stops, and rips the paper from the board, reading it. His face darkens.',
       'He crushes it in his fist, glaring at the lord\'s gate in the distance.',
       'He stands alone in the emptied street under the lanterns, staring at the far gate with distrust. Inside the wine shop the spy quietly raises his cup.']) },
-  // 记录: the writing is the date set by the game itself (engine/vignette.js write), on the paper left blank here.
+  // 记录: the writing is the date set by the game itself (engine/ui/panels/vignette.js write), on the paper left blank here.
   record: { old: 'record', prompt: sheet(
     'Seen from slightly above, a dark lacquered wooden writing table in warm candlelight, with deep shadow beyond it. An ink stone with red cinnabar ink and a brush on a brush rest stand at the top left corner of the table. A candle stands at the top right. The brush lies on its rest in frames 1 to 5, and from frame 6 on the rest is empty.',
     'Nobody appears in the picture. Only the scroll, which has a heavy wooden roller with red-brown silk wrapping and turned end-caps, and two hands in dark red sleeves. Hands appear only in frames 2 to 6. The camera and the table never move, and the scroll, once open in frame 5, stays exactly in place.',
@@ -624,11 +624,11 @@ export const SCENES = {
 };
 
 // The last frame (from 0) that does not yet tell the outcome, for scenes whose outcome can go the other way: a 计略 or
-// mission that fails plays up to here and the result window takes over (engine/vignette.js story).
+// mission that fails plays up to here and the result window takes over (engine/ui/panels/vignette.js story).
 const ATTEMPT = { 'st-fire': 3, 'st-trap': 2, 'st-ruse': 3, 'st-ambush': 3, 'st-rapids': 3, 'st-firearrow': 3, 'st-feint': 5, 'st-strife': 1, 'st-lure': 5,
   'st-rock': 2, 'st-chain': 2, 'st-encircle': 5, 'st-water': 3, 'st-bow': 2, 'st-firestorm': 3, 'st-magic': 2, search: 3, ally: 3, poach: 4, discord: 2 };
 
-// What the game draws over a scene, kept in its index entry (engine/vignette.js write()). Coordinates are in the 640-wide frame.
+// What the game draws over a scene, kept in its index entry (engine/ui/panels/vignette.js write()). Coordinates are in the 640-wide frame.
 const EXTRA = {
   record: { text: { quad: [[82, 103], [240, 78], [548, 262], [328, 348]], u: 0.88, du: 0.19, v: 0.7, dv: 0.15, su: 0.18, sv: 0.11, from: 0.62, to: 0.92 } },
 };

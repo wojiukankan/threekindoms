@@ -74,7 +74,7 @@ after(() => game?.close());
 // one as the player would. Also notes the gold level rising over the general and the log.
 async function castAfter(who, setup) {
   return page.evaluate(async ({ who, setup }) => {
-    const P = await import('./engine/pace.js'); P.setPace(4);
+    const P = await import('./engine/ui/pace.js'); P.setPace(4);
     const w = window.__game.war, f = w.field, { g, G } = window.__game;
     const me = f.alive.find((u) => u.side === f.human), foe = f.alive.find((u) => u.side !== f.human);
     new Function('ctx', setup)({ g, G, f, me, foe });
@@ -126,7 +126,7 @@ test('the other side\'s generals go up unannounced', async () => {
 
 test('after a 白兵, back on the war map, the player\'s general who went up in it is told', async () => {
   const r = await page.evaluate(async () => {
-    const P = await import('./engine/pace.js'); P.setPace(4);
+    const P = await import('./engine/ui/pace.js'); P.setPace(4);
     const w = window.__game.war, f = w.field, { g, G } = window.__game;
     const me = f.alive.find((u) => u.side === f.human && u.id !== 109), foe = f.alive.find((u) => u.side !== f.human), o = g.officers[me.id];
     o.level = 4; o.exp = 4999; o.war = 85; G.addExp(g, me.id, 1);

@@ -16,7 +16,7 @@ after(() => game?.close());
 async function war(query = '&flat', { two = false, castle = false, size = null } = {}) {
   const page = await game.open(query);
   if (size) await page.setViewportSize(size);
-  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
   await newCampaign(page);
   await page.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;

@@ -1,12 +1,12 @@
 // Strategy towns and tags: receives the scene, board, city data/positions and city/hover callbacks.
-import { viewport } from '../../viewport.js';
+import { viewport } from '../../ui/layout/viewport.js';
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvasTex, rng } from '../pixel.js';
 import { seasonalRoof } from '../environment/seasons.js';
 import { layoutTags, measureTags } from './citytags.js';
-import { labelK } from '../../labelsize.js';
+import { labelK } from '../../ui/layout/labelsize.js';
 import { toX, toZ } from './worldmap.js';
 import { buildFortress, buildTown, buildPass, roofTex, M, MAT } from '../structures.js';
 

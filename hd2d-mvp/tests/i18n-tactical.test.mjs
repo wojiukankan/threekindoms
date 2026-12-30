@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as G from '../engine/core/game/game.js';
 import { setLocale } from '../engine/core/i18n.js';
-import { warFate } from '../engine/warreport.js';
+import { warFate } from '../engine/ui/panels/warreport.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 const NS = ['tactical', 'duel', 'vignette', 'ending', 'warreport'];

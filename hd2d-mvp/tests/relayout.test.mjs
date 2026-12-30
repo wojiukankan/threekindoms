@@ -1,5 +1,5 @@
 // A foldable folded or opened with the game running (after D218): the phone's layout or the desktop's is chosen once, as the page loads
-// (engine/phone.js PHONE), so a game started on the inner screen kept the desktop's on the outer one, 880×360, where a 白兵 could hardly be
+// (engine/ui/layout/phone.js PHONE), so a game started on the inner screen kept the desktop's on the outer one, 880×360, where a 白兵 could hardly be
 // played. A bar now offers to load the page again in the layout that fits. The player chooses; the game goes on exactly where it stood;
 // and it is offered only where it can be put down whole (the player's idle turn), never in a 白兵.
 import { test, before, after } from 'node:test';

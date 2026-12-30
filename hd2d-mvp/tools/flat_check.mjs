@@ -43,7 +43,7 @@ for (const [i, size] of SIZES.entries()) {
   // Once: end the days until the enemy attacks; the cut-in must show with the map layer hidden, and the map come back.
   if (i === 0) {
     // At 4× (the 白兵 takes the game speed as it opens): at the original's pace it runs past the wait.
-    await page.evaluate(async () => (await import('./engine/pace.js')).setPace(4));
+    await page.evaluate(async () => (await import('./engine/ui/pace.js')).setPace(4));
     let seen = false;
     for (let day = 0; day < 8 && !seen; day++) {
       await page.evaluate(() => window.__game.war.endTurn());
@@ -66,7 +66,7 @@ for (const [i, size] of SIZES.entries()) {
         back = await page.evaluate(() => document.body.classList.contains('flat2d') && !document.body.classList.contains('cine'));
         await page.waitForTimeout(200);
       }
-      await page.evaluate(async () => (await import('./engine/pace.js')).setPace(1));
+      await page.evaluate(async () => (await import('./engine/ui/pace.js')).setPace(1));
       if (back) {
         await page.waitForTimeout(1200);
         // The board is what shows round whatever comes next (the next day, or the settlement if the war ended).

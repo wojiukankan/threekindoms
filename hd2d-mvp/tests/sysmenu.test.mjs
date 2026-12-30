@@ -100,7 +100,7 @@ test('in a war all 30 rows (中断战斗 too) can be clicked at every window siz
   assert.deepEqual(page.errors, []);
 });
 
-// A phone shows one group at a time as a two-column grid (engine/phone.css): the desktop's shared rows (声音｜曲目, 地名｜欣赏模式)
+// A phone shows one group at a time as a two-column grid (engine/ui/layout/phone.css): the desktop's shared rows (声音｜曲目, 地名｜欣赏模式)
 // once sat in one cell there, both buttons in half of it and 曲目 Remix on two lines (2026-11-18). Each button is a whole cell.
 test('phone: every row of every tab of the menu is at least one cell of its grid wide', async () => {
   const p = await game.open('&phone', { setup: (c) => c.addInitScript(() => { localStorage.setItem('hd2d-quality', 'low'); localStorage.setItem('hd2d-quality-asked', '1'); }) });

@@ -9,7 +9,7 @@ let game;
 after(async () => { await game?.close(); });
 async function openWar(size) {
   game = await startGame(size); const p = await game.open();
-  await p.evaluate(async () => { (await import('./engine/renderer/quality.js')).warView.set('3d'); (await import('./engine/pace.js')).setPace(4); try { localStorage.removeItem('hd2d-minimap'); } catch {} });
+  await p.evaluate(async () => { (await import('./engine/renderer/quality.js')).warView.set('3d'); (await import('./engine/ui/pace.js')).setPace(4); try { localStorage.removeItem('hd2d-minimap'); } catch {} });
   await newCampaign(p);
   await p.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;

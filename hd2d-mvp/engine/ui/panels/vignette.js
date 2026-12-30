@@ -1,16 +1,16 @@
 // 命令演出: the little picture the original plays when a 命令书 is spent (FC confirm routine $D5BD,
 // 128 frames: the book counter blinks and drops halfway; then the left stats window wipes into a framed,
 // looping pixel vignette for that command, 255 frames, while the result types out a character every 4 frames,
-// and the result then waits for A / B). engine/pace.js ORIGINAL holds the lengths. Here the result is typed only after
+// and the result then waits for A / B). engine/ui/pace.js ORIGINAL holds the lengths. Here the result is typed only after
 // the picture's 255 frames, the caption saying meanwhile what is being done (#593, see playVignette).
 // Here the frame opens large in the middle of the screen. Each scene is one painted shot told in nine frames
 // (tools/storyboard_prompts.mjs → gen_storyboard_api.py → build_storyboards.py). A scene without published art falls
 // back to the plain result toast. Click / Enter / Space skips. Presentation only: the command has already been applied
 // by the caller.
-import { h } from './ui.js';
-import { pacer } from './renderer/framecap.js';
-import { keyTaken, paced, paceSpeed, ORIGINAL } from './pace.js';
-import { t, tn } from './core/i18n.js';
+import { h } from '../components/ui.js';
+import { pacer } from '../../renderer/framecap.js';
+import { keyTaken, paced, paceSpeed, ORIGINAL } from '../pace.js';
+import { t, tn } from '../../core/i18n.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // How long an outcome told after the picture stays up when the show closes by itself (快速 / 最快; 原版 waits for a key).
@@ -21,7 +21,7 @@ try { enabled = localStorage.getItem('hd2d-vignettes') !== 'off'; } catch {}
 export const vignettesOn = () => enabled;
 export function setVignettes(on) { enabled = on; try { localStorage.setItem('hd2d-vignettes', on ? 'on' : 'off'); } catch {} }
 
-// Command (its key, engine/acts.js) → scene, with the 开发 field picking land / industry / pop. 调遣 (once 移动), 侦察 and 赈济 (once 施舍)
+// Command (its key, engine/ui/components/acts.js) → scene, with the 开发 field picking land / industry / pop. 调遣 (once 移动), 侦察 and 赈济 (once 施舍)
 // have their own (feedback T12, 2026-10-30). The scenes keep the names they were painted under: 调遣 (move) plays march, 运输
 // (transport) plays move. 出阵 plays depart (app.js expedition plays it and its phrase itself; #818). sortie is the AI war's first
 // picture (warWindow).
@@ -137,7 +137,7 @@ export const showSpan = (duration) => duration - 320 * Math.min(1, duration / 32
 // so the outcome is told after the performance rather than before it; caption then says only what is being done.
 // A key during the picture jumps to the result, told whole. Shows that close by themselves then hold it RESULT_HOLD.
 // duration (ms), when given, is the whole show's length from the first frame to the end of the wipe, so a
-// presentation can be timed to the original's (engine/pace.js); without it the show keeps its own length.
+// presentation can be timed to the original's (engine/ui/pace.js); without it the show keeps its own length.
 // force plays even with vignettes switched off (a picture that stands in for an original screen, not a 命令演出).
 // onShow() runs on the picture's first frame: the command's or 计略's phrase starts there, with the picture, not
 // before the book's blink or while the art loads (playtest of 2026-10-31, F07). No select blip opens it (F06).

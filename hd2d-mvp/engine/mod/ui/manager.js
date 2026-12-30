@@ -1,4 +1,4 @@
-import { h, modal, toast } from '../../ui.js';
+import { h, modal, toast } from '../../ui/components/ui.js';
 import { english } from '../../lang.js';
 import { mods } from '../runtime.js';
 import { preferences, PREF_KEY } from '../storage.js';

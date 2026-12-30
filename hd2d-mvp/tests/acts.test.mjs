@@ -1,10 +1,10 @@
-// The 命令书's commands by name (engine/acts.js): the code knows each by its key ('develop'), which names the command in the
+// The 命令书's commands by name (engine/ui/components/acts.js): the code knows each by its key ('develop'), which names the command in the
 // page's language; the zh-Hans screen shows the very names it always showed, and anything else passes through untouched,
 // so a dialog given a title already in words (废除同盟, End Alliance) keeps it. Rules only, in Node.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ACTS, actName } from '../engine/acts.js';
+import { ACTS, actName } from '../engine/ui/components/acts.js';
 import { setLocale, has } from '../engine/core/i18n.js';
 
 const inLocale = (l, f) => { setLocale(l); try { f(); } finally { setLocale('zh-Hans'); } };

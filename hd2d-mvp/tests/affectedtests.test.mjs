@@ -10,7 +10,7 @@ const pick = (file, lines = '') => [...selectTests(file, () => lines).keys()].so
 const APP = 'hd2d-mvp/engine/app.js';
 
 test('the base tests stay for app.js, ui.js and ui.css, whatever the lines say', () => {
-  for (const f of [APP, 'hd2d-mvp/engine/ui.js', 'hd2d-mvp/engine/ui.css']) {
+  for (const f of [APP, 'hd2d-mvp/engine/ui/components/ui.js', 'hd2d-mvp/engine/ui/layout/ui.css']) {
     const t = pick(f, '+// a comment');
     for (const base of ['war', 'strategy', 'command']) assert.ok(t.includes(base), `${f} ${base}`);
   }
@@ -36,29 +36,29 @@ test('the function a hunk sits in counts, as git prints it after the hunk header
 });
 
 test('ui.js picks message for its message box', () => {
-  assert.ok(pick('hd2d-mvp/engine/ui.js', '+export function message(title, text) {').includes('message'));
+  assert.ok(pick('hd2d-mvp/engine/ui/components/ui.js', '+export function message(title, text) {').includes('message'));
 });
 
 test('any change to ui.css picks the CSS tests', () => {
-  const t = pick('hd2d-mvp/engine/ui.css', '+.panel { margin: 0 }');
+  const t = pick('hd2d-mvp/engine/ui/layout/ui.css', '+.panel { margin: 0 }');
   for (const want of ['csscompat', 'hudlayout', 'warcardfit', 'phonetopbar']) assert.ok(t.includes(want), want);
 });
 
 test('warshop follows the click-path keywords only', () => {
   assert.ok(!pick(APP, '+const padZone = 1;').includes('warshop'));
-  assert.ok(!pick('hd2d-mvp/engine/ui.css', '+.panel { margin: 0 }').includes('warshop'));
+  assert.ok(!pick('hd2d-mvp/engine/ui/layout/ui.css', '+.panel { margin: 0 }').includes('warshop'));
   assert.ok(pick(APP, '+  await warShop(u);').includes('warshop'));
-  assert.ok(pick('hd2d-mvp/engine/ui.css', '+.shade { pointer-events: none }').includes('warshop'));
+  assert.ok(pick('hd2d-mvp/engine/ui/layout/ui.css', '+.shade { pointer-events: none }').includes('warshop'));
 });
 
 test('phone.js and phone.css still run everything', () => {
   const all = readdirSync(new URL('.', import.meta.url)).filter((f) => f.endsWith('.test.mjs')).length;
-  for (const f of ['hd2d-mvp/engine/phone.js', 'hd2d-mvp/engine/phone.css']) assert.equal(pick(f).length, all, f);
+  for (const f of ['hd2d-mvp/engine/ui/layout/phone.js', 'hd2d-mvp/engine/ui/layout/phone.css']) assert.equal(pick(f).length, all, f);
 });
 
 test('every test the map names exists, and every keyword area still matches app.js or ui.js', () => {
   const dir = new URL('.', import.meta.url), src = new URL('../engine/', import.meta.url);
-  const text = ['app.js', 'ui.js'].map((f) => readFileSync(new URL(f, src), 'utf8')).join('\n');
+  const text = ['app.js', 'ui/components/ui.js'].map((f) => readFileSync(new URL(f, src), 'utf8')).join('\n');
   for (const { tests, re } of APP_AREAS) {
     for (const t of tests) assert.ok(readdirSync(dir).includes(`${t}.test.mjs`), `no tests/${t}.test.mjs`);
     assert.ok(re.test(text), `no keyword of ${tests} is left in app.js or ui.js: ${re.source.slice(0, 60)}`);

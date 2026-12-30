@@ -33,7 +33,7 @@ const close = async (n) => {
   await page.evaluate(() => { document.querySelector('.tq')?.style.removeProperty('visibility'); window.__game.tview.zoom(1300); });
 };
 await close('deploy-close');
-// The battle opens paused under the 开始交战 prompt (engine/tacticalhud.js): nothing moves until it is pressed, and the button
+// The battle opens paused under the 开始交战 prompt (engine/ui/panels/tacticalhud.js): nothing moves until it is pressed, and the button
 // only takes a press once it has armed. Without this the rounds below were four stills of the same deployed field.
 await page.locator('.tq-start button:not(.arming)').click();
 await page.waitForFunction(() => !document.querySelector('.tq-start'));

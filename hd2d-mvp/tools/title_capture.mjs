@@ -2,7 +2,7 @@
 // the subtitle and the finished title, each with the opening's clock pinned (window.__titleAt), plus
 // the held "按任意键" state a browser that blocks autoplay sees.
 //   node hd2d-mvp/tools/title_capture.mjs [out_dir] [--size 1440x900] [--url …]
-// Times follow the title music's clock (engine/titlescreen.js): whoosh 4.42 s, strike 4.85 s.
+// Times follow the title music's clock (engine/ui/panels/titlescreen.js): whoosh 4.42 s, strike 4.85 s.
 // Needs the dev server (python3 hd2d-mvp/tools/serve.py) and Playwright (global @playwright/mcp works).
 import { launchChrome } from './headless.mjs';
 import { mkdirSync } from 'node:fs';

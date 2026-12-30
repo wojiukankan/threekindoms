@@ -8,7 +8,7 @@ let game;
 before(async () => { game = await startGame(); });
 after(() => game?.close());
 
-const quick = (page) => page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+const quick = (page) => page.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
 const focused = (page) => page.evaluate(() => { const a = document.activeElement; return { text: a?.textContent ?? '', k: a?.dataset?.k ?? null, id: a?.dataset?.id ?? null, cls: a?.className ?? '', target: a?.dataset?.target ?? null, last: a?.hasAttribute?.('data-last') ?? false, sid: a?.dataset?.sid ?? null, tag: !!a?.querySelector?.('.lasttag') }; });
 const city = (page) => page.evaluate(() => { const { g } = window.__game, c = g.cities[g.factions[g.player].city]; return { books: g.books, gold: c.gold, industry: c.industry, disaster: c.disaster }; });
 const idle = (page) => page.waitForFunction(() => !document.querySelector('.shade, .vig, .banner'), null, { timeout: 15000 });
@@ -209,7 +209,7 @@ test('再施: after a cast he is back on the targets of the same 计略, the one
     await page.waitForSelector('.actpanel.confirm');
     assert.equal(await page.evaluate(() => window.__game.war.field.pool[window.__game.war.field.human]), pool, 'nothing is cast until it is confirmed');
     assert.equal((await focused(page)).target, second, 'the confirmation keeps the keys on the target, not on 施展 (D32 §9.2)');
-    await page.waitForTimeout(400); // past the guard (engine/commitguard.js)
+    await page.waitForTimeout(400); // past the guard (engine/ui/components/commitguard.js)
     await page.keyboard.press('Enter');
     await castDone(page);
     assert.ok(await page.evaluate((p) => window.__game.war.field.pool[window.__game.war.field.human] < p, pool), 'the second 火计 was cast');

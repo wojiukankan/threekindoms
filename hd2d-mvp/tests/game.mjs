@@ -119,7 +119,7 @@ export async function newCampaign(page, ruler = '刘备') {
   try { await page.waitForFunction(() => { const g = window.__game.g; return g.current === g.player && !document.querySelector('.aiturn, .panel.msg'); }, null, { timeout: 90000 }); } finally { stop(); }
 }
 
-// Skips the title's opening with a key, as a player may (engine/titlescreen.js): otherwise every click on its menu
+// Skips the title's opening with a key, as a player may (engine/ui/panels/titlescreen.js): otherwise every click on its menu
 // waits ~7.5 s for the menu to stop moving. The first key can only release the held music, so it presses until done.
 export async function skipIntro(page) {
   for (let i = 0; i < 50; i++) {
@@ -160,7 +160,7 @@ export function closeMessages(page, { aiTurns = false } = {}) {
 export const near = (got, want, tol = 0.3) => Math.abs(got - want) <= want * tol;
 
 // The action panel (engine/app.js actPanel, D32). His commands stand in his card; a 计略 is chosen, its target picked and the cast
-// confirmed in the panel. 施展 takes a new input only after the confirmation has been up a moment (engine/commitguard.js GUARD).
+// confirmed in the panel. 施展 takes a new input only after the confirmation has been up a moment (engine/ui/components/commitguard.js GUARD).
 export const CARD_ACTS = '.unitpanel:not(.compare) .acts button';
 export async function castGo(page) {
   const go = page.locator('.actpanel .ap-go:not([disabled])');

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import * as G from '../engine/core/game/game.js';
 import { Field } from '../engine/core/battle/field.js';
 import { setupWar, resolveWar } from '../engine/core/battle/warcore.js';
-import { warFate } from '../engine/warreport.js';
+import { warFate } from '../engine/ui/panels/warreport.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 function battle(side = 'def', { fire = false } = {}) {

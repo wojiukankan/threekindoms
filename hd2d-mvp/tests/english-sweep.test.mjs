@@ -119,7 +119,7 @@ const scrollTo = (sel, f) => page.evaluate(({ sel, f }) => {
 
 test('English: the title, ☰ System and the Guide', async () => {
   page = await game.open('&lang=en');
-  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
   await skipIntro(page);
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
   const names = ['title', 'title-system', 'guide'];

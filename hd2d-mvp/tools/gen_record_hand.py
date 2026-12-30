@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Paint the hand that writes the date on the 记录 scroll (engine/vignette.js write()), a prop over the storyboard.
+# Paint the hand that writes the date on the 记录 scroll (engine/ui/panels/vignette.js write()), a prop over the storyboard.
 #   python3 hd2d-mvp/tools/gen_record_hand.py [--take a]   paint assets/ai/vignettes/source/v2/record/hand[-take].png
 #   python3 hd2d-mvp/tools/gen_record_hand.py --build      publish v2/record/hand.webp from it
 # The full-size painting stays local (see AGENTS.md). The key is read as in gen_warmap_api.py.

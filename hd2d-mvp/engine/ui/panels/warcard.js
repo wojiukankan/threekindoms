@@ -1,11 +1,11 @@
 // The war map's general card: portrait, name, troop and stamina bars, every particular, the gear with its
 // bonus, state chips, and a hint line. One builder for both cards of the pair: ours on the left, and the foe's
 // on the right (side 'right') while one of ours is selected and the pointer or a confirmation is on him.
-import { h } from './ui.js';
-import { maxHp as maxHpOf, armyName, equipName } from './core/game/game.js';
-import { STRATS } from './core/battle/field.js';
-import { t, tn } from './core/i18n.js';
-import { holdName } from './renderer/war/shared.js';
+import { h } from '../components/ui.js';
+import { maxHp as maxHpOf, armyName, equipName } from '../../core/game/game.js';
+import { STRATS } from '../../core/battle/field.js';
+import { t, tn } from '../../core/i18n.js';
+import { holdName } from '../../renderer/war/shared.js';
 
 const TROOPS_FULL = 1000; // 分兵 caps a unit at 1000 (core/game/game.js), so a full bar is a full unit
 

@@ -31,7 +31,7 @@ export const ALLOW = {
 // file → literal strings allowed in it (each with its reason in a comment where it stands).
 export const ALLOW_STRINGS = {
   'engine/lang.js': ['简体', '繁體'], // each language's own name for itself, in its own script
-  'engine/titlescreen.js': ['三国志'], // the painted logo's lettering (art; English adds a Latin line under it)
+  'engine/ui/panels/titlescreen.js': ['三国志'], // the painted logo's lettering (art; English adds a Latin line under it)
   'engine/core/game/game.js': ['平', '山', '水'], // SAVE_VERSION 1 → 2 migration of older records
   'engine/core/entity/pack.js': ['平', '山', '水'], // format-1 packs (fromLegacy)
 };

@@ -89,7 +89,7 @@ test('on the war map a generic officer marches with his weapon and changes it at
   const c = D.cities.find((x) => (D.villages[x.id] || []).some((v) => v.kind === 'weapon_shop') && (x.field_shop || []).some((e) => e >= 16 && e < 24 && e !== 22));
   const spear = c.field_shop.find((e) => e >= 16 && e < 24 && e !== 22); // 22 狼牙枪 wants 武力 90
   const page = await game.open();
-  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
   await newCampaign(page, '刘备');
   const me = await page.evaluate(([cid, plain]) => {
     const { g, debug } = window.__game, home = g.factions[g.player].city;

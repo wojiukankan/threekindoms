@@ -6,7 +6,7 @@
 // officer never shows two styles between his portrait and his moods. The choice and the pack are this machine's, not a game's.
 // The APK carries the 旧版 itself (assets/ai/classic/, desktop/build-app.mjs --mobile): it is read in place, and the first start
 // asks which set to wear (artUnchosen; engine/app.js chooseArtFirst).
-import { setPortraits, setFaces, setHalfbody, setShipped, restyleArt } from './ui.js';
+import { setPortraits, setFaces, setHalfbody, setShipped, restyleArt } from './ui/components/ui.js';
 import { zipEntries } from './unzip.js';
 import { t } from './core/i18n.js';
 

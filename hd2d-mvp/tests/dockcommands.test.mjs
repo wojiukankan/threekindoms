@@ -11,7 +11,7 @@ const SRC = readFileSync(new URL('../engine/app.js', import.meta.url), 'utf8');
 test('command() has a case for every dock command and for 快捷记录', () => {
   const tabs = Function(`return ${SRC.match(/^const TABS = (\{.*\});$/m)[1]}`)();
   const body = SRC.slice(SRC.indexOf('async function command(cid, act)'), SRC.indexOf('\nfunction troopsDialog('));
-  // command() switches on each command's key (engine/acts.js: 'develop', 'quick_save'), the ids TABS holds.
+  // command() switches on each command's key (engine/ui/components/acts.js: 'develop', 'quick_save'), the ids TABS holds.
   const missing = [...Object.values(tabs).flat(), 'quick_save'].filter((a) => !body.includes(`case '${a}':`));
   assert.deepEqual(missing, [], 'commands the dock offers but command() does not carry out');
 });
@@ -19,7 +19,7 @@ test('command() has a case for every dock command and for 快捷记录', () => {
 let game, page;
 before(async () => {
   game = await startGame(); page = await game.open();
-  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
   await newCampaign(page);
   await page.waitForFunction(() => !document.querySelector('.banner'), null, { timeout: 20000 });
 });

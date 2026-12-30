@@ -191,8 +191,8 @@ async function updateSteps(dir, runAsync) {
       downloadPageUrl: 'https://example.com/releases', mirrors: [`${url}/m/`], notes: ['检查用的更新'],
       code: { path: `v${B}/code-desktop-${B}.tar.gz`, sha256: U.sha256(code), size: code.length },
       assetPacks: [{ id: `desktop-${A}`, introducedIn: A }, { id: `desktop-${B}`, introducedIn: B, path: `v${B}/assets-desktop-${B}.tar.gz`, sha256: U.sha256(pack), size: pack.length }] }, priv, 'k1');
-    // C, a version that cannot start (engine/ui.js missing), under a manifest of its own for the in-process rollback.
-    const broken = U.packTarGz(layer(C, 'CCCC', ['engine/ui.js']));
+    // C, a version that cannot start (engine/ui/components/ui.js missing), under a manifest of its own for the in-process rollback.
+    const broken = U.packTarGz(layer(C, 'CCCC', ['engine/ui/components/ui.js']));
     routes[`/a/v${C}/code-desktop-${C}.tar.gz`] = broken;
     routes['/broken-latest.json'] = U.signManifest({ schema: 1, channel: 'desktop', version: C, commit: 'check', releasedAt: new Date().toISOString(), minShellApi: 1, minBaseVersion: base.version,
       downloadPageUrl: 'https://example.com/releases', mirrors: [`${url}/m/`], notes: ['启动不了的更新'],
@@ -213,7 +213,7 @@ async function updateSteps(dir, runAsync) {
     assert.ok(!r.calls.some((c) => c.startsWith('error:')), r.calls.join('\n'));
 
     // An update that does not start (a module missing): back to the version before, which starts, so the update is marked bad.
-    p = profile('p-rollback', { active: { version: A, packs: [], confirmed: true }, pending: { version: B, packs: [] } }, [[A, 'AAAA'], [B, 'BBBB', ['engine/ui.js']]]);
+    p = profile('p-rollback', { active: { version: A, packs: [], confirmed: true }, pending: { version: B, packs: [] } }, [[A, 'AAAA'], [B, 'BBBB', ['engine/ui/components/ui.js']]]);
     r = await runAsync('rollback', env(p));
     st = read(path.join(p, 'updates', 'state.json'));
     assert.equal(r.mark, 'AAAA', 'the title is up on the version before');
@@ -405,7 +405,7 @@ app.whenReady().then(async () => {
     await until(() => js('/导入完成|没有导入/.test(document.querySelector(\'.modal[aria-label="立绘"] .update-body\')?.textContent ?? "")'), 30000, 'the import');
     report.imported = await js('document.querySelector(\'.modal[aria-label="立绘"] .update-body\').textContent');
     const look = (row) => js(`(async () => {
-      const ui = await import('./engine/ui.js'), i = ui.figure(1);
+      const ui = await import('./engine/ui/components/ui.js'), i = ui.figure(1);
       const loaded = await new Promise((r) => { if (i.complete && i.naturalWidth) r(true); i.onload = () => r(true); setTimeout(() => r(i.naturalWidth > 0), 5000); });
       const out = { figure: i.getAttribute('src').startsWith('blob:') ? 'blob' : i.getAttribute('src'), loaded };
       for (let k = 0; ${row} && k < 40 && !out.row; k++) { const r = document.querySelector('.sysmenu-list .art-row'); if (r?.offsetParent) out.row = r.textContent; else { document.querySelector('.sysmenu-btn')?.click(); await new Promise((r) => setTimeout(r, 500)); } }
@@ -431,7 +431,7 @@ app.whenReady().then(async () => {
         wrongHash: (await d.download({ ...s, sha256: '0'.repeat(64) })).error, wrongSize: (await d.download({ ...s, size: s.size - 1 })).error };
     })()`);
     report.got = await js(`(async () => {
-      const m = await import('./engine/artset.js'), ui = await import('./engine/ui.js');
+      const m = await import('./engine/artset.js'), ui = await import('./engine/ui/components/ui.js');
       const { officers } = await m.downloadArt(() => {}, ${JSON.stringify(spec)});
       await m.setArtSet('classic');
       const i = ui.figure(1);

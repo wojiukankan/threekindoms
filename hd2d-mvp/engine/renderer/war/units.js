@@ -9,7 +9,7 @@ import { xraySprite } from '../effects/seethrough.js';
 import { name, maxHp } from '../../core/game/game.js';
 import { genericArt } from '../../core/entity/pack.js';
 import { markFigure, tween, holdName, nameMark } from './shared.js';
-import { labelK } from '../../labelsize.js';
+import { labelK } from '../../ui/layout/labelsize.js';
 import { t } from '../../core/i18n.js';
 
 export function makeUnits(wv) {

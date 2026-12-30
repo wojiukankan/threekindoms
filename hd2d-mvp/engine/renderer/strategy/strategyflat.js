@@ -1,7 +1,7 @@
 // 战略地图 at the low picture quality: a pre-rendered board per season (tools/bake_strategy_flat.mjs) on a 2D canvas, the same
 // api as createStrategy, no 3D frame and none of the sand table's downloads. The DOM city tags stay as they are on the 3D map.
 // Input comes through the WebGL canvas underneath (app.js), as for the flat war map: this layer takes no pointer events, only its tags do.
-import { PHONE, FLAT_DPR } from '../../phone.js';
+import { PHONE, FLAT_DPR } from '../../ui/layout/phone.js';
 import * as THREE from 'three';
 import { createSeasons, SEASON_TABLE, U } from '../environment/seasons.js';
 import { colorOf } from './strategy.js';
@@ -11,7 +11,7 @@ import { regionHeights } from './regionseam.js';
 import { territoryHex, nearestSeat, TERRITORY_PALETTE, TERRITORY_FILL, TERRITORY_MID_BOOST, TERRITORY_BAND_WORLD, TERRITORY_BORDER_HALF_PX, TERRITORY_NEUTRAL_BORDER, TERRITORY_FOCUS_SCALE } from './sandtable.js';
 import { createSky2d } from '../environment/skyfx2d.js';
 import { layoutTags, measureTags, tagHtml, tagInk } from './citytags.js';
-import { labelK } from '../../labelsize.js';
+import { labelK } from '../../ui/layout/labelsize.js';
 import { NONE, cityName, factionName } from '../../core/game/game.js';
 import { zh } from '../../lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 

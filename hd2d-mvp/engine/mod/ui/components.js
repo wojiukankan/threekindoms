@@ -1,4 +1,4 @@
-import { h, modal, message, toast, banner, pickOfficers, pickCity } from '../../ui.js';
+import { h, modal, message, toast, banner, pickOfficers, pickCity } from '../../ui/components/ui.js';
 import { mods } from '../runtime.js';
 import { local } from './manager.js';
 

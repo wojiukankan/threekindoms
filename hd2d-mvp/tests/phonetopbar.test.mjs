@@ -1,5 +1,5 @@
 // The phone 战略地图 top bar keeps every figure in view (会吹管的松鼠@bilibili, D88, 2026-11-17): at 667×360 兵, 金 and 米 were
-// cut off under the bar's edge, because the turn's words and 「命令书」, meant to be put away on a phone (engine/phone.css), were
+// cut off under the bar's edge, because the turn's words and 「命令书」, meant to be put away on a phone (engine/ui/layout/phone.css), were
 // bare text that a selector cannot hide. Short of room the figures break onto a second line, 金 米 under 城 将 兵.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

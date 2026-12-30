@@ -1,8 +1,8 @@
 // Small DOM toolkit for the game HUD: element builder, modal dialogs that resolve to a value,
 // click-through message boxes, toasts, banners and officer/city pickers.
-import { data, name, cityName, maxHp, artOf, armyName } from './core/game/game.js';
-import { PHONE } from './phone.js';
-import { t } from './core/i18n.js';
+import { data, name, cityName, maxHp, artOf, armyName } from '../../core/game/game.js';
+import { PHONE } from '../layout/phone.js';
+import { t } from '../../core/i18n.js';
 
 // A mouse's side buttons (3 back, 4 forward) mean history back/forward to Chromium and Electron, and a game is
 // never saved on its own, so a brushed side button used to leave the running game. Both pages swallow them here;
@@ -63,7 +63,7 @@ export const setHalfbody = (f) => (halfbodyFiles = f);
 //   result ledgers, battle cards, dialogs).
 // - figure(id): the large slots (ruler select, war unit panel, 白兵 face-off): the waist-up figure where the set has
 //   one (旧版), else the calm bust.
-// - face(id): the portrait, shown whole on the officer card. frame(id): the 片尾's 2:3 frames (engine/ending.js), the
+// - face(id): the portrait, shown whole on the officer card. frame(id): the 片尾's 2:3 frames (engine/ui/panels/ending.js), the
 //   waist-up figure where there is one (as up to 0.4.4), else the whole portrait (waist-up in the 铁线工笔 set).
 // Each picture says what it shows (data-art), so a change of set (restyleArt) repaints those already on screen.
 // A picture of the 旧版立绘包 that will not load (its store cleared under the page) shows the shipped one in its place, once.

@@ -11,7 +11,7 @@ after(() => game?.close());
 async function campaign(family) {
   const p = await game.open('', { setup: family });
   p.setDefaultTimeout(6500);
-  await p.evaluate(async () => { (await import('./engine/vignette.js')).setVignettes(false); });
+  await p.evaluate(async () => { (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
   await newCampaign(p);
   await p.waitForFunction(() => !document.querySelector('.banner, .shade'));
   await p.evaluate(() => { window.__game.g.books = 12; });

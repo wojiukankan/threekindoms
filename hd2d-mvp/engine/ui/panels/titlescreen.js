@@ -4,10 +4,10 @@
 // 霸王的大陆 is written underneath and the landscape band opens between its two blue rules.
 // The lettering, Ⅱ and arrow are pixel art drawn into a low-res framebuffer and scaled up crisp; the
 // flash, shake, glow, dust and the HD-2D band (assets/ai/title-band.webp) are drawn at full resolution.
-import { h } from './ui.js';
-import { pacer } from './renderer/framecap.js';
-import { shakeLevel } from './renderer/effects/fx.js';
-import { t as tr } from './core/i18n.js'; // t is the title's clock below
+import { h } from '../components/ui.js';
+import { pacer } from '../../renderer/framecap.js';
+import { shakeLevel } from '../../renderer/effects/fx.js';
+import { t as tr } from '../../core/i18n.js'; // t is the title's clock below
 
 // The lettering is the game's logo, painted (assets/ai/title-logo.webp) or brushed in Ma Shan Zheng where that is missing: the
 // same 三国志 in every language, as art. The line under it is text (ui.title.subtitle: 霸王的大陆; in English it also reads
@@ -209,7 +209,7 @@ export function createTitle({ audio, menu, footnote, sys, intro = true }) {
     // The menu grows with records / a suspended battle, and footer lines may wrap after fonts load.
     // Reserve their real heights first; the landscape uses only the space left between logo and menu.
     const menuH = menuBox.getBoundingClientRect().height, footH = foot.getBoundingClientRect().height;
-    const tight = document.body.classList.contains('phone'), gapM = tight ? 8 : 22; // a phone's screen is short: less air round the menu (engine/phone.css)
+    const tight = document.body.classList.contains('phone'), gapM = tight ? 8 : 22; // a phone's screen is short: less air round the menu (engine/ui/layout/phone.css)
     const bandH = Math.max(0, Math.min(W / 3, H * 0.36, H - (tight ? 4 : 12) - footH - (tight ? 6 : 16) - menuH - gapM - bandTop));
     stage.style.setProperty('--band-top', `${bandTop}px`); stage.style.setProperty('--band-h', `${bandH}px`);
     press.style.top = `${bandTop + 8}px`;

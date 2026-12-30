@@ -1,6 +1,6 @@
 // The action panel and its confirmation (docs/战场操作与白兵入口优化方案_2026-11-10_D32.md; feedback D32, kevin@devblog,
 // 仔仔周@devblog). A 计略 is chosen, its target picked and the cast confirmed at one place at the left edge; the cast takes a new
-// input of its own (engine/commitguard.js): never the second click of a double or triple click (whatever the system's double-click
+// input of its own (engine/ui/components/commitguard.js): never the second click of a double or triple click (whatever the system's double-click
 // time), never a held key or a key's auto-repeat, never a press from before the confirmation that is let go after it; and a
 // new click, a new Enter or a new press of the pad's confirm casts once, spending once. Browsing spends nothing and draws no
 // random number. The 3D camera keeps the targets right of the panel and moves only when it must or is asked to.
@@ -24,7 +24,7 @@ const padBtn = (page, k, on) => page.evaluate(([i, on]) => window.__fakePad.set(
 // call to the field's random numbers is counted (window.__rolls), and the cast itself is stubbed to count casts (window.__casts).
 async function setup(query = '', opts = {}) {
   const page = await game.open(query, { clock: true, ...opts });
-  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
   await newCampaign(page);
   await page.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;
@@ -279,7 +279,7 @@ test('U01 / U02 / U07: the panel keeps one place through the steps and the camer
   await page.context().close();
 });
 
-// The 计略 steps keep the card's hint line with no text in it but where the target is picked (engine/warcard.js hint ''): the card,
+// The 计略 steps keep the card's hint line with no text in it but where the target is picked (engine/ui/panels/warcard.js hint ''): the card,
 // and the 3D panel sized from its top, hold still from the list through the confirmation (no full-width space standing in).
 for (const query of ['', '&flat']) test(`the card's hint line holds its place through the 计略 list, targets and confirmation, empty but for the targets (${query ? 'flat' : '3D'})`, async () => {
   const page = await setup(query);

@@ -16,7 +16,7 @@ const CAPTION = '关羽开发了土地　土地价值增加了十五';
 // the "press a key" mark shows; onBook's time is kept too. Ends `lastMs` after the start, or when it closes.
 async function play(speed, lastMs) {
   return page.evaluate(async ({ speed, lastMs, CAPTION }) => {
-    const P = await import('./engine/pace.js'), V = await import('./engine/vignette.js'); P.setPace(speed);
+    const P = await import('./engine/ui/pace.js'), V = await import('./engine/ui/panels/vignette.js'); P.setPace(speed);
     const tl = [], t0 = performance.now(); let book = null, closed = null;
     const rec = setInterval(() => tl.push({ t: performance.now() - t0, vig: !!document.querySelector('.vig'), cap: document.querySelector('.vig .vig-cap')?.textContent ?? null, more: !!document.querySelector('.vig .vig-more') }), 20);
     V.playVignette({ scene: 'land', caption: CAPTION, onBook: () => (book = performance.now() - t0) }).then(() => (closed = performance.now() - t0));
@@ -45,7 +45,7 @@ test('at 原版 the book blinks 2.13 s, drops halfway, then the picture plays 4.
 
 test('at 原版 a key during the picture shows the whole text and the key mark, and a second key closes it', async () => {
   await page.evaluate(async (CAPTION) => {
-    const V = await import('./engine/vignette.js'); window.__done = false;
+    const V = await import('./engine/ui/panels/vignette.js'); window.__done = false;
     V.playVignette({ scene: 'land', caption: CAPTION, onBook: () => {} }).then(() => (window.__done = true));
   }, CAPTION);
   await page.waitForSelector('.vig', { timeout: 4000 });
@@ -60,7 +60,7 @@ test('at 原版 a key during the picture shows the whole text and the key mark, 
 
 test('while the show runs or waits, clicks and other keys do not reach the map or the menus underneath', async () => {
   await page.evaluate(async (CAPTION) => {
-    const V = await import('./engine/vignette.js'), U = await import('./engine/ui.js');
+    const V = await import('./engine/ui/panels/vignette.js'), U = await import('./engine/ui/components/ui.js');
     window.__done = false; window.__under = 0; window.__keys = 0;
     document.body.append(U.h('button', { id: 'under', style: 'position:fixed;left:0;top:0;width:80px;height:80px;z-index:1', onclick: () => window.__under++ }, '城'));
     addEventListener('keydown', (e) => { if (e.key === '1') window.__keys++; });
@@ -88,7 +88,7 @@ test('at 最快 the beats are a quarter as long and the picture closes by itself
 const DOING = '开发土地……', RESULT = '土地 +15';
 async function playResult(speed, lastMs, { key = null } = {}) {
   return page.evaluate(async ({ speed, lastMs, key, DOING, RESULT }) => {
-    const P = await import('./engine/pace.js'), V = await import('./engine/vignette.js'); P.setPace(speed);
+    const P = await import('./engine/ui/pace.js'), V = await import('./engine/ui/panels/vignette.js'); P.setPace(speed);
     const tl = [], t0 = performance.now(); let closed = null, open = null;
     const rec = setInterval(() => { const v = document.querySelector('.vig'); if (v && open == null) open = performance.now() - t0; tl.push({ t: performance.now() - t0, vig: !!v, cap: v?.querySelector('.vig-cap')?.textContent ?? null, more: !!v?.querySelector('.vig-more') }); }, 20);
     V.playVignette({ scene: 'land', caption: DOING, result: RESULT, onBook: () => {} }).then(() => (closed = performance.now() - t0));
@@ -133,7 +133,7 @@ test('at 最快 the outcome comes after the quartered picture and stays up to be
 // F07), and nothing else sounds as the picture opens or closes (F06: the select blip at both ends).
 test('the phrase starts with the picture, and no select blip opens or closes it', async () => {
   const r = await page.evaluate(async () => {
-    const V = await import('./engine/vignette.js'), t0 = performance.now(), sounds = [];
+    const V = await import('./engine/ui/panels/vignette.js'), t0 = performance.now(), sounds = [];
     const audio = { sfx: (k) => sounds.push(k), cue: (k) => sounds.push(k) };
     let shown = null, opened = null;
     const watch = setInterval(() => { if (opened == null && document.querySelector('.vig')) opened = performance.now() - t0; }, 5);
@@ -152,7 +152,7 @@ test('the phrase starts with the picture, and no select blip opens or closes it'
 
 test('the pip that blinks is the pip blinkPips marks for the book spend, not simply the rightmost unused one', async () => {
   const r = await page.evaluate(async () => {
-    const V = await import('./engine/vignette.js'), P = await import('./engine/pace.js'); P.setPace(4);
+    const V = await import('./engine/ui/panels/vignette.js'), P = await import('./engine/ui/pace.js'); P.setPace(4);
     const top = document.createElement('div'); top.className = 'topbar';
     const books = document.createElement('span'); books.className = 'books';
     const pips = [0, 1, 2].map((i) => { const p = document.createElement('i'); if (i === 0) p.classList.add('used'); books.append(p); return p; });

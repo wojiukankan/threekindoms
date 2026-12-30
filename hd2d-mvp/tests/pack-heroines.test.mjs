@@ -57,7 +57,7 @@ test('without the looks (a release package) she fights in her like officer\'s lo
 // The war map: 越 marches from 会稽 on 建业 with 越女 and 西施; each rides in her own look's march strip.
 test('on the war map the women generals ride in their own march strips', async () => {
   const page = await game.open('&pack=test-heroines', { setup: servePack });
-  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
   await newCampaign(page, '勾践');
   await page.evaluate(() => {
     const { g, G, debug } = window.__game, home = 30, to = g.cities.findIndex((c, i) => G.cityName(i) === '建业');

@@ -1,5 +1,5 @@
 import { mods } from '../runtime.js';
-import { h } from '../../ui.js';
+import { h } from '../../ui/components/ui.js';
 import { local } from './manager.js';
 
 const flagsFor = (game, plugin) => plugin.storage === 'record' ? game : game.mods?.[plugin.id]?.secrets;

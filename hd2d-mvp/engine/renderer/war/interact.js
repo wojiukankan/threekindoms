@@ -5,8 +5,8 @@
 import { CASTLE, ATTACK_COST, MAX_DAY, STRATS, terrainName } from '../../core/battle/field.js';
 import { name, cityName, factionName, maxHp } from '../../core/game/game.js';
 import { STRATEGY_FX } from '../effects/fx.js';
-import { stage, fresh } from '../../commitguard.js';
-import { PHONE, phoneTouch } from '../../phone.js';
+import { stage, fresh } from '../../ui/components/commitguard.js';
+import { PHONE, phoneTouch } from '../../ui/layout/phone.js';
 import { UNTIL_HIT } from '../../core/game/batch.js';
 import { genericArt } from '../../core/entity/pack.js';
 import { t } from '../../core/i18n.js';
@@ -18,7 +18,7 @@ export function makeInteract(wv) {
   // him stands the 攻击 prompt when he can be struck (playtest of 2026-10-31, F02: a click meant to look at an
   // enemy started the 白兵 at once).
   // menu: the 计略 list is open in the action panel; cast: the 计略 whose target is being chosen; confirm: { u, id, t } once a target
-  // (or, for 十面埋伏, none) is picked and the cast waits for its own new input (D32: the confirmation in the panel, engine/commitguard.js).
+  // (or, for 十面埋伏, none) is picked and the cast waits for its own new input (D32: the confirmation in the panel, engine/ui/components/commitguard.js).
   const st = { moveAsk: null, sel: null, reach: null, last: null, busy: false, cast: null, menu: false, confirm: null, deploying: false, peek: null, ask: null, cmp: null, flash: false, strike: null, atkList: false,
     // The step the player is on, read off the fields above (read-only): the 布阵, a field playing something out, nothing of ours
     // selected (an enemy looked at, or no one), else his own step as showOptions tells ui.warUnit.
@@ -143,7 +143,7 @@ export function makeInteract(wv) {
   }
   wv.endDeploy = undefined;
   function finishDeploy() { if (!st.deploying) return; st.deploying = false; clearMarks(); st.sel = null; wv.endDeploy?.(); }
-  // e: the input that made the click (a pointer release, a key, nothing for the pad or a script), for engine/commitguard.js.
+  // e: the input that made the click (a pointer release, a key, nothing for the pad or a script), for engine/ui/components/commitguard.js.
   async function clickCell(x, y, e) {
     if (st.deploying) return deployClick(x, y);
     if (st.busy || field.over || field.turn !== human) return;
@@ -227,7 +227,7 @@ export function makeInteract(wv) {
     clearPreview(); st.strike = { a: st.sel, t, from }; st.ask = t; st.peek = null; st.atkList = false; stage(); showOptions();
     keepInView(t);
   }
-  // The answer (进入白兵战, Enter, the same enemy again, the pad's confirm): a new input only (engine/commitguard.js), checked again
+  // The answer (进入白兵战, Enter, the same enemy again, the pad's confirm): a new input only (engine/ui/components/commitguard.js), checked again
   // against the board; once given it is locked in, spent once, and cannot be taken back (the original has no way back from the
   // formation screen, research/rules.md §2).
   async function commitAttack(e) {
@@ -290,7 +290,7 @@ export function makeInteract(wv) {
     if (t) keepInView(t);
   }
   // The cast, on the panel's 确认, Enter, the pad's confirm or a second click on the same target. It goes ahead only on a new
-  // input (engine/commitguard.js) and if the 计略 can still be cast on that same target; otherwise nothing is spent.
+  // input (engine/ui/components/commitguard.js) and if the 计略 can still be cast on that same target; otherwise nothing is spent.
   function commitCast(e) {
     const c = st.confirm; if (!c || st.busy || field.over || field.turn !== human) return false;
     if (!fresh(e)) return false;

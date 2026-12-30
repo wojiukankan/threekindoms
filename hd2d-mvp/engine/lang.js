@@ -10,7 +10,7 @@
 // 简体 is untouched: no patch is installed and zh() is the identity.
 import TABLE from './zhtable.js';
 import { makeConverter, makeReverse } from './zh.js';
-import { readPref, writePref } from './prefs.js';
+import { readPref, writePref } from './ui/prefs.js';
 import { setLocale } from './core/i18n.js';
 
 export const LANG_PREF = 'hd2d-lang';

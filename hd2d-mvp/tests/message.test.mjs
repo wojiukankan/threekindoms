@@ -1,4 +1,4 @@
-// The story message box (engine/ui.js message): a click anywhere on the screen continues, as Enter does and as any button did in
+// The story message box (engine/ui/components/ui.js message): a click anywhere on the screen continues, as Enter does and as any button did in
 // the original, and that click presses nothing under the pointer. A drag still moves the camera, the release of a press from
 // before the box does not count, and a dialog opened over the box keeps its own clicks.
 import { test, before, after } from 'node:test';
@@ -11,7 +11,7 @@ after(() => game?.close());
 
 // Opens a box; window.__msg is 'open' until it resolves. plain: all the text at once (as a timed box or reduced motion shows it).
 const open = (text = '很遗憾，什么也没找到。'.repeat(6)) => page.evaluate(async (text) => {
-  const ui = await import('/hd2d-mvp/engine/ui.js');
+  const ui = await import('/hd2d-mvp/engine/ui/components/ui.js');
   window.__msg = 'open'; ui.message('搜索', text).then(() => { window.__msg = 'closed'; });
 }, text);
 const state = () => page.evaluate(() => ({ msg: window.__msg, box: !!document.querySelector('.panel.msg'), typing: document.querySelector('.panel.msg .more')?.hidden ?? null }));
@@ -55,7 +55,7 @@ test('the release of a press that began before the box does not count', async ()
 
 test('a dialog opened over the box keeps its own clicks', async () => {
   await open();
-  await page.evaluate(async () => { const ui = await import('/hd2d-mvp/engine/ui.js'); window.__confirm = 'open'; ui.confirmBox('确认', '要这样做吗？').then((v) => { window.__confirm = v; }); });
+  await page.evaluate(async () => { const ui = await import('/hd2d-mvp/engine/ui/components/ui.js'); window.__confirm = 'open'; ui.confirmBox('确认', '要这样做吗？').then((v) => { window.__confirm = v; }); });
   await page.locator('.modal .btn.primary').click(); await settle();
   assert.equal(await page.evaluate(() => window.__confirm), true);
   assert.equal((await state()).msg, 'open', 'the box under the dialog is still waiting');

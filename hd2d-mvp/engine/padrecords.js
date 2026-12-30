@@ -1,6 +1,6 @@
 // Player-selected shortcuts on the strategy map. Store physical button positions so changing
 // the pad family or confirm side only changes the displayed glyphs.
-import { h, modal, confirmBox, toast } from './ui.js';
+import { h, modal, confirmBox, toast } from './ui/components/ui.js';
 import { t } from './core/i18n.js';
 
 // The four actions a button can be given, by id (the stored value); each name is read when shown (controls.action.*).

@@ -11,7 +11,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 let game, page;
 before(async () => {
   game = await startGame(); page = await game.open();
-  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
   await newCampaign(page);
   await page.waitForFunction(() => !document.querySelector('.banner'), null, { timeout: 20000 });
 });

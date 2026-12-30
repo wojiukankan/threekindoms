@@ -6,9 +6,9 @@ import * as THREE from 'three';
 import { W, H, STRATS, stratCount } from '../../core/battle/field.js';
 import { slash, sparkBurst, dustPuff, STRATEGY_FX, levelUp } from '../effects/fx.js';
 import { name, cityName, takeLevelUps, DEAD } from '../../core/game/game.js';
-import { playVignette } from '../../vignette.js';
-import { ORIGINAL, paced, hold as holdBeat } from '../../pace.js';
-import { stage } from '../../commitguard.js';
+import { playVignette } from '../../ui/panels/vignette.js';
+import { ORIGINAL, paced, hold as holdBeat } from '../../ui/pace.js';
+import { stage } from '../../ui/components/commitguard.js';
 import { tween, STRAT_SCENE, STRAT_CUE, STRAT_FX } from './shared.js';
 import { castRun } from '../../core/game/batch.js';
 import { t } from '../../core/i18n.js';
@@ -270,7 +270,7 @@ export function makePlay(wv) {
     const cue = () => { if (!audio.cue(STRAT_CUE[id])) audio.sfx('sfx-horn'); }; // its phrase, then the war theme from the top (T13)
     // The player has just picked the target on the view he has and keeps it; an enemy's 计略 is shown to him (devblog #96, 2026-11-03).
     if (u.side !== human) focusOn(tg || u);
-    // The original's beats (engine/pace.js): the cast animation names the 计略 and plays its phrase, then a window
+    // The original's beats (engine/ui/pace.js): the cast animation names the 计略 and plays its phrase, then a window
     // tells what it did while the effect lands on the board, then the board has the rest of the 3.48 s. Without
     // the picture (演出 off) a banner stands in for the cast.
     const shown = await playVignette({ scene: STRAT_SCENE[id], caption: t('war.cast_caption', { who: name(u.id), strat: name0 }), audio, duration: paced(ORIGINAL.strategyShow), onShow: cue, part: res.hit ? undefined : 'attempt' }); // a 计略 that fails stops short of the outcome
@@ -369,7 +369,7 @@ export function makePlay(wv) {
         const first = field.side(human).find((u) => u.commander) || field.side(human)[0];
         if (first) focusOn(first);
         select(null);
-        hud(); stage(); // our day begins: a key held through the enemy's turn (or a report closed on it) does not end it (engine/commitguard.js)
+        hud(); stage(); // our day begins: a key held through the enemy's turn (or a report closed on it) does not end it (engine/ui/components/commitguard.js)
         await new Promise((res) => (wv.endHuman = res));
         st.last = null; select(null);
       } else { st.busy = true; await aiSide(field.turn); st.busy = false; }

@@ -12,9 +12,9 @@
 // On the web the context waits for a gesture: the splash then holds on its first picture with 「按任意键」, and that press
 // also lets the title's music play at once. Once running, a click or key skips it.
 
-import { PHONE } from './phone.js';
-import { pacer } from './renderer/framecap.js';
-import { t as tr } from './core/i18n.js'; // t is this splash's clock below
+import { PHONE } from '../layout/phone.js';
+import { pacer } from '../../renderer/framecap.js';
+import { t as tr } from '../../core/i18n.js'; // t is this splash's clock below
 
 const CUE = 0.8;                  // splash seconds at which the chime is heard
 const FILE_ONSET = 0.017;         // where the sound starts inside sfx-chime.mp3 (the encoder's lead-in)

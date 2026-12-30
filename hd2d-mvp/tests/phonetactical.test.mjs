@@ -1,7 +1,7 @@
 // 白兵 on a phone (o0無名0o@bilibili, 2026-11-17: 兵弓骑的待机、前进选择霸屏遮挡，根本看不见). The orders stood open in a panel
 // 200 px square in the bottom left corner, right over the attacker's lines (drawn up by the left edge), and the tactics in
-// one 120 px wide in the bottom right. Now each stands folded in a strip about 50 px wide by its edge (engine/tacticalhud.js
-// unfold, engine/phone.css "third pass"), and the camera frames the field between the strips (tacticalview.js setInsets).
+// one 120 px wide in the bottom right. Now each stands folded in a strip about 50 px wide by its edge (engine/ui/panels/tacticalhud.js
+// unfold, engine/ui/layout/phone.css "third pass"), and the camera frames the field between the strips (tacticalview.js setInsets).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, skipIntro } from './game.mjs';

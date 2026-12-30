@@ -562,7 +562,7 @@ test('a formation pick keeps the ground and makes the men again; the same field 
   };
   const first = await fight(2);
   assert.equal(first.after.ground, first.before.ground, 'the ground mesh stays through the pick');
-  // while the formation is chosen only our men stand on the field, as in the original (engine/tacticalhud.js redeploy)
+  // while the formation is chosen only our men stand on the field, as in the original (engine/ui/panels/tacticalhud.js redeploy)
   assert.equal(first.before.tags, first.after.own, 'only our squads are on the field during the pick');
   assert.equal(first.after.tags, first.after.units, 'every squad of both sides has its tag after the pick, none left over');
   const second = await fight(1);

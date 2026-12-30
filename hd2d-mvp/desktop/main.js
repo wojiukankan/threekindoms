@@ -495,7 +495,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN)) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
   // No back or forward in a game window: a mouse's side button, a swipe or Alt+← would otherwise leave an unsaved
-  // game for the page before it (the save editor). The pages swallow the side buttons too (engine/ui.js).
+  // game for the page before it (the save editor). The pages swallow the side buttons too (engine/ui/components/ui.js).
   win.webContents.on('did-navigate', () => win.webContents.navigationHistory?.clear());
   // 更新 (engine/app.js updateDialog): every request checked to come from this page, as the rows above. The version changes only on
   // the title with no game on (the page asks only there; this checks again), by loading the page again in this process: a new

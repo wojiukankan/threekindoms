@@ -62,7 +62,7 @@ test('a general added under the overview has his roundel, and the last figures a
   let c = await count();
   assert.equal(c.roundels, c.alive, 'every general on the field has a roundel'); assert.equal(c.tags, 0, 'no name tag under the overview');
   await p.evaluate(async () => {
-    const P = await import('./engine/pace.js'), F = await import('./engine/core/battle/field.js'); P.setPace(4);
+    const P = await import('./engine/ui/pace.js'), F = await import('./engine/core/battle/field.js'); P.setPace(4);
     const w = window.__game.war, f = w.field, me = f.alive.find((u) => u.side === f.human), foe = f.alive.find((u) => u.side !== f.human);
     await w.playStrategy(me, foe, 8, { ok: true, hit: true, name: F.STRATS[8].name, lines: ['测试'], hits: [] });
     P.setPace(1);

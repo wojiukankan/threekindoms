@@ -261,7 +261,7 @@ for (const speed of [1, 4]) {
     let r;
     try {
       r = await page.evaluate(async (speed) => {
-        const P = await import('./engine/pace.js'); P.setPace(speed);
+        const P = await import('./engine/ui/pace.js'); P.setPace(speed);
         const g = window.__game.g, f = g.factions.findIndex((x, i) => i !== g.player && x && !x.dead && g.cities.some((c) => c.faction === i));
         let seen = false; const watch = setInterval(() => { seen ||= !!document.querySelector('.aiturn b')?.textContent.includes('战略中'); }, 20);
         // events the turn shows (an AI war, a disaster) play on top of the 90 frames, so their time is taken off

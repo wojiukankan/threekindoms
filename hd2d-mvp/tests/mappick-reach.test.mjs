@@ -12,7 +12,7 @@ after(() => Promise.all(games.map((g) => g.close())));
 async function open(quality) {
   const game = await startGame({ width: 1024, height: 576 }); games.push(game);
   const page = await game.open('', { setup: (c) => c.addInitScript((q) => { localStorage.setItem('hd2d-quality', q); localStorage.setItem('hd2d-quality-asked', '1'); }, quality) });
-  await page.evaluate(async () => { (await import('./engine/pace.js')).setPace(4); (await import('./engine/vignette.js')).setVignettes(false); });
+  await page.evaluate(async () => { (await import('./engine/ui/pace.js')).setPace(4); (await import('./engine/ui/panels/vignette.js')).setVignettes(false); });
   await newCampaign(page, '董卓');
   return page;
 }
