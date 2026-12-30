@@ -11,7 +11,7 @@
 //   5. No file under engine/ but core/game/context.js reads the ROM template's 体力 (D.officers[id].hp, data().officers[id].hp): the
 //      cap is the record's own once the save editor sets it, so a bar or a check reads it through maxHp(o) (checkTemplateHp,
 //      docs/dev/pitfalls/intended.md). Only the direct read is seen: a template entry held in a variable first is not.
-//   6. data/thanks.txt is well formed and holds every ID credited in a commit subject; every file name the agent docs
+//   6. README.md credits is well formed and holds every ID credited in a commit subject; every file name the agent docs
 //      (AGENTS.md, docs/dev/) write in backticks is tracked (tools/doc_check.mjs, which lists the allowed exceptions).
 //   7. Command completeness and the old-WebView floor (no color-mix(), :has(), @container or cq* units for Chromium 101) are
 //      guarded by tests/dockcommands.test.mjs (needs the browser, so not re-checked here) and tests/csscompat.test.mjs (pure

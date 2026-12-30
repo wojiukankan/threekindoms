@@ -21,7 +21,6 @@ export const ALLOW = {
   'tools/zh_hant_overrides.json': 'conversion table overrides (display)',
   'tools/zh_hant_st_keys.txt': 'conversion table input (display)',
   'tools/zh_hant_table.mjs': 'builds the conversion table',
-  'data/thanks.txt': 'credits: players\' own names, shown as written in every language',
   'tools/fixtures/packs/test-legacy/': 'a format-1 pack (names in 简体): the compatibility path is tested on it',
   'tools/fixtures/records/': 'records as an older release wrote them (army 平/山/水): the save migration is tested on them',
   'tests/': 'tests assert what the zh-Hans screen shows',

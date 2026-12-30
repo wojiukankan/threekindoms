@@ -30,6 +30,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { readThanks } from '../tools/doc_check.mjs';
 import { TROOP_LOOKS, HEROINE_LOOKS } from '../engine/core/entity/pack.js';
 
 const run = promisify(execFile);
@@ -72,6 +73,11 @@ for (const f of listed) {
   cpSync(src, join(out, f));
   files++; bytes += statSync(src).size;
 }
+// Generate the ending roll before collecting the characters needed by the fonts.
+const credits = readThanks(join(game, '..'));
+writeFileSync(join(out, 'data/thanks.txt'), credits);
+files++; bytes += Buffer.byteLength(credits);
+
 // The open-source repository keeps its art out of git (a Release asset pack, unzipped over the clone, so git ignores
 // it): ASSETS.sha256 at the repository root lists those files. Copy them too, and stop with the fix when one is missing.
 const sumsFile = join(game, '..', 'ASSETS.sha256');

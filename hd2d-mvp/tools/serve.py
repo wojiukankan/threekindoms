@@ -54,6 +54,16 @@ class NoCache(SimpleHTTPRequestHandler):
         if p.startswith(VENDOR) and not mods.is_dir():
             self.send_error(503, 'three.js and the fonts come from hd2d-mvp/desktop/node_modules: run npm --prefix hd2d-mvp/desktop install')
             return None
+        if p == '/hd2d-mvp/data/thanks.txt':
+            # Keep the same URL as the packaged game, without a second source list.
+            readme = (root / 'README.md').read_text(encoding='utf-8')
+            credits = re.search(r'<!-- credits:start -->\n```text\n(.*?)```\n<!-- credits:end -->', readme, re.S)
+            body = credits.group(1).encode() if credits else b''
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            return io.BytesIO(body)
         if p == VENDOR + 'fonts/fonts.css':
             body = fonts_css().encode()
             self.send_response(200)

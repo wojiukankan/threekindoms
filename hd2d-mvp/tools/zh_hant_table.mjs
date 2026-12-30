@@ -29,7 +29,7 @@ const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 // The text the game shows: src (code comments left out), the two pages, the display tables (locales/zh-Hans/*.json: every
 // name the data holds as a symbol, and the messages), the game data and the shipped data packs (their own locales/ too). The
-// 鸣谢 list (data/thanks.txt) is players' own names and is never converted.
+// 鸣谢 list (README.md credits) is players' own names and is never converted.
 export function shippedText() {
   const files = [
     ...walk(join(MVP, 'engine')).filter((f) => /\.(js|css)$/.test(f) && !f.endsWith(`${sep}zhtable.js`)),

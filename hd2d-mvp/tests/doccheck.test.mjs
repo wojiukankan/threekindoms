@@ -22,7 +22,7 @@ test('a credit at the end of a subject is read, one or several, and nothing else
   assert.deepEqual(credits('（甲@devblog）之后又改了别的'), []);
 });
 
-test('thanks.txt: blank line, comment, unknown platform, spaces and duplicates are each caught', () => {
+test('README credits: blank line, comment, unknown platform, spaces and duplicates are each caught', () => {
   assert.deepEqual(thanksFormat('甲@devblog\n乙@bilibili\n'), []);
   const errs = thanksFormat('甲@devblog\n\n# 注释@devblog\n丙@微博\n 丁@bilibili\n甲@devblog\n');
   for (const re of [/blank line/, /"# 注释@devblog" is not/, /"丙@微博" is not/, /leading or trailing space/, /duplicate line "甲@devblog"/]) assert.ok(errs.some((e) => re.test(e)), `${re} in ${errs}`);
@@ -36,7 +36,7 @@ test('a credited commit that changed the game needs its line; a docs-only check 
     { hash: 'cccccccc3', subject: '修好了（丙@bilibili）', files: ['hd2d-mvp/engine/app.js'] },
   ];
   const { errors, used } = thanksMissing(commits, new Set(['丙@bilibili']), new Map());
-  assert.deepEqual(errors, ['commit aaaaaaaa 甲@devblog: credited in the subject but not a line of hd2d-mvp/data/thanks.txt']);
+  assert.deepEqual(errors, ['commit aaaaaaaa 甲@devblog: credited in the subject but not a line of the README.md credits']);
   assert.equal(used.size, 0);
   assert.deepEqual(thanksMissing(commits, new Set(), new Map([['aaaaaaaa 甲@devblog', 'test'], ['cccccccc 丙@bilibili', 'test']])).errors, []);
 });

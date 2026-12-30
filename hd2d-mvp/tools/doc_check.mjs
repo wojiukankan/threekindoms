@@ -1,7 +1,7 @@
 // Checks that used to be prose in AGENTS.md and docs/dev/: run as part of tools/static_check.mjs, tested by tests/doccheck.test.mjs.
-//   checkThanks: data/thanks.txt is one `ID@平台` per line (no blank line, no comment, no exact duplicate), and every commit
+//   checkThanks: the README credits block is one `ID@平台` per line (no blank line, no comment, no exact duplicate), and every commit
 //     whose subject ends in a credit `（ID@平台、…）` and that changes something outside hd2d-mvp/docs/ has each credited ID
-//     as a whole line of thanks.txt (docs/dev/feedback.md §4). History part skipped outside the private repository (mirror, unpacked build) or in a shallow clone.
+//     as a whole line in README.md (docs/dev/feedback.md §4). History part skipped outside the private repository (mirror, unpacked build) or in a shallow clone.
 //   checkDocRefs: every `path.ext` written in backticks in AGENTS.md and docs/dev/**.md names a tracked file (a bare file
 //     name must exist somewhere in the tree). Files that are generated or kept local are in ALLOW_DOC_REFS with a reason.
 //     A doc that cites `AGENTS.md 硬规则 N` must name a rule that exists, so renumbering the rules cannot leave it dangling.
@@ -54,7 +54,7 @@ export function thanksFormat(text) {
   const errors = [], seen = new Set();
   const lines = text.endsWith('\n') ? text.slice(0, -1).split('\n') : text.split('\n');
   lines.forEach((l, i) => {
-    const at = `thanks.txt:${i + 1}`;
+    const at = `README.md credits:${i + 1}`;
     if (!l.trim()) errors.push(`${at}: blank line`);
     else if (l !== l.trim()) errors.push(`${at}: leading or trailing space in "${l}"`);
     else if (!new RegExp(`^[^\\s@#][^@]*@(${PLATFORMS.join('|')})$`).test(l)) errors.push(`${at}: "${l}" is not ID@平台 (平台: ${PLATFORMS.join(', ')})`);
@@ -72,16 +72,21 @@ export function thanksMissing(commits, thanked, allow = ALLOW_UNTHANKED) {
     for (const id of credits(c.subject)) {
       if (thanked.has(id)) continue;
       const key = `${c.hash.slice(0, 8)} ${id}`;
-      if (allow.has(key)) used.add(key); else errors.push(`commit ${key}: credited in the subject but not a line of hd2d-mvp/data/thanks.txt`);
+      if (allow.has(key)) used.add(key); else errors.push(`commit ${key}: credited in the subject but not a line of the README.md credits`);
     }
   }
   return { errors, used };
 }
 
+export function readThanks(root) {
+  const text = readFileSync(join(root, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
+  return text.match(/<!-- credits:start -->\n```text\n([\s\S]*?)```\n<!-- credits:end -->/)?.[1] ?? '';
+}
+
 export function checkThanks(root) {
-  const file = join(root, 'hd2d-mvp/data/thanks.txt');
+  const file = join(root, 'README.md');
   if (!existsSync(file)) return [];
-  const text = readFileSync(file, 'utf8'), errors = thanksFormat(text);
+  const text = readThanks(root), errors = thanksFormat(text);
   // The public mirror has its own history (and no docs/dev/): the credits are checked here, in the private repository.
   if (!hasGit(root) || !existsSync(join(root, 'docs/dev'))) return errors;
   const first = git(root, 'log', '--format=%H', '--diff-filter=A', '--', 'hd2d-mvp/data/thanks.txt').trim().split('\n').pop();

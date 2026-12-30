@@ -2,7 +2,8 @@
 // other ways a game ends. Played through the real end of turn, with clicks.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readThanks } from '../tools/doc_check.mjs';
 import { startGame, newCampaign, saveCampaign } from './game.mjs';
 
 let game;
@@ -38,7 +39,7 @@ async function playThrough(p) {
   }
   throw new Error(`the ending did not reach the title: ${JSON.stringify(seen)}`);
 }
-const thanks = readFileSync(new URL('../data/thanks.txt', import.meta.url), 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+const thanks = readThanks(fileURLToPath(new URL('../..', import.meta.url))).split('\n').map((l) => l.trim()).filter(Boolean);
 function checkThanks(credits) {
   for (const line of thanks) assert.ok(credits.includes(line), `${line} is thanked`);
   assert.ok(credits.lastIndexOf('tianlin@GitHub') > credits.indexOf(thanks.at(-1)), 'the maker comes last');
