@@ -61,7 +61,7 @@ test('a dead WEBP hook is caught', () => {
   assert.deepEqual(checkWebp(MVP), []);
   const mvp = tree({
     'engine/app.js': 'const a = 1;',
-    'desktop/build-app.mjs': "const WEBP = [{ dir: 'd', ref: ['assets/${k}.png', 'assets/${k}.webp'], in: 'engine/app.js' }];\n",
+    'platforms/desktop/build-app.mjs': "const WEBP = [{ dir: 'd', ref: ['assets/${k}.png', 'assets/${k}.webp'], in: 'engine/app.js' }];\n",
   });
   try {
     assert.match(checkWebp(mvp)[0], /no longer contains/);

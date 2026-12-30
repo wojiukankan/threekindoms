@@ -1,24 +1,24 @@
-// Checks the desktop shell's window (desktop/main.js, desktop/preload.js) without showing one: where it opens, 全屏 from
+// Checks the desktop shell's window (platforms/desktop/main.js, platforms/desktop/preload.js) without showing one: where it opens, 全屏 from
 // the page, the question before a game is closed, 记录编辑's unwritten changes, 退出游戏. The window is never shown, the
 // system dialogs are answered by the script, audio is muted and the profile is a temporary folder, so the player's own
 // saves and window place are not touched (AGENTS.md: 不出声, 不抢前台).
-// Online updates too (desktop/updater.js): with a stand-in CNB on this machine and a key made for the run, an update is checked,
+// Online updates too (platforms/desktop/updater.js): with a stand-in CNB on this machine and a key made for the run, an update is checked,
 // downloaded, applied by reloading the page (the new code runs, not a cached copy), one that does not start is rolled back,
 // and with 启动时自动检查更新 off (the default) nothing reaches the network at all; --smoke loads no update.
-//   node hd2d-mvp/tools/validation/desktop_window_check.cjs        # needs desktop/app (node hd2d-mvp/desktop/build-app.mjs)
+//   node hd2d-mvp/tools/validation/desktop_window_check.cjs        # needs platforms/desktop/app (node hd2d-mvp/platforms/desktop/build-app.mjs)
 //   node hd2d-mvp/tools/validation/desktop_window_check.cjs --updates-only
 //   node hd2d-mvp/tools/validation/desktop_window_check.cjs --drill <apply|revert> --manifest <raw URL> --key <public pem> --profile <dir> [--mark M]
 //     one step of the CNB drill (§7.6) against the real host: the profile is kept between steps; prints the step's report
 // It runs here on the machine it is run on: what Windows does with a window (the title bar, DPI scaling) it cannot tell.
 const path = require('node:path');
 const { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
-const desktop = path.join(__dirname, '../..', 'desktop');
+const desktop = path.join(__dirname, '../..', 'platforms/desktop');
 
 if (!process.versions.electron) {
   const { spawnSync } = require('node:child_process');
   const assert = require('node:assert/strict');
   const os = require('node:os');
-  if (!existsSync(path.join(desktop, 'app', 'index.html'))) { console.error('desktop/app is missing: run node hd2d-mvp/desktop/build-app.mjs first'); process.exit(1); }
+  if (!existsSync(path.join(desktop, 'app', 'index.html'))) { console.error('platforms/desktop/app is missing: run node hd2d-mvp/platforms/desktop/build-app.mjs first'); process.exit(1); }
   const dir = mkdtempSync(path.join(os.tmpdir(), 'hd2d-window-check-')), state = path.join(dir, 'profile', 'window-state.json');
   const electronBin = path.join(desktop, 'node_modules', '.bin', 'electron');
   const report = (step, r) => {
@@ -74,7 +74,7 @@ if (!process.versions.electron) {
     assert.ok(inside(r.options, r.workArea), `a place on no screen is brought back: ${JSON.stringify(r.options)}`);
     assert.deepEqual(r.asked, [], 'no game, no question');
 
-    // 系统 → 界面大小 (desktop/uiscale.js) on a 2560x1440 screen (a stand-in display: this machine's own is whatever it is): the page
+    // 系统 → 界面大小 (platforms/desktop/uiscale.js) on a 2560x1440 screen (a stand-in display: this machine's own is whatever it is): the page
     // zoomed for the screen in the game's 1600x900 window too, as far as the window holds, and sharp (devicePixelRatio rises with it).
     r = run('zoom');
     const zs = r.zoom.map((z) => [z.size, z.content.width, z.content.height, Math.round(z.z * 100) / 100, ...z.page]);
@@ -148,7 +148,7 @@ if (!process.versions.electron) {
 }
 
 // The update steps (§7.3): a stand-in CNB here (the manifest by its fixed address, the packages behind a 302 as CNB's are), a key
-// made for this run, and layers made from desktop/app itself with one line added to engine/app.js. Both layers' engine/app.js are the
+// made for this run, and layers made from platforms/desktop/app itself with one line added to engine/app.js. Both layers' engine/app.js are the
 // same length, so a reload that ran a cached copy of the old code would show the old mark.
 async function updateSteps(dir, runAsync) {
   const assert = require('node:assert/strict');

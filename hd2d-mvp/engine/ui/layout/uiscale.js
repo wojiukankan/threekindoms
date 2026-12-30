@@ -1,6 +1,6 @@
 // 系统 → 界面大小 (标准 / 大 / 小 / 中, the desktop game only), remembered across restarts: the whole page, panels, menus and
 // maps, zoomed by the window's size, so a 1920x1080 or 2560x1440 screen at Windows' 100% no longer draws the UI small in
-// a corner (2026-11-21). The shell does the zooming (desktop/uiscale.js, main.js); the page only says which size. A browser
+// a corner (2026-11-21). The shell does the zooming (platforms/desktop/uiscale.js, main.js); the page only says which size. A browser
 // has no window.desktop.setUiSize and no row: there the browser's own zoom (Ctrl +) does the same.
 // The row names the zoom in use (界面大小 标准 175%): a window can hold two sizes to one zoom, and the name alone did not say
 // so (一光年的距离@devblog #643: 标准 and 大 both 175% in a window, 2026-11-24).

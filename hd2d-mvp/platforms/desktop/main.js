@@ -1,4 +1,4 @@
-// Electron shell for the playtest build: serves desktop/app/ (made by build-app.mjs) from app://game/.
+// Electron shell for the playtest build: serves platforms/desktop/app/ (made by build-app.mjs) from app://game/.
 // A fixed custom origin lets ES modules and fetch() work (file:// would not) and keeps localStorage saves
 // in the user's profile across reinstalls. F11 toggles fullscreen, Alt+Enter too, and so does 系统 → 全屏 in the game,
 // which also has 退出游戏: preload.js is what the page may ask of the window.
@@ -104,7 +104,7 @@ process.on('uncaughtException', (err) => {
 });
 process.on('unhandledRejection', (err) => log(`unhandled rejection: ${err?.stack || err}`));
 
-// The package's own build.json (not an update's: that one is laid over app/ for the page, desktop/updater.js): what the package is,
+// The package's own build.json (not an update's: that one is laid over app/ for the page, platforms/desktop/updater.js): what the package is,
 // and whether it is the release build that may update itself.
 let baseBuild = {};
 try { baseBuild = JSON.parse(readFileSync(path.join(ROOT, 'build.json'), 'utf8')); } catch { /* reported below by the missing files */ }
@@ -238,7 +238,7 @@ function serve(request) {
 // that cannot start WebGL or load a module otherwise leaves a black window and no word. The first screen the game's code
 // shows counts as started: the title, or the map when back from 记录编辑 (startup-error is engine/app.js saying WebGL did not
 // come up; boot is its splash, on the way). preload.js tells each as it is set, so none is missed between two looks.
-// An update not yet confirmed that fails here is rolled back and the page loaded again (desktop/updater.js, §5.4): a failure
+// An update not yet confirmed that fails here is rolled back and the page loaded again (platforms/desktop/updater.js, §5.4): a failure
 // of the page itself (not loaded, a module missing, startup-error) at once, one that is often the machine (the page's process
 // gone, the time limit) only the second time running. The player is told only when the package itself does not start.
 function watchPage(win, { onUp = () => {} } = {}) {
@@ -445,7 +445,7 @@ function createWindow() {
     if (input.key === 'F11' || (input.alt && input.key === 'Enter')) { toggleFullscreen(); e.preventDefault(); }
     if (devTools && input.key === 'F12') { wc.toggleDevTools(); e.preventDefault(); }
   });
-  // 系统 → 界面大小: the page zoomed for its screen, as far as the window holds (desktop/uiscale.js), again whenever the window
+  // 系统 → 界面大小: the page zoomed for its screen, as far as the window holds (platforms/desktop/uiscale.js), again whenever the window
   // changes size or screen (maximize, fullscreen, a monitor of another Windows 缩放). The page says which size the player chose (setUiSize),
   // before its first paint; until then, and for a check (smokeDir: its shots are of the page at 1:1), 标准 / none.
   // The page is told the zoom in use and what the screen alone asks for ({ zoom, screen }), as it asks and whenever the window

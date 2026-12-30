@@ -8,7 +8,7 @@ contextBridge.exposeInMainWorld('desktop', {
   toggleFullscreen: () => ipcRenderer.send('desktop:fullscreen'),
   isFullscreen: () => ipcRenderer.invoke('desktop:is-fullscreen'),
   onFullscreen: (f) => { ipcRenderer.on('desktop:fullscreen', (_e, on) => f(!!on)); },
-  // 界面大小 (desktop/uiscale.js SIZES: small / medium / normal / large): the page zoomed to fit the window; answers
+  // 界面大小 (platforms/desktop/uiscale.js SIZES: small / medium / normal / large): the page zoomed to fit the window; answers
   // { zoom, screen }, the zoom now in use and what the screen alone asks for. onUiZoom(f) tells each change the window makes.
   setUiSize: (size) => ipcRenderer.invoke('desktop:ui-size', String(size)),
   onUiZoom: (f) => { ipcRenderer.on('desktop:ui-zoom', (_e, z) => f(z)); },
@@ -27,7 +27,7 @@ contextBridge.exposeInMainWorld('desktop', {
     return ipcRenderer.invoke('desktop:download', spec).finally(() => ipcRenderer.removeListener('desktop:download-progress', f));
   },
   cancelDownload: () => ipcRenderer.send('desktop:download-cancel'),
-  // 更新 (desktop/updater.js; engine/app.js updateDialog): enabled only in the release build with its keys. check / download answer
+  // 更新 (platforms/desktop/updater.js; engine/app.js updateDialog): enabled only in the release build with its keys. check / download answer
   // the state they end in ({ phase: 'latest' | 'update' | 'ready' | 'shell-required' | 'error' | …, … }); onEvent(f) tells each
   // step on the way (downloading, with done / bytes). apply / revert reload the page and are refused away from the title.
   updater: {

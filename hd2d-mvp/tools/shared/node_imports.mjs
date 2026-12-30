@@ -1,8 +1,8 @@
 // Run the game's browser modules under Node (tools that need the season tables and the like): resolves
-// 'three' as index.html's import map does, to the copy desktop/ installs.
+// 'three' as index.html's import map does, to the copy platforms/desktop/ installs.
 //   node --import ./hd2d-mvp/tools/shared/node_imports.mjs <script>
 import { register } from 'node:module';
-const three = new URL('../../desktop/node_modules/three/', import.meta.url).href;
+const three = new URL('../../platforms/desktop/node_modules/three/', import.meta.url).href;
 register('data:text/javascript,' + encodeURIComponent(`
 export async function resolve(spec, ctx, next) {
   if (spec === 'three') return { url: '${three}build/three.module.js', shortCircuit: true };

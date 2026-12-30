@@ -31,7 +31,7 @@ hd2d-mvp/
     editor/           存档编辑器 save-editor.html
     preview/          命令演出预览页 vignettes.html 和截图工具
     legacy/           旧工具使用的合并导出 game-data.json
-  desktop/            Electron 打包脚本
+  platforms/desktop/  Electron 桌面端与打包脚本
 ```
 
 [原版基础规则](hd2d-mvp/docs/mod/vanilla.md)随游戏加载，[原版秘策](hd2d-mvp/docs/mod/official.md)按模组设置叠加。游戏和存档编辑器直接读取公共资料和原版剧本，再合并所选数据包。各文件的分工和旧格式导出方法见[数据库与剧本](hd2d-mvp/docs/mod/scenarios.md)。
@@ -44,12 +44,16 @@ hd2d-mvp/
 git clone https://github.com/tianlin/threekindoms.git
 cd threekindoms
 # 从 Releases 下载与代码对应的素材包（跟进 main 就用最新的），解压到仓库根目录：
-unzip -o ~/Downloads/threekindoms-assets-0.5.0.zip
+unzip -o ~/Downloads/threekindoms-assets-0.5.0.zip -x ASSETS.sha256
+# 原版素材包的三个图标在旧目录下，放到桌面端的新目录：
+if [ -d hd2d-mvp/desktop/build ]; then
+  mv hd2d-mvp/desktop/build/icon.{png,ico,icns} hd2d-mvp/platforms/desktop/build/
+fi
 shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'    # 没有输出就说明素材齐全
 ```
 
 素材文件已经写进 `.gitignore`，解压后不会出现在 `git status` 里。根目录的 `ASSETS.sha256` 列出了每个素材文件和它的哈希：
-- 解压后如果 git 显示 `ASSETS.sha256` 被修改，说明素材包和代码版本不一致，请换用对应版本的素材包。
+- 保留本分支的 `ASSETS.sha256`，其中三个图标的路径已经更新，文件内容和校验值沿用原版。
 - 缺少素材时，开发服务器、`tests/tools/lfs-pointer.test.mjs` 和桌面版打包都会提示你先解压素材包。
 
 ### 背景音乐（单独下载）
@@ -68,7 +72,7 @@ unzip -o ~/Downloads/threekindoms-bgm-remix-0.3.6.zip
 需要 Node.js 22 以上和 Python 3。
 
 ```bash
-npm --prefix hd2d-mvp/desktop install     # 首次：安装 three.js、字体和 Electron
+npm --prefix hd2d-mvp/platforms/desktop install     # 首次：安装 three.js、字体和 Electron
 python3 hd2d-mvp/tools/dev/serve.py 8677      # 启动开发服务器
 ```
 
@@ -102,13 +106,13 @@ English: the game shows Simplified Chinese, Traditional Chinese or English (Syst
 需要 `cwebp`（macOS 上用 `brew install webp` 安装）。
 
 ```bash
-npm --prefix hd2d-mvp/desktop run dist:mac    # macOS dmg（arm64 与 x64）
-npm --prefix hd2d-mvp/desktop run dist:win    # Windows x64 zip
-npm --prefix hd2d-mvp/desktop run dist:dir    # 只出 macOS 的 .app 目录，最快
-npm --prefix hd2d-mvp/desktop start           # 直接用 Electron 运行游戏（需要先执行一次 build-app）
+npm --prefix hd2d-mvp/platforms/desktop run dist:mac    # macOS dmg（arm64 与 x64）
+npm --prefix hd2d-mvp/platforms/desktop run dist:win    # Windows x64 zip
+npm --prefix hd2d-mvp/platforms/desktop run dist:dir    # 只出 macOS 的 .app 目录，最快
+npm --prefix hd2d-mvp/platforms/desktop start           # 直接用 Electron 运行游戏（需要先执行一次 build-app）
 ```
 
-这几个命令都会先运行 `build-app.mjs`，把游戏快照到 `hd2d-mvp/desktop/app/`，产物放在 `hd2d-mvp/desktop/release/`。
+这几个命令都会先运行 `build-app.mjs`，把游戏快照到 `hd2d-mvp/platforms/desktop/app/`，产物放在 `hd2d-mvp/platforms/desktop/release/`。
 
 ## 许可
 

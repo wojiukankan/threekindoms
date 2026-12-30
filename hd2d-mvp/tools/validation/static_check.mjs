@@ -3,7 +3,7 @@
 //   1. engine/**/*.js: the static import graph (import … from, import '…', export … from) has no cycle. Dynamic import()
 //      is listed separately and never counts as an edge.
 //   2. engine/core, mods/vanilla and the pure MOD runtime import only rule-layer modules (no three, no bare package, nothing outside the rule layer).
-//   3. The build and mirror hooks still hit: every WEBP entry of desktop/build-app.mjs (its `in` file exists and holds
+//   3. The build and mirror hooks still hit: every WEBP entry of platforms/desktop/build-app.mjs (its `in` file exists and holds
 //      ref[0]) and, in the private repository, every public.json rule of tools/opensource works in export order.
 //      Every relative specifier (static or dynamic) must resolve: to a .js under engine/, or, for a target outside engine/ or not
 //      a .js (../data/x.json, ../assets/...), to a file that exists. Otherwise: `broken import: <from> -> <spec>`.
@@ -123,9 +123,9 @@ export function checkImports(files, allowCycles = ALLOW_CYCLES, allowCore = ALLO
 }
 
 export function checkWebp(mvp = MVP) {
-  const errors = [], text = readFileSync(join(mvp, 'desktop/build-app.mjs'), 'utf8');
+  const errors = [], text = readFileSync(join(mvp, 'platforms/desktop/build-app.mjs'), 'utf8');
   const m = text.match(/^const WEBP = (\[[\s\S]*?\n?\]);$/m);
-  if (!m) return ['desktop/build-app.mjs: no `const WEBP = [...]` line found (this check parses it; update static_check.mjs if the shape changed)'];
+  if (!m) return ['platforms/desktop/build-app.mjs: no `const WEBP = [...]` line found (this check parses it; update static_check.mjs if the shape changed)'];
   const list = Function(`return ${m[1]}`)();
   for (const { ref: [from], in: file } of list) {
     const f = join(mvp, file);

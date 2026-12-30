@@ -83,10 +83,10 @@ test('the areas added after review: war UI, cut-ins, settle menu, nav, boot and 
   for (const [line, want] of cases) assert.ok(pick(APP, line).includes(want), `${line} -> ${want}`);
 });
 
-test('desktop/: the shell files and build-app.mjs select their tests, the rest select nothing', () => {
-  assert.deepEqual(pick('hd2d-mvp/desktop/main.js'), ['desktopwindow', 'uiscale']);
-  assert.deepEqual(pick('hd2d-mvp/desktop/uiscale.js'), ['desktopwindow', 'uiscale']);
+test('platforms/desktop/: the shell files and build-app.mjs select their tests, the rest select nothing', () => {
+  assert.deepEqual(pick('hd2d-mvp/platforms/desktop/main.js'), ['desktopwindow', 'uiscale']);
+  assert.deepEqual(pick('hd2d-mvp/platforms/desktop/uiscale.js'), ['desktopwindow', 'uiscale']);
   const isPrivate = existsSync(new URL('../../tools/opensource/', import.meta.url));
-  assert.deepEqual(pick('hd2d-mvp/desktop/build-app.mjs'), isPrivate ? ['opensource-export', 'staticcheck'] : ['staticcheck']);
-  assert.deepEqual(pick('hd2d-mvp/desktop/package.json'), []);
+  assert.deepEqual(pick('hd2d-mvp/platforms/desktop/build-app.mjs'), isPrivate ? ['opensource-export', 'staticcheck'] : ['staticcheck']);
+  assert.deepEqual(pick('hd2d-mvp/platforms/desktop/package.json'), []);
 });

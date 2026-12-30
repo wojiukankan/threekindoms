@@ -22,7 +22,7 @@ const KEY_ID = /^k[1-9]$/;
 // The code layer: the package's own code, data and pages. A version's layer has all of them, so where it is active these paths
 // come from it alone (a file the new version dropped is gone, not served from the package below).
 const CODE_PATH = /^(src\/|engine\/|database\/|scenarios\/|data\/|mods\/|index\.html$|(?:tools\/editor\/)?save-editor\.html$|build\.json$|assets\/manifest\.json$)/;
-// The original game's music and the Suno remix: in the package only, never in an update (desktop/README.md: not for public
+// The original game's music and the Suno remix: in the package only, never in an update (platforms/desktop/README.md: not for public
 // distribution), so they are neither in a snapshot nor ever in a pack.
 const PRIVATE_AUDIO = /^assets\/audio\/(original|remix)\//;
 const LIMITS = { manifestBytes: 256 * 1024, packBytes: 600 * 2 ** 20, unpackedBytes: 800 * 2 ** 20, files: 20000, fileBytes: 200 * 2 ** 20 };

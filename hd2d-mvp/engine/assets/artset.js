@@ -4,7 +4,7 @@
 // shell: an online update brings new pages but never a new shell, and this way a 0.4.4 or 0.4.5 package takes the pack too.
 // An officer the pack has no picture for (one added after it was made) keeps the shipped set's, all of his together: one
 // officer never shows two styles between his portrait and his moods. The choice and the pack are this machine's, not a game's.
-// The APK carries the 旧版 itself (assets/ai/classic/, desktop/build-app.mjs --mobile): it is read in place, and the first start
+// The APK carries the 旧版 itself (assets/ai/classic/, platforms/desktop/build-app.mjs --mobile): it is read in place, and the first start
 // asks which set to wear (artUnchosen; engine/app.js chooseArtFirst).
 import { setPortraits, setFaces, setHalfbody, setShipped, restyleArt } from '../ui/components/ui.js';
 import { zipEntries } from './unzip.js';
@@ -30,7 +30,7 @@ export function setOf(url, { portraits = [], faces = [], halfbody = [] } = {}) {
   return { portraits: p, faces: f, halfbody: hb };
 }
 const shippedSet = (lists) => setOf((rel) => `assets/ai/${rel}`, lists);
-const CLASSIC = 'assets/ai/classic/'; // the 旧版 the APK ships (desktop/build-app.mjs --mobile)
+const CLASSIC = 'assets/ai/classic/'; // the 旧版 the APK ships (platforms/desktop/build-app.mjs --mobile)
 
 // What the page shows with the pack chosen: the pack's pictures for every officer it has a portrait and all four moods of,
 // the shipped ones for the rest.
@@ -87,7 +87,7 @@ export async function loadArt({ desk = false } = {}) {
   const [portraits, faces] = await Promise.all(['portraits', 'faces'].map((k) => json(`assets/ai/${k}/index.json`)));
   base = shippedSet({ portraits: portraits ?? [], faces: faces ?? [] });
   setShipped(base);
-  // The APK carries the 旧版 itself (desktop/build-app.mjs --mobile, assets/ai/classic/): read in place, nothing to import. A pack
+  // The APK carries the 旧版 itself (platforms/desktop/build-app.mjs --mobile, assets/ai/classic/): read in place, nothing to import. A pack
   // imported or downloaded into this device's store before (the 0.4.6–0.4.8 APK) is the same pictures: its room is given back.
   const own = await json(`${CLASSIC}pack.json`);
   if (own) {
@@ -196,7 +196,7 @@ export async function removeArt() {
 }
 
 // 在线下载: the pack from the updates repository's Releases on CNB, where a player in China reaches it. CNB refuses any request
-// that carries an Origin, which every fetch from a page does, so the shell fetches it: the desktop window (desktop/main.js
+// that carries an Origin, which every fetch from a page does, so the shell fetches it: the desktop window (platforms/desktop/main.js
 // 'desktop:download', from the 0.4.6 package on; an older one updated online has no such call and imports by hand), or the
 // Android package (apk/.../MainActivity.java Shell.download, from the 0.4.6 APK on). Both check the size and SHA-256 below
 // before the page gets a byte; the page then imports it as it would the zip picked by hand.

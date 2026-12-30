@@ -1,7 +1,7 @@
 // Switches the player sets stay set after the game is closed and opened again (素月墨羽小尘尘@bilibili, 2026-11-17: HD-2D 关
 // came back 开 on every start). The page is reloaded in the same browser profile, as a restart is. Covered here: 系统 → HD-2D,
 // the 战略地图's 道路总览 and 势力范围, the war map's 威胁 pin, and the new-game screen's rule switches. The rest of 系统 was
-// remembered before (画质, 战场, 帧率, 声音, 速度, 演出, 震屏, …) and the desktop window keeps its fullscreen (desktop/main.js).
+// remembered before (画质, 战场, 帧率, 声音, 速度, 演出, 震屏, …) and the desktop window keeps its fullscreen (platforms/desktop/main.js).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, skipIntro, closeMessages } from '../shared/game.mjs';

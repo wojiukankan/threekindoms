@@ -14,8 +14,8 @@
 // run everything, as the phone layout is read by tests all over.
 // Phase 1 will split engine/app.js into engine/app/*.js: give each submodule its own path rule then (tests picked by path), do not
 // lean on the keywords above or on the last-rule catch-all.
-// hd2d-mvp/desktop/: main.js, preload.js and uiscale.js select uiscale and desktopwindow; build-app.mjs selects staticcheck (it guards
-// the WEBP hook) and opensource-export; every other file under desktop/ selects nothing. tools/validation/desktop_window_check.cjs is not run here.
+// hd2d-mvp/platforms/desktop/: main.js, preload.js and uiscale.js select uiscale and desktopwindow; build-app.mjs selects staticcheck (it guards
+// the WEBP hook) and opensource-export; every other file under platforms/desktop/ selects nothing. tools/validation/desktop_window_check.cjs is not run here.
 // The matching is selectTests(file, changedLines), exported for tests/tools/affectedtests.test.mjs; the command line is unchanged.
 import { testFiles } from './test_files.mjs';
 import { execFileSync } from 'node:child_process';
@@ -116,9 +116,9 @@ const RULES = [
   { path: /^hd2d-mvp\/tools\/validation\/static_check\.mjs$/, tests: ['staticcheck'] },
   { path: /^(AGENTS\.md|docs\/dev\/.+\.md|hd2d-mvp\/tools\/validation\/doc_check\.mjs)$/, tests: ['doccheck', 'staticcheck'] },
   { path: /^hd2d-mvp\/tools\/validation\/affected_tests\.mjs$/, tests: ['affectedtests', 'strategymodules'] },
-  { path: /^hd2d-mvp\/desktop\/(main|preload|uiscale)\.js$/, tests: ['uiscale', 'desktopwindow'] },
-  { path: /^hd2d-mvp\/desktop\/build-app\.mjs$/, tests: ['staticcheck', 'opensource-export'] },
-  { path: /^hd2d-mvp\/desktop\//, tests: [] },
+  { path: /^hd2d-mvp\/platforms\/desktop\/(main|preload|uiscale)\.js$/, tests: ['uiscale', 'desktopwindow'] },
+  { path: /^hd2d-mvp\/platforms\/desktop\/build-app\.mjs$/, tests: ['staticcheck', 'opensource-export'] },
+  { path: /^hd2d-mvp\/platforms\/desktop\//, tests: [] },
   { path: /^hd2d-mvp\/(docs|assets|tools)\/|^\.|\.md$/, tests: [] },
   { path: /^hd2d-mvp\/engine\//, tests: ALL }, // a module no rule names yet
 ];
@@ -158,8 +158,8 @@ function main() {
   else if (!tests.length) console.log('no tests affected');
   else {
     for (const t of tests) console.log(`${t}.test.mjs  ← ${[...new Set(why.get(t))].join(', ')}`);
-    if (existsSync(new URL('./desktop_window_check.cjs', import.meta.url)) && files.some((f) => f.startsWith('hd2d-mvp/desktop/')))
-      console.log('desktop/ changed: also run node hd2d-mvp/tools/validation/desktop_window_check.cjs (not run here)');
+    if (existsSync(new URL('./desktop_window_check.cjs', import.meta.url)) && files.some((f) => f.startsWith('hd2d-mvp/platforms/desktop/')))
+      console.log('platforms/desktop/ changed: also run node hd2d-mvp/tools/validation/desktop_window_check.cjs (not run here)');
   }
 }
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

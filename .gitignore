@@ -2,8 +2,8 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
-hd2d-mvp/desktop/app/
-hd2d-mvp/desktop/release/
+hd2d-mvp/platforms/desktop/app/
+hd2d-mvp/platforms/desktop/release/
 hd2d-mvp/vendor/
 # Original-game audio is never part of this repository.
 hd2d-mvp/assets/audio/original/
@@ -17,7 +17,9 @@ hd2d-mvp/assets/**/*.jpg
 hd2d-mvp/assets/**/*.glb
 hd2d-mvp/assets/**/*.bin
 hd2d-mvp/assets/**/*.mp3
-hd2d-mvp/desktop/build/*.png
-hd2d-mvp/desktop/build/*.icns
-hd2d-mvp/desktop/build/*.ico
+hd2d-mvp/platforms/desktop/build/*.png
+hd2d-mvp/platforms/desktop/build/*.icns
+hd2d-mvp/platforms/desktop/build/*.ico
 /ASSETS-README.txt
+hd2d-mvp/platforms/desktop/.webp-cache/
+hd2d-mvp/platforms/desktop/.mobile-cache/

@@ -1,7 +1,7 @@
 // Shared setup for the browser tests: a private dev server on a free port and muted headless Chrome
 // (tools/shared/headless.mjs), one per test file. Tests drive the game through window.__game, as the capture tools do.
 //   node hd2d-mvp/tools/validation/run_all_tests.mjs   (all, in lanes)     node --test hd2d-mvp/tests/ui/pace.test.mjs   (one file)
-// Needs python3, Playwright (global @playwright/mcp works) and hd2d-mvp/desktop/node_modules (see tools/dev/serve.py).
+// Needs python3, Playwright (global @playwright/mcp works) and hd2d-mvp/platforms/desktop/node_modules (see tools/dev/serve.py).
 // On Windows: set PYTHON to a real python.exe (the python3 on PATH there is the Store stub, which starts and serves nothing)
 // and NODE_PATH to the global node_modules that holds playwright (docs/dev/pitfalls, 测试与工具).
 import { spawn } from 'node:child_process';

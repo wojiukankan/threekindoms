@@ -197,7 +197,7 @@ meta = {'weapon': a.weapon, 'frames': FRAMES, 'cell': [cellW, cellH], 'anchor': 
 json.dump(meta, open(os.path.join(MVP, f'assets/ai/sprites/duel/{a.key}.json'), 'w'), ensure_ascii=False, indent=1)
 idx = os.path.join(MVP, 'assets/ai/sprites/duel/index.json')
 # Only side strips: not the sheets that ride along with one (-turn, -wheel, -c, -spin, -leap), the lists beside it, or the women
-# generals' looks (sprites/heroines.json lists those, and the release packages leave them out: desktop/build-app.mjs).
+# generals' looks (sprites/heroines.json lists those, and the release packages leave them out: platforms/desktop/build-app.mjs).
 try: heroines = set(json.load(open(os.path.join(MVP, 'assets/ai/sprites/heroines.json'))))
 except FileNotFoundError: heroines = set()
 keys = sorted({f[:-5] for f in os.listdir(os.path.dirname(idx)) if f.endswith('.json') and f not in ('index.json', 'extra.json', 'spin.json', 'leap.json')

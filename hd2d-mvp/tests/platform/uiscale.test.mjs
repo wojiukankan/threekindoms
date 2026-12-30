@@ -1,11 +1,11 @@
-// 系统 → 界面大小's zoom (desktop/uiscale.js): the screen asks for it (laid out for 810 rows at 标准, 720 大, 960 中; 小 never zooms, the size of 0.4.1 and before), the window
+// 系统 → 界面大小's zoom (platforms/desktop/uiscale.js): the screen asks for it (laid out for 810 rows at 标准, 720 大, 960 中; 小 never zooms, the size of 0.4.1 and before), the window
 // holds it back so the page is never laid out below 1280x720; whole and quarter steps, never below 1. The row itself, and what the
-// page tells the shell, are in tests/platform/desktopwindow.test.mjs; the shell's own zooming (desktop/main.js) is not run here.
+// page tells the shell, are in tests/platform/desktopwindow.test.mjs; the shell's own zooming (platforms/desktop/main.js) is not run here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-const { zoomFor, screenZoom } = createRequire(import.meta.url)('../../desktop/uiscale.js');
+const { zoomFor, screenZoom } = createRequire(import.meta.url)('../../platforms/desktop/uiscale.js');
 
 test('标准 on the common Windows screens, full screen, maximized and in the game\'s own 1600x900 window', () => {
   for (const [w, h, sw, sh, k] of [

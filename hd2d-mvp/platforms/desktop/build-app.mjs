@@ -1,8 +1,8 @@
-// Snapshot the playable game into desktop/app/ for the Electron shell, fully offline.
-//   node hd2d-mvp/desktop/build-app.mjs
-//   node hd2d-mvp/desktop/build-app.mjs --generated-music     # no local audio: chiptune BGM stand-ins, committed SFX
-//   node hd2d-mvp/desktop/build-app.mjs --no-original-music   # leave the original-game BGM out (SFX stay original)
-//   node hd2d-mvp/desktop/build-app.mjs --official            # the release build: online updates on, and its snapshot (see build.json below)
+// Snapshot the playable game into platforms/desktop/app/ for the Electron shell, fully offline.
+//   node hd2d-mvp/platforms/desktop/build-app.mjs
+//   node hd2d-mvp/platforms/desktop/build-app.mjs --generated-music     # no local audio: chiptune BGM stand-ins, committed SFX
+//   node hd2d-mvp/platforms/desktop/build-app.mjs --no-original-music   # leave the original-game BGM out (SFX stay original)
+//   node hd2d-mvp/platforms/desktop/build-app.mjs --official            # the release build: online updates on, and its snapshot (see build.json below)
 // Copies index.html, tools/editor/save-editor.html (系统 → 记录编辑 on the title), engine/, database/, scenarios/, mods/ (the shipped data packs) and the runtime assets (git-tracked plus untracked-but-not-ignored files,
 // so generator sources never ship), adds for every BGM slot each git-ignored local version the manifest
 // lists (the Suno remix in assets/audio/remix/ and the original track in assets/audio/original/), so the
@@ -22,7 +22,7 @@
 //   Same MP3 encoder family: Chrome decodes them sample for sample at the same length, so loops.json still holds;
 // - three.js minified, the fonts cut to the characters the shipped text uses (pyftsubset: `pip install fonttools brotli`,
 //   or set PYFTSUBSET to its path; a character typed in that is not in the game falls back to the system font).
-// Needs ffmpeg as well. Encodings are cached by content in desktop/.mobile-cache.
+// Needs ffmpeg as well. Encodings are cached by content in platforms/desktop/.mobile-cache.
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -30,13 +30,13 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { readThanks } from '../tools/validation/doc_check.mjs';
-import { TROOP_LOOKS, HEROINE_LOOKS } from '../engine/core/entity/pack.js';
+import { readThanks } from '../../tools/validation/doc_check.mjs';
+import { TROOP_LOOKS, HEROINE_LOOKS } from '../../engine/core/entity/pack.js';
 
 const run = promisify(execFile);
 
 const here = dirname(fileURLToPath(import.meta.url));
-const game = join(here, '..');
+const game = join(here, '../..');
 const argOf = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
 const out = argOf('--out') ? resolve(argOf('--out')) : join(here, 'app');
 const MOBILE = process.argv.includes('--mobile');
@@ -100,7 +100,7 @@ if (existsSync(sumsFile)) {
 }
 
 // The display tables: engine/i18n/locales/<locale>.js (tools/i18n/i18n_build.mjs bundles them from locales/, which is never read at
-// run time and does not ship), read by the page and by this shell's own words (desktop/main.js imports app/engine/i18n/i18n.js).
+// run time and does not ship), read by the page and by this shell's own words (platforms/desktop/main.js imports app/engine/i18n/i18n.js).
 // Copied with engine/ above; a bundle older than its locales/ JSON stops the build.
 try { execFileSync(process.execPath, [join(game, 'tools/i18n/i18n_build.mjs'), '--check'], { stdio: 'pipe' }); }
 catch (e) { console.error(String(e.stderr || e.message).trim()); console.error('the display tables are stale: run node hd2d-mvp/tools/i18n/i18n_build.mjs'); process.exit(1); }
@@ -310,7 +310,7 @@ const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: game
 const dirty = execFileSync('git', ['status', '--porcelain', '--', 'index.html', 'tools/editor/save-editor.html', 'engine', 'database', 'scenarios', 'mods', 'assets'], { cwd: game, encoding: 'utf8' }).trim() ? '+dirty' : '';
 // version: the 说明 shows it (engine/app.js gameVersion), from the same package.json the release bumps (天使之翼723@devblog).
 const version = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8')).version;
-// --official (npm run release:*): the package players get, the only one that checks for and loads online updates (desktop/main.js,
+// --official (npm run release:*): the package players get, the only one that checks for and loads online updates (platforms/desktop/main.js,
 // docs/在线增量更新方案与开发交接_2026-11-23.md §2). A build without it (development, checks, a build from the open-source mirror)
 // never goes online. The package's snapshot goes beside it, release/snapshots/<channel>-<version>.json: the base the first update
 // after it is measured against (tools/update/build_update.mjs, publish_update.mjs --snapshot-only).

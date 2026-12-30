@@ -1,8 +1,8 @@
 """Static dev server for the game with caching disabled (ES modules otherwise go stale).
   python3 hd2d-mvp/tools/dev/serve.py [port=8642]   → http://localhost:8642/hd2d-mvp/ (the bare origin redirects there, muted)
 Serves the repository root, so hd2d-mvp/ is served under /hd2d-mvp/ as in the desktop package's layout.
-The page loads three.js and its two web fonts from vendor/, the layout desktop/build-app.mjs ships; here they come
-straight from desktop/node_modules (npm --prefix hd2d-mvp/desktop install, once), so the game needs no network."""
+The page loads three.js and its two web fonts from vendor/, the layout platforms/desktop/build-app.mjs ships; here they come
+straight from platforms/desktop/node_modules (npm --prefix hd2d-mvp/platforms/desktop install, once), so the game needs no network."""
 import io
 import posixpath
 import re
@@ -13,9 +13,9 @@ from pathlib import Path
 from urllib.parse import unquote
 
 root = Path(__file__).resolve().parents[3]
-mods = root / 'hd2d-mvp/desktop/node_modules'
+mods = root / 'hd2d-mvp/platforms/desktop/node_modules'
 VENDOR = '/hd2d-mvp/vendor/'
-# The families and weights the game uses, as in desktop/build-app.mjs.
+# The families and weights the game uses, as in platforms/desktop/build-app.mjs.
 FACES = [('noto-serif-sc', (400, 600, 900)), ('ma-shan-zheng', (400,)), ('lxgw-wenkai-tc', (700,))]  # the last: 繁體's brush face
 
 def fonts_css():
@@ -60,7 +60,7 @@ class NoCache(SimpleHTTPRequestHandler):
             self.end_headers()
             return None
         if p.startswith(VENDOR) and not mods.is_dir():
-            self.send_error(503, 'three.js and the fonts come from hd2d-mvp/desktop/node_modules: run npm --prefix hd2d-mvp/desktop install')
+            self.send_error(503, 'three.js and the fonts come from hd2d-mvp/platforms/desktop/node_modules: run npm --prefix hd2d-mvp/platforms/desktop install')
             return None
         if p == '/hd2d-mvp/data/thanks.txt':
             # Keep the same URL as the packaged game, without a second source list.
@@ -83,8 +83,8 @@ class NoCache(SimpleHTTPRequestHandler):
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8642
 if not mods.is_dir():
-    print('Note: hd2d-mvp/desktop/node_modules is missing, so three.js and the fonts will not load;'
-          ' run npm --prefix hd2d-mvp/desktop install', file=sys.stderr)
+    print('Note: hd2d-mvp/platforms/desktop/node_modules is missing, so three.js and the fonts will not load;'
+          ' run npm --prefix hd2d-mvp/platforms/desktop install', file=sys.stderr)
 # A clone of the open-source repository has no art until its Release asset pack is unzipped (and an old LFS clone only
 # pointer files): say so instead of a page of broken images.
 for probe in ('hd2d-mvp/assets/ai/portraits/0.webp', 'hd2d-mvp/assets/ai/sandtable/board/albedo.webp'):

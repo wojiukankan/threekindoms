@@ -221,7 +221,7 @@ export class Field {
       o.soldiers = info.soldiers; o.hp = info.hp;
       // A general slain in the 白兵 or its 单挑 pays the one who faced him floor((武力 + 智力) / 2), whatever experience he had
       // (bank13 $C766 → $C799 → bank14 $A009 → bank15 $D8B0 → $D7FB, which halves its input; fanxibaby@devblog). One taken
-      // alive pays nothing. tests/killexp.test.mjs.
+      // alive pays nothing. tests/rules/killexp.test.mjs.
       if (info.fate === 'dead') { o.status = DEAD; u.gone = true; u.fate = 'dead'; addExp(this.g, (u === a ? d : a).id, Math.floor((o.war + o.int) / 2)); }
       if (info.fate === 'captured') { u.gone = true; u.fate = 'captured'; u.capturedBy = u.side === 'att' ? 'def' : 'att'; }
       if (info.fate === 'defected') this.defect(u, u.side === 'att' ? 'def' : 'att');
@@ -700,7 +700,7 @@ export class Field {
     // by the next decision (2026-11-17, a recording of 冀州: 曹丕 and his escort 田丰 stepped aside and back until the
     // day's mobility was gone, every day): the cell left is remembered in `u.detour`, an escort does not move back
     // in front of his commander (aiDecide), and an idle officer who still boxes a walker in steps aside (makeWay()).
-    // tests/aiwalk.test.mjs.
+    // tests/rules/aiwalk.test.mjs.
     const from = occ ? { x: u.x, y: u.y, tx: target.x, ty: target.y } : null;
     if (occ) {
       if (first.x === target.x && first.y === target.y) return null; // already beside the officer it walks to

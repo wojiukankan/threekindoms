@@ -1,12 +1,12 @@
-// The desktop game's window, as the page sees it (desktop/preload.js gives window.desktop; here a stand-in that records
+// The desktop game's window, as the page sees it (platforms/desktop/preload.js gives window.desktop; here a stand-in that records
 // what the page asks): 系统 → 全屏 and 退出游戏, 退出游戏 on the title, the keys on the 操作 page, and the word to the shell
 // that a game is on, so that closing the window asks first. Players could find neither fullscreen nor a way out (2026-11-17).
-// What the shell does with it (the real window, the system dialogs) is desktop/main.js and is not run here.
+// What the shell does with it (the real window, the system dialogs) is platforms/desktop/main.js and is not run here.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, newCampaign, closeMessages, skipIntro } from '../shared/game.mjs';
 
-const SIZES = [[1600, 900], [1366, 768], [1280, 800], [1024, 600]]; // 1024x600 is the desktop window's minimum (desktop/main.js)
+const SIZES = [[1600, 900], [1366, 768], [1280, 800], [1024, 600]]; // 1024x600 is the desktop window's minimum (platforms/desktop/main.js)
 let game, page;
 
 const shell = (ctx) => ctx.addInitScript(() => {
@@ -104,7 +104,7 @@ test('系统 → 界面大小 sits beside 全屏, names its zoom and cycles 标�
   await page.locator('.toast', { hasText: '按 175% 显示（窗口放不下更大；全屏或窗口更大时为 200%）' }).waitFor();
   assert.equal(await row('界面大小 大 175%').count(), 1);
   await row('界面大小 大').click();
-  // 小 is never zoomed (desktop/uiscale.js): its toast says it is 0.4.1's size, not that the window is too small
+  // 小 is never zoomed (platforms/desktop/uiscale.js): its toast says it is 0.4.1's size, not that the window is too small
   await page.locator('.toast', { hasText: '不放大，与 0.4.1 及以前相同' }).waitFor();
   assert.equal(await row('界面大小 小 100%').count(), 1);
   await row('界面大小 小').click();

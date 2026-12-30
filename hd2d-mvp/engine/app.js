@@ -134,7 +134,7 @@ const loadTroops = async () => {
 };
 // A pack faction's troop looks (core/entity/pack.js TROOP_LOOKS: 战象, 蛮兵, 足轻, 铁骑), loaded for the 白兵 that needs them: the strips of
 // each side's colours under troop-<attacker|defender>-<look>, as the original kinds'. Their list (troops/looks.json) and strips are
-// not in the release packages (desktop/build-app.mjs); there, or when one will not load, the squads wear the original kinds.
+// not in the release packages (platforms/desktop/build-app.mjs); there, or when one will not load, the squads wear the original kinds.
 let troopLookList;
 async function loadTroopLooks(looks, wear) {
   const want = ['a', 'd'].flatMap((s) => Object.values(wear[s] ?? {}).map((l) => `${looks[s]}-${l}`)).filter((k) => !sprites[`troop-${k}`]);
@@ -153,7 +153,7 @@ await Promise.all([
   ...['attacker', 'defender'].map(loadMarch), loadTroops(),
 ]);
 // A pack officer's woman-general look (core/entity/pack.js HEROINE_LOOKS) rides in its own sprite, 单挑 and march strips, listed in
-// sprites/heroines.json rather than the index lists and left out of the release packages (desktop/build-app.mjs): the look's key
+// sprites/heroines.json rather than the index lists and left out of the release packages (platforms/desktop/build-app.mjs): the look's key
 // joins the three lists once the list says it is there, and an officer whose look is missing fights as his `like` officer.
 let heroineList = null;
 async function battleArt(id) {
@@ -203,7 +203,7 @@ for (const t of Object.values(T)) t.anisotropy = Math.min(8, renderer.capabiliti
 $('#stage').appendChild(renderer.domElement);
 // A GPU process that crashes takes the WebGL context with it (a Windows player's AMD driver, 2026-11-08: the war map went
 // white for good after the second crash). three asks for it back and rebuilds its programs and targets itself; the desktop
-// build stops Chromium from refusing a page that crashed the GPU (desktop/main.js). Meanwhile the player is told, and if
+// build stops Chromium from refusing a page that crashed the GPU (platforms/desktop/main.js). Meanwhile the player is told, and if
 // the picture does not come back he may reload (the records are kept; only what came after the last one is lost).
 // The two console.warn lines land in the desktop's startup.log.
 {
@@ -1054,12 +1054,12 @@ renderer.setAnimationLoop((t) => {
   post.render(); labels.render(mode.scene, mode.camera);
 });
 
-// 版本号 for the 说明 (天使之翼723@devblog). A package carries build.json (desktop/build-app.mjs: version and commit);
-// the dev server has none, so the version comes from desktop/package.json and is marked 开发版.
+// 版本号 for the 说明 (天使之翼723@devblog). A package carries build.json (platforms/desktop/build-app.mjs: version and commit);
+// the dev server has none, so the version comes from platforms/desktop/package.json and is marked 开发版.
 let versionText;
 function gameVersion() {
   return (versionText ??= json('build.json').then((b) => t('shell.version', { v: b.version ?? '?', commit: b.commit }))
-    .catch(() => json('desktop/package.json').then((p) => t('shell.version_dev', { v: p.version })))
+    .catch(() => json('platforms/desktop/package.json').then((p) => t('shell.version_dev', { v: p.version })))
     .catch(() => ''));
 }
 
@@ -1209,15 +1209,15 @@ const SHAKES = [[1, 'title.shake_standard'], [0.4, 'title.shake_weak'], [0, 'tit
 const resetCamera = () => mode?.resetView?.(mode === strategy ? sel ?? g?.factions[g.player]?.city : undefined);
 // Low-frequency switches live behind one 系统 button so they never sit over the field or a unit label.
 let sysTab = null; // the phone's 系统 menu: the tab last looked at
-// The desktop window (desktop/preload.js); a browser, a phone and the Android package have none, and show neither row.
+// The desktop window (platforms/desktop/preload.js); a browser, a phone and the Android package have none, and show neither row.
 // 全屏 is the same switch as F11 / Alt+Enter: fullscreen has no title bar and the game no menu bar, so players who found
 // their way in could not find the way out, nor a way to leave the game at all (2026-11-17).
 const desk = window.desktop ?? null;
 // 退出游戏 where a shell can close the game: the desktop window, or the Android package (window.NativeShell,
 // apk/.../MainActivity.java; kofwinner@devblog #641). Read when drawn, not at load: the shell adds it as the page loads.
 const shellQuit = () => desk ? () => desk.quit() : window.NativeShell?.quit ? () => window.NativeShell.quit() : null;
-// ---------- 更新 (online updates: desktop/updater.js; docs/在线增量更新方案与开发交接_2026-11-23.md) ----------
-// The shell's updater, where there is one: the desktop release build (desktop/preload.js). Android (Phase 2) will give the same
+// ---------- 更新 (online updates: platforms/desktop/updater.js; docs/在线增量更新方案与开发交接_2026-11-23.md) ----------
+// The shell's updater, where there is one: the desktop release build (platforms/desktop/preload.js). Android (Phase 2) will give the same
 // calls under window.BawangUpdater. Nothing here goes online by itself: the shell checks only when asked here, or after the
 // title when the player turned 启动时自动检查更新 on, and tells every step (onEvent).
 const updater = (() => { const u = desk?.updater ?? window.BawangUpdater ?? null; return u?.enabled ? u : null; })();
@@ -1689,7 +1689,7 @@ async function backToTitle() {
   await fade(true); location.reload();
 }
 // 退出游戏 (the desktop game, the Android package): with a game on it asks as 回到标题 does; from the title there is
-// nothing to lose. The window's own ✕ asks too, in the shell (desktop/main.js), where it also works over a page that is busy.
+// nothing to lose. The window's own ✕ asks too, in the shell (platforms/desktop/main.js), where it also works over a page that is busy.
 // asked: from the Android back key, which may be pressed by accident, so the title asks as well.
 async function quitGame({ asked = false } = {}) {
   const quit = shellQuit(); if (!quit) return;
@@ -1751,7 +1751,7 @@ async function pickPack() {
   const now = G.data().pack?.id ?? null;
   const choice = await modal(t('system.packs'), (close) => [
     h('p', { class: 'hint' }, t('system.pack_apart')),
-    // The desktop build also reads the player's own packs (desktop/main.js USER_MODS).
+    // The desktop build also reads the player's own packs (platforms/desktop/main.js USER_MODS).
     location.protocol === 'app:' ? h('p', { class: 'hint' }, t('system.pack_own')) : null,
     h('div', { class: 'slots packs' }, [{ id: null, name: t('system.pack_base'), author: '', version: '' }, ...(Array.isArray(list) ? list : [])].map((p) =>
       h('button', { class: `btn slot ${(p.id ?? null) === now ? 'on' : ''}`, onclick: () => close(p.id ?? 'none') },

@@ -110,5 +110,5 @@ function install() {
   }
 }
 if (hant && typeof document !== 'undefined') install();
-// The desktop window asks its own questions (closing with a game on, desktop/main.js): in the same text as the page.
+// The desktop window asks its own questions (closing with a game on, platforms/desktop/main.js): in the same text as the page.
 try { globalThis.window?.desktop?.setLang?.(lang); } catch { /* not the desktop build */ }

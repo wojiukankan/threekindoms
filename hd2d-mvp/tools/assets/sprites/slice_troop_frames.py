@@ -217,7 +217,7 @@ if not a.duel:  # the duel index belongs to slice_duel_frames.py
                   and f[:-5].split('-')[1] in FRAMES)
     json.dump(keys, open(os.path.join(out, 'index.json'), 'w'))
     # The extended looks have their own list, read only when a pack's faction wears one (engine/app.js loadTroopLooks); the
-    # release packages leave it and the strips out (desktop/build-app.mjs), so there the squads wear the original kinds.
+    # release packages leave it and the strips out (platforms/desktop/build-app.mjs), so there the squads wear the original kinds.
     looks = sorted(f[:-5] for f in os.listdir(out) if f.endswith('.json') and f not in ('index.json', 'looks.json') and not f.endswith('-turn.json')
                    and f[:-5].split('-')[1] in LOOK_KIND)
     if looks: json.dump(looks, open(os.path.join(out, 'looks.json'), 'w'))

@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, newCampaign, closeMessages, skipIntro } from '../shared/game.mjs';
 
-const SIZES = [[1600, 900], [1366, 768], [1280, 800], [1024, 600]]; // 1024x600 is the desktop window's minimum (desktop/main.js)
+const SIZES = [[1600, 900], [1366, 768], [1280, 800], [1024, 600]]; // 1024x600 is the desktop window's minimum (platforms/desktop/main.js)
 const ROWS = '.sysmenu-list button, .sysmenu-list label';
 let game, page;
 

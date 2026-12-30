@@ -36,7 +36,7 @@ const PAD = {
 const MOUSE = { common: ['left', 'right', 'wheel'], strategy: ['left', 'right', 'wheel'], war: ['left', 'right', 'wheel'], melee: ['left'] };
 const KEYS = {
   common: [[['W', 'A', 'S', 'D'], 'pan'], [['Q', 'E'], 'rotate'], [['C'], 'reset'], [['Esc'], 'cancel'], [['Enter', 'Space'], 'skip'], [['H'], 'hd2d'],
-    // The desktop game's window (desktop/main.js); in a browser these are the browser's own keys.
+    // The desktop game's window (platforms/desktop/main.js); in a browser these are the browser's own keys.
     ...(window.desktop ? [[window.desktop.mac ? ['⌥Enter'] : ['F11', 'Alt+Enter'], 'fullscreen'], [[window.desktop.mac ? '⌘Q' : 'Alt+F4'], 'quit']] : [])],
   strategy: [[['1–5'], 'groups'], [['R'], 'roster'], [['G'], 'roads'], [['V'], 'scenic'], [[quickSaveKey], 'quick_save'], [['F8'], 'quick_load']],
   war: [[['Q', 'E'], 'turn'], [['Tab'], 'overview'], [['T'], 'terrain'], [['R'], 'threat'], [['[', ']'], 'cycle'], [['N'], 'roster'], [['M'], 'minimap'], [['Alt'], 'exact'], [['Z'], 'undo'], [['F'], 'strats'], [['X'], 'recast'], [['L'], 'look'], [['Enter'], 'end_day'], [['F8'], 'quick_load']],

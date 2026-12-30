@@ -3,18 +3,18 @@
 
     python3 hd2d-mvp/tools/build/make_icons.py <art.png>
 
-Writes hd2d-mvp/desktop/build/:
+Writes hd2d-mvp/platforms/desktop/build/:
   icon.png   the artwork as given (1024, reference)
   icon.icns  macOS: Apple's icon grid — an 824px superellipse tile centred on a 1024 canvas with a soft
              shadow — at every iconset size, via iconutil
   icon.ico   Windows: the artwork with slightly rounded corners at 16…256 px (embedded into the exe by
-             desktop/build/after-pack.cjs)
+             platforms/desktop/build/after-pack.cjs)
 """
 import subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
-OUT = Path(__file__).resolve().parents[2] / 'desktop/build'
+OUT = Path(__file__).resolve().parents[2] / 'platforms/desktop/build'
 art = Image.open(sys.argv[1]).convert('RGBA').resize((1024, 1024), Image.LANCZOS)
 OUT.mkdir(exist_ok=True)
 art.save(OUT / 'icon.png')

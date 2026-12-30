@@ -49,7 +49,7 @@ export function checkPack(dir) {
   const id = path.basename(dir), read = (f) => {
     const p = path.join(dir, f);
     if (!fs.existsSync(p)) return undefined;
-    // Never through a link: the file, nor a folder on the way (locales/), as the game itself reads packs (desktop/main.js).
+    // Never through a link: the file, nor a folder on the way (locales/), as the game itself reads packs (platforms/desktop/main.js).
     if (fs.lstatSync(p).isSymbolicLink() || (f.includes('/') && fs.lstatSync(path.join(dir, path.dirname(f))).isSymbolicLink())) throw Error(t('pack.symlink', { file: f }));
     return json(p);
   };

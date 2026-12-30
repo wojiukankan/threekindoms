@@ -157,13 +157,13 @@ export function lintFile(file) {
   return hits.filter((h) => !ok.has(h.text)).map((h) => ({ file: rel, ...h }));
 }
 
-// The files the game ships or reads: engine/, desktop/ (its own code), database/, scenarios/, mods/, the pages, and the tools' JSON config.
+// The files the game ships or reads: engine/, platforms/desktop/ (its own code), database/, scenarios/, mods/, the pages, and the tools' JSON config.
 export function files() {
   const out = [];
   const walk = (d) => { for (const e of readdirSync(d)) { if (SKIP_DIR.has(e)) continue; const p = join(d, e), st = statSync(p); if (st.isDirectory()) walk(p); else if (/\.(m?js|cjs|css|html|json)$/.test(e)) out.push(p); } };
-  for (const d of ['engine', 'desktop', 'tools/legacy', 'database', 'scenarios', 'mods', 'locales']) walk(join(MVP, d));
+  for (const d of ['engine', 'platforms/desktop', 'tools/legacy', 'database', 'scenarios', 'mods', 'locales']) walk(join(MVP, d));
   // The art's lists (assets/**/*.json: indexes, sprite metadata) are configuration too.
-  // source/ holds generator inputs that never ship (desktop/build-app.mjs SKIP); some are only on the machine that bakes (gitignored).
+  // source/ holds generator inputs that never ship (platforms/desktop/build-app.mjs SKIP); some are only on the machine that bakes (gitignored).
   const walkJson = (d) => { for (const e of readdirSync(d)) { if (e === 'source') continue; const p = join(d, e), st = statSync(p); if (st.isDirectory()) walkJson(p); else if (e.endsWith('.json')) out.push(p); } };
   try { walkJson(join(MVP, 'assets')); } catch { /* no art checked out */ }
   for (const f of readdirSync(MVP)) if (f.endsWith('.html')) out.push(join(MVP, f));

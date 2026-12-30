@@ -42,13 +42,13 @@ export function launchChrome(url, args = []) {
 
 // The game's two web fonts for a page a script writes itself: <link rel="stylesheet" href="${FONTS_CSS}"> and
 // `await localFonts(page)` before setContent; `weights` limits Noto Serif SC to the weights a page used to ask
-// Google Fonts for (a missing weight renders in the nearest one offered, so this keeps such a page's look). Requests to that address are answered from desktop/node_modules
-// (@fontsource, the copies tools/dev/serve.py and desktop/build-app.mjs use), so nothing is fetched from the network.
+// Google Fonts for (a missing weight renders in the nearest one offered, so this keeps such a page's look). Requests to that address are answered from platforms/desktop/node_modules
+// (@fontsource, the copies tools/dev/serve.py and platforms/desktop/build-app.mjs use), so nothing is fetched from the network.
 export const FONTS_CSS = 'https://fonts.local/fonts.css';
-const fontsDir = join(import.meta.dirname, '../../desktop/node_modules/@fontsource');
-const FACES = [['noto-serif-sc', [400, 600, 900]], ['ma-shan-zheng', [400]]]; // as in desktop/build-app.mjs
+const fontsDir = join(import.meta.dirname, '../../platforms/desktop/node_modules/@fontsource');
+const FACES = [['noto-serif-sc', [400, 600, 900]], ['ma-shan-zheng', [400]]]; // as in platforms/desktop/build-app.mjs
 export async function localFonts(page, weights = FACES[0][1]) {
-  if (!existsSync(fontsDir)) throw new Error('the fonts come from hd2d-mvp/desktop/node_modules: run npm --prefix hd2d-mvp/desktop install');
+  if (!existsSync(fontsDir)) throw new Error('the fonts come from hd2d-mvp/platforms/desktop/node_modules: run npm --prefix hd2d-mvp/platforms/desktop install');
   const css = FACES.flatMap(([pkg, ws]) => (pkg === 'noto-serif-sc' ? ws.filter((w) => weights.includes(w)) : ws).map((w) => readFileSync(join(fontsDir, pkg, `${w}.css`), 'utf8').replace(/,\s*url\([^)]*\.woff\) format\('woff'\)/g, ''))).join('\n');
   await page.route('https://fonts.local/**', (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop();
