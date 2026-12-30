@@ -46,3 +46,20 @@ test('nested official paths preserve catalog order and short preference keys', a
   assert.deepEqual(list.map(m => [m.id,m.official]), [['example',true],['regular',false]]);
   assert.match(list[0].base.pathname, /mods\/official\/example\/$/);
 });
+
+test('rule chains preserve false/null, accept replacements and read legacy snapshots without rewriting', async () => {
+  const r = new Runtime(), game = { optional:true };
+  await r.install({ id:'one', storage:'record' }, { register(m) {
+    m.rules.toggle('enabled', ({secrets}) => !secrets.optional);
+    m.rules.register('strategy', () => null);
+  } });
+  await r.install({ id:'two', storage:'record' }, { register(m) {
+    m.rules.register('strategy', ({previous}) => previous === null ? 'custom' : undefined);
+  } });
+  r.start(game, true);
+  assert.equal(r.rule('enabled', game, true), false);
+  assert.equal(r.rule('strategy', game, 'base'), 'custom');
+  assert.deepEqual(game, { optional:true });
+  r.dispose();
+  assert.equal(r.rule('enabled', game, true), true);
+});

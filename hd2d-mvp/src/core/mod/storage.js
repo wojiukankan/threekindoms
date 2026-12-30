@@ -1,5 +1,8 @@
 export function prepare(plugin, game, prefs = {}, secrets = {}) {
   const { id, version, settings = {}, lifecycle } = plugin;
+  // Legacy options have a single source of truth, even before start() (slot previews,
+  // editor and simulations). Do not append empty plugin records to old saves.
+  if (plugin.storage === 'record') return;
   const slots = game.mods ??= {};
   const prior = slots[id];
   const entry = prior ?? { version, data: {}, secrets: {}, settings: prefs[id]?.settings ?? {} };
@@ -19,7 +22,7 @@ export function stateContext(plugin, game) {
   const slot = game?.mods?.[plugin.id];
   return {
     settings: slot?.settings ?? {},
-    secrets: slot?.secrets ?? {},
+    secrets: plugin.storage === 'record' ? game ?? {} : slot?.secrets ?? {},
     state: {
       get: key => slot?.data[key],
       set: (key, value) => { if (slot) slot.data[key] = value; },

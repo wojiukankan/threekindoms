@@ -34,6 +34,10 @@ export class Runtime {
 
   api(register) {
     return {
+      rules: {
+        register: (name, fn) => register('rule:' + name, fn),
+        toggle: (name, fn) => register('rule:' + name, fn),
+      },
       tactical: { registerController: spec => register('controller', spec) },
       commands: { register: spec => register('menu:' + (spec.category ?? 'city'), spec) },
       ui: { menu: (slot, spec) => register('menu:' + slot, spec) },
@@ -59,6 +63,18 @@ export class Runtime {
       try { await value({ ...this.context(plugin, game), ...detail }); }
       catch (error) { this.report(plugin.id, error); }
     }
+  }
+
+  // Unlike numeric modifiers, a rule can select a policy or explicitly return null.
+  rule(name, game, initial, detail = {}) {
+    let result = initial;
+    for (const { plugin, value } of this.entries('rule:' + name)) {
+      try {
+        const next = value({ ...this.context(plugin, game), ...detail, previous:result });
+        if (next !== undefined) result = next;
+      } catch (error) { this.report(plugin.id, error); }
+    }
+    return result;
   }
 
   modify(name, game, initial, detail = {}) {
