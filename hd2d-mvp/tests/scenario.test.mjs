@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import * as G from '../engine/core/game/game.js';
 import { withBaseMap } from '../engine/core/entity/pack.js';
 
+import { readScenario } from '../engine/core/entity/scenario.js';
+
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
 const legacy = () => withBaseMap(read('data/game-data.json'), read('data/base-map.json'));
 
@@ -26,4 +28,16 @@ test('default opening matches the legacy export for every ruler and level', asyn
     assert.deepEqual(restored.cities, old.cities);
     assert.deepEqual(restored.factions, old.factions);
   }
+});
+
+test('split database and opening reproduce both legacy files, independent of row order', async () => {
+  const { data, map, start } = await readScenario(path => {
+    const value = read(path);
+    if (/\/(officers|cities)(\/index)?\.json$/.test(path)) value.reverse();
+    return value;
+  });
+  assert.deepEqual(start, { year: 189, month: 0 });
+  assert.deepEqual(map, read('data/base-map.json'));
+  assert.deepEqual(data, read('data/game-data.json'));
+  assert.equal(JSON.stringify(data), readFileSync(new URL('../data/game-data.json', import.meta.url), 'utf8'));
 });
