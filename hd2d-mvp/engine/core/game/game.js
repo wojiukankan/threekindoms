@@ -7,7 +7,5 @@ export {
   factionName, troopsOf, SERVING, UNAPPEARED, RONIN
 } from './context.js';
 export * from './turn.js';
-export * from './commands.js';
 export * from '../save/records.js';
-export * from './diplomacy.js';
 export * from '../../../mods/vanilla/main.js';

@@ -1,8 +1,8 @@
-import { mods } from '../../mod/runtime.js';
-import { roll100 } from '../random/origrng.js';
-import { t } from '../../i18n/i18n.js';
-import { NONE, rng, officerCity, citiesOf, isRuler, name, factionName } from './context.js';
-import { recruitLoyalty } from '../../../mods/vanilla/officers.js';
+import { mods } from '../../engine/mod/runtime.js';
+import { roll100 } from '../../engine/core/random/origrng.js';
+import { t } from '../../engine/i18n/i18n.js';
+import { NONE, rng, officerCity, citiesOf, isRuler, name, factionName } from '../../engine/core/game/context.js';
+import { recruitLoyalty } from './officers.js';
 import { changeLoyalty } from './commands.js';
 
 // ---------- Diplomacy (5.6, player side) ----------
