@@ -286,13 +286,13 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     let running = null; // (phone) the tactic of ours in force, worn by the folded strip
     const tacs = TACTICS.map((tac) => {
       const edge = tac.id === 'blast' && !landing && !!battle.blastAt;
-      const ok = S.tp >= tac.cost && battle.canTactic(hs, tac.id) && !edge && !manual && !battle.over && !queued && !casting && !battle.duel;
+      const ok = S.tp >= tac.cost && battle.canTactic(hs, tac.id) && !edge && !auto && !battle.over && !queued && !casting && !battle.duel;
       if (tac.id === 'blast') blastOk = ok;
       const aimAt = (on) => { if (tac.id !== 'blast') return; aiming = on && ok; view.aim?.(aiming ? landing : null); };
       const live = battle.untold(hs, tac.id) ? 0 : Math.max(0, (fxHold?.fx ?? S.fx)[tac.id] || 0); // ours running: the button wears the rounds left on its corner (not before a cast under 自动 is told)
       if (live && !running) running = [tac, live];
       return h('button', { class: `tq-tac ${live ? `live fx-${tac.id}` : ''}${PHONE && armed === tac.id ? ' armed' : ''}`, disabled: !ok, title: [tacticTip(tac.id), S.tp < tac.cost ? t('tactical.tac_cost_short', { cost: tac.cost, tp: S.tp }) : t('tactical.tac_cost', { cost: tac.cost }), live ? tn('tactical.tac_live', live) : !battle.canTactic(hs, tac.id) ? t('tactical.tac_busy') : edge ? t('tactical.tac_edge') : null].filter((x) => x != null).join('\n'),
-        onmouseenter: () => aimAt(true), onfocus: () => aimAt(true), onmouseleave: () => aimAt(false), onblur: () => aimAt(false), onclick: () => { if (queued || casting || battle.duel) return; if (phoneTouch() && armed !== tac.id) { arm(tac.id); unfold('tac'); return; } armed = null; queued = tac.id; if (PHONE) open = null; drawConsole(); resume(); } },
+        onmouseenter: () => aimAt(true), onfocus: () => aimAt(true), onmouseleave: () => aimAt(false), onblur: () => aimAt(false), onclick: () => { if (queued || casting || battle.duel) return; if (manual && pendingManual) submitManual({ type: 'wait' }); if (phoneTouch() && armed !== tac.id) { arm(tac.id); unfold('tac'); return; } armed = null; queued = tac.id; if (PHONE) open = null; drawConsole(); resume(); } },
         h('b', {}, tac.name), h('span', {}, tac.cost), live ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.tac_live', live) }, tn('tactical.rounds_short', live)) : null);
     });
     const fold = PHONE ? h('button', { class: `tq-tac tq-tacfold${running ? ` live fx-${running[0].id}` : ''}`, 'aria-expanded': String(open === 'tac'), title: t('tactical.tactics'),
@@ -303,6 +303,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     if (manual) {
       con.replaceChildren(
         manualPanel(),
+        h('div', { class: 'tq-manual-tactics' }, tactics),
         h('div', { class: 'tq-ctrl tq-manual-ctrl' },
           h('button', { type: 'button', class: `tq-btn ${paused || holding ? 'on' : ''}`, onclick: (e) => (begun ? setPaused(!(paused || holding)) : begin(e)) }, paused || holding ? t('tactical.resume') : t('tactical.pause')),
           h('button', { type: 'button', class: 'tq-btn on', disabled: !!pendingManual, onclick: () => { manual = false; battle.controlMode = 'orders'; view.clearManualChoices?.(); drawConsole(); } }, t('tactical.manual')),
@@ -391,7 +392,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       if (p.hit) { await banner(t('tactical.pursued_banner', { who: nm, dmg: p.dmg }), mine ? '#ff8a70' : '#6ab8ff', 1300); }
       else await banner(t('tactical.retreated_banner', { who: nm }), '#a0a0a0', 900);
     },
-    round: (ev) => { if (ev.withdraw && ev.withdraw !== hs) log(t('tactical.log_withdraw', { who: name(battle.side[ev.withdraw].id) })); if (auto) battle.aiCommands(hs); drawTop(); drawConsole(); },
+    round: (ev) => { if (ev.withdraw && ev.withdraw !== hs) log(t('tactical.log_withdraw', { who: name(battle.side[ev.withdraw].id) })); if (auto) { battle.aiCommands(hs); battle.aiTactic(hs); } drawTop(); drawConsole(); },
   };
 
   // ---------- Duel ----------

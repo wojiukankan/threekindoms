@@ -1640,3 +1640,6 @@ body[data-input=pad][data-screen=strategy][data-pad-record-keys~="view"] .roadsb
 /* Tactical announcements stay below the officer cards and clear of the board center. */
 body.tactical-battle > .banner { top: 18%; z-index: 13; }
 body.tactical-battle > .banner span { font-size: clamp(18px, 3.2vw, 30px); padding: 7px clamp(20px, 4vw, 42px); }
+
+.tq-manual-tactics { position: relative; z-index: 2; pointer-events: auto; }
+.tq-manual-tactics .tq-tactics, .tq-manual-tactics .tq-tac { pointer-events: auto; }
