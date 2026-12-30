@@ -24,7 +24,7 @@ export async function discover(runtime = mods, json = read) {
   return catalog.filter(Boolean);
 }
 
-// Only the bundled catalog supplies code paths. Saves and preferences contain IDs.
+// Only bundled modules and explicitly installed archives supply code.
 export async function loadPlugins(catalog, prefs = {}, runtime = mods, load = url => import(url.href)) {
   runtime.dispose();
   const { ordered, unresolved } = plan(catalog, prefs);
@@ -33,7 +33,7 @@ export async function loadPlugins(catalog, prefs = {}, runtime = mods, load = ur
     const missing = meta.dependencies?.find(id => !runtime.plugins.has(id));
     if (missing) { runtime.report(meta.id, t('plugins.missing') + missing); continue; }
     try {
-      await runtime.install(meta, await load(new URL(meta.entry, meta.base)));
+      await runtime.install(meta, meta.installed ? await meta.load() : await load(new URL(meta.entry, meta.base)));
     } catch (error) { runtime.report(meta.id, error); }
   }
 }

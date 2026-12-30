@@ -7,5 +7,12 @@
  "plugins.back": "Back",
  "plugins.failed": "Could not save preferences",
  "plugins.cycle": "Missing or cyclic dependency",
- "plugins.missing": "Dependency failed to load "
+ "plugins.missing": "Dependency failed to load ",
+ "plugins.import": "Import ZIP",
+ "plugins.remove": "Remove ZIP",
+ "plugins.trust": "Scripts can access saves. Import trusted files only. Select data packs on the title screen.",
+ "plugins.pack": "Data · ",
+ "plugins.large": "Over 128 MB unpacked",
+ "plugins.manifest": "Check mod.json or pack.json and entry point",
+ "plugins.resource": "Missing file or circular reference {path}"
 }

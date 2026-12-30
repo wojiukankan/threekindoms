@@ -3,6 +3,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('desktop', {
+  readMods: () => ipcRenderer.invoke('mods:read'),
+  writeMods: changes => ipcRenderer.invoke('mods:write', changes),
   mac: process.platform === 'darwin',
   // 全屏: the same switch as F11 / Alt+Enter. isFullscreen() answers now; onFullscreen(f) tells every change, whoever made it.
   toggleFullscreen: () => ipcRenderer.send('desktop:fullscreen'),

@@ -15,7 +15,8 @@ export class Runtime {
     const plugin = { ...meta, entries: [], lifecycle: {} };
     const register = (type, value) => plugin.entries.push({ type, value });
     await module.register({
-      id: meta.id, register, locale,
+      id: meta.id, register, locale, asset:meta.asset, json:meta.json,
+      emit:(name, game, detail) => this.emit(name, game, detail),
       t: (key, args = {}) => (meta.labels?.[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => args[k] ?? ''),
       lifecycle: handlers => Object.assign(plugin.lifecycle, handlers),
       ...this.api(register),
@@ -99,7 +100,7 @@ export class Runtime {
     this.exit();
     this.current = game;
     for (const p of this.plugins.values()) {
-      try { prepare(p, game, prefs, secrets); }
+      try { prepare(p, game, prefs, secrets, loaded); }
       catch (error) { this.report(p.id, error); }
     }
     this.notify(loaded ? 'load' : 'new', game);

@@ -502,6 +502,27 @@ function createWindow() {
   // process would overlap this one on the same profile, the very case that empties Local Storage (see the lock at the top).
   const send = (st) => { if (!wc.isDestroyed()) wc.send('updater:event', st); };
   startUpdater(send);
+  const archiveDir = path.join(app.getPath('userData'), 'mods');
+  ipcMain.handle('mods:read', e => {
+    if (e.sender !== wc || !existsSync(archiveDir)) return [];
+    return readdirSync(archiveDir).filter(name => /^[a-z0-9_-]+\.zip$/i.test(name))
+      .map(name => path.join(archiveDir, name)).filter(file => lstatSync(file).isFile())
+      .map(file => readFileSync(file));
+  });
+  ipcMain.handle('mods:write', (e, changes) => {
+    if (e.sender !== wc) return;
+    mkdirSync(archiveDir, { recursive:true });
+    for (const [id, bytes] of changes) {
+      if (typeof id !== 'string' || !/^[a-z0-9_-]+$/i.test(id)) throw Error('Invalid ZIP id');
+      const file = path.join(archiveDir, id + '.zip');
+      if (!bytes) require('node:fs').rmSync(file, { force:true });
+      else {
+        const tmp = file + '.' + require('node:crypto').randomUUID();
+        writeFileSync(tmp, new Uint8Array(bytes), { flag:'wx' });
+        renameSync(tmp, file);
+      }
+    }
+  });
   const mine = (e) => e.sender === wc && !!updater;
   const onTitle = async () => !unsaved && (await wc.executeJavaScript('document.body?.dataset.screen || ""').catch(() => '')) === 'title';
   let autoChecked = false;

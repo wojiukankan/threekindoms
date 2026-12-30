@@ -75,13 +75,13 @@ export async function usePack(id, { regions, fetchJson = fetchOptional } = {}) {
 // The pack the page plays on: ?pack=<id> (?pack=none for none), else the one chosen on the title screen (kept in the browser).
 // { pack, errors }: errors when it would not load, the data then being the base game's.
 export const PACK_CHOICE = 'haou-hd2d-pack';
-export async function loadWithPack(search = globalThis.location?.search ?? '') {
+export async function loadWithPack(search = globalThis.location?.search ?? '', reader) {
   try { histNames = localStorage.getItem(PLACE_NAMES) === '1'; } catch {}
   await loadData();
   let id = new URLSearchParams(search).get('pack');
   if (id == null) { try { id = localStorage.getItem(PACK_CHOICE); } catch {} }
   if (!id || id === 'none') return { pack: null, errors: [] };
-  const errors = await usePack(id, { regions: await loadRegions() });
+  const errors = await usePack(id, { fetchJson:reader?.(id), regions: await loadRegions() });
   return { pack: id, errors };
 }
 // The official extension regions that are open to packs (design §5.5): assets/maps/sandtable/regions/index.json, { name: { lon, lat } }.

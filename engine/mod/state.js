@@ -1,4 +1,4 @@
-export function prepare(plugin, game, prefs = {}, secrets = {}) {
+export function prepare(plugin, game, prefs = {}, secrets = {}, loaded = false) {
   const { id, version, settings = {}, lifecycle } = plugin;
   // Legacy options have a single source of truth, even before start() (slot previews,
   // editor and simulations). Do not append empty plugin records to old saves.
@@ -9,7 +9,7 @@ export function prepare(plugin, game, prefs = {}, secrets = {}) {
   const defaults = Object.fromEntries(Object.entries(settings).map(([key, spec]) => [key, spec.default]));
   entry.settings = { ...defaults, ...entry.settings };
   for (const { type, value } of plugin.entries) {
-    if (type === 'secret') entry.secrets[value.id] ??= secrets[id]?.[value.id] ?? value.default ?? false;
+    if (type === 'secret') entry.secrets[value.id] ??= secrets[id]?.[value.id] ?? (loaded && !prior ? true : value.default ?? false);
   }
   if (prior && version !== prior.version) {
     if (lifecycle.migrate) entry.data = lifecycle.migrate(structuredClone(prior.data), prior.version);

@@ -20,3 +20,6 @@ kept beside them in the package.
 Game rules and data follow the 1992 Famicom game 三國志II 覇王の大陸 (Namco). This is an
 unofficial, non-commercial fan remake, not affiliated with or endorsed by Bandai Namco
 Entertainment. No ROM or original game material is included or required.
+
+engine/mod/vendor/zip.js bundles fflate 0.8.2 (unzipSync) and es-module-lexer
+1.7.0 (parse, ASM build), both MIT. See engine/mod/vendor/LICENSE.

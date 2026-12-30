@@ -70,14 +70,18 @@ const optional = (p) => p.catch(() => null);
 // Text from outside the game (an error's message) going into markup (a toast): shown as its own characters, never as tags.
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // The data pack in play (core/entity/pack.js, ?pack= or the title screen's choice): { pack, errors }, errors when it would not load.
+import { library, overlay, packReader } from './mod/library.js';
+const installed = await library(error => mods.report('ZIP', error));
+const localPacks = installed.filter(p => p.pack);
 let packLoad = null;
 // Officers' pictures (engine/assets/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
-const [D, files, , titleArt, officerList, duelList, marchList, troopList, catalog] = await Promise.all([
-  G.loadWithPack().then((r) => { packLoad = r; return G.data(); }), loadManifest(), loadArt({ desk: !!window.desktop || nativeApp() }),
+const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundled] = await Promise.all([
+  G.loadWithPack(undefined, packReader(localPacks)).then((r) => { packLoad = r; return G.data(); }), loadManifest(), loadArt({ desk: !!window.desktop || nativeApp() }),
   fetch('assets/ui/title.webp', { method: 'HEAD' }).then((r) => r.ok, () => false),
   optional(json('assets/sprites/officers/index.json')), optional(json('assets/sprites/duel/index.json')),
   optional(json('assets/sprites/march/index.json')), optional(json('assets/sprites/troops/index.json')), discover(),
 ]);
+const catalog = overlay(bundled, installed.filter(p => !p.pack));
 const pluginPrefs = preferences();
 mods.services.ui = modUI;
 mods.services.rng = G.rng;
@@ -1744,10 +1748,11 @@ async function pendingLoad() {
 // 数据包 (docs/战略地图数据包扩展设计_2026-11-17.md): the title's choice, from the packs mods/index.json lists (tools/mods/check_pack.mjs
 // --index); it holds for this browser until changed and takes a fresh page, as the boards and rules are built from it at boot.
 // ?pack=<id> on the address wins over it, so the choice drops that parameter.
-const packMenu = () => !!G.data().pack || new URLSearchParams(location.search).has('packs');
+const packMenu = () => localPacks.length || !!G.data().pack || new URLSearchParams(location.search).has('packs');
 async function pickPack() {
   let list = [];
   try { const r = await fetch('mods/index.json', { cache: 'no-store' }); if (r.ok) list = await r.json(); } catch {}
+  list = overlay(list, localPacks.map(p => ({ ...p, local:true })));
   const now = G.data().pack?.id ?? null;
   const choice = await modal(t('system.packs'), (close) => [
     h('p', { class: 'hint' }, t('system.pack_apart')),
@@ -1807,7 +1812,7 @@ async function title() {
       } }, t('setup.load')) : null,
       h('button', { class: 'btn', onclick: () => { audio.unlock(); setup(); } }, t('setup.new_game')),
       // 数据包 is still exploration (not in 0.3.7's notes): the button shows only with ?packs, or while a pack is on so it can be turned off.
-      h('button', { class:'btn', 'data-mod-manager':'1', onclick:() => manage(catalog) }, managerTitle),
+      h('button', { class:'btn', 'data-mod-manager':'1', onclick:() => manage(bundled, installed) }, managerTitle),
       ...modButtons('title', null),
       packMenu() ? h('button', { class: 'btn', onclick: () => { audio.unlock(); pickPack(); } }, t('system.packs'), h('small', {}, G.data().pack ? `${G.packName()} · ${G.data().pack.version}` : t('system.pack_base'))) : null,
       shellQuit() ? h('button', { class: 'btn', onclick: () => quitGame() }, t('records.quit')) : null],
