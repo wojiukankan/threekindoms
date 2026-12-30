@@ -59,7 +59,7 @@ import { mods } from './mod/runtime.js';
 import { discover, loadPlugins } from './mod/loader.js';
 import { preferences } from './mod/storage.js';
 import { manage, managerTitle } from './mod/ui/manager.js';
-import { secretButtons, secretRows, secretNames, applyOptions } from './mod/ui/setup.js';
+import { secretButtons, secretRows, secretNames, applyOptions, levelOptions } from './mod/ui/setup.js';
 
 const { name, cityName, NONE } = G;
 const factionName = (f) => G.factionName(g, f);
@@ -1578,9 +1578,8 @@ function saveBlocked() {
   if (g.books <= 0) return t('records.blocked_books');
   return null;
 }
-// A record holds the game with this command's 命令书 already spent, as the original; 免费记录 (g.freeSave, an option off
-// by default and absent from older records) spends none.
-const writeRecord = (n) => { if (g.freeSave) return G.save(g, n); g.books--; const ok = G.save(g, n); g.books++; return ok; };
+const saveIsFree = game => !mods.rule('save.consumesBook', game, true);
+const writeRecord = (n) => { if (saveIsFree(g)) return G.save(g, n); g.books--; const ok = G.save(g, n); g.books++; return ok; };
 // A slot's numeral, looked up when shown (记录三, Record 3).
 const slotNo = (n) => t(`records.slot_no_${n}`);
 const stamp = (at) => { if (!at) return t('records.old_record'); const d = new Date(at), p = (n) => String(n).padStart(2, '0'); return t('records.stamp', { mo: d.getMonth() + 1, d: d.getDate(), hh: p(d.getHours()), mm: p(d.getMinutes()) }); };
@@ -1596,7 +1595,7 @@ function pickSlot(mode, list, current = null) {
   // A slot with a record this game cannot read (another pack's, a major version apart) says why rather than looking empty.
   const why = (n) => (typeof n === 'number' ? G.unreadable(n) : null);
   return modal(mode === 'save' ? t('records.save_title') : t('records.load_title'), (close) => [
-    mode === 'save' ? h('p', {}, g.freeSave ? t('records.pick_free') : t('records.pick_cost')) : null,
+    mode === 'save' ? h('p', {}, saveIsFree(g) ? t('records.pick_free') : t('records.pick_cost')) : null,
     h('div', { class: 'slots' }, rows.map(({ s, n }) => h('button', { class: `btn slot ${s ? '' : 'empty'} ${n === current ? 'on' : ''}`, disabled: mode === 'load' && !s,
       onclick: async () => {
         if (mode === 'save' && s && n !== current && !(await confirmBox(t('records.overwrite_title'), t('records.overwrite_confirm', { slot: recordName(n), line: recordLine(s) })))) return;
@@ -1826,25 +1825,22 @@ async function setup() {
   clear(); document.body.dataset.screen = 'setup'; audio.playBgm('bgm-select');
   // The rule switches start as the player left them last time (src/prefs.js), each shown pressed or not; the 难度 and the 秘技 do not.
   const opts = (() => { try { const o = JSON.parse(readPref(PREF.setup)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } })();
-  let level = 1, ruler = null, cheat = false;
+  let level = 1, ruler = null;
   const modSecrets = opts.modSecrets ??= {};
   const keepOpts = () => writePref(PREF.setup, JSON.stringify(opts));
   const pressed = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); keepOpts(); };
   const levels = h('div', { class: 'levels' });
   const keep = (box, draw) => { const i = [...box.children].indexOf(document.activeElement); draw(); if (i >= 0) box.children[i]?.focus(); };
-  // LEVEL 1 also offers the original's 秘技 (G.maxRulerCity); it only applies while LEVEL 1 is chosen.
-  // The original rings 98×3 the frame the 秘技 goes in (bank9 $DB30; original-audio-trace/cheat.json), not a victory phrase.
-  // 群雄 is the standard game, so its card has no line under the name; 初阵 and 霸王 say how they differ from it.
-  const setCheat = (on) => { cheat = on; if (on) { level = 0; audio.sfx('sfx-chime'); } keep(levels, drawLevels); };
-  // On the phone the 秘技 stands in the row of switches below, not in the card: across a card 67 px high it took the taps meant for LEVEL 1
-  // (tests/setupcheat.test.mjs). In the card its keys must not press the card as well.
-  const cheatBtn = h('button', { class: `cheat${PHONE ? ' opt' : ''}`, title: t('setup.cheat_tip'), onclick: (e) => { e.stopPropagation(); setCheat(!(cheat && level === 0)); }, ...(PHONE ? {} : { onkeydown: (e) => e.stopPropagation() }) },
-    h('i', {}), t('setup.cheat'));
+  const levelExtras = levelOptions({
+    phone:PHONE, levels, getLevel:() => level,
+    choose:i => { level = i; keep(levels, drawLevels); },
+    sound:id => audio.sfx(id), notice:text => toast(`<strong>${text}</strong>`),
+  });
   const drawLevels = () => {
     levels.replaceChildren(...['LEVEL 1', 'LEVEL 2', 'LEVEL 3'].map((lv, i) => h('div', { class: `panel level ${level === i ? 'on' : ''}`, 'aria-pressed': level === i ? 'true' : 'false', ...pressable(() => { level = i; keep(levels, drawLevels); }) },
     h('b', {}, lv), h('span', { class: 'lv-name' }, t(`setup.level_${i + 1}`)), i === 1 ? null : h('small', {}, t(i ? 'setup.level_3_note' : 'setup.level_1_note')),
-    i === 0 && !PHONE ? cheatBtn : null)));
-    cheatBtn.classList.toggle('on', cheat && level === 0); cheatBtn.setAttribute('aria-pressed', String(cheat && level === 0));
+    PHONE ? null : levelExtras.at(i))));
+    levelExtras.refresh();
   };
   drawLevels();
   // Phone: a switch's full explanation is its tooltip on a desktop; here a tap on it shows the same text for a while.
@@ -1852,20 +1848,12 @@ async function setup() {
   const extraOpts = secretButtons(opts, pressed);
   const optNote = PHONE ? h('div', { class: 'setup-note', 'aria-live': 'polite' }) : null;
   let optNoteT = 0;
-  if (PHONE) for (const b of [cheatBtn, ...extraOpts]) b.addEventListener('click', () => {
+  if (PHONE) for (const b of [...levelExtras.buttons, ...extraOpts]) b.addEventListener('click', () => {
     optNote.replaceChildren(h('p', { onclick: () => optNote.replaceChildren() }, h('b', {}, t(b.classList.contains('on') ? 'setup.opt_on' : 'setup.opt_off')), b.title));
     clearTimeout(optNoteT); optNoteT = setTimeout(() => optNote.replaceChildren(), 6000);
   });
-  // The original input as a hidden shortcut: ↑↓←→ three times on this screen turns the 秘技 on.
-  const code = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], typed = [];
-  const onCode = (e) => {
-    if (!levels.isConnected) return removeEventListener('keydown', onCode);
-    typed.push(e.key); if (typed.length > 12) typed.shift();
-    if (typed.length === 12 && typed.every((k, i) => k === code[i % 4])) { typed.length = 0; if (!(cheat && level === 0)) { setCheat(true); toast(`<strong>${t('setup.cheat_done')}</strong>`); } }
-  };
-  addEventListener('keydown', onCode);
   const rulers = h('div', { class: 'rulers' });
-  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level); if (cheat && level === 0) G.maxRulerCity(ng); applyOptions(ng, opts); begin(ng, false, null, { modSecrets }); } }, t('setup.start'));
+  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level); levelExtras.apply(ng); applyOptions(ng, opts); begin(ng, false, null, { modSecrets }); } }, t('setup.start'));
   // The original's order, then a pack's houses (7, the unowned, is never one).
   const houses = [4, 2, 3, 1, 6, 5, 0, ...D.factions.slice(8).map((f) => f.id)];
   if (houses.length > 7) rulers.style.setProperty('--n', houses.length <= 10 ? houses.length : Math.ceil(houses.length / 2));
@@ -1881,7 +1869,7 @@ async function setup() {
         h('small', {}, `${tn('setup.n_cities', cs.length)} · ${tn('setup.n_officers', offs)}`), h('small', { class: 'towns' }, cs.map((c) => cityName(c.id)).join(' · '))));
   }));
   drawRulers();
-  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? cheatBtn : null, ...extraOpts, ...modButtons('setup', null)), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
+  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? levelExtras.buttons : null, ...extraOpts, ...modButtons('setup', null)), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
     h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), start)));
 }
 
@@ -1935,7 +1923,7 @@ async function begin(state, loaded, resume = null, { keepSuspend = false, notice
     await fade(false); // a resumed war fades in on its own field (fieldWar)
   }
   mods.notify('ready', g);
-  if (!loaded) await message(t('game.intro_title'), t('game.intro', { y: g.year, ruler: name(g.factions[g.player].ruler), city: cityName(g.factions[g.player].city), cost: t(g.freeSave ? 'game.intro_free' : 'game.intro_cost') }), g.factions[g.player].ruler);
+  if (!loaded) await message(t('game.intro_title'), t('game.intro', { y: g.year, ruler: name(g.factions[g.player].ruler), city: cityName(g.factions[g.player].city), cost: t(saveIsFree(g) ? 'game.intro_free' : 'game.intro_cost') }), g.factions[g.player].ruler);
   if (loaded) g.endTurn = false;
   try { if (resume) await resumeWar(resume); await G.run(g, io); } catch (e) { console.error(e); await message(t('game.error'), String(e.stack || e)); }
   await ending();
@@ -2541,7 +2529,7 @@ const NOTE = { march: 'cmdmenu.note_march', move: 'cmdmenu.note_dispatch', consc
   transport: 'cmdmenu.note_transport', reward: 'cmdmenu.note_reward', sell_treasure: 'cmdmenu.note_sell_treasure', hospital: 'cmdmenu.note_clinic', school: 'cmdmenu.note_school', alliance: 'cmdmenu.note_alliance' };
 const noteOf = (a) => (NOTE[a] ? t(NOTE[a]) : '');
 const FREE = new Set(['troops', 'appoint']);
-const freeAct = (a) => FREE.has(a) || (a === 'save' && g.freeSave);
+const freeAct = (a) => FREE.has(a) || (a === 'save' && saveIsFree(g));
 // A command that spends no 命令书: 免令 on the row, read out in full.
 const freeMark = () => h('em', { class: 'free', role: 'img', 'aria-label': t('cmdmenu.free_aria') }, t('cmdmenu.free'));
 // Centre only a whole list of bare names. A live settings change can add a note or a free mark without redrawing the dock.
@@ -3100,21 +3088,21 @@ async function command(cid, act) {
     case 'save': {
       const n = await pickSlot('save', G.saves(), g.slot); if (!n) return;
       const ok = writeRecord(n);
-      return spend({ ok, noBook: !!g.freeSave, msg: ok ? t('act.saved', { slot: recordName(n) }) : t('act.save_failed') }, cid);
+      return spend({ ok, noBook: saveIsFree(g), msg: ok ? t('act.saved', { slot: recordName(n) }) : t('act.save_failed') }, cid);
     }
     case 'quick_save': {
       const token = G.quickToken();
       if (token === undefined) return toast(t('act.save_unavailable'), 3500);
       const previous = G.loadQuick();
       const other = !!token && (!previous?.quickId || G.restored(previous) || !g.quickId || previous.quickId !== g.quickId);
-      const free = !!g.freeSave, lastBook = !free && g.books === 1;
+      const free = saveIsFree(g), lastBook = !free && g.books === 1;
       const explainCost = !free && !quickCostExplained;
       if (other || lastBook || explainCost) {
         const old = previous && !G.restored(previous) ? t('act.quick_other', { line: recordLine(previous), when: stamp(previous.savedAt) }) : t('act.quick_broken');
         const cost = free ? t('act.quick_free') : t(lastBook ? 'act.quick_cost_last' : 'act.quick_cost');
         if (!(await confirmBox(t('act.quick_title'), t('act.quick_confirm', { old: other ? old : '', cost })))) return;
       }
-      const snapshot = { ...g, freeSave: free, books: g.books - (free ? 0 : 1) };
+      const snapshot = { ...g, books: g.books - (free ? 0 : 1) };
       const result = await G.saveQuickChecked(snapshot, token);
       if (result === 'changed') return toast(t('act.quick_changed'), 3500);
       if (result === 'busy') return toast(t('act.quick_busy'), 3500);

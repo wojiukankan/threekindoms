@@ -31,3 +31,18 @@ test('disabling one module suppresses only its rule, without deleting a saved sw
   assert.equal(runtime.rule('officer.study', game, true), true);
   assert.deepEqual(game, { ageless:true, noStudy:true });
 });
+
+test('hidden sequence and free recording are independent, setup only touches the capital', async () => {
+  await loadPlugins(catalog, {}, runtime);
+  const [{ value:bonus }] = runtime.entries('setup:level');
+  assert.equal(bonus.level, 0);
+  assert.deepEqual(bonus.sequence, Array(3).fill(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']).flat());
+  const game = { player:0, factions:[{ city:1 }], cities:[{gold:12},{}], freeSave:true };
+  bonus.apply(game);
+  assert.equal(game.cities[0].gold, 12);
+  assert.equal(game.cities[1].land, 9999);
+  assert.equal(runtime.rule('save.consumesBook', game, true), false);
+  await loadPlugins(catalog, { 'max-ruler-city':{enabled:false}, 'free-save':{enabled:false} }, runtime);
+  assert.equal(runtime.entries('setup:level').length, 0);
+  assert.equal(runtime.rule('save.consumesBook', game, true), true);
+});
