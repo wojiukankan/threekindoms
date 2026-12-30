@@ -1,3 +1,4 @@
+import { mods } from './mod/runtime.js';
 // War map rules (6.2, 6.7, 6.8, 6.10) without rendering. One Field per war; the renderer drives it.
 // Ported: deployment blocks and AI role sub-lists, movement costs (600-troop split), shared daily
 // mobility, rice per day, 30-day limit, castle capture, commander loss, retreat thresholds, field
@@ -568,9 +569,11 @@ export class Field {
     if (isRuler) flee = o.soldiers < 301 && o.hp < 51;
     else if (u.commander) flee = (this.troops(s) < 1757 && this.troops(s) + 3499 < this.troops(foe)) || (o.soldiers < 101 && o.hp < 41);
     else flee = o.soldiers < 201 && o.hp < 100 && this.r(100) < 70;
-    // Under 武将不战死 a ruler retreats only where there is room (roomTargets): the AI's own 退却 city is not
-    // checked, and an overflow there turns him 下野 after the war.
-    if (flee) { const [city] = isRuler && this.g.noWarDeath ? this.roomTargets(u) : this.retreatTargets(u); if (city != null) { this.retreat(u, city); return { type: 'retreat', u, city }; } }
+    if (flee) {
+      const targets = mods.rule('war.retreatTargets', this.g, null, { field:this, unit:u, ruler:isRuler });
+      const [city] = targets ?? this.retreatTargets(u);
+      if (city != null) { this.retreat(u, city); return { type:'retreat', u, city }; }
+    }
     const way = u.giveWay; u.giveWay = null; // asked this day to step out of a walker's path (approach()); only an idle officer does
     if (u.mission && !u.mission.done) return this.missionAct(u);
     if (u.role === 7) return this.makeWay(u, way);

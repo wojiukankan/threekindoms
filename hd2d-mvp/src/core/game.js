@@ -309,11 +309,11 @@ const DEATH_P = [5, 10, 20, 37, 80, 160, 201];
 // holds his last city to day 30 as a ruler kept alive there did (Desktop 0.2.3, 2026-10-31); he serves his captor and
 // his house crowns an heir or falls (rulerTaken, succession). The original has no capture of a ruler.
 export const SPARED_HP = 30;
-export const spared = (g, _id) => (g.noWarDeath ? 'captured' : null);
+export const spared = (g, id) => mods.rule('war.lethalFate', g, null, { id });
 // 心向 (search_preference: officers who favour a house when found). Under 武将不战死 it lapses once the house's ruler has
 // been taken (g.preferLost, written by succession) or the house has fallen; they are then found like anyone else (免费
 // 出仕 or a price), whoever searches. The original keeps a house's preference for good; this is the mode's own rule.
-export const preferLost = (g, f) => !!g.noWarDeath && (g.factions[f]?.ruler == null || !!g.preferLost?.includes(f));
+export const preferLost = (g, f) => mods.rule('talent.preferenceLost', g, false, { faction:f });
 const prefHouse = (id) => { const f = Object.entries(D.rules.search_preference).find(([, ids]) => ids.includes(id))?.[0]; return f == null ? null : Number(f); };
 // The house an officer favours in this game, or null (none, or lapsed).
 export const preferOf = (g, id) => { const f = prefHouse(id); return f == null || preferLost(g, f) ? null : f; };
@@ -519,7 +519,7 @@ async function rotate(g, io) {
 
 // captured: the old ruler is not dead but another house's prisoner (rulerTaken); the notices say so.
 export async function succession(g, io, f, oldRuler, captured = false) {
-  if (captured) { rulerFirst(g, officerCity(g, oldRuler)); if (!(g.preferLost ||= []).includes(f)) g.preferLost.push(f); } // 心向 lapses (preferLost)
+  if (captured) { rulerFirst(g, officerCity(g, oldRuler)); mods.emit('faction.rulerCaptured', g, { faction:f, oldRuler }); } // 心向 lapses (preferLost)
   const cands = heirCandidates(g, f);
   if (!cands.length) {
     destroyFaction(g, f);

@@ -1,3 +1,4 @@
+import '../tools/load_official.mjs';
 // Slaying a general in a 白兵 or its 单挑 pays the slayer floor((the dead's 武力 + 智力) / 2) stored experience, whatever
 // the dead had of his own; a general taken alive pays nothing (fanxibaby@devblog). The original: bank13 $C766 write-back
 // → $C799 → bank14 $A009 → bank15 $D8B0 → $D7FB, which halves its input. Natural runs: 文丑 1019 → 1087 slaying 刘备

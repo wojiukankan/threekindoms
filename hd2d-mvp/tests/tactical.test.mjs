@@ -1,3 +1,4 @@
+import '../tools/load_official.mjs';
 // 白兵 rules in Node (no browser): the archers' four rays (T08 of the 2026-10-30 playtest: the original's left-ray
 // quirk left the attacker's archers, who face right, walking past foes in range).
 import { test } from 'node:test';
