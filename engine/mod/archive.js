@@ -25,6 +25,11 @@ export function unpack(bytes) {
       (meta.dependencies != null && !Array.isArray(meta.dependencies)) ||
       (pack && !/^[a-z0-9][a-z0-9-]{0,39}$/.test(meta.id)) || (!pack && (!get(meta.entry || 'main.js') || meta.type === 'ruleset'))) throw Error(t('plugins.manifest'));
   const tables = meta.labels ? json(meta.labels) : {};
+  if (pack) {
+    const labels = json('locales/' + locale() + '.json') ?? json('locales/zh-Hans.json');
+    return { id:meta.id, version:meta.version, name:labels?.['pack.name'] ?? meta.name ?? meta.id,
+      author:meta.author, description:labels?.['pack.description'] ?? '', installed:true, pack, json };
+  }
   const labels = tables?.[locale()] ?? tables?.['zh-Hans'] ?? tables?.en ?? {};
   const local = key => labels[key] ?? key;
   for (const spec of Object.values(meta.settings ?? {})) spec.name = local(spec.name);

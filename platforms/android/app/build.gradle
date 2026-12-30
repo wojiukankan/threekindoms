@@ -31,7 +31,7 @@ android {
         applicationId 'cn.bawanghd.game'
         minSdk 23
         targetSdk 35
-        versionCode = (System.getenv('APK_VERSION_CODE') ?: '502').toInteger()
+        versionCode = (System.getenv('APK_VERSION_CODE') ?: '503').toInteger()
         versionName = new groovy.json.JsonSlurper().parse(new File(desktop, 'package.json')).version
     }
     buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
