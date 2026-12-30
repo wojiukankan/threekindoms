@@ -1,0 +1,23 @@
+ended { type: 'stop' } 199/1 TIME
+{
+  wars: 40,
+  events: {
+    income: 20,
+    aiLure: 10,
+    riot: 35,
+    disaster: 40,
+    autobattle: 40,
+    join: 9,
+    aiAlliance: 8
+  },
+  taken: 30,
+  w5: 9
+}
+董卓 董卓 3城 新野衡阳零陵
+袁绍 袁绍 7城 辽东幽州并州青州冀州徐州兖州
+曹操 曹操 7城 西安阳安定洛阳豫州建业扬州建安
+孙策 孙策 5城 交州郁林江夏荆州长沙
+刘备 刘备 1城 长安
+刘璋 刘璋 5城 西平关成都涪陵云南永昌
+马腾 马腾 2城 凉州汉中
+{ serving: 150, ronin: 0, dead: 13 }
