@@ -84,8 +84,8 @@ test('a vignette leaves Enter to an open window', async () => {
 for (const [part, want, wrong] of [['attempt', 3, 8], [undefined, 8, 3], ['after', 8, 3]]) test(`a storyboard's part ${part ?? 'whole'} comes to rest on frame ${want}`, async () => {
   const r = await page.evaluate(async ({ part, want, wrong }) => {
     const V = await import('./engine/ui/panels/vignette.js');
-    const S = (await fetch('assets/ai/vignettes/index.json').then((x) => x.json()))['st-fire'], { cols } = S.story;
-    const a = new Image(); a.src = `assets/ai/vignettes/${S.story.src}`; await a.decode();
+    const S = (await fetch('assets/scenes/vignettes/index.json').then((x) => x.json()))['st-fire'], { cols } = S.story;
+    const a = new Image(); a.src = `assets/scenes/vignettes/${S.story.src}`; await a.decode();
     const cell = (i) => { const c = document.createElement('canvas'); c.width = S.w; c.height = S.h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a, (i % cols) * S.w, Math.floor(i / cols) * S.h, S.w, S.h, 0, 0, S.w, S.h); return g.getImageData(0, 0, S.w, S.h).data; };
     const off = (x, y) => { let d = 0; for (let i = 0; i < x.length; i += 40) d += Math.abs(x[i] - y[i]); return d / (x.length / 40); };
     const done = V.playVignette({ scene: 'st-fire', caption: 'x', duration: 1200, force: true, part });
@@ -100,7 +100,7 @@ for (const [part, want, wrong] of [['attempt', 3, 8], [undefined, 8, 3], ['after
 
 test('every command, 计略 and AI war scene has a published storyboard', async () => {
   const missing = await page.evaluate(async () => {
-    const V = await import('./engine/ui/panels/vignette.js'), idx = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
+    const V = await import('./engine/ui/panels/vignette.js'), idx = await fetch('assets/scenes/vignettes/index.json').then((x) => x.json());
     const acts = ['march', 'prevent', 'save', 'conscript', 'move', 'transport', 'search', 'scout', 'reward', 'alms', 'buy_rice', 'sell_rice', 'sell_treasure', 'hospital', 'school', 'smithy', 'alliance', 'lure', 'sow'];
     const names = [...acts.map((a) => V.sceneFor(a)), ...['land', 'industry', 'pop'].map((f) => V.sceneFor('develop', f)), ...V.WAR_SCENES];
     return names.filter((n) => !idx[n]?.story);
@@ -131,7 +131,7 @@ test('no page errors', () => assert.deepEqual(page.errors, []));
 for (const speed of [1, 2, 4]) {
   test(`a 计略's last frame stands whole before the frame closes at ${speed}×; one that fails stops on the attempt`, async () => {
     const r = await page.evaluate(async (speed) => {
-      const V = await import('./engine/ui/panels/vignette.js'), index = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
+      const V = await import('./engine/ui/panels/vignette.js'), index = await fetch('assets/scenes/vignettes/index.json').then((x) => x.json());
       const draw = CanvasRenderingContext2D.prototype.drawImage, runs = {};
       let samples = [];
       CanvasRenderingContext2D.prototype.drawImage = function (image, ...a) {

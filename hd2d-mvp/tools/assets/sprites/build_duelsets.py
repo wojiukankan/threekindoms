@@ -3,9 +3,9 @@
 
     python3 hd2d-mvp/tools/assets/sprites/build_duelsets.py [key ...]
 
-Input:  assets/ai/duelsets/source/<key>[-snow].png   full-size GPT output on a flat magenta key, a tileable strip
-Output: assets/ai/duelsets/<key>.webp         keyed cut-out, box-reduced to HEIGHT[key] world units at UNIT px each
-        assets/ai/duelsets/index.json         { key: { size: [w, h], unit, seam, filler? } } for engine/renderer/duel/duelview.js
+Input:  assets/battle/duelsets/source/<key>[-snow].png   full-size GPT output on a flat magenta key, a tileable strip
+Output: assets/battle/duelsets/<key>.webp         keyed cut-out, box-reduced to HEIGHT[key] world units at UNIT px each
+        assets/battle/duelsets/index.json         { key: { size: [w, h], unit, seam, filler? } } for engine/renderer/duel/duelview.js
 
 The strip keeps its full width (it tiles left to right); only the empty key above it and any key strip under
 its ground line are cropped. seam: 'mirror' when the two edges' silhouettes do not meet, so the view lays every
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build_citygate import key  # the same magenta flood fill and despill
 
 MVP = Path(__file__).resolve().parents[3]
-SRC, OUT = MVP / 'assets/ai/duelsets/source', MVP / 'assets/ai/duelsets'
+SRC, OUT = MVP / 'assets/battle/duelsets/source', MVP / 'assets/battle/duelsets'
 UNIT = 75  # published px per world unit, as the city wall (240 px for its 3.2 units)
 # World height of each strip, ground line to its highest point (the riders are 2.1 tall, the city wall 3.2;
 # the strip stands ~10 units behind them, so it reads a good deal taller than it measures).

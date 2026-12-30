@@ -188,7 +188,7 @@ export function createDuelView(T, sprites = {}, audio) {
   const groundTexCache = new Map();
   function groundTex(name) {
     if (!groundTexCache.has(name)) {
-      groundTexCache.set(name, new THREE.TextureLoader().loadAsync(`assets/ai/warground/${name}.webp`).then((t) => {
+      groundTexCache.set(name, new THREE.TextureLoader().loadAsync(`assets/maps/warground/${name}.webp`).then((t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
         t.magFilter = THREE.LinearFilter;
@@ -384,13 +384,13 @@ export function createDuelView(T, sprites = {}, audio) {
   let wallMeta = null;
   const loader = new THREE.TextureLoader();
   function sheet(name, dir = 'citygate') {
-    if (!sheets.has(name)) sheets.set(name, loader.loadAsync(`assets/ai/${dir}/${name}.webp`).then((t) => {
+    if (!sheets.has(name)) sheets.set(name, loader.loadAsync(`assets/battle/${dir}/${name}.webp`).then((t) => {
       t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.anisotropy = 4; return t;
     }).catch(() => null));
     return sheets.get(name);
   }
   async function cityWall({ color, look }, snow, foeX) {
-    wallMeta ||= fetch('assets/ai/citygate/index.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
+    wallMeta ||= fetch('assets/battle/citygate/index.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
     const meta = await wallMeta, sfx = snow && meta['gate-snow'] ? '-snow' : '', G = meta[`gate${sfx}`], Wm = meta[`wall${sfx}`];
     if (!G || !Wm) return null;
     const [gt, wt] = await Promise.all([sheet(`gate${sfx}`), sheet(`wall${sfx}`)]);
@@ -446,7 +446,7 @@ export function createDuelView(T, sprites = {}, audio) {
   // twin instead (the shader's snow would only dither over the painting).
   let setMeta = null;
   async function farSide(base, r, snow) {
-    setMeta ||= fetch('assets/ai/duelsets/index.json', { cache: 'no-store' }).then((res) => res.json()).catch(() => ({}));
+    setMeta ||= fetch('assets/battle/duelsets/index.json', { cache: 'no-store' }).then((res) => res.json()).catch(() => ({}));
     const all = await setMeta, name = snow && all[`${base}-snow`] ? `${base}-snow` : base;
     const M = all[name], tex = M && (await sheet(name, 'duelsets'));
     if (!tex) return null;

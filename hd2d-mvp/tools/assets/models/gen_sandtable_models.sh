@@ -1,11 +1,11 @@
 #!/bin/zsh
 # The 战略地图 sand table's set pieces as 3D models: each reference picture from tools/assets/models/gen_sandtable_refs.sh goes
 # through Tripo image-to-model (the tripo CLI, its key in ~/.tripo; v3.1 with detailed texture, about 40 credits
-# each) and lands in assets/ai/sandtable/source/models/<name>.glb. Models already there are kept.
+# each) and lands in assets/maps/sandtable/source/models/<name>.glb. Models already there are kept.
 #   hd2d-mvp/tools/assets/models/gen_sandtable_models.sh [name ...]     (default: every reference picture; 3 at a time)
 zmodload zsh/parameter
 MVP=${0:A:h:h:h:h}; cd $MVP
-REFS=assets/ai/sandtable/source/refs; OUT=assets/ai/sandtable/source/models; mkdir -p $OUT
+REFS=assets/maps/sandtable/source/refs; OUT=assets/maps/sandtable/source/models; mkdir -p $OUT
 one() {
   local n=$1 dir=$OUT/$1.tripo
   [[ -f $OUT/$n.glb ]] && { echo "keep $n"; return; }

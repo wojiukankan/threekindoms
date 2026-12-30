@@ -6,8 +6,8 @@
 zmodload zsh/parameter
 MVP=${0:A:h:h:h:h}
 par=${1:-3}; shift 2>/dev/null
-src=$MVP/assets/ai/sprites/source/duel
-keys=(${@:-${=$(node -e "process.stdout.write(require('$MVP/assets/ai/sprites/duel/index.json').join(' '))")}})
+src=$MVP/assets/sprites/source/duel
+keys=(${@:-${=$(node -e "process.stdout.write(require('$MVP/assets/sprites/duel/index.json').join(' '))")}})
 res=$(mktemp -d); trap 'rm -rf $res' EXIT
 one() {
   local k=$1

@@ -13,7 +13,7 @@ import json, os, sys
 from PIL import Image
 
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-DUEL = os.path.join(MVP, 'assets/ai/sprites/duel')
+DUEL = os.path.join(MVP, 'assets/sprites/duel')
 keys = sys.argv[1:] or json.load(open(os.path.join(DUEL, 'index.json')))
 BELLY = 0.36  # tips are measured from 0.30 of the figure height up; below 0.36 is among the horse's legs
 bad = 0

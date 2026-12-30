@@ -72,8 +72,8 @@ test('a failed 离间 stops the picture before the rumour takes', async () => {
   await pick(me); await yes();
   await page.waitForSelector('.vig .vig-more', { state: 'attached', timeout: 15000 }); // 原版: the picture has played and waits for a key
   const off = await page.evaluate(async () => {
-    const S = (await fetch('assets/ai/vignettes/index.json').then((x) => x.json())).discord, { cols, attempt, src } = S.story;
-    const a = new Image(); a.src = `assets/ai/vignettes/${src}`; await a.decode();
+    const S = (await fetch('assets/scenes/vignettes/index.json').then((x) => x.json())).discord, { cols, attempt, src } = S.story;
+    const a = new Image(); a.src = `assets/scenes/vignettes/${src}`; await a.decode();
     const cv = document.querySelector('.vig[data-scene="discord"] canvas'), now = cv.getContext('2d').getImageData(0, 0, S.w, S.h).data;
     const cell = (i) => { const c = document.createElement('canvas'); c.width = S.w; c.height = S.h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a, (i % cols) * S.w, Math.floor(i / cols) * S.h, S.w, S.h, 0, 0, S.w, S.h); return g.getImageData(0, 0, S.w, S.h).data; };
     const diff = (x) => { let d = 0; for (let i = 0; i < x.length; i += 40) d += Math.abs(x[i] - now[i]); return d / (x.length / 40); };

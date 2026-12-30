@@ -2,10 +2,10 @@
 
   python3 hd2d-mvp/tools/assets/portraits/build_halfbody.py [--guides OUT.png]
 
-In:  assets/ai/halfbody/source/<id>.png (full-size GPT output, local only) and the optional
-     assets/ai/halfbody/align.json {"<id>": {"dy": px, "scale": k}} that nudges a picture whose eye line or
+In:  assets/characters/halfbody/source/<id>.png (full-size GPT output, local only) and the optional
+     assets/characters/halfbody/align.json {"<id>": {"dy": px, "scale": k}} that nudges a picture whose eye line or
      head size drifted from the template (eyes at 22% of the height, head about 26%), in output pixels.
-Out: assets/ai/halfbody/<id>.webp (768x1152) and assets/ai/halfbody/index.json (ids, read by engine/app.js).
+Out: assets/characters/halfbody/<id>.webp (768x1152) and assets/characters/halfbody/index.json (ids, read by engine/app.js).
 --guides writes a contact sheet with the template lines (crown 6%, eyes 22%, chin 32%) for checking by eye.
 """
 import argparse, json
@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 MVP = Path(__file__).resolve().parents[3]
-SRC, OUT = MVP / 'assets/ai/halfbody/source', MVP / 'assets/ai/halfbody'
+SRC, OUT = MVP / 'assets/characters/halfbody/source', MVP / 'assets/characters/halfbody'
 W, H = 768, 1152
 ap = argparse.ArgumentParser(); ap.add_argument('--guides'); a = ap.parse_args()
 align = json.loads((OUT / 'align.json').read_text()) if (OUT / 'align.json').exists() else {}

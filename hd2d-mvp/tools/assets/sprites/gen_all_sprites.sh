@@ -4,6 +4,6 @@
 #   hd2d-mvp/tools/assets/sprites/gen_all_sprites.sh [parallel=4]
 MVP=${0:A:h:h:h:h}
 par=${1:-4}
-ids=(); for id in ${=$(node $MVP/tools/assets/sprites/sprite_prompts.mjs --stars)}; do [[ -f $MVP/assets/ai/sprites/officers/$id.png ]] || ids+=$id; done
+ids=(); for id in ${=$(node $MVP/tools/assets/sprites/sprite_prompts.mjs --stars)}; do [[ -f $MVP/assets/sprites/officers/$id.png ]] || ids+=$id; done
 echo "${#ids} sprites to generate"
 print -l $ids | xargs -P $par -I{} sh -c "'$MVP/tools/assets/sprites/gen_sprites_codex.sh' {} >/dev/null 2>&1 && echo ok {} || echo fail {}"

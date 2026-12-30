@@ -8,7 +8,7 @@
 set -e
 MVP=${0:A:h:h:h:h}; ROOT=${MVP:h}
 key=$1; side=${key%%-*}; look=${key#*-}
-src=$MVP/assets/ai/sprites/source
+src=$MVP/assets/sprites/source
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
 if [[ $side == attacker ]]; then
   kind=$(node -e "import('$MVP/tools/assets/sprites/troop_sprite_prompts.mjs').then(m=>process.stdout.write(m.BORROW['$look']))")
@@ -25,5 +25,5 @@ rm -f $raw
 codex exec --skip-git-repo-check -C $ROOT -s workspace-write --add-dir $src -i $work/ref.png -- "$task" < /dev/null
 [[ -f $raw ]] || { echo "codex produced no $raw"; exit 1; }
 python3 $MVP/tools/assets/sprites/key_troop_sprite.py $raw $src/$key.webp $work/keyed.png
-python3 $MVP/tools/assets/pixelize.py $work/keyed.png $MVP/assets/ai/sprites/$key.png --height 64 --colors 48
-ls -la $raw $src/$key.webp $MVP/assets/ai/sprites/$key.png
+python3 $MVP/tools/assets/pixelize.py $work/keyed.png $MVP/assets/sprites/$key.png --height 64 --colors 48
+ls -la $raw $src/$key.webp $MVP/assets/sprites/$key.png

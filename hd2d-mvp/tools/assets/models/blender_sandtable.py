@@ -29,7 +29,7 @@
 # triangles shred under Decimate; the tree-only path swells, remeshes, shrinks and smooths closed crowns, then transfers
 # their painted colour. Near uses JPEG; far keeps the same UVs and only a 4x4 image (the game supplies the near material).
 # The far crown's horizontal footprint is fitted back to the near crown within the old bounds after reduction.
-# writes assets/ai/sandtable/board/: the ground's albedo seen straight down (snow-free, roads painted in), its light
+# writes assets/maps/sandtable/board/: the ground's albedo seen straight down (snow-free, roads painted in), its light
 # (R: the lamp with every piece's shadow and bounce, G: the sky, both under white light), the sculpted heights and the
 # game's own (for its snow rule), the vegetation mask, the frame's carving, every piece kind as a game-sized GLB and
 # where each stands, the rivers, lakes and road courses (engine/renderer/strategy/sandtable.js).
@@ -37,7 +37,7 @@ import hashlib, json, math, os, subprocess, sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(TOOLS)))
-SRC = f'{MVP}/assets/ai/sandtable/source'
+SRC = f'{MVP}/assets/maps/sandtable/source'
 # A city of the exported board (tools/assets/maps/export_strategy_board.mjs) or of a prepared layout, by its key: a layout prepared before
 # the data had keys names its cities in 简体 only, and those are the original 30, known by id (tools/legacy/game-data.json).
 CITY_KEYS = [c['key'] for c in json.load(open(f'{MVP}/tools/legacy/game-data.json'))['cities']]
@@ -92,7 +92,7 @@ RANGE_REVIEW_SAMPLES, RANGE_JPEG_QUALITY = 16, 90
 RANGE_WELD_DISTANCE, RANGE_FLAP_AREA, RANGE_MAX_FLAPS = 1e-7, 1e-5, 8  # repair only tiny dangling source faces
 RANGE_FAR_SMOOTH, RANGE_FAR_SMOOTH_PASSES = .08, 1  # ease folds before far reduction without flattening the crest
 RANGE_SNOWLESS_LAT = 90  # snow-lat 99 must show the prepared paint without any snow node mix
-DEST = os.environ.get('SANDTABLE_DEST', f'{MVP}/assets/ai/sandtable/board')
+DEST = os.environ.get('SANDTABLE_DEST', f'{MVP}/assets/maps/sandtable/board')
 YAW = {'pass': -90}   # Tripo turned the pass's gate to its side; every piece faces south (the game camera) with its gate
 TIER = {'capital': 'city-capital', 'major': 'city-major', 'county': 'city-county', 'pass': 'pass'}
 
@@ -599,7 +599,7 @@ def blender():
         if name in SOLID_TREES:
             # The shipped near GLB is already normalised. Its closed crown, not the old shredded high-poly cache,
             # must cast both the preview and bake shadows; the staged export keeps the same near/far pair.
-            f = f'{MVP}/assets/ai/sandtable/board/models/{name}.glb'
+            f = f'{MVP}/assets/maps/sandtable/board/models/{name}.glb'
             if not os.path.isfile(f): raise FileNotFoundError(f)
             before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f)
             new = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
@@ -1497,7 +1497,7 @@ def check_staged_models():
             path = f'{DEST}/models/{name}{suffix}.glb'
             if not os.path.isfile(path): raise FileNotFoundError(f'missing staged model {path}; seed DEST from the installed board')
             if name in SOLID_TREES:
-                shipped = f'{MVP}/assets/ai/sandtable/board/models/{name}{suffix}.glb'
+                shipped = f'{MVP}/assets/maps/sandtable/board/models/{name}{suffix}.glb'
                 if file_hash(path) != file_hash(shipped): raise ValueError(f'{path} differs from the installed solid crown; seed DEST from the installed board')
 
 

@@ -1,5 +1,5 @@
 // 战略地图 as the war-room sand table (direction B, docs/review-assets/2026-10-30/strategy-style/B.png), baked in
-// Blender by tools/assets/models/blender_sandtable.py --bake into assets/ai/sandtable/board/. Plan 1: only the light is baked —
+// Blender by tools/assets/models/blender_sandtable.py --bake into assets/maps/sandtable/board/. Plan 1: only the light is baked —
 // the lamp with every piece's shadow and bounce, and the sky — under white light; the month's lamp and sky colour,
 // its vegetation tint, snow, rain and cloud shadows, and the owners' tint are laid over it here, live. The Tripo
 // set pieces stand as instances where Blender put them, lit by the scene but casting nothing (their shadows are in
@@ -13,8 +13,8 @@ import { townSeat } from './packgeo.js';
 import { toX, toZ } from './worldmap.js';
 import { easeSeams } from './regionseam.js';
 
-const DIR = 'assets/ai/sandtable/board';
-const STAGED_DIR = 'assets/ai/sandtable/source/ranges-board'; // ?board=staged: review the mountain side bake before installation
+const DIR = 'assets/maps/sandtable/board';
+const STAGED_DIR = 'assets/maps/sandtable/source/ranges-board'; // ?board=staged: review the mountain side bake before installation
 // Pieces the board lists and the game leaves out: its bridges stood where the baked roads crossed a river, and no road is drawn
 // on the ground since 2026-11-21 (strategyroads.js), so a bridge would join nothing.
 const UNSEEN = new Set(['bridge']);
@@ -66,7 +66,7 @@ export function nearestSeat(x, z, cities) {
 }
 
 // regions: the official extension regions a data pack names (data.pack.regions, design §5.5), each its own board in
-// assets/ai/sandtable/regions/<name>/ drawn with this board's piece models; none, as without a pack, fetches nothing there.
+// assets/maps/sandtable/regions/<name>/ drawn with this board's piece models; none, as without a pack, fetches nothing there.
 // towns: a pack's added cities ({ tier, style }); the styled models they use are fetched with the rest, nothing more without a pack.
 export async function loadSandtable(regions = [], towns = []) {
   const board = new URLSearchParams(location.search).get('board');
@@ -100,7 +100,7 @@ export async function loadSandtable(regions = [], towns = []) {
 
 // A region's board: its own ground, light, vegetation, sea and heights, the original's piece models (kinds it does not use are skipped).
 async function loadRegion(name, S, texOf) {
-  const dir = `assets/ai/sandtable/regions/${name}`, meta = await (await fetch(`${dir}/board.json`)).json();
+  const dir = `assets/maps/sandtable/regions/${name}`, meta = await (await fetch(`${dir}/board.json`)).json();
   const tex = (f, srgb) => texOf(f, srgb, dir);
   const [albedo, light, mask, sea, height] = await Promise.all([tex('albedo.webp', true), tex('light.webp'), tex('mask.png'), tex('sea.png'),
     fetch(`${dir}/height.bin`).then((r) => r.arrayBuffer())]);

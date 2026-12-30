@@ -26,6 +26,13 @@ hd2d-mvp/
     vanilla/          原版基础规则（开局、内政、外交、回合、AI、战斗）
     official/         原版秘策和隐藏秘技
   assets/             美术、3D 模型与音效（素材包，见下文）；manifest.json 列出可选资源
+    characters/       立绘、表情与旧版画风
+    maps/             沙盘与战场地图
+    battle/           单挑场景和白兵战素材
+    sprites/          武将与部队动画
+    scenes/           背景、命令演出与结局
+    ui/               标题、图标、按键
+    audio/            音效和本地音乐
   tests/              测试（*.test.mjs），公共辅助函数在 shared/
   tools/              开发服务器、无头浏览器、截图与检查、模拟，以及美术切图与烘焙脚本
     editor/           存档编辑器 save-editor.html
@@ -44,17 +51,13 @@ hd2d-mvp/
 ```bash
 git clone https://github.com/tianlin/threekindoms.git
 cd threekindoms
-# 从 Releases 下载与代码对应的素材包（跟进 main 就用最新的），解压到仓库根目录：
-unzip -o ~/Downloads/threekindoms-assets-0.5.0.zip -x ASSETS.sha256
-# 原版素材包的三个图标在旧目录下，放到桌面端的新目录：
-if [ -d hd2d-mvp/desktop/build ]; then
-  mv hd2d-mvp/desktop/build/icon.{png,ico,icns} hd2d-mvp/platforms/desktop/build/
-fi
+# 从 Releases 下载素材包，按本分支的目录结构导入
+python3 hd2d-mvp/tools/assets/import_pack.py ~/Downloads/threekindoms-assets-0.5.0.zip
 shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'    # 没有输出就说明素材齐全
 ```
 
 素材文件已经写进 `.gitignore`，解压后不会出现在 `git status` 里。根目录的 `ASSETS.sha256` 列出了每个素材文件和它的哈希：
-- 保留本分支的 `ASSETS.sha256`，其中三个图标的路径已经更新，文件内容和校验值沿用原版。
+- 导入工具按原版素材包中的校验值寻找文件，按本分支的 `ASSETS.sha256` 放到对应位置。
 - 缺少素材时，开发服务器、`tests/tools/lfs-pointer.test.mjs` 和桌面版打包都会提示你先解压素材包。
 
 ### 背景音乐（单独下载）

@@ -10,7 +10,7 @@ import { startGame, newCampaign, fixturePack } from '../shared/game.mjs';
 
 const serve = async (ctx) => {
   await fixturePack(ctx, 'test-region');
-  await ctx.route(/\/assets\/ai\/sandtable\/regions\/index\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ east: { lon: [125.0, 132.4], lat: [20.0, 43.0] } }) }));
+  await ctx.route(/\/assets\/maps\/sandtable\/regions\/index\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ east: { lon: [125.0, 132.4], lat: [20.0, 43.0] } }) }));
 };
 // The pack served, and every request under the regions' folder (by path from it) put in `seen`, from before the game boots.
 const serveWatched = (seen, how = serve) => async (ctx) => { await how(ctx); ctx.on('request', (q) => { const m = q.url().match(/\/sandtable\/regions\/(.+)$/); if (m) seen.push(m[1]); }); };
@@ -19,7 +19,7 @@ const serveWatched = (seen, how = serve) => async (ctx) => { await how(ctx); ctx
 const JAPAN = { japan: { boards: { north: { lon: [97.5, 125.0], lat: [43.0, 46.0] }, japan: { lon: [125.0, 146.0], lat: [20.0, 46.0] } } }, east: { lon: [125.0, 132.4], lat: [20.0, 43.0] } };
 const serveJapan = async (ctx) => {
   await fixturePack(ctx, 'test-japan');
-  await ctx.route(/\/assets\/ai\/sandtable\/regions\/index\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(JAPAN) }));
+  await ctx.route(/\/assets\/maps\/sandtable\/regions\/index\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(JAPAN) }));
 };
 
 // The sea's materials (sandtable.js waterMat): which map their depth reads, 'joint' (the boards' maps joined, sandregions.js

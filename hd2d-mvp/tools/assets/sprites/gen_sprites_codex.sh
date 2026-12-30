@@ -5,7 +5,7 @@
 #   hd2d-mvp/tools/assets/sprites/gen_sprites_codex.sh <officer_id|f-<weapon>|attacker-spear|attacker-sword|defender-spear|defender-sword>
 # The magenta background is keyed out (flood fill from the border), then pixelize.py reduces it to
 # 128 px (a little taller than the side sprites, so star officers read as heroes in close-up).
-# Output: assets/ai/sprites/officers/<id>.png (game sprite) and sprites/source/officers/<id>.webp.
+# Output: assets/sprites/officers/<id>.png (game sprite) and sprites/source/officers/<id>.webp.
 set -e
 MVP=${0:A:h:h:h:h}; ROOT=${MVP:h}
 id=$1
@@ -16,21 +16,21 @@ work=$(mktemp -d); trap 'rm -rf $work' EXIT
 # (sprites/source/<key>-general.webp; the game itself rides him in those strips, so no game sprite is written).
 refs=(-i $work/portrait.png -i $work/style.png); generic=
 if [[ $id =~ ^(attacker|defender)-(spear|sword)$ ]]; then generic=1; refs=(-i $work/style.png)
-  python3 -c "from PIL import Image;im=Image.open('$MVP/assets/ai/sprites/source/${id%-*}-general.webp').convert('RGBA');bg=Image.new('RGBA',im.size,(255,0,255,255));bg.alpha_composite(im);bg.convert('RGB').save('$work/style.png')"
+  python3 -c "from PIL import Image;im=Image.open('$MVP/assets/sprites/source/${id%-*}-general.webp').convert('RGBA');bg=Image.new('RGBA',im.size,(255,0,255,255));bg.alpha_composite(im);bg.convert('RGB').save('$work/style.png')"
 elif [[ $id == f-* ]]; then refs=(-i $work/style.png)
 else
-  portrait=$MVP/assets/ai/portraits/$id.png; [[ -f $portrait ]] || portrait=$MVP/assets/ai/portraits/$id.webp
+  portrait=$MVP/assets/characters/portraits/$id.png; [[ -f $portrait ]] || portrait=$MVP/assets/characters/portraits/$id.webp
   python3 -c "from PIL import Image;Image.open('$portrait').convert('RGB').save('$work/portrait.png')"
 fi
-[[ -n $generic ]] || python3 -c "from PIL import Image;Image.open('$MVP/assets/ai/sprites/source/attacker-general.webp').convert('RGBA').save('$work/style.png')"
+[[ -n $generic ]] || python3 -c "from PIL import Image;Image.open('$MVP/assets/sprites/source/attacker-general.webp').convert('RGBA').save('$work/style.png')"
 raw=$work/raw.png
 body=$(node $MVP/tools/assets/sprites/sprite_prompts.mjs $id)
 task="Use the \$imagegen skill with the built-in image_gen tool (not the CLI) to create ONE image from the spec below, then copy the final PNG to $raw. Do not modify any other file. Reply with only the saved path.
 
 $body"
 codex exec --skip-git-repo-check -C $ROOT -s workspace-write --add-dir $work $refs -- "$task" < /dev/null
-mkdir -p $MVP/assets/ai/sprites/source/officers $MVP/assets/ai/sprites/officers
-webp=$MVP/assets/ai/sprites/source/officers/$id.webp; [[ -n $generic ]] && webp=$MVP/assets/ai/sprites/source/$id-general.webp
+mkdir -p $MVP/assets/sprites/source/officers $MVP/assets/sprites/officers
+webp=$MVP/assets/sprites/source/officers/$id.webp; [[ -n $generic ]] && webp=$MVP/assets/sprites/source/$id-general.webp
 python3 - $raw $webp $work/keyed.png <<'EOF'
 import sys
 from collections import deque
@@ -56,6 +56,6 @@ im.save(keyed)
 s = 512 / im.height; im.resize((round(im.width * s), 512), Image.LANCZOS).save(webp, quality=90)
 EOF
 [[ -n $generic ]] && { ls -la $webp; exit 0; }
-python3 $MVP/tools/assets/pixelize.py $work/keyed.png $MVP/assets/ai/sprites/officers/$id.png --height 128 --colors 48
+python3 $MVP/tools/assets/pixelize.py $work/keyed.png $MVP/assets/sprites/officers/$id.png --height 128 --colors 48
 # index.json lists the ids the game may load (engine/app.js loadOfficerSprites).
-python3 -c "import os,json;d='$MVP/assets/ai/sprites/officers';json.dump(sorted(int(f[:-4]) for f in os.listdir(d) if f.endswith('.png') and f[:-4].isdigit()),open(d+'/index.json','w'))"
+python3 -c "import os,json;d='$MVP/assets/sprites/officers';json.dump(sorted(int(f[:-4]) for f in os.listdir(d) if f.endswith('.png') and f[:-4].isdigit()),open(d+'/index.json','w'))"

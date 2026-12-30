@@ -2,13 +2,13 @@
 
   python3 hd2d-mvp/tools/assets/sprites/slice_duel_frames.py <key> [--weapon blade|spear|sword|fan] [--height 112]
 
-In:  assets/ai/sprites/source/duel/<key>.png — 4×4 poses on magenta, order = FRAMES below; and, when
+In:  assets/sprites/source/duel/<key>.png — 4×4 poses on magenta, order = FRAMES below; and, when
      present, <key>-b.png — the second sheet (FRAMES_B), whose first cell repeats idle_a so it is
      scaled to the same rider height before its frames join the strip.
-Out: assets/ai/sprites/duel/<key>.png  — one row of equal cells, every frame on the same hoof
+Out: assets/sprites/duel/<key>.png  — one row of equal cells, every frame on the same hoof
      baseline (cell bottom) and the same horse anchor x, one shared scale and one shared palette so
      armour, face and horse never jump in size or colour between frames.
-     assets/ai/sprites/duel/<key>.json — cell size, anchor, idle figure height, per-frame weapon tip,
+     assets/sprites/duel/<key>.json — cell size, anchor, idle figure height, per-frame weapon tip,
      and the clips (frame, hold ms, event) for the rider's weapon class.
 """
 import argparse, json, os, re
@@ -140,7 +140,7 @@ def cut(sheet, names):
         out.append(s)
     return out
 
-src = os.path.join(MVP, 'assets/ai/sprites/source/duel')
+src = os.path.join(MVP, 'assets/sprites/source/duel')
 small = cut(load(os.path.join(src, f'{a.key}.png')), FRAMES)
 full = os.path.exists(os.path.join(src, f'{a.key}-b.png'))
 if full:
@@ -190,15 +190,15 @@ for i, (s, ax, name) in enumerate(zip(small, anchors, FRAMES)):
                 if best is None or x > best[0]: best = (x, y)
                 break
     if best: tips[name] = [best[0] - round(ax), s.height - best[1]]
-os.makedirs(os.path.join(MVP, 'assets/ai/sprites/duel'), exist_ok=True)
-strip.save(os.path.join(MVP, f'assets/ai/sprites/duel/{a.key}.png'))
+os.makedirs(os.path.join(MVP, 'assets/sprites/duel'), exist_ok=True)
+strip.save(os.path.join(MVP, f'assets/sprites/duel/{a.key}.png'))
 meta = {'weapon': a.weapon, 'frames': FRAMES, 'cell': [cellW, cellH], 'anchor': A, 'figH': small[0].height, 'body': body_h(small[0]),
         'tips': tips, 'rest': rest_px(small[FRAMES.index('downed')]), 'clips': clips(a.weapon, full)}
-json.dump(meta, open(os.path.join(MVP, f'assets/ai/sprites/duel/{a.key}.json'), 'w'), ensure_ascii=False, indent=1)
-idx = os.path.join(MVP, 'assets/ai/sprites/duel/index.json')
+json.dump(meta, open(os.path.join(MVP, f'assets/sprites/duel/{a.key}.json'), 'w'), ensure_ascii=False, indent=1)
+idx = os.path.join(MVP, 'assets/sprites/duel/index.json')
 # Only side strips: not the sheets that ride along with one (-turn, -wheel, -c, -spin, -leap), the lists beside it, or the women
 # generals' looks (sprites/heroines.json lists those, and the release packages leave them out: platforms/desktop/build-app.mjs).
-try: heroines = set(json.load(open(os.path.join(MVP, 'assets/ai/sprites/heroines.json'))))
+try: heroines = set(json.load(open(os.path.join(MVP, 'assets/sprites/heroines.json'))))
 except FileNotFoundError: heroines = set()
 keys = sorted({f[:-5] for f in os.listdir(os.path.dirname(idx)) if f.endswith('.json') and f not in ('index.json', 'extra.json', 'spin.json', 'leap.json')
                and not f.endswith(('-turn.json', '-wheel.json', '-c.json', '-spin.json', '-leap.json')) and f[:-5] not in heroines})

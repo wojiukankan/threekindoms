@@ -5,7 +5,7 @@
 # of the mock-up; each is made tileable afterwards (blender_sandtable.py, mirrored-offset blend).
 #   hd2d-mvp/tools/assets/models/gen_sandtable_tiles.sh [name ...]
 MVP=${0:A:h:h:h:h}; cd $MVP
-OUT=assets/ai/sandtable/source/tiles; CROPS=assets/ai/sandtable/source/refs/crops; mkdir -p $OUT
+OUT=assets/maps/sandtable/source/tiles; CROPS=assets/maps/sandtable/source/refs/crops; mkdir -p $OUT
 typeset -A WHAT CROP
 WHAT[meadow]='a grassy meadow on a sculpted sand-table model: short painted grass in warm olive and fresh greens with small lighter tufts, a few tiny shrubs and wildflowers, very subtle clay relief'
 CROP[meadow]=cities

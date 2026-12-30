@@ -3,8 +3,8 @@
 
   python3 hd2d-mvp/tools/assets/build_blast_fx.py [--bomb bomb-1] [--burst burst-0] [--scorch scorch-0]
 
-Input:  assets/ai/tactical/source/blast/<take>.png (local only)
-Output: assets/ai/tactical/blast-bomb.webp (the pot, 64 px), blast-burst.webp (8 frames, 4 × 2 cells of 192 × 256,
+Input:  assets/battle/tactical/source/blast/<take>.png (local only)
+Output: assets/battle/tactical/blast-bomb.webp (the pot, 64 px), blast-burst.webp (8 frames, 4 × 2 cells of 192 × 256,
         the blast's foot at the same point of every cell) and blast-scorch.webp (256 px), all with alpha.
 """
 import sys
@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 
 MVP = Path(__file__).resolve().parents[2]
-SRC, OUT = MVP / 'assets/ai/tactical/source/blast', MVP / 'assets/ai/tactical'
+SRC, OUT = MVP / 'assets/battle/tactical/source/blast', MVP / 'assets/battle/tactical'
 CW, CH = 192, 256  # one burst cell as shipped: the explosion fills about 3 × 3 cells of the field, ~150 px at play size
 
 

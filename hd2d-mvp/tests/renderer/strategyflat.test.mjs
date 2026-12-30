@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { startGame, newCampaign, closeMessages, skipIntro, saveCampaign, timeScale, waitForStrategyFrame } from '../shared/game.mjs';
 
-const board = JSON.parse(readFileSync(new URL('../../assets/ai/sandtable/flat/board.json', import.meta.url)));
+const board = JSON.parse(readFileSync(new URL('../../assets/maps/sandtable/flat/board.json', import.meta.url)));
 const territoryCells = () => {
   const t = board.tint.territory, packed = Buffer.from(t.city, 'base64'); if (t.encoding !== 'rle8') return packed;
   const out = Buffer.alloc(t.w * t.h); let at = 0;
@@ -863,7 +863,7 @@ test('说明 and the 系统 rows tell the player the low setting\'s map is flat 
 // The kept picture layer against what it ought to hold: the season's picture at the view, mean difference per channel over the board. The owners' tint is on it too, so this is small, not zero.
 const underAgainst = (p, season) => p.evaluate(async (season) => {
   const s = window.__game.strategy, under = s.debugUnder(), { k, x, y } = s.viewState(), dpr = under.width / innerWidth, W = 160, H = 100;
-  const img = await createImageBitmap(await (await fetch(`assets/ai/sandtable/flat/${season}.webp`)).blob());
+  const img = await createImageBitmap(await (await fetch(`assets/maps/sandtable/flat/${season}.webp`)).blob());
   const ref = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }), now = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true });
   ref.setTransform(W / under.width * dpr, 0, 0, H / under.height * dpr, 0, 0); ref.drawImage(img, x, y, img.width * k, img.height * k);
   now.drawImage(under, 0, 0, W, H);

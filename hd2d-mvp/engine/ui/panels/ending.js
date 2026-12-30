@@ -10,7 +10,7 @@ import { h, avatar, frame } from '../components/ui.js';
 import { rawText } from '../../i18n/lang.js';
 import { t, tn } from '../../i18n/i18n.js';
 
-const ART = { dusk: 'assets/ai/ending/dusk.webp', dawn: 'assets/ai/ending/dawn.webp', court: 'assets/ai/ending.webp', hall: 'assets/ai/ending/hall.webp', fallen: 'assets/ai/ending/fallen.webp' };
+const ART = { dusk: 'assets/scenes/ending/dusk.webp', dawn: 'assets/scenes/ending/dawn.webp', court: 'assets/scenes/ending.webp', hall: 'assets/scenes/ending/hall.webp', fallen: 'assets/scenes/ending/fallen.webp' };
 const MAKERS = ['tianlin@GitHub'];
 const LEVEL = ['LEVEL 1', 'LEVEL 2', 'LEVEL 3'];
 const FEATURED = 12; // officers with a card of their own after the ruler; the rest pass together, so a long roll stays a pleasure

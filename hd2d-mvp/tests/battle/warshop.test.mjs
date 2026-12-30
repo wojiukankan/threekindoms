@@ -31,7 +31,7 @@ test('every piece of equipment has a 64×64 icon with a transparent background',
     const res = await page.evaluate(async (n) => {
       const out = [];
       for (let i = 0; i < n; i++) {
-        const r = await fetch(`assets/ai/icon/equip/${i}.webp`);
+        const r = await fetch(`assets/ui/icon/equip/${i}.webp`);
         if (!r.ok) { out.push({ i, status: r.status }); continue; }
         const bmp = await createImageBitmap(await r.blob()), c = new OffscreenCanvas(bmp.width, bmp.height), x = c.getContext('2d');
         x.drawImage(bmp, 0, 0); const px = x.getImageData(0, 0, bmp.width, bmp.height).data;

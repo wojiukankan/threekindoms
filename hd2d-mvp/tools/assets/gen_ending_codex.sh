@@ -3,11 +3,11 @@
 # engine/ui/panels/ending.js shows them full screen with its text over the lower part, so that part stays quiet, and the sides may be
 # cropped on a wide window. The ruler can be anyone, so no figure has a readable face.
 #   hd2d-mvp/tools/assets/gen_ending_codex.sh [key ...]     keys: dusk dawn hall fallen
-# Output: assets/ai/ending/source/<key>.png (full size, local); tools/assets/build_ending.py publishes webp.
+# Output: assets/scenes/ending/source/<key>.png (full size, local); tools/assets/build_ending.py publishes webp.
 set -e
-MVP=${0:A:h:h:h}; OUT=$MVP/assets/ai/ending/source; mkdir -p $OUT
+MVP=${0:A:h:h:h}; OUT=$MVP/assets/scenes/ending/source; mkdir -p $OUT
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
-python3 -c "from PIL import Image;Image.open('$MVP/assets/ai/title.webp').convert('RGB').save('$work/title.png');Image.open('$MVP/assets/ai/ending.webp').convert('RGB').save('$work/ending.png')"
+python3 -c "from PIL import Image;Image.open('$MVP/assets/ui/title.webp').convert('RGB').save('$work/title.png');Image.open('$MVP/assets/scenes/ending.webp').convert('RGB').save('$work/ending.png')"
 typeset -A SCENE
 SCENE[dusk]='The last evening of a long war, seen from a low hillside. A long column of tired soldiers walks home along a dirt road toward a walled Han-dynasty town in the middle distance, spears carried low on their shoulders, wounded helped along by comrades, a few horses led by the reins, all seen small and from behind. In the left foreground a broken spear and a torn, faded banner lie in trampled autumn grass. Thin threads of smoke rise from a far battlefield and from the first kitchen fires of the town. Cool violet shadows, a huge soft amber dusk sky with long clouds. The mood is quiet relief and exhaustion, not triumph. The bottom quarter of the picture is calm dark grass and road.'
 SCENE[dawn]='The first dawn of peace. A lone rider on a horse stands at the crest of a high grassy ridge, placed a little right of centre and small in the frame, a pure dark silhouette with a long cloak moving in the wind and no face or insignia visible. Far below, a great river winds through misty valleys and scattered villages all the way to the horizon, the whole realm laid out, catching the first light. Enormous sky going from deep blue overhead through rose to pale gold where the sun has just cleared the far mountains, with light rays through the mist. No army, no raised weapons: one person looking at what was won. The bottom quarter of the picture is the dark shadowed slope of the ridge.'

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cut the Codex controller glyph sheets (assets/ai/pad/source/<family>.png, 5x3 on flat magenta, the cells in
-CELLS order of pad_glyph_prompts.mjs) into assets/ai/pad/<family>/<cell>.webp: alpha, trimmed, each H px tall (the width
-follows the shape, so bumpers stay wide), and each one's size to assets/ai/pad/index.json for pad.js. A cell re-painted alone (source/<family>-<cell>.png) wins over its sheet cell.
+"""Cut the Codex controller glyph sheets (assets/ui/pad/source/<family>.png, 5x3 on flat magenta, the cells in
+CELLS order of pad_glyph_prompts.mjs) into assets/ui/pad/<family>/<cell>.webp: alpha, trimmed, each H px tall (the width
+follows the shape, so bumpers stay wide), and each one's size to assets/ui/pad/index.json for pad.js. A cell re-painted alone (source/<family>-<cell>.png) wins over its sheet cell.
 Writes a contact sheet on the UI's panel green to source/contact-<family>.png (local only) for the visual check.
   python3 hd2d-mvp/tools/assets/slice_pad_glyphs.py [xbox ps nintendo]
   python3 hd2d-mvp/tools/assets/slice_pad_glyphs.py --pictures      (the help's controller and mouse pictures: offset, sym, mouse)
@@ -13,8 +13,8 @@ from PIL import Image
 from slice_equip_icons import key, blobs, pieces
 
 MVP = Path(__file__).resolve().parents[2]
-SRC = MVP / 'assets/ai/pad/source'
-OUT = MVP / 'assets/ai/pad'
+SRC = MVP / 'assets/ui/pad/source'
+OUT = MVP / 'assets/ui/pad'
 CELLS = ['south', 'east', 'west', 'north', 'lb', 'rb', 'lt', 'rt', 'view', 'start', 'l3', 'r3', 'dpad', 'lstick', 'rstick']
 H, PAD = 64, 1  # 20 px on screen at up to 3x
 

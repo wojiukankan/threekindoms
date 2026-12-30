@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Reference pictures for the Blender battlefield's set pieces (tools/assets/models/blender_warmap.py): one object each, in the
 # A2 style, alone on a plain background from about 45 degrees above, for image-to-3D (Tripo Studio). The models
-# made from them go to assets/ai/warground/source/blender/models/<name>.glb.
+# made from them go to assets/maps/warground/source/blender/models/<name>.glb.
 #   python3 hd2d-mvp/tools/assets/shared/gen_asset_refs.py [name ...]
 import base64, io, os, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -12,7 +12,7 @@ sys.path.insert(0, f'{MVP}/tools')
 from gen_warmap_api import edit, png
 
 STYLE = f'{MVP}/docs/review-assets/2026-10-29/war-style/A2-disciplined-hd2d.png'
-OUT = f'{MVP}/assets/ai/warground/source/blender/refs'
+OUT = f'{MVP}/assets/maps/warground/source/blender/refs'
 ASSETS = {
     'castle': 'a small walled Han-dynasty Chinese fortress town: square rammed-earth and grey brick walls with crenellations, a gate tower with a two-tier dark tiled roof over the front gate, small corner towers, a hall with a red-lacquered roof inside',
     'hamlet': 'a tiny farming hamlet: three small Chinese farmhouses with thatched and dark-tiled roofs, a wooden fence, a haystack and a cart, on a small patch of trodden earth',

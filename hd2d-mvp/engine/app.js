@@ -74,16 +74,16 @@ let packLoad = null;
 // Officers' pictures (engine/assets/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
 const [D, files, , titleArt, officerList, duelList, marchList, troopList, catalog] = await Promise.all([
   G.loadWithPack().then((r) => { packLoad = r; return G.data(); }), loadManifest(), loadArt({ desk: !!window.desktop || nativeApp() }),
-  fetch('assets/ai/title.webp', { method: 'HEAD' }).then((r) => r.ok, () => false),
-  optional(json('assets/ai/sprites/officers/index.json')), optional(json('assets/ai/sprites/duel/index.json')),
-  optional(json('assets/ai/sprites/march/index.json')), optional(json('assets/ai/sprites/troops/index.json')), discover(),
+  fetch('assets/ui/title.webp', { method: 'HEAD' }).then((r) => r.ok, () => false),
+  optional(json('assets/sprites/officers/index.json')), optional(json('assets/sprites/duel/index.json')),
+  optional(json('assets/sprites/march/index.json')), optional(json('assets/sprites/troops/index.json')), discover(),
 ]);
 const pluginPrefs = preferences();
 mods.services.ui = modUI;
 mods.services.rng = G.rng;
 mods.services.actions = game => actions(G, game);
 await loadPlugins(catalog, pluginPrefs);
-if (titleArt) files.titleArt = 'assets/ai/title.webp';
+if (titleArt) files.titleArt = 'assets/ui/title.webp';
 const T = terrainTextures();
 const audio = new Audio(files.audio, files.music);
 // ?mute: silent page for development and automated tests (AGENTS.md).
@@ -95,14 +95,14 @@ const officerSprites = Array.isArray(officerList) ? officerList : [];
 const duelStrips = Array.isArray(duelList) ? duelList : [];
 async function loadDuelStrip(key) {
   if (!duelStrips.includes(String(key)) || sprites[`duel-${key}`]) return;
-  const strip = async (k) => ({ meta: await (await fetch(`assets/ai/sprites/duel/${k}.json`)).json(), tex: await loadPixelTexture(`assets/ai/sprites/duel/${k}.png`) });
+  const strip = async (k) => ({ meta: await (await fetch(`assets/sprites/duel/${k}.json`)).json(), tex: await loadPixelTexture(`assets/sprites/duel/${k}.png`) });
   // The 白兵 board also turns him to face along a column with his front / back strip (<key>-turn); in a 单挑 his
   // horse wheels round through that strip and the three-quarter views between it and his side (<key>-wheel).
   // The third sheet (<key>-c: 舍身 run, crushing hit, defeat and triumph; tools/assets/sprites/slice_duel_extra.py) only for the riders
   // listed in extra.json, so the others ask for no file they do not have.
-  extraStrips ||= json('assets/ai/sprites/duel/extra.json').catch(() => []);
-  spinStrips ||= json('assets/ai/sprites/duel/spin.json').catch(() => []);
-  leapStrips ||= json('assets/ai/sprites/duel/leap.json').catch(() => []);
+  extraStrips ||= json('assets/sprites/duel/extra.json').catch(() => []);
+  spinStrips ||= json('assets/sprites/duel/spin.json').catch(() => []);
+  leapStrips ||= json('assets/sprites/duel/leap.json').catch(() => []);
   const extra = (await extraStrips).includes(String(key)) ? await strip(`${key}-c`).catch(() => null) : null;
   const spin = (await spinStrips).includes(String(key)) ? await strip(`${key}-spin`).catch(() => null) : null;
   const leap = (await leapStrips).includes(String(key)) ? await strip(`${key}-leap`).catch(() => null) : null;
@@ -113,7 +113,7 @@ let extraStrips = null, spinStrips = null, leapStrips = null;
 // standing and walking (tools/assets/sprites/slice_march_frames.py); star officers ride in their own, built from their
 // 单挑 strips (tools/assets/sprites/build_officer_march.py) and loaded when they take the field.
 const loadMarch = async (key) => {
-  try { sprites[`march-${key}`] = { meta: await (await fetch(`assets/ai/sprites/march/${key}.json`, { cache: 'no-store' })).json(), tex: await loadPixelTexture(`assets/ai/sprites/march/${key}.png`) }; } catch {}
+  try { sprites[`march-${key}`] = { meta: await (await fetch(`assets/sprites/march/${key}.json`, { cache: 'no-store' })).json(), tex: await loadPixelTexture(`assets/sprites/march/${key}.png`) }; } catch {}
 };
 const marchStrips = Array.isArray(marchList) ? marchList : [];
 // A pack's officer rides in the strips of the officer he borrows his pictures from (core/entity/pack.js `like`): loaded under that one's
@@ -127,7 +127,7 @@ const loadOfficerMarch = async (ids) => Promise.all([...(await Promise.all(ids.m
 // 白兵 troop action strips (tools/assets/sprites/slice_troop_frames.py): <side>-<soldier|archer|cavalry>[-v2], each with its -turn strip.
 const loadTroops = async () => {
   try {
-    const strip = async (k) => ({ meta: await (await fetch(`assets/ai/sprites/troops/${k}.json`)).json(), tex: await loadPixelTexture(`assets/ai/sprites/troops/${k}.png`) });
+    const strip = async (k) => ({ meta: await (await fetch(`assets/sprites/troops/${k}.json`)).json(), tex: await loadPixelTexture(`assets/sprites/troops/${k}.png`) });
     // Each look's front / back strip (<key>-turn) rides along with its side strip when it exists.
     await Promise.all(troopList.map(async (k) => { try { sprites[`troop-${k}`] = { ...(await strip(k)), turn: await strip(`${k}-turn`).catch(() => null) }; } catch {} }));
   } catch {}
@@ -139,8 +139,8 @@ let troopLookList;
 async function loadTroopLooks(looks, wear) {
   const want = ['a', 'd'].flatMap((s) => Object.values(wear[s] ?? {}).map((l) => `${looks[s]}-${l}`)).filter((k) => !sprites[`troop-${k}`]);
   if (!want.length) return;
-  troopLookList ??= await optional(json('assets/ai/sprites/troops/looks.json')) ?? [];
-  const strip = async (k) => ({ meta: await (await fetch(`assets/ai/sprites/troops/${k}.json`)).json(), tex: await loadPixelTexture(`assets/ai/sprites/troops/${k}.png`) });
+  troopLookList ??= await optional(json('assets/sprites/troops/looks.json')) ?? [];
+  const strip = async (k) => ({ meta: await (await fetch(`assets/sprites/troops/${k}.json`)).json(), tex: await loadPixelTexture(`assets/sprites/troops/${k}.png`) });
   await Promise.all([...new Set(want)].flatMap((k) => [k, `${k}-v2`]).filter((k) => troopLookList.includes(k)).map(async (k) => {
     try { sprites[`troop-${k}`] = { ...(await strip(k)), turn: await strip(`${k}-turn`).catch(() => null) }; } catch (e) { console.warn('troop look', k, e); }
   }));
@@ -159,7 +159,7 @@ let heroineList = null;
 async function battleArt(id) {
   const look = G.lookOf(id);
   if (!look) return G.artOf(id);
-  heroineList ??= optional(json('assets/ai/sprites/heroines.json')).then((l) => {
+  heroineList ??= optional(json('assets/sprites/heroines.json')).then((l) => {
     const have = Array.isArray(l) ? l : [];
     for (const k of have) for (const list of [officerSprites, duelStrips, marchStrips]) if (!list.includes(k)) list.push(k);
     return have;
@@ -170,7 +170,7 @@ async function loadOfficerSprites(ids) {
   const arts = await Promise.all(ids.map(battleArt));
   for (const [i, id] of ids.entries()) {
     const a = arts[i];
-    if (officerSprites.includes(a) && !sprites[`officer-${a}`]) sprites[`officer-${a}`] = await loadPixelTexture(`assets/ai/sprites/officers/${a}.png`);
+    if (officerSprites.includes(a) && !sprites[`officer-${a}`]) sprites[`officer-${a}`] = await loadPixelTexture(`assets/sprites/officers/${a}.png`);
     if (a !== id && sprites[`officer-${a}`]) sprites[`officer-${id}`] = sprites[`officer-${a}`];
   }
   // One without strips of his own rides as the generic general in the weapon class he holds (core/entity/pack.js genericArt): that class's

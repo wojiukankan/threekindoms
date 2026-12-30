@@ -1,5 +1,5 @@
 // The 白兵 field's painted look (A2, as the war map): the ground is baked once per battle onto one canvas from
-// the war map's painted materials (assets/ai/warground, GPT image against the approved concept), laid where each
+// the war map's painted materials (assets/maps/warground, GPT image against the approved concept), laid where each
 // board class lies with its edge broken by noise so terrains meet like paint; the month's grass and snow on top,
 // a faint grid on the 16×10 board, and the shadows of woods and knolls painted in. The relief is one smooth
 // heightfield: rock cells rise as rounded knolls whose steep flanks show the painted cliff band, water cells
@@ -11,7 +11,7 @@ import { data } from '../../core/game/game.js';
 import { plateKey } from '../environment/seasonenv.js';
 import { vnoise } from '../diorama.js';
 
-const WG = 'assets/ai/warground/', TG = 'assets/ai/tactical/';
+const WG = 'assets/maps/warground/', TG = 'assets/battle/tactical/';
 const cache = new Map();
 const image = (url) => cache.get(url) ?? cache.set(url, new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; })).get(url);
 const json = (url) => cache.get(url) ?? cache.set(url, fetch(url).then((r) => r.json())).get(url);

@@ -3,8 +3,8 @@
 
   python3 hd2d-mvp/tools/assets/build_storyboards.py <scene> [--w 640] [--colors 192] [--dry out_dir]
 
-Input:  assets/ai/vignettes/source/v2/<scene>/sheet.png, a 3×3 sheet with black gutters
-Output: assets/ai/vignettes/v2/<scene>/story.webp and its entry in assets/ai/vignettes/index.json
+Input:  assets/scenes/vignettes/source/v2/<scene>/sheet.png, a 3×3 sheet with black gutters
+Output: assets/scenes/vignettes/v2/<scene>/story.webp and its entry in assets/scenes/vignettes/index.json
 
 The image model holds a shot almost still, not perfectly: panels are aligned on the static part of the picture and
 every pixel that barely differs from frame 1 is taken from frame 1, so the ground does not shimmer as frames change.
@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 MVP = Path(__file__).resolve().parents[2]
-BASE = MVP / 'assets/ai/vignettes'
+BASE = MVP / 'assets/scenes/vignettes'
 COLS, ROWS = 3, 3
 RATIO = 213 / 320
 LOCK = 20  # how much a quarter-size pixel must change (0–255) to count as a real change

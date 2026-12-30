@@ -15,10 +15,10 @@ while [[ $1 == --* ]]; do
   case $1 in --limit) limit=$2; shift 2;; --timeout) tmo=$2; shift 2;; *) echo "unknown $1"; exit 2;; esac
 done
 case $1 in spin) kinds=(spin); shift;; leap) kinds=(leap); shift;; both) shift;; esac
-src=$MVP/assets/ai/sprites/source/duel
+src=$MVP/assets/sprites/source/duel
 dir=$MVP/docs/review-assets/2026-11-21/duel-classic-demo/gen; mkdir -p $dir/logs
 prog=$dir/progress.tsv
-keys=(${@:-${=$(node -e "process.stdout.write(require('$MVP/assets/ai/sprites/duel/index.json').filter(k=>k!=='38').join(' '))")}})
+keys=(${@:-${=$(node -e "process.stdout.write(require('$MVP/assets/sprites/duel/index.json').filter(k=>k!=='38').join(' '))")}})
 cls() { node --input-type=module -e "import {weaponClass} from '$MVP/tools/assets/sprites/duel_frame_prompts.mjs'; import {officer} from '$MVP/tools/assets/portraits/portrait_prompts.mjs'; const k='$1'; process.stdout.write(k==='attacker'||k==='defender'?'blade':weaponClass(officer(Number(k))))"; }
 # A sheet is usable when it is 1536×1024, every one of the 6 cells holds a figure, and nothing touches the canvas edge.
 check_sheet() { python3 - "$1" <<'EOF'
@@ -44,7 +44,7 @@ for k in $keys; do
     n=$((n + 1)); out=$src/$k-$kind.png; log=$dir/logs/$k-$kind.log
     line() { print -r -- "$(date +%T)"$'\t'"$n/$total"$'\t'"$k"$'\t'"$kind"$'\t'"$c"$'\t'"$1"$'\t'"$2" | tee -a $prog; }
     if [[ -f $out ]] && check_sheet $out >/dev/null 2>&1; then
-      [[ -f $MVP/assets/ai/sprites/duel/$k-$kind.json ]] || python3 $MVP/tools/assets/sprites/slice_duel_spin.py $k $kind >> $log 2>&1
+      [[ -f $MVP/assets/sprites/duel/$k-$kind.json ]] || python3 $MVP/tools/assets/sprites/slice_duel_spin.py $k $kind >> $log 2>&1
       line 0 reused; continue
     fi
     (( limit && drawn >= limit )) && { print -r -- "# paused at $n/$total after $drawn new sheets $(date '+%T')" >> $prog; exit 0; }

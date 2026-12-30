@@ -9,7 +9,7 @@ import { prompt } from '../../tools/assets/portraits/portrait_prompts.mjs';
 import { halfbodyPrompt } from '../../tools/assets/portraits/halfbody_prompts.mjs';
 
 const MVP = fileURLToPath(new URL('../..', import.meta.url));
-const A = `${MVP}assets/ai`;
+const A = `${MVP}assets/characters`;
 const D = JSON.parse(readFileSync(`${MVP}tools/legacy/game-data.json`, 'utf8'));
 
 test('every officer has portrait and four moods', () => {

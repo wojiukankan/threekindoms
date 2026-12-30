@@ -108,7 +108,7 @@ const RULES = [
   { path: /^hd2d-mvp\/engine\/ui\/layout\/ui\.css$/, tests: ['war', 'strategy', 'command', ...CSS_TESTS], when: { warshop: CLICKPATH } },
   { path: /^hd2d-mvp\/engine\/(app|ui\/components\/ui)\.js$/, tests: ['war', 'strategy', 'command'], ctx: true, when: { warshop: CLICKPATH, ...areaWhen(APP_AREAS) } },
   { path: /^hd2d-mvp\/engine\/assets\/assets\.js$/, tests: ['war', 'strategy'], when: { warshop: /equip/i } },
-  { path: /^hd2d-mvp\/assets\/ai\/icon\/equip\//, tests: ['warshop'] },
+  { path: /^hd2d-mvp\/assets\/ui\/icon\/equip\//, tests: ['warshop'] },
   // The display tables are read by every screen, as the data are; their tools and the overseas regions' specs by the i18n test.
   { path: /^hd2d-mvp\/locales\//, tests: ALL },
   { path: /^hd2d-mvp\/tools\/i18n\/(i18n_build|i18n_lint)\.mjs$/, tests: ['i18n'] },

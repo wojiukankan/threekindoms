@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
-const board = JSON.parse(readFileSync(new URL('../../assets/ai/sandtable/flat/board.json', import.meta.url)));
+const board = JSON.parse(readFileSync(new URL('../../assets/maps/sandtable/flat/board.json', import.meta.url)));
 
 // Reconstruct bakeView's fixed camera and the installed ground without starting a browser.
 function installedProjection() {
-  const sand = JSON.parse(readFileSync(new URL('../../assets/ai/sandtable/board/board.json', import.meta.url)));
-  const bytes = readFileSync(new URL('../../assets/ai/sandtable/board/height.bin', import.meta.url));
+  const sand = JSON.parse(readFileSync(new URL('../../assets/maps/sandtable/board/board.json', import.meta.url)));
+  const bytes = readFileSync(new URL('../../assets/maps/sandtable/board/height.bin', import.meta.url));
   const [X0, X1, Z0, Z1] = sand.box, [GW, GH] = sand.grid, [dx, dz] = sand.step, H = new Float32Array(GW * GH);
   for (let i = 0; i < H.length; i++) H[i] = sand.h[0] + bytes.readUInt16LE(i * 2) / 65535 * (sand.h[1] - sand.h[0]);
   const at = (k, j) => H[Math.min(GH - 1, Math.max(0, j)) * GW + Math.min(GW - 1, Math.max(0, k))];

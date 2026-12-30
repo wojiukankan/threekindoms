@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const out = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'hd2d-mvp/assets/ai/sandtable/source/board');
+const out = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'hd2d-mvp/assets/maps/sandtable/source/board');
 const URL = arg('--url', 'http://localhost:8677/hd2d-mvp/?mute');
 mkdirSync(out, { recursive: true });
 

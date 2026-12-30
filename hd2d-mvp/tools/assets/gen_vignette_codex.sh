@@ -3,7 +3,7 @@
 # ChatGPT login, no API key). Prompt and references come from vignette_prompts.mjs.
 #   hd2d-mvp/tools/assets/gen_vignette_codex.sh <scene> <layer>
 #   hd2d-mvp/tools/assets/gen_vignette_codex.sh <scene>          (all layers of the scene, in order)
-# Output: assets/ai/vignettes/source/<scene>/<layer>.png (full size, local only); then run
+# Output: assets/scenes/vignettes/source/<scene>/<layer>.png (full size, local only); then run
 # tools/assets/build_vignettes.py to key, reduce and publish the game assets.
 set -e
 MVP=${0:A:h:h:h}; ROOT=${MVP:h}
@@ -13,14 +13,14 @@ if [[ -z $2 ]]; then
   exit 0
 fi
 layer=$2
-src=$MVP/assets/ai/vignettes/source/$scene; mkdir -p $src
+src=$MVP/assets/scenes/vignettes/source/$scene; mkdir -p $src
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
 imgs=(); i=0
 for r in $(node $MVP/tools/assets/vignette_prompts.mjs $scene $layer --refs); do
   i=$((i+1)); f=$work/ref$i.png
   case $r in
-    title) in=$MVP/assets/ai/title.webp ;;
-    sprite) in=$MVP/assets/ai/sprites/source/attacker-soldier.webp ;;
+    title) in=$MVP/assets/ui/title.webp ;;
+    sprite) in=$MVP/assets/sprites/source/attacker-soldier.webp ;;
     fc:*) in=$ROOT/reference-assets/graphics/vignettes/${r#fc:}.png ;;
     layer:*) in=$src/${r#layer:}.png ;;
   esac

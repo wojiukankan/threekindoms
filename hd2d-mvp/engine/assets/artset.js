@@ -1,10 +1,10 @@
-// 立绘画风 (系统 → 画面 → 立绘): the 铁线工笔 set the game ships (assets/ai/portraits, faces; 0.4.5 on), or the 旧版立绘包 (the
+// 立绘画风 (系统 → 画面 → 立绘): the 铁线工笔 set the game ships (assets/characters/portraits, faces; 0.4.5 on), or the 旧版立绘包 (the
 // set up to 0.4.4, with its waist-up figures; made by tools/build_classic_art_pack.mjs) that a desktop player imports in that
 // dialog from its zip or its unzipped folder. The pictures are kept in this page's IndexedDB, not read from a folder by the
 // shell: an online update brings new pages but never a new shell, and this way a 0.4.4 or 0.4.5 package takes the pack too.
 // An officer the pack has no picture for (one added after it was made) keeps the shipped set's, all of his together: one
 // officer never shows two styles between his portrait and his moods. The choice and the pack are this machine's, not a game's.
-// The APK carries the 旧版 itself (assets/ai/classic/, platforms/desktop/build-app.mjs --mobile): it is read in place, and the first start
+// The APK carries the 旧版 itself (assets/characters/classic/, platforms/desktop/build-app.mjs --mobile): it is read in place, and the first start
 // asks which set to wear (artUnchosen; engine/app.js chooseArtFirst).
 import { setPortraits, setFaces, setHalfbody, setShipped, restyleArt } from '../ui/components/ui.js';
 import { zipEntries } from './unzip.js';
@@ -29,8 +29,8 @@ export function setOf(url, { portraits = [], faces = [], halfbody = [] } = {}) {
   for (const id of list(halfbody)) if (ID.test(id)) hb[id] = url(`halfbody/${id}.webp`);
   return { portraits: p, faces: f, halfbody: hb };
 }
-const shippedSet = (lists) => setOf((rel) => `assets/ai/${rel}`, lists);
-const CLASSIC = 'assets/ai/classic/'; // the 旧版 the APK ships (platforms/desktop/build-app.mjs --mobile)
+const shippedSet = (lists) => setOf((rel) => `assets/characters/${rel}`, lists);
+const CLASSIC = 'assets/characters/classic/'; // the 旧版 the APK ships (platforms/desktop/build-app.mjs --mobile)
 
 // What the page shows with the pack chosen: the pack's pictures for every officer it has a portrait and all four moods of,
 // the shipped ones for the rest.
@@ -84,10 +84,10 @@ const show = () => {
 // that is no longer there (the browser's storage cleared) leaves the shipped set and says so once (artLost).
 export async function loadArt({ desk = false } = {}) {
   const json = (u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [portraits, faces] = await Promise.all(['portraits', 'faces'].map((k) => json(`assets/ai/${k}/index.json`)));
+  const [portraits, faces] = await Promise.all(['portraits', 'faces'].map((k) => json(`assets/characters/${k}/index.json`)));
   base = shippedSet({ portraits: portraits ?? [], faces: faces ?? [] });
   setShipped(base);
-  // The APK carries the 旧版 itself (platforms/desktop/build-app.mjs --mobile, assets/ai/classic/): read in place, nothing to import. A pack
+  // The APK carries the 旧版 itself (platforms/desktop/build-app.mjs --mobile, assets/characters/classic/): read in place, nothing to import. A pack
   // imported or downloaded into this device's store before (the 0.4.6–0.4.8 APK) is the same pictures: its room is given back.
   const own = await json(`${CLASSIC}pack.json`);
   if (own) {

@@ -43,12 +43,12 @@ const MOBILE = process.argv.includes('--mobile');
 const mods = join(here, 'node_modules');
 
 // Generator inputs and editor-only material that the game never loads, the dropped generated score (新编, assets/audio/bgm-*), the
-// retired waist-up set (assets/ai/halfbody/, engine/ui/components/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
-const SKIP = [/(^|\/)source(\/|$)/, /^assets\/ai\/title-source/, /^assets\/ai\/halfbody\//, /^assets\/ai\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
+// retired waist-up set (assets/characters/halfbody/, engine/ui/components/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
+const SKIP = [/(^|\/)source(\/|$)/, /^assets\/ui\/title-source/, /^assets\/characters\/halfbody\//, /^assets\/characters\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
 const KEEP = [/^index\.html$/, /^tools\/editor\/save-editor\.html$/, /^engine\//, /^database\//, /^scenarios\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/entity/pack.js)
 // An extension region of the 战略地图 ships only once it is open to packs (listed in its regions/index.json): until then no pack can
 // declare it, and its pictures would only weigh the package (docs/战略地图数据包_交接_2026-11-17.md).
-const REGIONS = 'assets/ai/sandtable/regions', regionIndex = join(game, REGIONS, 'index.json');
+const REGIONS = 'assets/maps/sandtable/regions', regionIndex = join(game, REGIONS, 'index.json');
 // The boards of the open regions (one of a region's name, or a region's `boards`: engine/core/entity/pack.js regionBoards).
 const openRegions = new Set(existsSync(regionIndex) ? Object.entries(JSON.parse(readFileSync(regionIndex, 'utf8'))).flatMap(([n, e]) => (e.boards ? Object.keys(e.boards) : [n])) : []);
 SKIP.push({ test: (f) => f.startsWith(`${REGIONS}/`) && f !== `${REGIONS}/index.json` && !openRegions.has(f.slice(REGIONS.length + 1).split('/')[0]) });
@@ -56,11 +56,11 @@ SKIP.push({ test: (f) => f.startsWith(`${REGIONS}/`) && f !== `${REGIONS}/index.
 // release packages (user's decision, 2026-11-24): their strips, their list and their battle sprites stay out, and a pack faction that
 // names one fights in its original kind's look there (engine/app.js loadTroopLooks).
 const LOOKS = Object.values(TROOP_LOOKS).flat().join('|');
-SKIP.push(new RegExp(`^assets/ai/sprites/(troops/)?(attacker|defender)-(${LOOKS})[-.]`), /^assets\/ai\/sprites\/troops\/looks\.json$/);
+SKIP.push(new RegExp(`^assets/sprites/(troops/)?(attacker|defender)-(${LOOKS})[-.]`), /^assets\/sprites\/troops\/looks\.json$/);
 // The women generals' battle looks (core/entity/pack.js HEROINE_LOOKS) likewise (user's decision, 2026-11-24): their sprites, 单挑 and march
 // strips and their list stay out, and a pack officer who wears one fights in his `like` officer's look there (engine/app.js battleArt).
 const HEROINES = Object.keys(HEROINE_LOOKS).join('|');
-SKIP.push(new RegExp(`^assets/ai/sprites/(officers|duel|march|source/officers|source/duel)/(${HEROINES})[-.]`), /^assets\/ai\/sprites\/heroines\.json$/);
+SKIP.push(new RegExp(`^assets/sprites/(officers|duel|march|source/officers|source/duel)/(${HEROINES})[-.]`), /^assets\/sprites\/heroines\.json$/);
 
 rmSync(out, { recursive: true, force: true });
 const listed = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: game, encoding: 'utf8' }).split('\0');
@@ -137,7 +137,7 @@ writeFileSync(join(out, 'assets/manifest.json'), JSON.stringify(manifest, null, 
 
 // 单挑 strips: ~6000 px wide RGBA PNGs, a third of the size as lossless WebP (same pixels, -exact keeps the
 // colour under transparent ones); the snapshot's app.js asks for .webp. Encoded copies are cached by content hash.
-const WEBP = [{ dir: 'assets/ai/sprites/duel', ref: ['assets/ai/sprites/duel/${k}.png', 'assets/ai/sprites/duel/${k}.webp'], in: 'engine/app.js' }];
+const WEBP = [{ dir: 'assets/sprites/duel', ref: ['assets/sprites/duel/${k}.png', 'assets/sprites/duel/${k}.webp'], in: 'engine/app.js' }];
 const cache = join(here, '.webp-cache');
 mkdirSync(cache, { recursive: true });
 let webpSaved = 0;
@@ -158,7 +158,7 @@ for (const { dir, ref: [from, to], in: file } of WEBP) {
   writeFileSync(join(out, file), src.replaceAll(from, to));
 }
 
-// --mobile: the 旧版立绘 (0.4.4 and before, with the waist-up figures) ride in the APK under assets/ai/classic/, as the game shipped
+// --mobile: the 旧版立绘 (0.4.4 and before, with the waist-up figures) ride in the APK under assets/characters/classic/, as the game shipped
 // them before 91ae9332 put the 铁线工笔 set in their place (the same pictures as tools/build_classic_art_pack.mjs's zip); the player
 // picks one on the first start (engine/assets/artset.js artUnchosen). Re-encoded below as the shipped set is. A clone without that history
 // (the open-source mirror) builds without them, and the game then offers only the 铁线工笔 set as before.
@@ -174,13 +174,13 @@ if (MOBILE) {
       const tar = execFileSync('git', ['archive', '--format=tar', ref, '--', ...CLASSIC_DIRS.map((d) => `assets/ai/${d}`)], { cwd: game, maxBuffer: 1 << 30 });
       execFileSync('tar', ['-x', '-C', tmp], { input: tar, maxBuffer: 1 << 30 });
       for (const d of CLASSIC_DIRS) {
-        const src = join(tmp, 'assets/ai', d), dst = join(out, 'assets/ai/classic', d);
+        const src = join(tmp, 'assets/ai', d), dst = join(out, 'assets/characters/classic', d);
         const list = JSON.parse(readFileSync(join(src, 'index.json'), 'utf8')).map(String).filter((k) => existsSync(join(src, `${k}.webp`)));
         mkdirSync(dst, { recursive: true });
         for (const k of list) { cpSync(join(src, `${k}.webp`), join(dst, `${k}.webp`)); files++; bytes += statSync(join(dst, `${k}.webp`)).size; }
         writeFileSync(join(dst, 'index.json'), JSON.stringify(list));
       }
-      writeFileSync(join(out, 'assets/ai/classic/pack.json'), `${JSON.stringify({ version: '0.4.4', from: ref })}\n`);
+      writeFileSync(join(out, 'assets/characters/classic/pack.json'), `${JSON.stringify({ version: '0.4.4', from: ref })}\n`);
     } finally { rmSync(tmp, { recursive: true, force: true }); }
   }
 }
@@ -204,12 +204,12 @@ async function recode(rows, ext, encode) {
 const listIn = (dir, re) => (existsSync(join(out, dir)) ? readdirSync(join(out, dir)).filter((f) => re.test(f)).map((f) => join(out, dir, f)) : []);
 if (MOBILE) {
   const SETS = [
-    { dir: 'assets/ai/portraits', args: ['-resize', '640', '0', '-q', '78'] },
-    { dir: 'assets/ai/faces', args: ['-resize', '288', '0', '-q', '78'] },
-    { dir: 'assets/ai/warground/maps', args: ['-q', '72'] },
-    { dir: 'assets/ai/classic/portraits', args: ['-resize', '640', '0', '-q', '78'] },
-    { dir: 'assets/ai/classic/faces', args: ['-resize', '288', '0', '-q', '78'] },
-    { dir: 'assets/ai/classic/halfbody', args: ['-q', '75'] },
+    { dir: 'assets/characters/portraits', args: ['-resize', '640', '0', '-q', '78'] },
+    { dir: 'assets/characters/faces', args: ['-resize', '288', '0', '-q', '78'] },
+    { dir: 'assets/maps/warground/maps', args: ['-q', '72'] },
+    { dir: 'assets/characters/classic/portraits', args: ['-resize', '640', '0', '-q', '78'] },
+    { dir: 'assets/characters/classic/faces', args: ['-resize', '288', '0', '-q', '78'] },
+    { dir: 'assets/characters/classic/halfbody', args: ['-q', '75'] },
   ];
   const rows = SETS.flatMap(({ dir, args }) => listIn(dir, /\.webp$/).map((file) => ({ file, label: dir, args: [...args, '-alpha_q', '100', '-sharp_yuv', '-metadata', 'none'] })));
   await recode(rows, '.webp', (src, dst, args) => run('cwebp', ['-quiet', ...args, src, '-o', dst]))

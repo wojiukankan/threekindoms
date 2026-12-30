@@ -1,14 +1,14 @@
 #!/bin/zsh
 # Paint the equipment icons through the Codex CLI's built-in imagegen (GPT image, ChatGPT login, no API key).
-# Prompts from equip_icon_prompts.mjs; style reference is a strip of shipped portraits (assets/ai/icon/source/ref/,
+# Prompts from equip_icon_prompts.mjs; style reference is a strip of shipped portraits (assets/ui/icon/source/ref/,
 # local only). Single pieces to re-paint a bad cell: pass the id.
 #   hd2d-mvp/tools/assets/gen_equip_icons_codex.sh weapons|armor [id]
-# Output: assets/ai/icon/source/equip-<weapons|armor>.png or equip-<id>.png (full size, local only);
+# Output: assets/ui/icon/source/equip-<weapons|armor>.png or equip-<id>.png (full size, local only);
 # tools/assets/slice_equip_icons.py cuts and reduces them to what the game loads.
 set -e
 MVP=${0:A:h:h:h}; ROOT=${MVP:h}
 kind=$1; id=$2
-src=$MVP/assets/ai/icon/source; mkdir -p $src/ref
+src=$MVP/assets/ui/icon/source; mkdir -p $src/ref
 imgs=(-i $src/ref/portraits.png)
 [[ -f $src/ref/card.png ]] && imgs+=(-i $src/ref/card.png)
 out=$src/equip-${id:-$kind}.png

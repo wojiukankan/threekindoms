@@ -1371,7 +1371,7 @@ def prepare(ns):
     base_files = [n for n in ns['PREPARED_FILES'] if n not in ('ranges.json', *(f'{k}-{suffix}.png' for k in RANGE_ASPECT for suffix in ('paint', 'game')))]
     base_work, base, selected = original_preparation(ns, base_files)
     if os.path.realpath(work) == os.path.realpath(base_work): raise ValueError('SANDTABLE_WORK must differ from SANDTABLE_ORIGINAL_WORK')
-    installed_dir = f"{ns['MVP']}/assets/ai/sandtable/board"
+    installed_dir = f"{ns['MVP']}/assets/maps/sandtable/board"
     with open(f'{installed_dir}/board.json') as f: installed = json.load(f)
     with np.load(f'{base_work}/ground.npz') as data: base_ground = data['G'].copy()
     if not base_matches_installed(ns, base, installed, base_ground.shape):

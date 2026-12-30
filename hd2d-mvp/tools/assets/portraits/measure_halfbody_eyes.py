@@ -1,9 +1,9 @@
 """Measure where each waist-up portrait's eyes sit, by finding the officer's calm bust face in it, and write
-the shift that puts them on the template's eye line (22% of the height) into assets/ai/halfbody/align.json.
+the shift that puts them on the template's eye line (22% of the height) into assets/characters/halfbody/align.json.
 
   python3 hd2d-mvp/tools/assets/portraits/measure_halfbody_eyes.py [--ids 1,2,3] [--keep] [--report OUT.png]
 
-The bust (assets/ai/faces/<id>-calm.webp) has the same face drawn the same way; its eye-and-nose band is
+The bust (assets/characters/faces/<id>-calm.webp) has the same face drawn the same way; its eye-and-nose band is
 matched over the upper half of the picture at a range of scales (FFT normalised cross-correlation, numpy
 only). EYE_IN_BAND, where the eyes lie inside that band, was calibrated on the seven rulers aligned by eye.
 --keep leaves existing align.json entries alone (hand-tuned ones); --report writes a contact sheet with the
@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 MVP = Path(__file__).resolve().parents[3]
-SRC, OUT = MVP / 'assets/ai/halfbody/source', MVP / 'assets/ai/halfbody'
+SRC, OUT = MVP / 'assets/characters/halfbody/source', MVP / 'assets/characters/halfbody'
 W, H, EYE = 768, 1152, 0.22
 D = 4                                     # search at 1/4 resolution
 BAND = (0.22, 0.28, 0.78, 0.62)           # the bust's eye-and-nose band (x0, y0, x1, y1) as fractions
@@ -48,7 +48,7 @@ CUT = 20  # at most this many pixels of the topmost content may leave the frame 
 
 def measure(pid):
     pic = Image.open(SRC / f'{pid}.png').convert('RGB').resize((W, H), Image.LANCZOS)
-    bust = Image.open(MVP / f'assets/ai/faces/{pid}-calm.webp').convert('RGB')
+    bust = Image.open(MVP / f'assets/characters/faces/{pid}-calm.webp').convert('RGB')
     bw, bh = bust.size; x0, y0, x1, y1 = [round(f * s) for f, s in zip(BAND, (bw, bh, bw, bh))]
     band = bust.crop((x0, y0, x1, y1))
     img = gray(pic.resize((W // D, H // D), Image.BOX))[: int(H // D * 0.55)]

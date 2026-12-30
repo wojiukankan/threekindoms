@@ -278,13 +278,13 @@ test("a new officer's woman-general look is a look only: kept on his record, eve
   const bad = edit((p) => { p.officers.add[0].look = 'f-axe'; });
   assert.ok(bad.errors.some((e) => e.includes('look "f-axe" 不认识')), bad.errors.join(' | '));
   // Every look has its whole set, listed for the game, with the 单挑 moves of its weapon class.
-  assert.deepEqual(json('assets/ai/sprites/heroines.json').sort(), Object.keys(P.HEROINE_LOOKS).sort());
-  const extra = json('assets/ai/sprites/duel/extra.json'), spin = json('assets/ai/sprites/duel/spin.json'), leap = json('assets/ai/sprites/duel/leap.json');
+  assert.deepEqual(json('assets/sprites/heroines.json').sort(), Object.keys(P.HEROINE_LOOKS).sort());
+  const extra = json('assets/sprites/duel/extra.json'), spin = json('assets/sprites/duel/spin.json'), leap = json('assets/sprites/duel/leap.json');
   for (const [k, cls] of Object.entries(P.HEROINE_LOOKS)) {
-    for (const f of [`officers/${k}.png`, `duel/${k}.png`, `march/${k}.png`, ...['', '-turn', '-wheel', '-c', '-spin', '-leap'].map((v) => `duel/${k}${v}.json`)]) assert.ok(fs.existsSync(`${MVP}assets/ai/sprites/${f}`), f);
-    assert.equal(json(`assets/ai/sprites/duel/${k}.json`).weapon, cls, k);
+    for (const f of [`officers/${k}.png`, `duel/${k}.png`, `march/${k}.png`, ...['', '-turn', '-wheel', '-c', '-spin', '-leap'].map((v) => `duel/${k}${v}.json`)]) assert.ok(fs.existsSync(`${MVP}assets/sprites/${f}`), f);
+    assert.equal(json(`assets/sprites/duel/${k}.json`).weapon, cls, k);
     assert.ok(extra.includes(k) && spin.includes(k) && leap.includes(k), k);
-    for (const l of ['officers', 'duel', 'march']) assert.ok(!json(`assets/ai/sprites/${l}/index.json`).includes(k), `${k} kept out of ${l}/index.json`);
+    for (const l of ['officers', 'duel', 'march']) assert.ok(!json(`assets/sprites/${l}/index.json`).includes(k), `${k} kept out of ${l}/index.json`);
   }
 });
 
@@ -305,9 +305,9 @@ test("a new house's troop looks are looks only: kept on its faction, checked aga
   has(edit((p) => { p.factions[0].troops = { archer: 'ashigaru' }; }), 'troops 的 "archer"');
   has(edit((p) => { p.factions[0].troops = { soldier: 'elephant' }; }), 'troops 的 "soldier": "elephant"'); // an elephant is cavalry
   // Every strip of a look keeps its borrowed kind's pixel scale (ref, tacticalview.js card), or the elephant shrinks to a horse.
-  const idle = (k) => json(`assets/ai/sprites/troops/attacker-${k}.json`).figH;
+  const idle = (k) => json(`assets/sprites/troops/attacker-${k}.json`).figH;
   for (const [kind, looks] of Object.entries(P.TROOP_LOOKS)) for (const l of looks) for (const side of ['attacker', 'defender']) for (const v of ['', '-v2', '-turn', '-v2-turn']) {
-    const f = `assets/ai/sprites/troops/${side}-${l}${v}`;
+    const f = `assets/sprites/troops/${side}-${l}${v}`;
     assert.ok(fs.existsSync(`${MVP}${f}.png`), f);
     assert.equal(json(`${f}.json`).ref, idle(kind), f);
   }

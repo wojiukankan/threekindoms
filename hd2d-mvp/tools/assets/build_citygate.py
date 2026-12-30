@@ -3,9 +3,9 @@
 
     python3 hd2d-mvp/tools/assets/build_citygate.py
 
-Input:  assets/ai/citygate/source/<key>.png   full-size GPT output on a flat magenta key
-Output: assets/ai/citygate/<key>.webp         keyed cut-out, box-reduced so the wall is WALL_PX tall
-        assets/ai/citygate/index.json         per sheet: size, and for the gate the rows/columns
+Input:  assets/battle/citygate/source/<key>.png   full-size GPT output on a flat magenta key
+Output: assets/battle/citygate/<key>.webp         keyed cut-out, box-reduced so the wall is WALL_PX tall
+        assets/battle/citygate/index.json         per sheet: size, and for the gate the rows/columns
                                               engine/renderer/duel/duelview.js lines the wall tiles, archers and flags up on
 
 Measured on the gate sheet (px in the published image, from its top-left):
@@ -22,7 +22,7 @@ from pathlib import Path
 from PIL import Image
 
 MVP = Path(__file__).resolve().parents[2]
-SRC, OUT = MVP / 'assets/ai/citygate/source', MVP / 'assets/ai/citygate'
+SRC, OUT = MVP / 'assets/battle/citygate/source', MVP / 'assets/battle/citygate'
 WALL_PX = 240  # the wall's height, foot to merlon top, in published pixels (≈ 50 px per world unit)
 
 

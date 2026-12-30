@@ -135,7 +135,7 @@ test('the sand table shows no road until asked: none in its ground, none drawn, 
     const s = window.__game.strategy, flat = (o) => o.isMesh && o.material?.isMeshBasicMaterial && o.material.vertexColors && o.visible && o.parent.visible;
     const ribbons = () => { let n = 0; s.scene.traverse((o) => { if (flat(o)) n++; }); return n; };
     // The bake marks its painted roads in mask.png's alpha (128 on a road); tools/assets/models/sandtable_deroad.py takes the roads out and the mark with them.
-    const img = new Image(); img.src = 'assets/ai/sandtable/board/mask.png'; await img.decode();
+    const img = new Image(); img.src = 'assets/maps/sandtable/board/mask.png'; await img.decode();
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height).data; let marked = 0; for (let i = 3; i < d.length; i += 4) marked += Number(d[i] < 250);
     s.roads(false); const off = ribbons(); s.roads(true); const on = ribbons(); s.roads(false); const back = ribbons();
@@ -150,7 +150,7 @@ test('the sand table shows no road until asked: none in its ground, none drawn, 
 test('tree LODs drop only isolated instances and keep the shared near footprint', async () => {
   const r = await page.evaluate(async () => {
     const { TREE_ISOLATED_RADIUS, TREE_ISOLATED_MAX_NEIGHBORS } = await import(new URL('engine/renderer/strategy/sandtable.js', location.href).href);
-    const meta = await (await fetch('assets/ai/sandtable/board/board.json')).json(), points = [];
+    const meta = await (await fetch('assets/maps/sandtable/board/board.json')).json(), points = [];
     for (const kind of ['tree-broad', 'tree-pine', 'grove']) { const a = meta.pieces[kind] ?? []; for (let i = 0; i < a.length; i += 6) points.push([a[i], a[i + 2]]); }
     const bins = new Map(), cell = (x, z) => `${x},${z}`;
     for (const p of points) { const key = cell(Math.floor(p[0] / TREE_ISOLATED_RADIUS), Math.floor(p[1] / TREE_ISOLATED_RADIUS)); if (!bins.has(key)) bins.set(key, []); bins.get(key).push(p); }
@@ -413,7 +413,7 @@ test('an AI war skipped at 出阵 leaves no badge on either city', async () => {
 });
 // The board as baked (tools/assets/models/blender_sandtable.py): the sea shows nowhere but the sea, and no river stops short of it.
 test('no ground sinks under the sea plane away from the sea, and 交州\'s river reaches the sea', () => {
-  const dir = new URL('../../assets/ai/sandtable/board/', import.meta.url), meta = JSON.parse(readFileSync(new URL('board.json', dir))), bin = readFileSync(new URL('height.bin', dir));
+  const dir = new URL('../../assets/maps/sandtable/board/', import.meta.url), meta = JSON.parse(readFileSync(new URL('board.json', dir))), bin = readFileSync(new URL('height.bin', dir));
   const [W, H] = meta.grid, h = new Uint16Array(bin.buffer, bin.byteOffset, W * H), at = (k, j) => meta.h[0] + h[j * W + k] / 65535 * (meta.h[1] - meta.h[0]);
   const seen = new Uint8Array(W * H), pockets = [];
   for (let i = 0; i < W * H; i++) if (!seen[i] && at(i % W, Math.floor(i / W)) < meta.sea) {

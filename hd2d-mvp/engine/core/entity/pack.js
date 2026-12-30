@@ -20,12 +20,12 @@ export const TIERS = ['capital', 'major', 'county', 'pass'];
 export const STYLES = ['han', 'japan', 'korea'];
 // The troop looks a new faction's 白兵 squads may wear in place of an original kind's (docs/扩展兵种_方案_2026-11-24.md): looks only,
 // each borrows its kind's rules, frames and clips, so no rule reads it and it is not in the save format. The pictures
-// (assets/ai/sprites/troops/<side>-<look>[-v2][-turn]) ship with the open-source repository, not in the release packages
+// (assets/sprites/troops/<side>-<look>[-v2][-turn]) ship with the open-source repository, not in the release packages
 // (platforms/desktop/build-app.mjs): without them a squad wears its original kind's look.
 export const TROOP_LOOKS = { soldier: ['hillman', 'ashigaru'], cavalry: ['elephant', 'steppe'] };
 // The women generals' battle looks a new officer may wear in place of his `like` officer's 白兵 sprite, 单挑 strips and war-map
 // march strip (tools/assets/portraits/heroine_prompts.mjs, one per weapon class): looks only, no rule reads them and they are not in the save
-// format; the portrait, faces and every number still come from `like`. The pictures (assets/ai/sprites/{officers,duel,march}/
+// format; the portrait, faces and every number still come from `like`. The pictures (assets/sprites/{officers,duel,march}/
 // <look>*, listed in sprites/heroines.json) ship with the open-source repository, not in the release packages
 // (platforms/desktop/build-app.mjs): without them the officer fights in his `like` officer's look.
 export const HEROINE_LOOKS = { 'f-spear': 'spear', 'f-blade': 'blade', 'f-sword': 'sword' };
@@ -155,7 +155,7 @@ export function fromLegacy(pack, symbolOf = legacySymbol) {
 }
 
 // pack: { meta: pack.json, cities, roads, factions, officers, locales: { 'zh-Hans': {…}, en: {…} } } as parsed (missing files undefined).
-// opts.regions: the official extension regions open to packs (assets/ai/sandtable/regions/index.json): { name: { lon: [w, e], lat: [s, n] } }
+// opts.regions: the official extension regions open to packs (assets/maps/sandtable/regions/index.json): { name: { lon: [w, e], lat: [s, n] } }
 // for a region that is one board of its name, or { name: { boards: { board: { lon, lat }, … } } } for one opened as several boards
 // together (japan: the north strip and the east of the table to 46°N, so the table stays one rectangle; regionBoards).
 // opts.symbolOf(ns, 简体 name) → symbol: reads a format-1 pack's names (legacySymbol by default: the base zh-Hans table).

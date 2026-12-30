@@ -527,7 +527,7 @@ for (const human of ['a', 'd']) test(`the 攻击, 牵制 and 舍身 buttons show
 });
 
 test('every 单挑 rider has the strips his horse wheels round through', () => {
-  const dir = new URL('../../assets/ai/sprites/duel/', import.meta.url), read = (f) => JSON.parse(readFileSync(new URL(f, dir)));
+  const dir = new URL('../../assets/sprites/duel/', import.meta.url), read = (f) => JSON.parse(readFileSync(new URL(f, dir)));
   const keys = read('index.json'), views = ['quarter_front_1', 'quarter_back_1', 'quarter_flee_1', 'loose_quarter_1', 'loose_front_1'];
   // Side strips only, never the sheets beside one; a key may itself hold a '-' (attacker-spear, defender-sword: the armed generic looks).
   assert.ok(keys.length && keys.every((k) => !/-(turn|wheel|c|spin|leap)$/.test(k)), 'the index holds side strips only');

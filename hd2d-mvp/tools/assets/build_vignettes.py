@@ -2,10 +2,10 @@
 
   python3 hd2d-mvp/tools/assets/build_vignettes.py [scene ...]
 
-Input:  assets/ai/vignettes/source/<scene>/<layer>.png (full-size GPT output, gen_vignette_codex.sh)
-Output: assets/ai/vignettes/<scene>/<layer>.png   pixel assets in the 320×213 picture space
-        assets/ai/vignettes/source/<scene>/<layer>.webp   reduced source copy (committed)
-        assets/ai/vignettes/index.json            layout the game reads (engine/ui/panels/vignette.js)
+Input:  assets/scenes/vignettes/source/<scene>/<layer>.png (full-size GPT output, gen_vignette_codex.sh)
+Output: assets/scenes/vignettes/<scene>/<layer>.png   pixel assets in the 320×213 picture space
+        assets/scenes/vignettes/source/<scene>/<layer>.webp   reduced source copy (committed)
+        assets/scenes/vignettes/index.json            layout the game reads (engine/ui/panels/vignette.js)
 
 The background is box-downscaled to 320×213 and quantized; cut-outs are keyed (flood fill of the
 flat key colour from the border, then despill), and every frame of a loop is scaled by ONE factor so
@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 MVP = Path(__file__).resolve().parents[2]
-SRC, OUT = MVP / 'assets/ai/vignettes/source', MVP / 'assets/ai/vignettes'
+SRC, OUT = MVP / 'assets/scenes/vignettes/source', MVP / 'assets/scenes/vignettes'
 PW, PH = 320, 213
 
 # Scene layout in picture pixels. anchor = where the actor's left foot stands (or its centre of mass

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Reduce the war map's painted materials (tools/assets/maps/gen_warground_codex.sh) to what the game loads:
-#   swatches → assets/ai/warground/<name>.webp, 512 px, made seamless (the image model's edges do not quite meet:
+#   swatches → assets/maps/warground/<name>.webp, 512 px, made seamless (the image model's edges do not quite meet:
 #              the half-offset copy is blended in over a ragged band along the edges);
 #   cliff    → cliff.webp, 1024 x 320, seamless left to right;
 #   cliff-tier → cliff-tier.webp, 1024 x 427, the mesa faces (a unit tall, moss lip on top), seamless left to right;
@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-SRC, OUT = f'{MVP}/assets/ai/warground/source', f'{MVP}/assets/ai/warground'
+SRC, OUT = f'{MVP}/assets/maps/warground/source', f'{MVP}/assets/maps/warground'
 SWATCHES = ['grass', 'grass-spring', 'grass-autumn', 'snow', 'dirt', 'sand', 'hilltop', 'forest-floor', 'paving', 'fields', 'bank', 'water']
 TREES = ['trees', 'trees-spring', 'trees-autumn', 'trees-winter']
 PROPS = {'castle': 560, 'village': 520} # width the game loads

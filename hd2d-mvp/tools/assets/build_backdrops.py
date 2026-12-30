@@ -2,7 +2,7 @@
 """Publish the seasonal horizon panoramas (tools/assets/gen_backdrops_codex.sh) for the battle scenes.
 
 Each source plate is mirrored onto itself (plate | flipped plate) so the ring around the diorama closes
-without a seam, then written as assets/ai/backdrops/<key>.webp (3072x768: two 1536-wide halves) and listed in
+without a seam, then written as assets/scenes/backdrops/<key>.webp (3072x768: two 1536-wide halves) and listed in
 index.json.
     python3 hd2d-mvp/tools/assets/build_backdrops.py
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 MVP = Path(__file__).resolve().parents[2]
-SRC, OUT = MVP / 'assets/ai/backdrops/source', MVP / 'assets/ai/backdrops'
+SRC, OUT = MVP / 'assets/scenes/backdrops/source', MVP / 'assets/scenes/backdrops'
 keys = []
 for f in sorted(SRC.glob('*.png')):
     im = Image.open(f).convert('RGB').resize((1536, 768), Image.LANCZOS)

@@ -2,7 +2,7 @@
 
   python3 hd2d-mvp/tools/assets/sprites/slice_duel_extra.py <key>
 
-The shipped strip assets/ai/sprites/duel/<key>.png is never re-sliced (reslicing changes its scale and can empty
+The shipped strip assets/sprites/duel/<key>.png is never re-sliced (reslicing changes its scale and can empty
 frames); this sheet is cut into a separate card that matches it:
 - scale: the sheet's first cell repeats IDLE A, so it is scaled to the shipped strip's idle figure height (figH);
 - palette: every frame is snapped to the shipped strip's own colours, so nothing shifts in colour between cards;
@@ -15,8 +15,8 @@ frames); this sheet is cut into a separate card that matches it:
 - anchor: the horse's barrel centroid, measured in a band fixed above the ground line (a hanging weapon does not
   shift it); man/weapon-alone cells are centred on their body instead.
 
-In:  assets/ai/sprites/source/duel/<key>-c.png (FRAMES_C order, magenta background)
-Out: assets/ai/sprites/duel/<key>-c.png and <key>-c.json ({frames, cell, anchor, figH, base, tips, picks}),
+In:  assets/sprites/source/duel/<key>-c.png (FRAMES_C order, magenta background)
+Out: assets/sprites/duel/<key>-c.png and <key>-c.json ({frames, cell, anchor, figH, base, tips, picks}),
      and extra.json, the keys that have one
 """
 import argparse, json, os, sys
@@ -34,8 +34,8 @@ AIRBORNE = {'allin_leap', 'allin_smear', 'man_fly'}  # drawn above the ground li
 ap = argparse.ArgumentParser(); ap.add_argument('key'); ap.add_argument('--take', default='c'); ap.add_argument('--pick', nargs='*', default=[]); a = ap.parse_args()
 picks = dict(p.split('=') for p in a.pick)
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-src = os.path.join(MVP, f'assets/ai/sprites/source/duel/{a.key}-{a.take}.png')
-ship = os.path.join(MVP, f'assets/ai/sprites/duel/{a.key}')
+src = os.path.join(MVP, f'assets/sprites/source/duel/{a.key}-{a.take}.png')
+ship = os.path.join(MVP, f'assets/sprites/duel/{a.key}')
 if not os.path.exists(src) or not os.path.exists(ship + '.json'): sys.exit(f'need {src} and {ship}.json')
 M = json.load(open(ship + '.json'))
 
@@ -130,7 +130,7 @@ def cut_sheet(path):
 sheets = {a.take: cut_sheet(src)}
 for n, sh in picks.items():
     if n not in FRAMES_C: sys.exit(f'--pick: no frame {n}')
-    if sh not in sheets: sheets[sh] = cut_sheet(os.path.join(MVP, f'assets/ai/sprites/source/duel/{a.key}-{sh}.png'))
+    if sh not in sheets: sheets[sh] = cut_sheet(os.path.join(MVP, f'assets/sprites/source/duel/{a.key}-{sh}.png'))
 
 # The shipped strip's palette (its opaque colours) — every new pixel snaps to the nearest of them.
 shipped = Image.open(ship + '.png').convert('RGBA')
@@ -176,7 +176,7 @@ strip.save(ship + '-c.png')
 json.dump({'frames': FRAMES_C, 'cell': [cellW, cellH], 'anchor': A, 'figH': M['figH'], 'base': base, 'tips': tips, 'take': a.take, 'picks': picks},
           open(ship + '-c.json', 'w'), ensure_ascii=False, indent=1)
 # The riders who have this sheet, for the game's loader (engine/app.js asks only for these).
-lst = os.path.join(MVP, 'assets/ai/sprites/duel/extra.json')
+lst = os.path.join(MVP, 'assets/sprites/duel/extra.json')
 keys = sorted({f[:-7] for f in os.listdir(os.path.dirname(lst)) if f.endswith('-c.json')})
 json.dump(keys, open(lst, 'w'))
 print(a.key, 'cell', cellW, cellH, 'base', {k: v for k, v in base.items() if v}, 'picks', picks, 'colours', len(cols))

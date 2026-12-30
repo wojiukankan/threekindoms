@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Paint the hand that writes the date on the 记录 scroll (engine/ui/panels/vignette.js write()), a prop over the storyboard.
-#   python3 hd2d-mvp/tools/assets/shared/gen_record_hand.py [--take a]   paint assets/ai/vignettes/source/v2/record/hand[-take].png
+#   python3 hd2d-mvp/tools/assets/shared/gen_record_hand.py [--take a]   paint assets/scenes/vignettes/source/v2/record/hand[-take].png
 #   python3 hd2d-mvp/tools/assets/shared/gen_record_hand.py --build      publish v2/record/hand.webp from it
 # The full-size painting stays local (see AGENTS.md). The key is read as in gen_warmap_api.py.
 import base64, sys
@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 MVP = Path(__file__).resolve().parents[3]
-SOURCE = MVP / 'assets/ai/vignettes/source/v2/record'
+SOURCE = MVP / 'assets/scenes/vignettes/source/v2/record'
 PROMPT = """One right hand and forearm in a dark red embroidered sleeve holding a Chinese writing brush, as if writing on a table, seen from slightly above, in exactly the art style and sleeve of the first attached picture: hand-painted HD-2D pixel art, warm light from the upper right.
 The forearm comes in from the bottom right corner of the picture and runs diagonally up and to the left, the sleeve cut off by the bottom and right edges of the picture. The hand is in the upper middle, an adult's hand with natural proportions, fingers gripping the brush upright. The brush has a red-brown lacquered handle with a white ferrule, the same as the brush in the first picture. It stands nearly upright with its bristle tip pointing straight down, wet with red cinnabar ink, and the very tip is in the left part of the picture, well inside the frame.
 The second attached picture is the exact background: the whole background is that one perfectly flat, uniform, bright pure green (#00FF00), right up to the edges of the hand, sleeve and brush. There is no glow, halo, outer light, shadow, table, paper, gradient, black or dark area around them, and nothing else appears. No green anywhere on the hand, the sleeve or the brush."""
@@ -55,7 +55,7 @@ def build(size=224, grow=536, along=(0.8, 0.6)):
     arm = Image.fromarray(np.uint8(merged + 0.5), 'RGBA')
     shadow = Image.new('RGBA', arm.size, (20, 8, 4, 0)); shadow.putalpha(arm.getchannel('A').point(lambda v: v * 0.42).filter(ImageFilter.GaussianBlur(5)))
     sheet = Image.new('RGBA', arm.size); sheet.paste(shadow, (9, 12)); sheet.alpha_composite(arm)
-    dst = MVP / 'assets/ai/vignettes/v2/record/hand.webp'
+    dst = MVP / 'assets/scenes/vignettes/v2/record/hand.webp'
     sheet.save(dst, lossless=True, method=6)
     print(dst, dst.stat().st_size // 1024, 'KB', 'size', sheet.size, 'tip', (x, y))
 

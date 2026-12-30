@@ -2,7 +2,7 @@
 // tools/assets/maps/export_strategy_board.mjs exports the original's: board.json (ground heightfield with its UVs, water, trees), ground.png
 // and mask.png. A region has no cities and no roads (docs/战略地图数据包扩展设计_2026-11-17.md §5.5): packs place them at run time.
 //   node hd2d-mvp/tools/assets/maps/export_region_board.mjs <name> [out_dir] [--shot <png>]
-// out_dir defaults to the main checkout's ignored assets/ai/sandtable/source/regions/<name>/board (never the original's board).
+// out_dir defaults to the main checkout's ignored assets/maps/sandtable/source/regions/<name>/board (never the original's board).
 // --shot also saves a top-down picture of the procedural board, for the first look at the region's geography.
 import { startGame } from '../../../tests/shared/game.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ const [name, outArg] = args;
 if (!/^[a-z0-9-]+$/.test(name ?? '')) throw Error('usage: export_region_board.mjs <name> [out_dir] [--shot png]');
 // The main checkout (a worktree's ignored source/ is empty): the shared --git-common-dir is its .git.
 const main = dirname(resolve(execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: new URL('.', import.meta.url).pathname, encoding: 'utf8' }).trim()));
-const out = resolve(outArg ?? join(main, 'hd2d-mvp/assets/ai/sandtable/source/regions', name, 'board'));
+const out = resolve(outArg ?? join(main, 'hd2d-mvp/assets/maps/sandtable/source/regions', name, 'board'));
 mkdirSync(out, { recursive: true });
 
 const game = await startGame({ width: 1440, height: 900 });

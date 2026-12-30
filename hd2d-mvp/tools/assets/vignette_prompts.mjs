@@ -4,8 +4,8 @@
 //   node hd2d-mvp/tools/assets/vignette_prompts.mjs <scene> <layer>   → prints the prompt
 //   node hd2d-mvp/tools/assets/vignette_prompts.mjs --list             → "scene layer" per line
 // References handed to each call (gen_vignette_codex.sh resolves them):
-//   title  — assets/ai/title.webp, the approved HD-2D key art (style anchor for backgrounds)
-//   sprite — assets/ai/sprites/source/attacker-soldier.webp (pixel rendering anchor for figures)
+//   title  — assets/ui/title.webp, the approved HD-2D key art (style anchor for backgrounds)
+//   sprite — assets/sprites/source/attacker-soldier.webp (pixel rendering anchor for figures)
 //   fc:<f> — reference-assets/graphics/vignettes/<f>.png, the original FC frame (composition only)
 //   layer:<name> — an already generated layer of the same scene (identity / framing anchor)
 import { fileURLToPath } from 'node:url';

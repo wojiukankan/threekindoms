@@ -2,7 +2,7 @@
 # Paint the 白兵 爆炎 set (engine/renderer/effects/fx.js blast, engine/renderer/tactical/tacticalview.js tacticFx) through the OpenAI Images API, against the
 # shipped troop sprites and the title art as style references, on a transparent background.
 #   python3 hd2d-mvp/tools/assets/shared/gen_blast_fx_api.py <bomb|burst|scorch> [--take a] [--n 2] [--model gpt-image-2.6-sunburst]
-# Output: assets/ai/tactical/source/blast/<part>[-take]-<i>.png (full size, local only, see AGENTS.md); the game ships
+# Output: assets/battle/tactical/source/blast/<part>[-take]-<i>.png (full size, local only, see AGENTS.md); the game ships
 # what tools/assets/build_blast_fx.py cuts from the chosen takes. The key is read as in gen_warmap_api.py.
 import base64, io, json, sys, time, urllib.request, urllib.error, uuid
 from pathlib import Path
@@ -33,7 +33,7 @@ PARTS = {
                'crater centre, charred cracks and a few glowing embers, soot spraying outward in ragged rays, fading softly to '
                'transparent at the edges. Only the mark itself, seen straight from above, centred, filling about 80% of the image.'),
 }
-REFS = ['assets/ai/title.webp', 'assets/ai/sprites/attacker-soldier.png', 'assets/ai/sprites/defender-general.png']
+REFS = ['assets/ui/title.webp', 'assets/sprites/attacker-soldier.png', 'assets/sprites/defender-general.png']
 
 
 def request(images, text, n, model, size):
@@ -56,7 +56,7 @@ if __name__ == '__main__':
     opt = lambda k, d: (a.pop(a.index(k) + 1), a.remove(k))[0] if k in a else d
     take, n, model = opt('--take', ''), int(opt('--n', 2)), opt('--model', 'gpt-image-2.6-sunburst')
     part = a[0]; size, what = PARTS[part]
-    out = MVP / 'assets/ai/tactical/source/blast'; out.mkdir(parents=True, exist_ok=True)
+    out = MVP / 'assets/battle/tactical/source/blast'; out.mkdir(parents=True, exist_ok=True)
     refs = [png(Image.open(MVP / f).convert('RGB')) for f in REFS]
     text = f'{what}\n\n{STYLE}\nThe reference images show the game\'s art style only; do not copy their figures.'
     t0 = time.time(); r = request(refs, text, n, model, size)

@@ -7,13 +7,13 @@
 #   <key>-snow   the same strip in a northern winter, painted from the green one (the shader's snow would only
 #                dither over it); the view uses it untinted where snow lies.
 #   hd2d-mvp/tools/assets/sprites/gen_duelsets_codex.sh [key ...]
-# Output: assets/ai/duelsets/source/<key>.png (full size, local only).
+# Output: assets/battle/duelsets/source/<key>.png (full size, local only).
 set -e
-MVP=${0:A:h:h:h:h}; ROOT=${MVP:h}; OUT=$MVP/assets/ai/duelsets/source; mkdir -p $OUT
+MVP=${0:A:h:h:h:h}; ROOT=${MVP:h}; OUT=$MVP/assets/battle/duelsets/source; mkdir -p $OUT
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
-python3 -c "from PIL import Image;Image.open('$MVP/assets/ai/title.webp').convert('RGB').save('$work/title.png')"
+python3 -c "from PIL import Image;Image.open('$MVP/assets/ui/title.webp').convert('RGB').save('$work/title.png')"
 # The approved city wall sheet sets the scale, viewpoint and finish the new sets have to sit beside.
-python3 -c "from PIL import Image;Image.open('$MVP/assets/ai/citygate/wall.webp').convert('RGB').save('$work/wall.png')"
+python3 -c "from PIL import Image;Image.open('$MVP/assets/battle/citygate/wall.webp').convert('RGB').save('$work/wall.png')"
 
 STYLE='Style (critical): match reference image 1 (the approved key art of the remake) and the finish of reference image 2 (an approved set piece from the same scene: same pixel density, outline weight and light): HD-2D look as in Octopath Traveler / Triangle Strategy — detailed 16-bit pixel-art textures with crisp pixel clusters and a clean dark outline, soft sunlight from the upper LEFT, gentle ambient occlusion, rich but natural colours, bright and readable, not dark. Foliage in fresh early-summer greens. Not photographic, not anime cel. No text, no people, no soldiers, no animals, no UI, no border, no frame, no vignette.'
 KEY='Background (critical): everything that is not the scenery itself (the sky above and between the tree tops / peaks) is ONE perfectly flat solid magenta (#FF00FF) — no gradient, no clouds, no haze, no distant mountains, no shadow on the background. Do not use magenta or pink anywhere on the scenery (no pink blossom).'

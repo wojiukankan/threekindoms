@@ -1,8 +1,8 @@
 # The 战略地图 sand table's city models in other building styles (docs/城池风格模型_方案_2026-11-22.md): a data pack's
 # new town with "style": "japan" or "korea" stands as city-<tier>-<style>.glb instead of the Han city-<tier>.glb.
-# Each Tripo original in assets/ai/sandtable/source/models/<name>.glb is made the size and weight of its Han tier as
+# Each Tripo original in assets/maps/sandtable/source/models/<name>.glb is made the size and weight of its Han tier as
 # tools/assets/models/blender_sandtable.py makes the Han ones (SIZE, GAME), its paint brought to the Han model's brightness, and
-# written to a staging folder with a review sheet; --install copies the reviewed GLBs to assets/ai/sandtable/board/models/.
+# written to a staging folder with a review sheet; --install copies the reviewed GLBs to assets/maps/sandtable/board/models/.
 #   /opt/homebrew/bin/blender -b --factory-startup --python-exit-code 1 -P hd2d-mvp/tools/assets/models/blender_city_styles.py -- <stage_dir> [name ...]
 #   /opt/homebrew/bin/blender -b --factory-startup --python-exit-code 1 -P hd2d-mvp/tools/assets/models/blender_city_styles.py -- <stage_dir> --install [name ...]
 # Default names: every city-*-<style>.glb / pass-<style>.glb found in source/models.
@@ -12,8 +12,8 @@ import numpy as np
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(TOOLS)))
-SRC = f'{MVP}/assets/ai/sandtable/source/models'
-DEST = f'{MVP}/assets/ai/sandtable/board/models'
+SRC = f'{MVP}/assets/maps/sandtable/source/models'
+DEST = f'{MVP}/assets/maps/sandtable/board/models'
 STYLES = ('japan', 'korea')
 # As tools/assets/models/blender_sandtable.py: the footprint's larger side, and what the game draws (triangles, texture side).
 SIZE = {'city-capital': 1.15, 'city-major': 0.9, 'city-county': 0.68, 'pass': 0.85}

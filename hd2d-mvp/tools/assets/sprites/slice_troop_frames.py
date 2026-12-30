@@ -4,11 +4,11 @@
   python3 hd2d-mvp/tools/assets/sprites/slice_troop_frames.py --duel <officer_id|attacker|defender>   (a general's -turn sheet)
   python3 hd2d-mvp/tools/assets/sprites/slice_troop_frames.py --wheel <officer_id|attacker|defender>  (a general's -wheel sheet)
 
-In:  assets/ai/sprites/source/troops/<key>.png — 4×4 poses on magenta, order = FRAMES[kind] below.
-Out: assets/ai/sprites/troops/<key>.png  — one row of equal cells, every frame on the same foot baseline
+In:  assets/sprites/source/troops/<key>.png — 4×4 poses on magenta, order = FRAMES[kind] below.
+Out: assets/sprites/troops/<key>.png  — one row of equal cells, every frame on the same foot baseline
      (cell bottom) and the same anchor x (the feet for a man on foot, the barrel for a horse), one shared
      scale and one shared palette so the man never jumps in size or colour between frames.
-     assets/ai/sprites/troops/<key>.json — cell size, anchor, idle figure height, rest (pixels the lying
+     assets/sprites/troops/<key>.json — cell size, anchor, idle figure height, rest (pixels the lying
      DEAD pose sinks), and the clips (frame, hold ms, event) the field plays.
 A <key>-turn sheet (front / back views, troop_frame_prompts.mjs --turn) is sliced the same way at the same
 height; its clips are named '<front|back>:<clip>' and it stays out of index.json (the side strip loads it).
@@ -76,10 +76,10 @@ MVP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.ab
 wheel = a.wheel; a.duel = a.duel or wheel
 if a.duel:
     # A general's front / back strip rides with his 单挑 strip: same idle height, so one scale fits both.
-    side_meta = json.load(open(os.path.join(MVP, f'assets/ai/sprites/duel/{a.key}.json')))
+    side_meta = json.load(open(os.path.join(MVP, f'assets/sprites/duel/{a.key}.json')))
     a.key, kind, turn = f'{a.key}-{"wheel" if wheel else "turn"}', 'cavalry', True
     a.height = a.height or side_meta['figH']; a.colors = a.colors or 48
-    SRC, OUT = 'assets/ai/sprites/source/duel', 'assets/ai/sprites/duel'
+    SRC, OUT = 'assets/sprites/source/duel', 'assets/sprites/duel'
 else:
     look = a.key.split('-')[1]; turn = a.key.endswith('-turn')
     # An extended look (troop_look_prompts.mjs) borrows an original kind's frame order and clips; its idle height is its own:
@@ -88,7 +88,7 @@ else:
     kind = LOOK_KIND.get(look, look)
     IDLE_H = {'soldier': 69, 'archer': 57, 'cavalry': 73, 'elephant': 100, 'hillman': 47, 'ashigaru': 72, 'steppe': 76}
     a.height = a.height or IDLE_H[look]; a.colors = a.colors or 40
-    SRC, OUT = 'assets/ai/sprites/source/troops', 'assets/ai/sprites/troops'
+    SRC, OUT = 'assets/sprites/source/troops', 'assets/sprites/troops'
 names = WHEEL_FRAMES if wheel else TURN_FRAMES if turn else FRAMES[kind]
 ext = not a.duel and look != kind
 

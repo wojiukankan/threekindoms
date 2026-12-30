@@ -11,7 +11,7 @@ mvp = sys.argv[1]; d = json.load(open(f'{mvp}/tools/legacy/game-data.json'))
 rank = {'initial': 1, 'automatic_faction': 2, 'search_city': 3}
 rulers = {f['ruler'] for f in d['factions']}
 order = sorted(d['officers'], key=lambda o: (0 if o['id'] in rulers else rank[o['appear']], o['year'], o['id']))
-done = lambda i: all(os.path.exists(f'{mvp}/assets/ai/faces/{i}-{m}.webp') for m in ('calm', 'angry', 'joy', 'grief'))
+done = lambda i: all(os.path.exists(f'{mvp}/assets/characters/faces/{i}-{m}.webp') for m in ('calm', 'angry', 'joy', 'grief'))
 print(' '.join(str(o['id']) for o in order if not done(o['id'])))
 PY
 )

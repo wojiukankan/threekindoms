@@ -3,11 +3,11 @@
 # the Codex CLI's imagegen (ChatGPT login, no API key). The plate wraps a cylinder behind the diorama;
 # engine/backdrop.js picks one by month and latitude (seasons.js).
 #   hd2d-mvp/tools/assets/gen_backdrops_codex.sh [key ...]     keys: spring summer rain autumn winter winter-south
-# Output: assets/ai/backdrops/source/<key>.png (full size, local); tools/assets/build_backdrops.py publishes webp.
+# Output: assets/scenes/backdrops/source/<key>.png (full size, local); tools/assets/build_backdrops.py publishes webp.
 set -e
-MVP=${0:A:h:h:h}; ROOT=${MVP:h}; OUT=$MVP/assets/ai/backdrops/source; mkdir -p $OUT
+MVP=${0:A:h:h:h}; ROOT=${MVP:h}; OUT=$MVP/assets/scenes/backdrops/source; mkdir -p $OUT
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
-python3 -c "from PIL import Image;Image.open('$MVP/assets/ai/title.webp').convert('RGB').save('$work/title.png')"
+python3 -c "from PIL import Image;Image.open('$MVP/assets/ui/title.webp').convert('RGB').save('$work/title.png')"
 typeset -A SEASON
 SEASON[spring]='Spring (2nd lunar month): fresh yellow-green rolling hills, groves of pink peach and white plum blossom along the lower slopes, light spring haze over the distant ranges, a soft blue sky with a few small white clouds, clear warm morning light.'
 SEASON[summer]='High summer: deep saturated green hills and forests, bright sunlit terraced fields, tall white cumulus clouds towering over the far blue mountains, crisp clear air, strong midday light.'

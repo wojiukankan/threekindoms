@@ -3,13 +3,13 @@
 // and on the strike the music's full entrance lands, the stone flashes to gold, the red Ⅱ slams in,
 // 霸王的大陆 is written underneath and the landscape band opens between its two blue rules.
 // The lettering, Ⅱ and arrow are pixel art drawn into a low-res framebuffer and scaled up crisp; the
-// flash, shake, glow, dust and the HD-2D band (assets/ai/title-band.webp) are drawn at full resolution.
+// flash, shake, glow, dust and the HD-2D band (assets/ui/title-band.webp) are drawn at full resolution.
 import { h } from '../components/ui.js';
 import { pacer } from '../../renderer/framecap.js';
 import { shakeLevel } from '../../renderer/effects/fx.js';
 import { t as tr } from '../../i18n/i18n.js'; // t is the title's clock below
 
-// The lettering is the game's logo, painted (assets/ai/title-logo.webp) or brushed in Ma Shan Zheng where that is missing: the
+// The lettering is the game's logo, painted (assets/ui/title-logo.webp) or brushed in Ma Shan Zheng where that is missing: the
 // same 三国志 in every language, as art. The line under it is text (ui.title.subtitle: 霸王的大陆; in English it also reads
 // the logo out, Three Kingdoms).
 const LOGO_TEXT = '三国志';
@@ -98,9 +98,9 @@ function buildLogo(text, size) {
 // white looks of the opening re-lit from its own shading, green plate pixels into the mossy greys. A one-pixel line
 // rings it. Resolves null when it is not there, and the brush-font lettering above stands in.
 async function paintedLogo() {
-  const meta = await fetch('assets/ai/title-logo.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const meta = await fetch('assets/ui/title-logo.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!meta) return null;
-  const img = new Image(); img.src = 'assets/ai/title-logo.webp';
+  const img = new Image(); img.src = 'assets/ui/title-logo.webp';
   if (!(await img.decode().then(() => true, () => false))) return null;
   const w = meta.w + 2, hh = meta.h + 2, c = document.createElement('canvas'); c.width = w; c.height = hh;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 1, 1);

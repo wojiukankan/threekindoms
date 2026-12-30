@@ -19,7 +19,7 @@ font = ImageFont.truetype('/System/Library/Fonts/Hiragino Sans GB.ttc', 18)
 def main(out, ids):
     out.mkdir(parents=True, exist_ok=True)
     if not ids:
-        ids = sorted({int(p.name.split('-')[0]) for p in (MVP / 'assets/ai/faces').glob('*-calm.webp')})
+        ids = sorted({int(p.name.split('-')[0]) for p in (MVP / 'assets/characters/faces').glob('*-calm.webp')})
     for n in range(0, len(ids), PER):
         chunk = ids[n:n + PER]
         sheet = Image.new('RGB', (CW * 5 + 110, CH * len(chunk)), 'white')
@@ -27,9 +27,9 @@ def main(out, ids):
         for r, i in enumerate(chunk):
             d.text((6, r * CH + 60), f"{i}\n{ZH.get('officer.' + D['officers'][i]['key'], D['officers'][i]['key'])}", fill='black', font=font)
             for c, m in enumerate(MOODS):
-                p = MVP / f'assets/ai/faces/{i}-{m}.webp'
+                p = MVP / f'assets/characters/faces/{i}-{m}.webp'
                 if p.exists(): sheet.paste(Image.open(p).resize((CW, CH)), (110 + c * CW, r * CH))
-            p = MVP / f'assets/ai/portraits/{i}.webp'
+            p = MVP / f'assets/characters/portraits/{i}.webp'
             if p.exists(): sheet.paste(Image.open(p).resize((CW, CH * 3 // 2)).crop((0, 0, CW, CH)), (110 + 4 * CW, r * CH))
         sheet.save(out / f'faces-{n // PER + 1:02d}.png')
     print(f'{len(ids)} officers, {(len(ids) + PER - 1) // PER} sheets in {out}')

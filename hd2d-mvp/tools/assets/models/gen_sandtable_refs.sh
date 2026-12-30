@@ -7,7 +7,7 @@
 #   hd2d-mvp/tools/assets/models/gen_sandtable_refs.sh [name ...]     (default: all; 3 at a time; existing pictures are kept)
 zmodload zsh/parameter
 MVP=${0:A:h:h:h:h}; cd $MVP
-OUT=assets/ai/sandtable/source/refs; B=docs/review-assets/2026-10-30/strategy-style/B.png
+OUT=assets/maps/sandtable/source/refs; B=docs/review-assets/2026-10-30/strategy-style/B.png
 typeset -A WHAT CROP
 WHAT[city-capital]='a large walled imperial capital of the Han dynasty: a wide square double wall of pale rammed earth and grey stone with crenellations, a two-tier gate tower with dark tiled hip roofs over the gate in the middle of each side, square corner towers, inside a big palace hall with a double-eaved dark tiled hip roof on a stone platform, and dense rows of small tiled houses and courtyards'
 CROP[city-capital]=capital

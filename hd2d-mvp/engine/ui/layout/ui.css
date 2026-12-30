@@ -111,7 +111,7 @@ body.season-turning { transition: --panel 2.5s, --lacquer 2.5s, --lacquer-95 2.5
 .tt.band-on .tt-band::before { transform: none; top: -6px; } .tt.band-on .tt-band::after { transform: none; bottom: -6px; }
 .tt-band-img, .tt-sun, .tt-motes { position: absolute; inset: 0; clip-path: inset(50% 0 50% 0); transition: clip-path .6s cubic-bezier(.3,.6,.2,1) .4s; }
 .tt.band-on :is(.tt-band-img, .tt-sun, .tt-motes) { clip-path: inset(0 0 0 0); }
-.tt-band-img { background: url(../../../assets/ai/title-band.webp) center 58% / cover; animation: tt-pan 38s ease-in-out infinite alternate; }
+.tt-band-img { background: url(../../../assets/ui/title-band.webp) center 58% / cover; animation: tt-pan 38s ease-in-out infinite alternate; }
 .tt-sun { background: radial-gradient(ellipse 30% 70% at 4% 30%, #ffe2a070, #0000 70%), linear-gradient(#0000 60%, #1a0a0440); mix-blend-mode: screen; animation: tt-sun 7s ease-in-out infinite alternate; pointer-events: none; }
 .tt-motes { background-image: radial-gradient(1.5px 1.5px at 20% 70%, #ffe0a0c0, #0000), radial-gradient(1px 1px at 63% 40%, #ffe0a0a0, #0000), radial-gradient(1.5px 1.5px at 82% 76%, #ffe0a0b0, #0000), radial-gradient(1px 1px at 41% 58%, #ffe0a090, #0000);
   background-size: 260px 140px; animation: tt-drift 16s linear infinite; pointer-events: none; }

@@ -11,7 +11,7 @@ const MVP = new URL('../../', import.meta.url);
 const json = (p) => JSON.parse(fs.readFileSync(new URL(p, MVP), 'utf8'));
 const D = json('tools/legacy/game-data.json');
 const ARMED = ['attacker-spear', 'attacker-sword', 'defender-spear', 'defender-sword'];
-const own = new Set([...json('assets/ai/sprites/officers/index.json').map(String), ...json('assets/ai/sprites/duel/index.json')]);
+const own = new Set([...json('assets/sprites/officers/index.json').map(String), ...json('assets/sprites/duel/index.json')]);
 const plain = D.officers.filter((o) => !own.has(String(o.id))).map((o) => o.id);
 
 test('the weapon groups pick the look: 剑 and 枪 their own sets, 刀 the glaive', () => {
@@ -20,16 +20,16 @@ test('the weapon groups pick the look: 剑 and 枪 their own sets, 刀 the glaiv
 });
 
 test('each armed set is whole: every 单挑 strip, its lists, the march strip, and the weapon it is drawn with', () => {
-  const lists = Object.fromEntries(['index', 'extra', 'spin', 'leap'].map((k) => [k, json(`assets/ai/sprites/duel/${k}.json`)]));
-  const march = json('assets/ai/sprites/march/index.json');
+  const lists = Object.fromEntries(['index', 'extra', 'spin', 'leap'].map((k) => [k, json(`assets/sprites/duel/${k}.json`)]));
+  const march = json('assets/sprites/march/index.json');
   // slice_duel_frames.py rebuilds index.json from the folder: only side strips, never the sheets beside one, the lists or the women's looks.
-  const heroines = new Set(json('assets/ai/sprites/heroines.json'));
+  const heroines = new Set(json('assets/sprites/heroines.json'));
   assert.deepEqual(lists.index.filter((k) => /-(turn|wheel|c|spin|leap)$|^(extra|spin|leap)$/.test(k) || heroines.has(k)), []);
   for (const k of ARMED) {
-    for (const s of ['', '-turn', '-wheel', '-c', '-spin', '-leap']) for (const ext of ['png', 'json']) assert.ok(fs.existsSync(new URL(`assets/ai/sprites/duel/${k}${s}.${ext}`, MVP)), `duel/${k}${s}.${ext}`);
+    for (const s of ['', '-turn', '-wheel', '-c', '-spin', '-leap']) for (const ext of ['png', 'json']) assert.ok(fs.existsSync(new URL(`assets/sprites/duel/${k}${s}.${ext}`, MVP)), `duel/${k}${s}.${ext}`);
     for (const [l, have] of Object.entries(lists)) assert.ok(have.includes(k), `${k} in duel/${l}.json`);
-    assert.equal(json(`assets/ai/sprites/duel/${k}.json`).weapon, k.split('-')[1], `${k} strikes as its weapon`);
-    assert.ok(march.includes(k) && fs.existsSync(new URL(`assets/ai/sprites/march/${k}.png`, MVP)), `march/${k}`);
+    assert.equal(json(`assets/sprites/duel/${k}.json`).weapon, k.split('-')[1], `${k} strikes as its weapon`);
+    assert.ok(march.includes(k) && fs.existsSync(new URL(`assets/sprites/march/${k}.png`, MVP)), `march/${k}`);
   }
 });
 

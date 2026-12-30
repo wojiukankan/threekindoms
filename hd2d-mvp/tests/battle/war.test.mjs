@@ -130,14 +130,14 @@ test('every 计略 has a picture and a board effect of its own, and all of them 
     const P = await import('./engine/ui/pace.js'), W = await import('./engine/renderer/war/warview.js'), F = await import('./engine/core/battle/field.js'); P.setPace(4);
     const w = window.__game.war, f = w.field;
     const foe = f.alive.find((u) => u.side !== f.human), me = f.alive.find((u) => u.side === f.human);
-    const index = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
+    const index = await fetch('assets/scenes/vignettes/index.json').then((x) => x.json());
     const seen = [];
     for (const s of F.STRATS) {
       let scene = null; const watch = setInterval(() => { scene ||= document.querySelector('.vig')?.dataset.scene ?? null; }, 10);
       await w.playStrategy(foe, me, s.id, { ok: true, hit: true, name: s.name, lines: ['测试'], hits: [] });
       clearInterval(watch);
       const S = index[W.STRAT_SCENE[s.id]];
-      const art = S ? await Promise.all([S.story.src].map((src) => fetch(`assets/ai/vignettes/${src}`).then((x) => x.ok))) : [false];
+      const art = S ? await Promise.all([S.story.src].map((src) => fetch(`assets/scenes/vignettes/${src}`).then((x) => x.ok))) : [false];
       seen.push({ name: s.name, scene, art: art.every(Boolean), fx: W.STRAT_FX[s.id] });
     }
     P.setPace(1);

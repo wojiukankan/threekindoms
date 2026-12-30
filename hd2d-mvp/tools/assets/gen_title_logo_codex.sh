@@ -2,11 +2,11 @@
 # The title's 三国志 lettering on its leafy plate, painted through the Codex CLI's imagegen (ChatGPT login, no API key).
 # Reference 1 is the three characters set in heavy brush lettering (Weibei, below), so the painting keeps every stroke;
 # reference 2 is the title band, for the pixel look. tools/assets/build_title_logo.py keys out the flat magenta ground and
-# publishes assets/ai/title-logo.webp; engine/ui/panels/titlescreen.js draws it in its stone, flash and gold looks.
-#   hd2d-mvp/tools/assets/gen_title_logo_codex.sh [take]      output: assets/ai/title-source/logo[-take].png (local)
+# publishes assets/ui/title-logo.webp; engine/ui/panels/titlescreen.js draws it in its stone, flash and gold looks.
+#   hd2d-mvp/tools/assets/gen_title_logo_codex.sh [take]      output: assets/ui/title-source/logo[-take].png (local)
 #   REF_ONLY=ref.png hd2d-mvp/tools/assets/gen_title_logo_codex.sh x      only writes the lettering reference
 set -e
-MVP=${0:A:h:h:h}; OUT=$MVP/assets/ai/title-source; mkdir -p $OUT
+MVP=${0:A:h:h:h}; OUT=$MVP/assets/ui/title-source; mkdir -p $OUT
 out=$OUT/logo${1:+-$1}.png
 [[ -e $out ]] && { echo "$out exists: pass another take"; exit 1; }
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
@@ -37,7 +37,7 @@ out = out.resize((round(out.width * s), round(out.height * s)), Image.LANCZOS)
 im.paste(out, ((1536 - out.width) // 2, (1024 - out.height) // 2)); im.save(f'{sys.argv[2]}/glyphs.png')
 E2
 [[ -n $REF_ONLY ]] && { cp $work/glyphs.png $REF_ONLY; echo "reference: $REF_ONLY"; exit 0; }  # REF_ONLY=<png>: write the lettering reference only
-python3 -c "from PIL import Image;Image.open('$MVP/assets/ai/title-band.webp').convert('RGB').save('$work/band.png')"
+python3 -c "from PIL import Image;Image.open('$MVP/assets/ui/title-band.webp').convert('RGB').save('$work/band.png')"
 spec="The title logo of a strategy game set in Three Kingdoms China: the three Chinese characters 三国志, nothing else.
 Lettering (critical): exactly the three characters of reference image 1, in the same order, size and spacing, every stroke present and in place. Keep the inside of 国 (the 玉 inside its box) and every stroke of 志 clearly separated, with open gaps of dark outline between strokes, so each character reads at a glance from far away. Letterforms (critical): follow reference image 1 closely, heavy hand-painted brush lettering: squat, wide characters packed close together, very thick strokes of uneven width that swell and taper, flared rounded stroke ends, the dots of 心 in 志 as fat curved brush drops and its hook a big sweeping curve. Never a clean geometric font, never ruler-straight bars of even width. The brush strokes are carved out of sandstone, with a little chiselled irregularity and a few fine cracks. Each character is warm golden sandstone: light cream-gold top faces, amber and orange sides, lit from the upper left, with a thick dark brown outline around every stroke.
 Plate (critical): behind all three characters, one single continuous plate of dense green ivy and vine leaves, joined into one mass that holds the three characters together, reaching about a third of the letter height beyond them on every side, with a lumpy leafy silhouette, small leaves and a few curling tendrils at its edge, darker greens in the gaps and a dark green outline round the whole plate. The plate is behind the letters, never over them.

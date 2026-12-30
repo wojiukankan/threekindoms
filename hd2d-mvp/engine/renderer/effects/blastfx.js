@@ -1,6 +1,6 @@
 // 爆炎 in the 白兵 (S12 blast; the user's ask of 2026-11-07: a bomb thrown, then a real explosion): a painted 火药罐
 // arcs from the general's hand with its fuse burning and its shadow growing under it, then a white flash, a painted
-// eight-frame explosion over the 3×3 it strikes (assets/ai/tactical/blast-*.webp, tools/assets/build_blast_fx.py), a
+// eight-frame explosion over the 3×3 it strikes (assets/battle/tactical/blast-*.webp, tools/assets/build_blast_fx.py), a
 // shockwave, flying clods and fire, embers, and a scorch mark that fades after.
 //
 // One rig per view, made once. Its pieces stay in the scene, parked far under the field where no camera looks, so
@@ -12,7 +12,7 @@ import { canvasTex } from '../pixel.js';
 import { glowTex, clodTex, sparkBurst, embers, dustPuff, animate } from './fx.js';
 
 const PARK = -400; // far under and off to the side of the field (never over its middle, where tests look for strays)
-const DIR = 'assets/ai/tactical';
+const DIR = 'assets/battle/tactical';
 const texture = (f) => new Promise((res) => new THREE.TextureLoader().load(`${DIR}/${f}`, (t) => { t.colorSpace = THREE.SRGBColorSpace; res(t); }, undefined, () => res(null)));
 // the explosion's eight frames (4 × 2 cells, the blast's foot 8 px over each cell's bottom edge) and how long each
 // holds at 1× before the view's pace (ms): a quick bloom, a held fireball, a slow smoke

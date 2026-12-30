@@ -15,7 +15,7 @@ from PIL import Image
 
 ap = argparse.ArgumentParser(); ap.add_argument('keys', nargs='*'); ap.add_argument('--sheet'); a = ap.parse_args()
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-D = os.path.join(MVP, 'assets/ai/sprites/duel')
+D = os.path.join(MVP, 'assets/sprites/duel')
 
 
 def frames(key, kind):

@@ -1,5 +1,5 @@
 // Prompts for the controller button glyphs (tools/assets/gen_pad_glyphs_codex.sh): one sheet per pad family, 5 columns x 3
-// rows, the 15 physical controls in CELLS order. tools/assets/slice_pad_glyphs.py cuts them into assets/ai/pad/<family>/.
+// rows, the 15 physical controls in CELLS order. tools/assets/slice_pad_glyphs.py cuts them into assets/ui/pad/<family>/.
 //   node hd2d-mvp/tools/assets/pad_glyph_prompts.mjs xbox|ps|nintendo [cell]   → prints the prompt (a cell: a 1x1 re-paint)
 //   node hd2d-mvp/tools/assets/pad_glyph_prompts.mjs offset|sym|mouse           → the help's controller picture of that layout, or the mouse
 export const CELLS = ['south', 'east', 'west', 'north', 'lb', 'rb', 'lt', 'rt', 'view', 'start', 'l3', 'r3', 'dpad', 'lstick', 'rstick'];

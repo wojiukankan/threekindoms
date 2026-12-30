@@ -1,6 +1,6 @@
 // The low-quality 战略地图's four board pictures, photographed from the 3D sand table (the season colours live in its
 // shaders), and the coordinates the 2D map draws by, projected through the same camera.
-//   node hd2d-mvp/tools/assets/maps/bake_strategy_flat.mjs <scratch_dir> [--dest assets/ai/sandtable/flat] [--ss 1.5] [--only spring] [--metadata-only]
+//   node hd2d-mvp/tools/assets/maps/bake_strategy_flat.mjs <scratch_dir> [--dest assets/maps/sandtable/flat] [--ss 1.5] [--only spring] [--metadata-only]
 //   node hd2d-mvp/tools/assets/maps/bake_strategy_flat.mjs <scratch_dir> --towns    the town pictures a data pack's new cities stand in on the 2D map:
 //     each tier's model alone, photographed by the same camera in each season at three latitudes (snow), into towns-<season>.webp and towns.json
 //   node hd2d-mvp/tools/assets/maps/bake_strategy_flat.mjs <scratch_dir> --towns --style japan    the same in a building style (core/entity/pack.js STYLES), into
@@ -8,7 +8,7 @@
 //   node hd2d-mvp/tools/assets/maps/bake_strategy_flat.mjs <scratch_dir> --region <name>    an extension region's pictures for the 2D map
 //     (docs/战略地图数据包扩展设计_2026-11-17.md §5.5): the board with the region on one table, photographed by the original pictures'
 //     own camera through a window over the region (setViewOffset, a margin all round so occlusion and bloom do not seam), into
-//     assets/ai/sandtable/regions/<name>/flat-<season>.webp and flat.json: where the window lies on the original pictures, and its land.
+//     assets/maps/sandtable/regions/<name>/flat-<season>.webp and flat.json: where the window lies on the original pictures, and its land.
 //     The original board's own frame is held out (depth, no colour) and its ground left transparent, so the original pictures show there.
 // Full-size PNGs stay in scratch_dir (AGENTS.md, "Large source art"); <dest> gets {spring,summer,autumn,winter}.webp and board.json.
 // One large frame rather than setViewOffset tiles: occlusion and bloom would seam at tile edges. Rendered at --ss times the picture and
@@ -45,9 +45,9 @@ async function main() {
 
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
   const scratch = process.argv[2];
-  if (!scratch || scratch.startsWith('--')) { console.error('usage: bake_strategy_flat.mjs <scratch_dir> [--dest assets/ai/sandtable/flat] [--ss 1.5] [--only spring]'); process.exit(2); }
+  if (!scratch || scratch.startsWith('--')) { console.error('usage: bake_strategy_flat.mjs <scratch_dir> [--dest assets/maps/sandtable/flat] [--ss 1.5] [--only spring]'); process.exit(2); }
   const HD2D = join(dirname(fileURLToPath(import.meta.url)), '../../..'), ROOT = join(HD2D, '..');
-  const dest = resolve(HD2D, arg('--dest', 'assets/ai/sandtable/flat')), SS = Number(arg('--ss', 1.5)), only = arg('--only');
+  const dest = resolve(HD2D, arg('--dest', 'assets/maps/sandtable/flat')), SS = Number(arg('--ss', 1.5)), only = arg('--only');
   const metadataOnly = process.argv.includes('--metadata-only'), towns = process.argv.includes('--towns'), region = arg('--region'), style = arg('--style');
   if (style != null && !(towns && ['japan', 'korea'].includes(style))) throw Error(`--style ${style}: japan or korea, with --towns`);
   if (region != null && !/^[a-z0-9-]+$/.test(region)) throw Error(`region name ${region}`); // refresh ownership after a border warp change, without photographing the seasons again
@@ -218,21 +218,21 @@ async function regionRoutes(context, region, HD2D) {
     : r.fulfill({ status: 404 })));
   // A region opened as several boards (its spec's `with`: japan with the north strip) has them all, as engine/core/entity/pack.js regionBoards.
   const box = (b) => ({ lon: [b[0], b[1]], lat: [b[2], b[3]] }), boards = spec.with ? Object.fromEntries([...spec.with.map((m) => [m, box(JSON.parse(readFileSync(join(HD2D, 'tools/regions', `${m}.json`), 'utf8')).box)]), [region, box(spec.box)]]) : null;
-  await context.route(/\/assets\/ai\/sandtable\/regions\/index\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ [region]: boards ? { boards } : { lon: [w, e], lat: [s, n] } }) }));
+  await context.route(/\/assets\/maps\/sandtable\/regions\/index\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ [region]: boards ? { boards } : { lon: [w, e], lat: [s, n] } }) }));
 }
 
 async function bakeRegion(page, { region, scratch, HD2D, SEASONS, FRAME, SS, TERRITORY_GRID_SCALE, TERRITORY_RUN_MAX }) {
-  const flat = JSON.parse(readFileSync(join(HD2D, 'assets/ai/sandtable/flat/board.json'), 'utf8'));
+  const flat = JSON.parse(readFileSync(join(HD2D, 'assets/maps/sandtable/flat/board.json'), 'utf8'));
   const MARGIN = 64; // picture px rendered round the window and cut away: SSAO and bloom see past the window's edge
   // Each of the region's boards has its own pictures (in its own directory), photographed with all of them on the table.
   const names = await page.evaluate(() => window.__game.strategy.world.boards?.slice(1).map((b) => b.name) ?? []);
   const metas = {};
   for (const [season, month] of SEASONS) for (const [k, board] of names.entries()) {
-    const t0 = Date.now(), dest = join(HD2D, 'assets/ai/sandtable/regions', board);
+    const t0 = Date.now(), dest = join(HD2D, 'assets/maps/sandtable/regions', board);
     mkdirSync(dest, { recursive: true });
     const res = await page.evaluate(async ({ W, H, SS, month, flat, MARGIN, scale, runMax, first, bi }) => {
       const THREE = await import('three'), { strategy, debug: { renderer, post, show } } = window.__game, world = strategy.world;
-      if (!world?.boards) throw new Error('the 3D map has no extension region (is the region baked into assets/ai/sandtable/regions/?)');
+      if (!world?.boards) throw new Error('the 3D map has no extension region (is the region baked into assets/maps/sandtable/regions/?)');
       const view = strategy.bakeView({ month, size: [W, H] }), camera = strategy.camera;
       // The original pictures' crop on this frame, from where their cities are (as --metadata-only).
       const offsets = view.cities.filter((c) => flat.cities[c.id]).map((c) => [c.cx - flat.cities[c.id].cx, c.cy - flat.cities[c.id].cy]);
@@ -311,7 +311,7 @@ async function bakeRegion(page, { region, scratch, HD2D, SEASONS, FRAME, SS, TER
     execFileSync('cwebp', ['-quiet', '-q', '82', '-m', '6', '-alpha_q', '100', png, '-o', webp]);
     console.log(`${board} ${season}: month ${month}, ${meta.size.join('×')} at ${meta.rect.join(', ')}, ${Math.round(Date.now() - t0)} ms`);
   }
-  for (const [board, meta] of Object.entries(metas)) writeFileSync(join(HD2D, 'assets/ai/sandtable/regions', board, 'flat.json'), JSON.stringify(meta));
+  for (const [board, meta] of Object.entries(metas)) writeFileSync(join(HD2D, 'assets/maps/sandtable/regions', board, 'flat.json'), JSON.stringify(meta));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

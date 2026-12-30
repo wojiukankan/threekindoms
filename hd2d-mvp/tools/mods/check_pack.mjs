@@ -18,7 +18,7 @@ import { regionHeights, gridHeightAt } from '../../engine/renderer/strategy/regi
 const MVP = fileURLToPath(new URL('../..', import.meta.url)), MODS = path.join(MVP, 'mods');
 const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const base = await readBase();
-const REGIONS_DIR = path.join(MVP, 'assets/ai/sandtable/regions');
+const REGIONS_DIR = path.join(MVP, 'assets/maps/sandtable/regions');
 const regionIndex = fs.existsSync(path.join(REGIONS_DIR, 'index.json')) ? json(path.join(REGIONS_DIR, 'index.json')) : {};
 // A town's half footprint by tier (tools/assets/models/blender_sandtable.py SIZE): its whole model must stand on land.
 const HALF = { capital: 0.58, major: 0.45, county: 0.34, pass: 0.43 };
@@ -30,7 +30,7 @@ function readBoard(dir) {
   return { meta, height: new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2) };
 }
 const shape = ({ meta }, heightAt) => { const [X0, X1, Z0, Z1] = meta.box; return { meta, inside: (x, z) => x >= X0 && x <= X1 && z >= Z0 && z <= Z1, heightAt, sea: meta.sea }; };
-const baseBoard = (() => { const b = readBoard(path.join(MVP, 'assets/ai/sandtable/board')); return shape(b, gridHeightAt(b.meta, Float32Array.from(b.height, (v) => b.meta.h[0] + v / 65535 * (b.meta.h[1] - b.meta.h[0])))); })();
+const baseBoard = (() => { const b = readBoard(path.join(MVP, 'assets/maps/sandtable/board')); return shape(b, gridHeightAt(b.meta, Float32Array.from(b.height, (v) => b.meta.h[0] + v / 65535 * (b.meta.h[1] - b.meta.h[0])))); })();
 // The boards a pack stands on (its data.pack.boards) with the original, each region's heights eased into the boards it lies flush
 // against as both maps stand them (engine/renderer/strategy/regionseam.js): land the easing sinks under the sea there is sea to the check too.
 const boardSets = new Map();
@@ -101,7 +101,7 @@ export function checkPack(dir) {
       if (hills.size) warnings.push(cityAt(c, t('pack.hills', { list: [...hills].map((k) => t(`pack.hill_${k}`)).join(t('rules.list_sep')) })));
     }
     // Pictures: a borrowed officer without his own painted portrait falls back to 阿会喃's; say so.
-    const portraits = new Set((fs.existsSync(path.join(MVP, 'assets/ai/portraits/index.json')) ? json(path.join(MVP, 'assets/ai/portraits/index.json')) : []).map(Number));
+    const portraits = new Set((fs.existsSync(path.join(MVP, 'assets/characters/portraits/index.json')) ? json(path.join(MVP, 'assets/characters/portraits/index.json')) : []).map(Number));
     for (const o of data.officers.slice(base.officers.length)) if (!portraits.has(o.art)) warnings.push(officerAt(o, t('pack.no_portrait', { who: on(base.officers[o.art]) })));
     // A woman general's look draws her 单挑 moves for one weapon class; the officer's own weapon (his rules) is not changed by it.
     for (const o of data.officers.slice(base.officers.length)) {

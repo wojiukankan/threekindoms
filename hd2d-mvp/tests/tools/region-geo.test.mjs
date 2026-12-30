@@ -21,7 +21,7 @@ test('the east strip: towns on land, straits at sea, flush against the original 
     assert.ok(!land(lon, lat), `${name} ${lon}, ${lat} is at sea`);
   const [x0, x1, y0, y1] = east.box;
   // The original board's extent in degrees, from its bake (board.json box is in world units: x = (lon − 111.5)·0.9, z = 31.5 − lat).
-  const [X0, X1, Z0, Z1] = JSON.parse(readFileSync(new URL('../../assets/ai/sandtable/board/board.json', import.meta.url))).box;
+  const [X0, X1, Z0, Z1] = JSON.parse(readFileSync(new URL('../../assets/maps/sandtable/board/board.json', import.meta.url))).box;
   const LON1 = X1 / 0.9 + 111.5, LAT1 = 31.5 - Z0, LAT0 = 31.5 - Z1;
   assert.ok(Math.abs(x0 - LON1) < 1e-6, 'the strip starts at the original board\'s east edge');
   assert.ok(Math.abs(y0 - LAT0) < 1e-6 && Math.abs(y1 - LAT1) < 1e-6, 'and runs the original\'s north to south');
@@ -35,7 +35,7 @@ test('the east strip: towns on land, straits at sea, flush against the original 
 test('the pack check sees the east strip\'s seam as both maps stand it', async () => {
   const { boardsFor } = await import('../../tools/mods/check_pack.mjs');
   const { gridHeightAt } = await import('../../engine/renderer/strategy/regionseam.js');
-  const A = fileURLToPath(new URL('../../assets/ai/sandtable/', import.meta.url));
+  const A = fileURLToPath(new URL('../../assets/maps/sandtable/', import.meta.url));
   const eased = boardsFor(['east']).east, meta = JSON.parse(readFileSync(`${A}regions/east/board.json`)), h = new Uint16Array(readFileSync(`${A}regions/east/height.bin`).buffer.slice(0));
   const raw = { sea: meta.sea, heightAt: gridHeightAt(meta, Float32Array.from(h.subarray(0, meta.grid[0] * meta.grid[1]), (v) => meta.h[0] + v / 65535 * (meta.h[1] - meta.h[0]))) };
   const at = (b, lon, lat) => b.heightAt((lon - 111.5) * 0.9, 31.5 - lat) - b.sea;
@@ -57,7 +57,7 @@ test('japan and the north strip: towns on land, seas at sea, the two boards and 
   for (const [name, lon, lat] of [['东京湾', 139.8, 35.4], ['濑户内海', 133.5, 34.3], ['津轻海峡', 140.7, 41.45], ['宗谷海峡', 142.0, 45.7], ['日本海', 135.0, 40.0],
     ['太平洋', 143.0, 35.0], ['对马海峡东水道', 129.8, 33.95], ['伊势湾', 136.75, 34.75]])
     assert.ok(!land(lon, lat), `${name} ${lon}, ${lat} is at sea`);
-  const [X0, X1, Z0, Z1] = JSON.parse(readFileSync(new URL('../../assets/ai/sandtable/board/board.json', import.meta.url))).box;
+  const [X0, X1, Z0, Z1] = JSON.parse(readFileSync(new URL('../../assets/maps/sandtable/board/board.json', import.meta.url))).box;
   const LON0 = X0 / 0.9 + 111.5, LON1 = X1 / 0.9 + 111.5, LAT1 = 31.5 - Z0, LAT0 = 31.5 - Z1;
   const near = (a, b) => Math.abs(a - b) < 1e-6;
   assert.ok(near(japan.box[0], LON1) && near(japan.box[2], LAT0) && near(japan.box[3], north.box[3]), 'japan starts at the original\'s east edge, from its south to the north strip\'s north');

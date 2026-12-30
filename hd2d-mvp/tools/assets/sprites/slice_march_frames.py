@@ -2,13 +2,13 @@
 
   python3 hd2d-mvp/tools/assets/sprites/slice_march_frames.py <attacker|defender> [--height 96] [--colors 48] [--mirror back,front]
 
-In:  assets/ai/sprites/source/march/<side>.png — 4×3 figures on magenta: rows side / front / back
+In:  assets/sprites/source/march/<side>.png — 4×3 figures on magenta: rows side / front / back
      (three-quarter views turned to the viewer's right), columns stand / walk_1 / walk_2 / walk_3. A row the
      generator drew facing left is flipped with --mirror <row>[,<row>] so every frame faces right.
-Out: assets/ai/sprites/march/<side>.png  — one row of equal cells, every frame on the same hoof baseline
+Out: assets/sprites/march/<side>.png  — one row of equal cells, every frame on the same hoof baseline
      (cell bottom) and centred on its body, one shared scale (the side STAND is --height px tall, the size of
      the old single sprite) and one shared palette so the general never changes size or colour as he turns.
-     assets/ai/sprites/march/<side>.json — cell size, frame names in strip order, the side STAND's height
+     assets/sprites/march/<side>.json — cell size, frame names in strip order, the side STAND's height
      (the game scales the whole strip so that figure keeps the old on-screen size).
 """
 import argparse, json, os
@@ -25,7 +25,7 @@ a = ap.parse_args()
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 def bg(p): r, g, b, _ = p; return r > 140 and b > 140 and g < 130 and abs(r - b) < 100
-sheet = Image.open(os.path.join(MVP, 'assets/ai/sprites/source/march', f'{a.side}.png')).convert('RGBA')
+sheet = Image.open(os.path.join(MVP, 'assets/sprites/source/march', f'{a.side}.png')).convert('RGBA')
 W, H = sheet.size; px = sheet.load()
 for y in range(H):
     for x in range(W):
@@ -91,7 +91,7 @@ cellW = int(left + right); cellH = max(s.height for s in small) + 2; A = int(lef
 strip = Image.new('RGBA', (cellW * len(small), cellH))
 for i, (s, ax) in enumerate(zip(small, anchors)):
     strip.alpha_composite(s, (i * cellW + A - round(ax), cellH - s.height))
-out_dir = os.path.join(MVP, 'assets/ai/sprites/march'); os.makedirs(out_dir, exist_ok=True)
+out_dir = os.path.join(MVP, 'assets/sprites/march'); os.makedirs(out_dir, exist_ok=True)
 strip.save(os.path.join(out_dir, f'{a.side}.png'))
 json.dump({'cell': [cellW, cellH], 'anchor': A, 'frames': names, 'standHeight': a.height}, open(os.path.join(out_dir, f'{a.side}.json'), 'w'), indent=1)
 print(f'{a.side}: {len(names)} frames, cell {cellW}×{cellH}')

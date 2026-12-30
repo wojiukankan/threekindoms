@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 
-const dir = new URL('../../assets/ai/sandtable/flat/', import.meta.url);
+const dir = new URL('../../assets/maps/sandtable/flat/', import.meta.url);
 const board = JSON.parse(readFileSync(new URL('board.json', dir)));
 const data = (await readOpening()).data;
 const inside = ([x, y]) => x >= 0 && y >= 0 && x <= board.size[0] && y <= board.size[1];

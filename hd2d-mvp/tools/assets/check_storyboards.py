@@ -10,7 +10,7 @@ build_storyboards.py does, compares every locked frame with its own painting in 
 that still differ by more than --t in at least --min touching blocks. With --out it writes one sheet a scene: each patch
 as published (left) and as painted (right), to look at. A patch is not always a fault (the lock also keeps the first
 frame's foliage and dither where the painter redrew them): look, then add a `fine` box in storyboard_prompts.mjs BUILD.
-Needs the local full-size sheets (assets/ai/vignettes/source/v2/<scene>/sheet.png)."""
+Needs the local full-size sheets (assets/scenes/vignettes/source/v2/<scene>/sheet.png)."""
 import contextlib, io, json, subprocess, sys
 from pathlib import Path
 import numpy as np

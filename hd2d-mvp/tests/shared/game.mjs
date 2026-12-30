@@ -191,7 +191,7 @@ export function classicPackFiles({ faces, drop = [], put = {}, top = 'classic-ar
   const mvp = fileURLToPath(new URL('../..', import.meta.url));
   const ids = JSON.parse(readFileSync(`${mvp}tools/legacy/game-data.json`, 'utf8')).officers.map((o) => String(o.id)).filter((id) => id !== String(CLASSIC_LEFT_OUT));
   faces ??= ids.flatMap((id) => ['calm', 'angry', 'joy', 'grief'].map((m) => `${id}-${m}`));
-  const pic = readFileSync(`${mvp}assets/ai/icon/equip/5.webp`);
+  const pic = readFileSync(`${mvp}assets/ui/icon/equip/5.webp`);
   const files = { 'pack.json': JSON.stringify({ name: '旧版立绘', version: '0.4.4' }), 'portraits/index.json': JSON.stringify(ids),
     'faces/index.json': JSON.stringify(faces), 'halfbody/index.json': JSON.stringify(ids) };
   for (const id of ids) { files[`portraits/${id}.webp`] = pic; files[`halfbody/${id}.webp`] = pic; }

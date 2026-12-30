@@ -2,7 +2,7 @@
 
   python3 hd2d-mvp/tools/assets/sprites/slice_duel_spin.py <key> [spin|leap] [--out DIR]
 
-Like slice_duel_extra.py, the shipped strip assets/ai/sprites/duel/<key>.png is never re-sliced; this sheet is cut
+Like slice_duel_extra.py, the shipped strip assets/sprites/duel/<key>.png is never re-sliced; this sheet is cut
 into a separate card that matches it:
 - cells: each connected part of the sheet goes whole to the cell that holds most of it (a spin trail or a smear arc
   that runs over the grid line is not cut off), and only specks are dropped, so trails and arcs survive;
@@ -17,8 +17,8 @@ into a separate card that matches it:
   shift it).
 --out DIR writes the card to DIR instead (to compare a re-slice with the shipped card) and leaves the index alone.
 
-In:  assets/ai/sprites/source/duel/<key>-<kind>.png (magenta background)
-Out: assets/ai/sprites/duel/<key>-<kind>.png and .json ({frames, cell, anchor, figH, base}), and <kind>.json
+In:  assets/sprites/source/duel/<key>-<kind>.png (magenta background)
+Out: assets/sprites/duel/<key>-<kind>.png and .json ({frames, cell, anchor, figH, base}), and <kind>.json
 """
 import argparse, json, os, sys
 from collections import deque
@@ -38,8 +38,8 @@ ap = argparse.ArgumentParser(); ap.add_argument('key'); ap.add_argument('kind', 
 ap.add_argument('--out'); a = ap.parse_args()
 FRAMES = PRESETS[a.kind]
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-src = os.path.join(MVP, f'assets/ai/sprites/source/duel/{a.key}-{a.kind}.png')
-ship = os.path.join(MVP, f'assets/ai/sprites/duel/{a.key}')
+src = os.path.join(MVP, f'assets/sprites/source/duel/{a.key}-{a.kind}.png')
+ship = os.path.join(MVP, f'assets/sprites/duel/{a.key}')
 if not os.path.exists(src) or not os.path.exists(ship + '.json'): sys.exit(f'need {src} and {ship}.json')
 M = json.load(open(ship + '.json'))
 

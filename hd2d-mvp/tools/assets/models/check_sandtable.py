@@ -28,7 +28,7 @@ for p in args.review_picture:
     pictures.append(os.path.relpath(path, ROOT))
 src = open(f'{TOOLS}/blender_sandtable.py').read().split('\ntry:\n    import bpy')[0]
 ns = {'__file__': f'{TOOLS}/blender_sandtable.py'}; exec(src, ns)
-installed_dir = f"{ns['MVP']}/assets/ai/sandtable/board"
+installed_dir = f"{ns['MVP']}/assets/maps/sandtable/board"
 with open(f'{installed_dir}/board.json') as f: installed = json.load(f)
 # After installation, a plain check uses the reviewed preparation, not the old source/work tree-piece cache.
 auto_work = not staged and 'SANDTABLE_WORK' not in os.environ and any(installed.get('pieces', {}).get(k) for k in ranges.RANGE_ASPECT)

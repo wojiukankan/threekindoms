@@ -1,7 +1,7 @@
 // The help's 操作 page: what each key, mouse button and pad button does, by scene, as a picture with callouts instead of
 // paragraphs. 键鼠: the painted mouse with its four uses, and the keys as caps beside a few words. 手柄: the painted pad of the
 // family in hand's layout (offset sticks: Xbox, Switch Pro; side by side: PlayStation) with that family's glyphs laid on its
-// buttons and a line from each callout to its button. The pictures are assets/ai/pad/{offset,sym,mouse}.webp
+// buttons and a line from each callout to its button. The pictures are assets/ui/pad/{offset,sym,mouse}.webp
 // (tools/assets/gen_pad_glyphs_codex.sh, tools/assets/slice_pad_glyphs.py --pictures), POS the buttons' places on them.
 import { h } from '../ui/components/ui.js';
 import { RECORD_ACTIONS, recordAction } from './padrecords.js';
@@ -96,7 +96,7 @@ function padView(family, east, scene, label, phone = false) {
   const at = new Map(); for (const r of rows) if (!at.has(String(r.p))) at.set(String(r.p), r);
   return h('div', { class: 'ctl-pad' },
     h('div', { class: 'ctl-side left' }, ...side(true)),
-    h('div', { class: 'ctl-fig' }, h('img', { src: `assets/ai/pad/${layout}.webp`, alt: t('controls.kind.pad') }),
+    h('div', { class: 'ctl-fig' }, h('img', { src: `assets/ui/pad/${layout}.webp`, alt: t('controls.kind.pad') }),
       ...[...at.values()].map((r) => h('span', { class: 'ctl-on', style: { left: `${r.p[0] * 100}%`, top: `${r.p[1] * 100}%` } }, glyph(r.k, label)))),
     h('div', { class: 'ctl-side right' }, ...side(false)),
     lines(), h('p', { class: 'ctl-foot' }, t('controls.pad_foot')));
@@ -109,7 +109,7 @@ function keysView(scene, phone) {
   return h('div', { class: 'ctl-keys' },
     h('div', { class: 'ctl-pad mouse' },
       h('div', { class: 'ctl-side left' }, call('left')),
-      h('div', { class: 'ctl-fig' }, h('img', { src: 'assets/ai/pad/mouse.webp', alt: t('controls.mouse_picture') })),
+      h('div', { class: 'ctl-fig' }, h('img', { src: 'assets/ui/pad/mouse.webp', alt: t('controls.mouse_picture') })),
       h('div', { class: 'ctl-side right' }, call('wheel'), call('right')),
       lines()),
     h('div', { class: 'ctl-keylist' }, ...KEYS[scene].filter(([keys]) => !phone || !keys.includes('H')).map(([ks, id]) => h('div', { class: 'ctl-key' }, h('span', { class: 'caps' }, ...ks.map((k) => h('kbd', {}, cap(k)))), h('span', {}, t(`controls.keys.${scene}.${id}`))))));

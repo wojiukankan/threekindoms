@@ -11,7 +11,7 @@ import { data, fieldArtOf } from '../../core/game/game.js';
 import { vnoise } from '../diorama.js';
 
 export { groundSeason };
-const DIR = 'assets/ai/warground/';
+const DIR = 'assets/maps/warground/';
 const cache = new Map();
 const image = (n) => cache.get(n) ?? cache.set(n, new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = `${DIR}${n}.webp`; })).get(n);
 const rectsOf = (n) => cache.get(`${n}.json`) ?? cache.set(`${n}.json`, fetch(`${DIR}${n}.json`).then((r) => r.json())).get(`${n}.json`);

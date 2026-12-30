@@ -25,7 +25,7 @@ export const ALLOW = {
   'tools/fixtures/records/': 'records as an older release wrote them (army 平/山/水): the save migration is tested on them',
   'tests/': 'tests assert what the zh-Hans screen shows',
   'tools/fixtures/war_look_pre_split.json': 'a recorded run of tools/validation/war_look_check.mjs (a developer tool\'s own report)',
-  'assets/ai/sandtable/board/board.json': 'baked sand-table metadata: its cities[].name (简体) is read by nothing at run time; the bake tools now find cities by key, so the next bake can drop it',
+  'assets/maps/sandtable/board/board.json': 'baked sand-table metadata: its cities[].name (简体) is read by nothing at run time; the bake tools now find cities by key, so the next bake can drop it',
 };
 // file → literal strings allowed in it (each with its reason in a comment where it stands).
 export const ALLOW_STRINGS = {

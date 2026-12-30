@@ -7,7 +7,7 @@
 #   board/          tools/assets/maps/export_region_board.mjs
 #   original-work/  tools/assets/models/sandtable_region_prepare.py (the from-scratch preparation, before ranges)
 #   work/           --ranges below, then Blender's caches and the bake's frames
-#   dest/           the baked board, for assets/ai/sandtable/regions/<name>/ once its screenshots are approved
+#   dest/           the baked board, for assets/maps/sandtable/regions/<name>/ once its screenshots are approved
 #   renders/        review renders
 # and the Tripo range originals are read from source/regions/range-models/ (copies of the reviewed range-a/range-b).
 #   python3 -I hd2d-mvp/tools/assets/models/blender_sandtable_region.py --region <name> --ranges
@@ -24,7 +24,7 @@ MAIN = os.path.dirname(os.path.abspath(subprocess.run(['git', 'rev-parse', '--gi
 REGION_MVP = f'{MAIN}/hd2d-mvp'
 NAME = sys.argv[sys.argv.index('--region') + 1] if '--region' in sys.argv else ''
 if not NAME or not all(ch.isalnum() or ch == '-' for ch in NAME): sys.exit('usage: blender_sandtable_region.py --region <name> ...')
-REGION_DIR = f'{REGION_MVP}/assets/ai/sandtable/source/regions/{NAME}'
+REGION_DIR = f'{REGION_MVP}/assets/maps/sandtable/source/regions/{NAME}'
 SPEC = json.load(open(f'{TOOLS}/../../regions/{NAME}.json'))
 LON0, LON1, LAT0, LAT1 = SPEC['box']
 BOX = ((LON0 - 111.5) * 0.9, (LON1 - 111.5) * 0.9, -(LAT1 - 31.5), -(LAT0 - 31.5))
@@ -47,7 +47,7 @@ def patched_source():
     swap("INSTALLED_WORK = os.environ.get('SANDTABLE_INSTALLED_WORK', f'{SRC}/ranges-installed-work')", "INSTALLED_WORK = None")
     swap("X0, X1, Z0, Z1 = (97.5 - 111.5) * 0.9, (125 - 111.5) * 0.9, -(43 - 31.5), -(20 - 31.5)\n", f"X0, X1, Z0, Z1 = {BOX!r}\n")
     swap("NX, NZ = 276, 231\n", f"NX, NZ = {GRID!r}\n")
-    swap("DEST = os.environ.get('SANDTABLE_DEST', f'{MVP}/assets/ai/sandtable/board')", "DEST = f'{REGION_DIR}/dest'")
+    swap("DEST = os.environ.get('SANDTABLE_DEST', f'{MVP}/assets/maps/sandtable/board')", "DEST = f'{REGION_DIR}/dest'")
     swap("arg('--out', f'{SRC}/renders')", "arg('--out', f'{REGION_DIR}/renders')", 3)
     swap("focus = next(c for c in b['cities'] if city_key(c) == 'yan_zhou')", "focus = REGION_FOCUS")
     swap("cm_ = b['cams'][nm]", "cm_ = REGION_CAMS[nm]")
@@ -61,7 +61,7 @@ def patched_source():
 
 def review_cameras():
     """The original board's review cameras moved from 兖州 to the region's review point, and that point (DOF focus)."""
-    china = json.load(open(f'{REGION_MVP}/assets/ai/sandtable/source/board/board.json'))
+    china = json.load(open(f'{REGION_MVP}/assets/maps/sandtable/source/board/board.json'))
     import numpy as np
     G = np.load(f'{REGION_DIR}/original-work/ground.npz')['G']
     x, z = (SPEC['review'][0] - 111.5) * 0.9, -(SPEC['review'][1] - 31.5)
@@ -149,14 +149,14 @@ def seed_dest():
     (the original's per-piece budget, sandtable_ranges.model_budgets, is no larger than the region's)."""
     import shutil
     ns = load(False)
-    src, dst = f"{ns['MVP']}/assets/ai/sandtable/board/models", f"{ns['DEST']}/models"
+    src, dst = f"{ns['MVP']}/assets/maps/sandtable/board/models", f"{ns['DEST']}/models"
     os.makedirs(dst, exist_ok=True)
     for f in sorted(os.listdir(src)):
         if f.endswith('.glb'): shutil.copy2(f'{src}/{f}', f'{dst}/{f}')
     sys.path.insert(0, TOOLS)
     import sandtable_ranges as R
     with open(f"{ns['WORK']}/place.json") as f: count = sum(p['k'] in ns['RANGE_KINDS'] for p in json.load(f)['place'])
-    with open(f"{ns['MVP']}/assets/ai/sandtable/board/board.json") as f: shipped = sum(len(v) // 6 for k, v in json.load(f)['pieces'].items() if k in ns['RANGE_KINDS'])
+    with open(f"{ns['MVP']}/assets/maps/sandtable/board/board.json") as f: shipped = sum(len(v) // 6 for k, v in json.load(f)['pieces'].items() if k in ns['RANGE_KINDS'])
     budget = lambda n: list(R.model_budgets(n, ns['GAME']['range-a'][0], ns['GAME_FAR']['range-a']))
     if any(s > r for s, r in zip(budget(shipped), budget(count))):  # the original's models must fit the region's per-piece budget
         sys.exit('the region\'s range budget differs from the original\'s: build its own range models with --range-models')

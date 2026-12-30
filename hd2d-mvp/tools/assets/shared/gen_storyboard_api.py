@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Paint one storyboard 演出 sheet (3×3 frames, tools/assets/storyboard_prompts.mjs) through the OpenAI Images API.
-# Output: assets/ai/vignettes/source/v2/<scene>/sheet[-take].png (full size, local only, see AGENTS.md).
+# Output: assets/scenes/vignettes/source/v2/<scene>/sheet[-take].png (full size, local only, see AGENTS.md).
 # The key is read as in gen_warmap_api.py. Run one scene at a time.
 #   python3 hd2d-mvp/tools/assets/shared/gen_storyboard_api.py <scene> [--take a] [--model gpt-image-2.6-sunburst] [--quality high]
 import base64, io, json, subprocess, sys, time
@@ -20,7 +20,7 @@ scene = a[0]
 prompts = MVP / 'tools/assets/storyboard_prompts.mjs'
 text = subprocess.check_output(['node', str(prompts), scene], text=True)
 refs = subprocess.check_output(['node', str(prompts), scene, '--refs'], text=True).split()
-out = MVP / f'assets/ai/vignettes/source/v2/{scene}/sheet{"-" + take if take else ""}.png'
+out = MVP / f'assets/scenes/vignettes/source/v2/{scene}/sheet{"-" + take if take else ""}.png'
 out.parent.mkdir(parents=True, exist_ok=True)
 if out.exists(): sys.exit(f'{out} exists: pass --take to keep it')
 

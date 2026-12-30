@@ -1,6 +1,6 @@
 // Which ground a battle is fought on: the month's grass, snow and tree sheet at the field's latitude (the war
 // map's materials, engine/renderer/war/warplate.js), and which of a painted battlefield's four pictures (spring, summer, autumn,
-// winter; assets/ai/warground/maps) it shows. No three.js here: the painting tools read it too.
+// winter; assets/maps/warground/maps) it shows. No three.js here: the painting tools read it too.
 import { MONTHS } from './seasons.js';
 
 // The month and latitude pick the grass (a base and a second one in patches), how much snow lies and the tree

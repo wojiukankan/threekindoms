@@ -2,7 +2,7 @@
 # Seamless ground textures for the Blender battlefield (tools/assets/models/blender_warmap.py), painted in the A2 style:
 # grass, dry grass, earth, sand, cliff rock, water, river-bank pebbles and snow, seen from straight above. The image
 # model does not tile on its own, so each picture is made seamless here (its halves swapped and the seams
-# blended from a mirrored copy) and kept at 1024 px under assets/ai/warground/source/blender/tiles/.
+# blended from a mirrored copy) and kept at 1024 px under assets/maps/warground/source/blender/tiles/.
 #   python3 hd2d-mvp/tools/assets/shared/gen_ground_tiles.py [name ...]
 import base64, io, os, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -14,7 +14,7 @@ sys.path.insert(0, f'{MVP}/tools')
 from gen_warmap_api import edit, png
 
 STYLE = f'{MVP}/docs/review-assets/2026-10-29/war-style/A2-disciplined-hd2d.png'
-OUT = f'{MVP}/assets/ai/warground/source/blender/tiles'
+OUT = f'{MVP}/assets/maps/warground/source/blender/tiles'
 TILES = {
     'grass': 'lush meadow grass: dense small grass tufts in several greens, lighter lit tips and darker gaps, a few tiny yellow and white flowers',
     'drygrass': 'dry trampled grass: olive and straw-coloured tufts with small patches of bare brown earth showing through',

@@ -20,13 +20,13 @@ const shell = (ctx) => ctx.addInitScript(() => {
 
 test('sets: the pack only for officers it has whole', () => {
   const at = (dir) => (rel) => `${dir}/${rel}`;
-  const base = setOf(at('assets/ai'), { portraits: [1, 2], faces: ['1-calm', '1-angry', '1-joy', '1-grief', '2-calm', '2-angry', '2-joy', '2-grief'] });
+  const base = setOf(at('assets/characters'), { portraits: [1, 2], faces: ['1-calm', '1-angry', '1-joy', '1-grief', '2-calm', '2-angry', '2-joy', '2-grief'] });
   const pack = setOf(at('blob'), { portraits: ['1', '2', '../x', 'a'], faces: ['1-calm', '1-angry', '1-joy', '1-grief', '2-calm', '2-x'], halfbody: ['1', '2'] });
   assert.deepEqual(Object.keys(pack.portraits), ['1', '2'], 'nothing but ids from a list');
   const s = mergeSets(base, pack);
   assert.equal(s.portraits[1], 'blob/portraits/1.webp'); assert.equal(s.faces[1].joy, 'blob/faces/1-joy.webp'); assert.equal(s.halfbody[1], 'blob/halfbody/1.webp');
-  assert.equal(s.portraits[2], 'assets/ai/portraits/2.webp', 'one mood short: the shipped set, all of it');
-  assert.equal(s.faces[2].calm, 'assets/ai/faces/2-calm.webp'); assert.equal(s.halfbody[2], undefined);
+  assert.equal(s.portraits[2], 'assets/characters/portraits/2.webp', 'one mood short: the shipped set, all of it');
+  assert.equal(s.faces[2].calm, 'assets/characters/faces/2-calm.webp'); assert.equal(s.halfbody[2], undefined);
 });
 
 test('unzip: reads what it was given, entry by entry', async () => {
@@ -94,11 +94,11 @@ test('the desktop window: import the zip, every picture changes at once, kept ov
       lackFigure: kind(ui.figure(n)), lackEnd: kind(ui.frame(n)), lackJoy: kind(ui.avatar(n, 'joy')) };
   }, LEFT_OUT);
   assert.deepEqual(made, { joy: 'pack', card: 'pack', end: 'pack', endIsFigure: true,
-    lackFigure: `assets/ai/faces/${LEFT_OUT}-calm.webp`, lackEnd: `assets/ai/portraits/${LEFT_OUT}.webp`, lackJoy: `assets/ai/faces/${LEFT_OUT}-joy.webp` });
+    lackFigure: `assets/characters/faces/${LEFT_OUT}-calm.webp`, lackEnd: `assets/characters/portraits/${LEFT_OUT}.webp`, lackJoy: `assets/characters/faces/${LEFT_OUT}-joy.webp` });
   // 工笔 from the dialog with the picker open: the pictures already there change too.
   box = await dialog(page);
   await box.locator('.art-pick button[data-set="v2"]').click();
-  assert.ok((await srcs(page, '.ruler img')).every((s) => /^assets\/ai\/faces\/\d+-calm\.webp$/.test(s)), 'repainted where they stand');
+  assert.ok((await srcs(page, '.ruler img')).every((s) => /^assets\/characters\/faces\/\d+-calm\.webp$/.test(s)), 'repainted where they stand');
   await box.locator('.art-pick button[data-set="classic"]').click();
   await closeDialog(page);
   await page.reload(); await page.waitForFunction(() => window.__game?.debug, null, { timeout: 60000 });
@@ -113,7 +113,7 @@ test('the desktop window: import the zip, every picture changes at once, kept ov
   assert.equal(await box.locator('.art-pick button[data-set="classic"]').isDisabled(), true);
   assert.match(await box.locator('.update-now').textContent(), /铁线工笔/);
   await closeDialog(page);
-  assert.ok((await rulers(page)).every((s) => s.startsWith('assets/ai/faces/')));
+  assert.ok((await rulers(page)).every((s) => s.startsWith('assets/characters/faces/')));
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
@@ -136,14 +136,14 @@ test('the unzipped folder, a pack unzipped in part, and picks that are not a pac
   await box.locator('.update-kicker, .update-warn').filter({ hasText: /导入完成|没有导入/ }).waitFor({ timeout: 60000 });
   assert.equal((await box.locator('.update-kicker').last().textContent()).trim(), officers(WHOLE - 1));
   const three = await page.evaluate(async () => { const ui = await import('./engine/ui/components/ui.js'); return [ui.avatar(3, 'joy').getAttribute('src'), ui.face(3).getAttribute('src')]; });
-  assert.deepEqual(three, ['assets/ai/faces/3-joy.webp', 'assets/ai/portraits/3.webp'], 'one mood short: all of him in the shipped set');
+  assert.deepEqual(three, ['assets/characters/faces/3-joy.webp', 'assets/characters/portraits/3.webp'], 'one mood short: all of him in the shipped set');
   await closeDialog(page);
   // The browser's storage cleared under the game: the shipped set again, and the player told.
   await page.evaluate(() => new Promise((ok) => { const r = indexedDB.deleteDatabase('hd2d-classic-art'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }));
   await page.reload(); await page.waitForFunction(() => window.__game?.debug, null, { timeout: 60000 });
   await page.locator('.toast', { hasText: '旧版立绘已不在这台电脑上' }).waitFor({ timeout: 10000 });
   await skipIntro(page);
-  assert.ok((await rulers(page)).every((s) => s.startsWith('assets/ai/faces/')));
+  assert.ok((await rulers(page)).every((s) => s.startsWith('assets/characters/faces/')));
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });

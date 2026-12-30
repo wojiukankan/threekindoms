@@ -7,7 +7,7 @@
 #   python3 hd2d-mvp/tools/assets/shared/fix_portrait_api.py <id> <out.png> [--guide "x0,y0,x1,y1;..."] [--paste <file.png> ["x,y x,y ..."]]
 #       [--heal <candidate.png> <base.png> <sides: b, l or lb> ["x,y x,y ..."]] takes a halfbody's left or bottom edge band from a candidate, only where the repair reaches the edge.
 #       [--model gpt-image-2.6-sunburst] [--note "extra words"] [--fix "replaces the stored problem text"] [--input <prepared.png>] [--ref <second reference>] [--halfbody] [--redo]
-# --halfbody works on assets/ai/halfbody/source/<id>.png instead (back it up to source/orig-2026-11-07/ first); publish with build_halfbody.py.
+# --halfbody works on assets/characters/halfbody/source/<id>.png instead (back it up to source/orig-2026-11-07/ first); publish with build_halfbody.py.
 # --input starts from a prepared picture, e.g. a spearhead already turned into line by hand, for the model to clean up.
 import base64, io, json, sys, time
 from pathlib import Path
@@ -117,13 +117,13 @@ AREA.update({
 REDO = {
     77: ('The helmet crest block, the forehead badge and the two ear guards are drawn as stair-stepped square pixel blocks with white and grey checker squares. Repaint only those pieces as hand-painted forged metal in the same painted anime style as his lamellar armour and the gold trim: smooth curved edges, clean ink lines, soft metal shading, dark iron with gold edging and a little silver. Keep the same helmet with the same outlines and positions: the block-like crest under the gold knob, the badge in the middle of the forehead, one ear guard on each side. Also paint out the stray white squares on the black dome so it is clean polished black. No squares, no steps and no checker pattern anywhere. Keep his face, eyebrows, beard, the gold band of the helmet, the red plume and everything else.',
          [(445, 305), (500, 303), (552, 300), (555, 335), (630, 335), (648, 350), (668, 375), (650, 410), (632, 470), (622, 500), (626, 590), (700, 590), (745, 500), (745, 300), (720, 190), (660, 110), (640, 40), (470, 40), (460, 130), (380, 130), (330, 200), (320, 290), (270, 360), (255, 445), (330, 470), (395, 470), (418, 440), (430, 360)],
-         'assets/ai/portraits/77.pre-helmet-2026-11-07.png'),
+         'assets/characters/portraits/77.pre-helmet-2026-11-07.png'),
 }
 
 def _src(i, half, x, y):
     # 768x1152 webp to 1024x1536 source. Full-body pictures are a plain resize; halfbody ones go through align.json as in build_halfbody.py.
     if not half: return x * 4 / 3, y * 4 / 3
-    adj = json.loads((MVP / 'assets/ai/halfbody/align.json').read_text()).get(str(i), {})
+    adj = json.loads((MVP / 'assets/characters/halfbody/align.json').read_text()).get(str(i), {})
     dy = adj.get('dy', 0); k = max(adj.get('scale', 1), 1 + 2 * abs(dy) / 1152 + .005)
     x0, y0 = (round(768 * k) - 768) // 2, (round(1152 * k) - 1152) // 2 - dy
     return (x + x0) / k * 4 / 3, (y + y0) / k * 4 / 3
@@ -137,7 +137,7 @@ for _table, _fix, _guide, _area, _half in ((FIX2, FIX, GUIDE, AREA, False), (HAL
 def original(i, half=False):
     # The backup taken before the first repair of this picture (later rounds back up under their own date).
     for d in ('2026-11-07', '2026-11-08'):
-        p = MVP / (f'assets/ai/halfbody/source/orig-{d}/{i}.png' if half else f'assets/ai/portraits/{i}.orig-{d}.png')
+        p = MVP / (f'assets/characters/halfbody/source/orig-{d}/{i}.png' if half else f'assets/characters/portraits/{i}.orig-{d}.png')
         if p.exists(): return p
     return p
 
@@ -197,7 +197,7 @@ if __name__ == '__main__':
     fix_text, ref = opt('--fix', ''), opt('--ref', '')
     i, out = int(a[0]), Path(a[1])
     if redo: fix_text, start = REDO[i][0], str(MVP / REDO[i][2])
-    src = MVP / (f'assets/ai/halfbody/source/{i}.png' if half else f'assets/ai/portraits/{i}.png')
+    src = MVP / (f'assets/characters/halfbody/source/{i}.png' if half else f'assets/characters/portraits/{i}.png')
     text = f"""Edit this finished character illustration. Fix ONLY this drawing error:
 {fix_text or fixes[i]}
 {BOTH} Hands have the right number of fingers and really grip what they hold.

@@ -3,15 +3,15 @@ armour and horse instead of his side's generic general.
 
   python3 hd2d-mvp/tools/assets/sprites/build_officer_march.py [officer_id|attacker-spear|... ...]   (no ids: every officer in duel/index.json)
 
-In:  assets/ai/sprites/duel/<id>.png / .json      — side profile (slice_duel_frames.py): idle_a, walk_1..4
-     assets/ai/sprites/duel/<id>-turn.png / .json — straight front / back (slice_troop_frames.py --duel):
+In:  assets/sprites/duel/<id>.png / .json      — side profile (slice_duel_frames.py): idle_a, walk_1..4
+     assets/sprites/duel/<id>-turn.png / .json — straight front / back (slice_troop_frames.py --duel):
                                                      <front|back>_idle, _walk_1..4
      Both strips are cut at the same rider height (figH), so the frames join without resampling.
-Out: assets/ai/sprites/march/<id>.png  — one row of equal cells, frames <side|front|back>_<stand|walk_1..4>,
+Out: assets/sprites/march/<id>.png  — one row of equal cells, frames <side|front|back>_<stand|walk_1..4>,
      every frame on the cell's bottom baseline with the horse anchor at the same x.
-     assets/ai/sprites/march/<id>.json — cell, anchor, frames, standHeight (the side stand's height, so the game
+     assets/sprites/march/<id>.json — cell, anchor, frames, standHeight (the side stand's height, so the game
      draws him at the generic general's on-screen size).
-     assets/ai/sprites/march/index.json — the officers that have a strip.
+     assets/sprites/march/index.json — the officers that have a strip.
 The war map shows front / back only for headings within ~35° of the camera axis (engine/renderer/war/warview.js pose()), where
 the straight-on views read right; the generic generals keep their three-quarter sheets (slice_march_frames.py).
 """
@@ -19,7 +19,7 @@ import json, os, re, sys
 from PIL import Image
 
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-DUEL, OUT = os.path.join(MVP, 'assets/ai/sprites/duel'), os.path.join(MVP, 'assets/ai/sprites/march')
+DUEL, OUT = os.path.join(MVP, 'assets/sprites/duel'), os.path.join(MVP, 'assets/sprites/march')
 WALK = ['walk_1', 'walk_2', 'walk_3', 'walk_4']
 ROWS = {'side': ('', 'idle_a', ''), 'front': ('-turn', 'idle', 'front_'), 'back': ('-turn', 'idle', 'back_')}
 

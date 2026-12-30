@@ -39,9 +39,9 @@ export const sceneFor = (act, sub) => (act === 'develop' ? { land: 'land', indus
 // ---------- assets ----------
 let index = null;
 const images = new Map();
-const img = (src) => { if (!images.has(src)) images.set(src, new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = `assets/ai/vignettes/${src}`; })); return images.get(src); };
+const img = (src) => { if (!images.has(src)) images.set(src, new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = `assets/scenes/vignettes/${src}`; })); return images.get(src); };
 async function load(scene) {
-  index ||= await fetch('assets/ai/vignettes/index.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
+  index ||= await fetch('assets/scenes/vignettes/index.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
   const S = index[scene]; if (!S) return null;
   const storyImg = await img(S.story.src);
   return storyImg ? { ...S, storyImg } : null;

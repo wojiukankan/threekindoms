@@ -17,12 +17,12 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(TOOLS)))
 # The set pieces and tiles live, ignored, in the main checkout only (a worktree has none): read them from there, read-only.
 MAIN = os.path.dirname(os.path.abspath(subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=TOOLS, check=True, capture_output=True, text=True).stdout.strip()))
-SRC = f'{MAIN}/hd2d-mvp/assets/ai/sandtable/source'
+SRC = f'{MAIN}/hd2d-mvp/assets/maps/sandtable/source'
 MODELS, TILES = f'{SRC}/models', f'{SRC}/tiles'
 if len(sys.argv) != 3: sys.exit('usage: sandtable_region_prepare.py <board_dir> <work_dir>')
 BOARD, WORK = (os.path.realpath(a) for a in sys.argv[1:3])
 SHARED = [os.path.realpath(p) for p in (f'{SRC}/board', f'{SRC}/work', f'{SRC}/rebake-work', f'{SRC}/ranges-installed-work', f'{SRC}/models',
-                                        f'{SRC}/tiles', f'{MAIN}/hd2d-mvp/assets/ai/sandtable/board', f'{MVP}/assets/ai/sandtable/board')]
+                                        f'{SRC}/tiles', f'{MAIN}/hd2d-mvp/assets/maps/sandtable/board', f'{MVP}/assets/maps/sandtable/board')]
 if any(WORK == s or WORK.startswith(s + os.sep) or s.startswith(WORK + os.sep) for s in SHARED) or WORK == BOARD:
     sys.exit(f'refusing to write into {WORK}: a shared preparation, board or set-piece directory')
 if os.path.isdir(WORK) and os.listdir(WORK) and not os.path.isfile(f'{WORK}/region-prepared.json'):

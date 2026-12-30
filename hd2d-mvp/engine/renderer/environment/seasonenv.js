@@ -23,8 +23,8 @@ export function plateKey(month, lat) {
 let plateList = null;
 const plates = new Map(), loader = new THREE.TextureLoader();
 function plate(key) {
-  if (!plates.has(key)) plates.set(key, (plateList ||= fetch('assets/ai/backdrops/index.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => []))
-    .then((list) => (list.includes(key) ? loader.loadAsync(`assets/ai/backdrops/${key}.webp`) : null))
+  if (!plates.has(key)) plates.set(key, (plateList ||= fetch('assets/scenes/backdrops/index.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => []))
+    .then((list) => (list.includes(key) ? loader.loadAsync(`assets/scenes/backdrops/${key}.webp`) : null))
     .then((t) => { if (t) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; } return t; }).catch(() => null));
   return plates.get(key);
 }

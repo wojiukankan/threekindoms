@@ -2,8 +2,8 @@
 
   python3 hd2d-mvp/tools/assets/portraits/slice_faces.py <officer_id> [...]
 
-In:  assets/ai/faces/source/<id>.png — 2×2 panels split by white gutters: calm, angry / joy, grief.
-Out: assets/ai/faces/<id>-<mood>.webp — 384×512 (3:4) busts, cut from the top of each panel and
+In:  assets/characters/faces/source/<id>.png — 2×2 panels split by white gutters: calm, angry / joy, grief.
+Out: assets/characters/faces/<id>-<mood>.webp — 384×512 (3:4) busts, cut from the top of each panel and
      centred, the shape every face slot in the UI shows (object-fit: cover, top-weighted).
 The gutters are found by scanning for the brightest row and column near the middle, so a sheet that
 drifts a few pixels off the exact halves still cuts cleanly.
@@ -47,7 +47,7 @@ def trim(p):
 
 
 def cut(oid):
-    im = Image.open(MVP / f'assets/ai/faces/source/{oid}.png').convert('RGB')
+    im = Image.open(MVP / f'assets/characters/faces/source/{oid}.png').convert('RGB')
     (cx0, cx1, vb), (ry0, ry1, hb) = gutter(im, 0), gutter(im, 1)
     if vb < 200 or hb < 200: print(f'{oid}: weak gutter (col {vb:.0f}, row {hb:.0f}); check the sheet')
     for r, (y0, y1) in enumerate([(0, ry0), (ry1, im.height)]):
@@ -57,7 +57,7 @@ def cut(oid):
             w = min(p.width, p.height * 3 // 4); h = w * 4 // 3
             x = (p.width - w) // 2
             p = p.crop((x, 0, x + w, h)).resize((W, H), Image.LANCZOS)
-            p.save(MVP / f'assets/ai/faces/{oid}-{MOODS[r][c]}.webp', quality=86)
+            p.save(MVP / f'assets/characters/faces/{oid}-{MOODS[r][c]}.webp', quality=86)
     print(f'{oid}: sliced')
 
 

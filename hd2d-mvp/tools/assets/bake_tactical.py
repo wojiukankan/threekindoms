@@ -1,5 +1,5 @@
-"""Reduce the 白兵 set pieces painted by tools/assets/gen_tactical_codex.sh (assets/ai/tactical/source/*.png, local
-only) to what the game loads (assets/ai/tactical/*.webp): the magenta keyed out to alpha, sized down.
+"""Reduce the 白兵 set pieces painted by tools/assets/gen_tactical_codex.sh (assets/battle/tactical/source/*.png, local
+only) to what the game loads (assets/battle/tactical/*.webp): the magenta keyed out to alpha, sized down.
   python3 hd2d-mvp/tools/assets/bake_tactical.py
 banners.webp is the two cloths cropped to their bounds side by side; banners.json gives each one's rect.
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 MVP = Path(__file__).resolve().parents[2]
-SRC, OUT = MVP / 'assets/ai/tactical/source', MVP / 'assets/ai/tactical'
+SRC, OUT = MVP / 'assets/battle/tactical/source', MVP / 'assets/battle/tactical'
 
 
 def keyed(im):

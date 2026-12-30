@@ -17,7 +17,7 @@
 import json, math, os, random, subprocess, sys
 
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-WG = f'{MVP}/assets/ai/warground'
+WG = f'{MVP}/assets/maps/warground'
 MODELS, CACHE, TILES = (f'{WG}/source/blender/{d}' for d in ('models', 'cache', 'tiles'))
 STYLE = f'{MVP}/docs/review-assets/2026-10-29/war-style/A2-disciplined-hd2d.png'
 FOREST, SAND, PLAIN, RIVER, MOUNT, CASTLE = range(6)

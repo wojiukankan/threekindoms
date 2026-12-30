@@ -56,13 +56,13 @@ const LABELS = {
 export const glyphOf = (family, east, k) => { const L = LABELS[family] ?? LABELS.xbox; return { a: east ? L.east : L.south, b: east ? L.south : L.east, x: L.west, y: L.north }[k] ?? L[k]; };
 // Each logical button's glyph as CSS custom properties on <body> (--g-a … --g-r3, a quoted string for content:), and the
 // family and the confirm side as data attributes, for ui.css.
-// With the painted glyphs (assets/ai/pad/<family>/<cell>.webp, tools/assets/slice_pad_glyphs.py; index.json gives each one's
+// With the painted glyphs (assets/ui/pad/<family>/<cell>.webp, tools/assets/slice_pad_glyphs.py; index.json gives each one's
 // width/height) also --gi-<k> (the picture) and --gw-<k> (its width per unit of height), and body[data-glyph-art]: ui.css then
 // shows the picture in place of the text, which stays the fallback while they load or if they are missing.
 const GLYPH_KEYS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 'start', 'l3', 'r3', 'dpad', 'lstick', 'rstick'];
 export const cellOf = (east, k) => ({ a: east ? 'east' : 'south', b: east ? 'south' : 'east', x: 'west', y: 'north' }[k] ?? k);
 let glyphArt = null; // index.json once loaded: { family: { cell: [w, h] } }
-const artLoad = fetch('assets/ai/pad/index.json').then((r) => (r.ok ? r.json() : null)).then((j) => (glyphArt = j)).catch(() => null);
+const artLoad = fetch('assets/ui/pad/index.json').then((r) => (r.ok ? r.json() : null)).then((j) => (glyphArt = j)).catch(() => null);
 function paintGlyphs(family, east) {
   const b = document.body;
   for (const k of GLYPH_KEYS.slice(0, 12)) b.style.setProperty(`--g-${k}`, JSON.stringify(glyphOf(family, east, k)));
@@ -71,7 +71,7 @@ function paintGlyphs(family, east) {
   if (!art) { delete b.dataset.glyphArt; if (!glyphArt) artLoad.then((j) => j && paintGlyphs(family, east)); return; }
   for (const k of GLYPH_KEYS) {
     const c = cellOf(east, k), [w, h] = art[c] ?? [1, 1];
-    b.style.setProperty(`--gi-${k}`, `url("${new URL(`assets/ai/pad/${family}/${c}.webp`, document.baseURI).href}")`);
+    b.style.setProperty(`--gi-${k}`, `url("${new URL(`assets/ui/pad/${family}/${c}.webp`, document.baseURI).href}")`);
     b.style.setProperty(`--gw-${k}`, (w / h).toFixed(3));
   }
   b.dataset.glyphArt = family;

@@ -2,43 +2,43 @@
  "_comment": "Optional assets. Paths are relative to hd2d-mvp/; for a list the first existing file wins. Missing files (the original-game and remix audio are never part of this repository) fall back to code-drawn or synthesized placeholders.",
  "portraits": {
   "8": [
-   "assets/ai/portraits/8.webp",
-   "assets/ai/portraits/8.png"
+   "assets/characters/portraits/8.webp",
+   "assets/characters/portraits/8.png"
   ],
   "38": [
-   "assets/ai/portraits/38.webp",
-   "assets/ai/portraits/38.png"
+   "assets/characters/portraits/38.webp",
+   "assets/characters/portraits/38.png"
   ],
   "51": [
-   "assets/ai/portraits/51.webp",
-   "assets/ai/portraits/51.png"
+   "assets/characters/portraits/51.webp",
+   "assets/characters/portraits/51.png"
   ],
   "153": [
-   "assets/ai/portraits/153.webp",
-   "assets/ai/portraits/153.png"
+   "assets/characters/portraits/153.webp",
+   "assets/characters/portraits/153.png"
   ],
   "167": [
-   "assets/ai/portraits/167.webp",
-   "assets/ai/portraits/167.png"
+   "assets/characters/portraits/167.webp",
+   "assets/characters/portraits/167.png"
   ],
   "191": [
-   "assets/ai/portraits/191.webp",
-   "assets/ai/portraits/191.png"
+   "assets/characters/portraits/191.webp",
+   "assets/characters/portraits/191.png"
   ],
   "222": [
-   "assets/ai/portraits/222.webp",
-   "assets/ai/portraits/222.png"
+   "assets/characters/portraits/222.webp",
+   "assets/characters/portraits/222.png"
   ]
  },
  "sprites": {
-  "attacker-general": "assets/ai/sprites/attacker-general.png",
-  "defender-general": "assets/ai/sprites/defender-general.png",
-  "attacker-soldier": "assets/ai/sprites/attacker-soldier.png",
-  "defender-soldier": "assets/ai/sprites/defender-soldier.png",
-  "attacker-archer": "assets/ai/sprites/attacker-archer.png",
-  "attacker-cavalry": "assets/ai/sprites/attacker-cavalry.png",
-  "defender-archer": "assets/ai/sprites/defender-archer.png",
-  "defender-cavalry": "assets/ai/sprites/defender-cavalry.png"
+  "attacker-general": "assets/sprites/attacker-general.png",
+  "defender-general": "assets/sprites/defender-general.png",
+  "attacker-soldier": "assets/sprites/attacker-soldier.png",
+  "defender-soldier": "assets/sprites/defender-soldier.png",
+  "attacker-archer": "assets/sprites/attacker-archer.png",
+  "attacker-cavalry": "assets/sprites/attacker-cavalry.png",
+  "defender-archer": "assets/sprites/defender-archer.png",
+  "defender-cavalry": "assets/sprites/defender-cavalry.png"
  },
  "audio": {
   "bgm-strategy": [

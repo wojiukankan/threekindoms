@@ -8,8 +8,8 @@
 zmodload zsh/parameter
 MVP=${0:A:h:h:h:h}
 par=${1:-3}; shift 2>/dev/null
-src=$MVP/assets/ai/sprites/source/duel; duel=$MVP/assets/ai/sprites/duel
-ids=(${@:-${=$(node -e "process.stdout.write(require('$MVP/assets/ai/sprites/officers/index.json').join(' '))")}})
+src=$MVP/assets/sprites/source/duel; duel=$MVP/assets/sprites/duel
+ids=(${@:-${=$(node -e "process.stdout.write(require('$MVP/assets/sprites/officers/index.json').join(' '))")}})
 done_ok() { [[ -f $src/$1.png && -f $src/$1-b.png && -f $duel/$1.png && -f $duel/$1.json ]] && python3 $MVP/tools/assets/sprites/check_duel_strips.py $1 >/dev/null; }
 todo=(); for id in $ids; do done_ok $id || todo+=$id; done
 echo "${#todo} strips to make"

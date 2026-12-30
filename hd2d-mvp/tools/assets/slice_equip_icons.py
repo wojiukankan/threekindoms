@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Cut the Codex equipment sheets (assets/ai/icon/source/equip-weapons.png 4x6, equip-armor.png 4x2, on flat
-magenta) into assets/ai/icon/equip/<id>.webp, 64x64 with alpha, and write index.json ([{id, key}]: the equipment's symbol, tools/legacy/game-data.json).
+"""Cut the Codex equipment sheets (assets/ui/icon/source/equip-weapons.png 4x6, equip-armor.png 4x2, on flat
+magenta) into assets/ui/icon/equip/<id>.webp, 64x64 with alpha, and write index.json ([{id, key}]: the equipment's symbol, tools/legacy/game-data.json).
 A piece named in `--single` is taken whole from source/equip-<id>.png instead (re-painted cell).
   python3 hd2d-mvp/tools/assets/slice_equip_icons.py
 """
@@ -10,8 +10,8 @@ import numpy as np
 from PIL import Image
 
 MVP = Path(__file__).resolve().parents[2]
-SRC = MVP / 'assets/ai/icon/source'
-OUT = MVP / 'assets/ai/icon/equip'
+SRC = MVP / 'assets/ui/icon/source'
+OUT = MVP / 'assets/ui/icon/equip'
 SIZE, PAD = 64, 4
 # The long-handled pieces lie on a diagonal, tip to the upper right: whole, their heads would be a few pixels wide
 # at 64 px. They keep the head and the upper part of the shaft (KEEP of the length along the diagonal), the shaft

@@ -31,7 +31,7 @@ export async function loadManifest() {
 }
 
 // The painted icon of a piece of equipment (tools/assets/gen_equip_icons_codex.sh): 0-23 weapons, 24-31 armour, as D.equipment.
-export const equipIcon = (id) => `assets/ai/icon/equip/${id}.webp`;
+export const equipIcon = (id) => `assets/ui/icon/equip/${id}.webp`;
 
 export function loadPixelTexture(url) {
   return new Promise((res, rej) => new THREE.TextureLoader().load(url, (t) => {

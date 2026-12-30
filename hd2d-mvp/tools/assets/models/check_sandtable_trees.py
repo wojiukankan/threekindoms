@@ -17,7 +17,7 @@ import struct
 import sys
 
 MVP = Path(__file__).resolve().parents[3]
-DEFAULT = MVP / 'assets/ai/sandtable/board/models'
+DEFAULT = MVP / 'assets/maps/sandtable/board/models'
 BUDGET = {'tree-broad': (240, 64), 'tree-pine': (240, 64), 'grove': (600, 200)}
 FORMATS = {5120: 'b', 5121: 'B', 5122: 'h', 5123: 'H', 5125: 'I', 5126: 'f'}
 WIDTHS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}

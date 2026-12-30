@@ -46,11 +46,11 @@ export const setPortraits = (p) => (portraitFiles = p);
 // 阿会喃's portrait is only a last resort, never the original pixel art.
 // Which set they come from (the shipped 铁线工笔 one or the player's 旧版立绘包) is engine/assets/artset.js's to say.
 const art = artOf; // a pack's officer, or an 阿会喃 copy, shows the officer whose pictures he borrows
-const FALLBACK = 'assets/ai/portraits/0.webp';
+const FALLBACK = 'assets/characters/portraits/0.webp';
 export const portrait = (id) => portraitFiles[art(id)] || portraitFiles[0] || FALLBACK;
 // Expressions. The original's selector $00A4 takes 0–4, but 0 and 1 share pixels for every face, so there
 // are four: 0 calm, 2 angry (going to war, enemy attacks, taunted in a duel), 3 joy (good news, the victor),
-// 4 grief (bad news, the loser). Painted busts load from assets/ai/faces/<id>-<mood>.webp.
+// 4 grief (bad news, the loser). Painted busts load from assets/characters/faces/<id>-<mood>.webp.
 export const MOODS = { calm: 0, angry: 2, joy: 3, grief: 4 };
 let faceFiles = {};
 export const setFaces = (f) => (faceFiles = f);

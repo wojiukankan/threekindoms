@@ -84,9 +84,9 @@ export async function loadWithPack(search = globalThis.location?.search ?? '') {
   const errors = await usePack(id, { regions: await loadRegions() });
   return { pack: id, errors };
 }
-// The official extension regions that are open to packs (design §5.5): assets/ai/sandtable/regions/index.json, { name: { lon, lat } }.
+// The official extension regions that are open to packs (design §5.5): assets/maps/sandtable/regions/index.json, { name: { lon, lat } }.
 export async function loadRegions() {
-  try { return (await fetchOptional('assets/ai/sandtable/regions/index.json')) ?? {}; } catch { return {}; }
+  try { return (await fetchOptional('assets/maps/sandtable/regions/index.json')) ?? {}; } catch { return {}; }
 }
 const fetchOptional = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (r.status === 404) return undefined; if (!r.ok) throw Error(`${u}: ${r.status}`); return r.json(); };
 // The officer whose pictures and sprites an officer uses: a pack's officer borrows a whole set (core/entity/pack.js `like`), an 阿会喃

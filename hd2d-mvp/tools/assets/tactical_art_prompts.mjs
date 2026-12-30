@@ -1,5 +1,5 @@
 // Prompts for the 白兵 field's painted set pieces (tools/assets/gen_tactical_codex.sh) that the war map's materials
-// (assets/ai/warground) do not cover: the fortress walls of a 城战 and the side banners.
+// (assets/maps/warground) do not cover: the fortress walls of a 城战 and the side banners.
 //   node hd2d-mvp/tools/assets/tactical_art_prompts.mjs <name>   → prints the prompt; --list prints the names
 const STYLE = `Style: the attached reference crop is from our approved concept for this game's 白兵 battle screen (an HD-2D tactics
 battle in the manner of Octopath Traveler / Triangle Strategy). Match it: hand-painted pixel art with crisp 2-4 px clusters and

@@ -14,7 +14,7 @@
   html, body { overflow: auto; height: auto; min-height: 100%; }
   body { background: #0c0907; }
   body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(ellipse at 50% 0%, #0000 0%, #0c0907d0 55%, #0c0907 85%), url(assets/ai/backdrops/autumn.webp) center top / cover no-repeat; opacity: .55; filter: saturate(.7); }
+    background: radial-gradient(ellipse at 50% 0%, #0000 0%, #0c0907d0 55%, #0c0907 85%), url(assets/scenes/backdrops/autumn.webp) center top / cover no-repeat; opacity: .55; filter: saturate(.7); }
   .ed { max-width: 1440px; margin: 0 auto; padding: 22px 24px 96px; display: grid; gap: 16px; }
 
   /* Head */
@@ -378,7 +378,7 @@ const statusName = (s) => t(STATUS[s]);
 const dateOf = (r) => t('editor.date', { y: r.year, m: r.month + 1 });
 const STATUS_ORDER = [G.SERVING, G.RONIN, G.UNAPPEARED, G.DEAD];
 const WEAPONS = D.equipment.filter((e) => e.kind === 'weapon'), ARMORS = D.equipment.filter((e) => e.kind === 'armor');
-const icon = (id) => `assets/ai/icon/equip/${id}.webp`;
+const icon = (id) => `assets/ui/icon/equip/${id}.webp`;
 const STATS = officerFields().filter(([k]) => k !== 'weapon' && k !== 'armor'); // after loadWithPack: a pack's 100 (D172)
 const hiOf = (key) => STATS.find(([k]) => k === key)[3];
 const color = (f) => (f == null || f === G.NONE ? '#5a5a66' : G.FACTION_COLORS[f]);

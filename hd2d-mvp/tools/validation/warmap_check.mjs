@@ -1,11 +1,11 @@
-// Every battlefield has its painting for every season it is fought in (assets/ai/warground/maps), on the
+// Every battlefield has its painting for every season it is fought in (assets/maps/warground/maps), on the
 // board frame the war view lays the cells over. Exit 1 lists what is missing.
 //   node --import ./hd2d-mvp/tools/shared/node_imports.mjs hd2d-mvp/tools/validation/warmap_check.mjs
 import { readOpening } from '../database/read_base.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { seasonsOf } from '../../engine/renderer/environment/warseason.js';
 
-const DIR = new URL('../../assets/ai/warground/maps/', import.meta.url).pathname;
+const DIR = new URL('../../assets/maps/warground/maps/', import.meta.url).pathname;
 const BOARD = { x: 60, y: 110, w: 1654, h: 707 };
 const fields = (await readOpening()).data.maps;
 const CITY_SITES = JSON.parse(readFileSync(new URL('../../database/maps/base-map.json', import.meta.url))).cities; // the original 30's seats

@@ -15,7 +15,7 @@ import { labelK } from '../../ui/layout/labelsize.js';
 import { NONE, cityName, factionName } from '../../core/game/game.js';
 import { zh } from '../../i18n/lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 
-const DIR = 'assets/ai/sandtable/flat';
+const DIR = 'assets/maps/sandtable/flat';
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'], seasonOf = (m) => Math.floor(m / 3);
 const FADE = 2.5; // seconds, with the UI's colours (ui.css .season-turning)
 const Z_MAX = PHONE ? 4 : 2; // the zoom runs from the whole board (1) to this; a phone's screen is small, so it may go nearer
@@ -51,9 +51,9 @@ const closeTowns = (p) => { for (const b of Object.values(p.towns ?? {})) b.clos
 // With extension regions (data.pack.boards, design §5.5) each region's board answers its own heights and water, and its pictures
 // (tools/assets/maps/bake_strategy_flat.mjs --region) lie beside the original's where flat.json says; a region that fails to load is left out.
 async function packBoard(board, data) {
-  const SAND = 'assets/ai/sandtable/board', json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
+  const SAND = 'assets/maps/sandtable/board', json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
   const region = (name) => {
-    const dir = `assets/ai/sandtable/regions/${name}`;
+    const dir = `assets/maps/sandtable/regions/${name}`;
     return Promise.all([json(`${dir}/board.json`), fetch(`${dir}/height.bin`).then((r) => r.arrayBuffer()), json(`${dir}/flat.json`)])
       .then(([meta, h, flat]) => ({ name, dir, meta, flat, height: new Uint16Array(h) }))
       .catch((e) => { console.error(`strategy map: extension region ${name} not loaded`, e); return null; });

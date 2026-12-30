@@ -6,11 +6,11 @@
 #   wall         a straight stretch of the same wall, tileable left/right, to run the wall out past the frame
 #   gate-snow / wall-snow   the same in winter, snow on roofs, merlons and ledges
 #   hd2d-mvp/tools/assets/gen_citygate_codex.sh [key ...]
-# Output: assets/ai/citygate/source/<key>.png (full size, local only).
+# Output: assets/battle/citygate/source/<key>.png (full size, local only).
 set -e
-MVP=${0:A:h:h:h}; ROOT=${MVP:h}; OUT=$MVP/assets/ai/citygate/source; mkdir -p $OUT
+MVP=${0:A:h:h:h}; ROOT=${MVP:h}; OUT=$MVP/assets/battle/citygate/source; mkdir -p $OUT
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
-python3 -c "from PIL import Image;Image.open('$MVP/assets/ai/title.webp').convert('RGB').save('$work/title.png')"
+python3 -c "from PIL import Image;Image.open('$MVP/assets/ui/title.webp').convert('RGB').save('$work/title.png')"
 
 STYLE='Style (critical): match reference image 1 (the approved key art of the remake): HD-2D look as in Octopath Traveler / Triangle Strategy — detailed 16-bit pixel-art textures with crisp pixel clusters and a clean dark outline, real-time-looking soft sunlight from the upper LEFT, gentle ambient occlusion in the recesses, rich but natural colours, bright and readable, not dark. Not photographic, not anime cel. No text, no characters, no soldiers, no animals, no UI, no border, no frame, no vignette.'
 KEY='Background (critical): everything that is not the structure (the sky above it and around it) is ONE perfectly flat solid magenta (#FF00FF) — no gradient, no clouds, no haze, no ground, no shadow on the background. Do not use magenta or pink anywhere on the structure itself.'
