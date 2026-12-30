@@ -1,3 +1,4 @@
+import '../tools/load_official.mjs';
 // 武将不能读书 (g.noStudy): an option, off by default, chosen on the setup screen or in ☰ 系统 and kept with the record.
 // With it on no officer raises 智力 by study: the player's 书馆 is greyed out and the computer's study draw finds no one.
 import { test, before, after } from 'node:test';

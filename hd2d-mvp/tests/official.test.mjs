@@ -20,3 +20,14 @@ test('default catalog registers original switches, preserves legacy fields and n
   runtime.start(game, false);
   assert.deepEqual(game, {});
 });
+
+test('disabling one module suppresses only its rule, without deleting a saved switch', async () => {
+  const game = { ageless:true, noStudy:true };
+  await loadPlugins(catalog, { ageless:{ enabled:false } }, runtime);
+  assert.equal(runtime.rule('officer.aging', game, true), true);
+  assert.equal(runtime.rule('officer.study', game, true), false);
+  await loadPlugins(catalog, { 'no-study':{ enabled:false } }, runtime);
+  assert.equal(runtime.rule('officer.aging', game, true), false);
+  assert.equal(runtime.rule('officer.study', game, true), true);
+  assert.deepEqual(game, { ageless:true, noStudy:true });
+});

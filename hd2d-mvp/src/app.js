@@ -2587,7 +2587,7 @@ function blocked(cid, act) {
     case 'sell_rice': return f.market && sell ? (c.rice ? null : t('cmdmenu.no_rice')) : t('cmdmenu.no_market');
     case 'sell_treasure': return c.treasure ? null : t('cmdmenu.no_treasure');
     case 'hospital': return !f.hospital ? t('cmdmenu.no_clinic') : c.officers.some((id) => g.officers[id].hp < G.maxHp(g.officers[id])) ? null : t('cmdmenu.no_wounded');
-    case 'school': return g.noStudy ? t('rules.no_study') : !f.school ? t('cmdmenu.no_school') : c.officers.some((id) => g.officers[id].int < 80) ? null : t('cmdmenu.no_student');
+    case 'school': return !G.studyAllowed(g) ? t('rules.no_study') : !f.school ? t('cmdmenu.no_school') : c.officers.some((id) => g.officers[id].int < 80) ? null : t('cmdmenu.no_student');
     case 'smithy': return f.weapons ? null : t('cmdmenu.no_smithy');
   }
   return null;
@@ -3220,7 +3220,7 @@ async function command(cid, act) {
       return spend(B.healRun(g, cid, run.ids, { until: run.until }), cid);
     }
     case 'school': {
-      if (g.noStudy) return toast(`<em>${t('rules.no_study')}</em>`);
+      if (!G.studyAllowed(g)) return toast(`<em>${t('rules.no_study')}</em>`);
       if (!f.school) return toast(t('act.no_school'));
       const ok = c.officers.filter((id) => g.officers[id].int < 80); if (!ok.length) return toast(t('act.no_student'));
       const who = await executor(c, t('act.school_who'), ok); if (who == null) return;

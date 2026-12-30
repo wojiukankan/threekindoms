@@ -2,7 +2,7 @@ import { mods } from './mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
 // branches), then attack/vacant expansion, inner moves + BD7A reinforcement, diplomacy, or domestic work.
-import { changeLoyalty, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, recruitLoyalty, books, isRuler, officerCity, searchQueue, maxHp, preferLost } from './game.js';
+import { studyAllowed, changeLoyalty, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, recruitLoyalty, books, isRuler, officerCity, searchQueue, maxHp, preferLost } from './game.js';
 import { tier, warlikePrelude, searchOdds, sourceExtra, giveDrop, keepDrop, extraPoints, devK, aiRecruitLoyalty, rewardThreshold, pickDomestic, adjustWeights, pickTarget, strongEnough } from './warlike.js';
 import { setupWar, occupyEmpty, autoBattle } from './warcore.js';
 import { phantomWar } from './ahuinan.js';
@@ -475,7 +475,7 @@ export const DO = {
   },
   // Otherwise study. 武将不能读书 (g.noStudy, game.js study): the draw finds no one to study, the same as no officer at 50–79.
   study(g, c, r) {
-    const id = g.noStudy ? null : [...c.officers].sort((a, b) => g.officers[a].int - g.officers[b].int).find((x) => g.officers[x].int >= 50 && g.officers[x].int < 80);
+    const id = !studyAllowed(g) ? null : [...c.officers].sort((a, b) => g.officers[a].int - g.officers[b].int).find((x) => g.officers[x].int >= 50 && g.officers[x].int < 80);
     if (id == null) return false;
     const cost = 20 + r(10); if (c.gold < cost) return false;
     const gain = data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5);

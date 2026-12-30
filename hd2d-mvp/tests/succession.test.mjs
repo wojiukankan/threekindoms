@@ -1,3 +1,4 @@
+import '../tools/load_official.mjs';
 // 继位 (user report, 2026-11-03): a faction is called after its ruler, so when an heir takes over, the city tags,
 // the legend and the rest of the screens must carry the heir's name rather than the founder's from the scenario data.
 import { test, before, after } from 'node:test';

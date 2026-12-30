@@ -330,7 +330,7 @@ const prefHouse = (id) => { const f = Object.entries(D.rules.search_preference).
 export const preferOf = (g, id) => { const f = prefHouse(id); return f == null || preferLost(g, f) ? null : f; };
 // 武将不老 (g.ageless, an option off by default and absent from older records): nobody dies of age; war deaths stay.
 export function naturalDeaths(g, f) {
-  if (g.ageless) return [];
+  if (!mods.rule('officer.aging', g, true, { faction:f })) return [];
   const r = rng(g), dead = [], ruler = g.factions[f].ruler;
   for (const c of citiesOf(g, f)) {
     for (let i = 0; i < c.officers.length; i++) { // the original advances the slot even after compaction (skip quirk kept)
@@ -617,10 +617,11 @@ export function charity(g, cid, gold, rice) {
 // (ai.js domestic) finds no one, as when every officer is outside 50–79.
 // Its refusal reads t('rules.no_study') (study() below, and the dock).
 // 书馆's fee and the least it raises 智力 (+0–4 on top), by the 智力 before (`0x386AD`: 80, then 30 / 60).
+export const studyAllowed = g => mods.rule('officer.study', g, true);
 export const studyFee = (int) => (int <= 30 ? [30, 5] : int <= 60 ? [20, 8] : [10, 6]);
 export function study(g, cid, id) {
   const c = g.cities[cid], o = g.officers[id], r = rng(g);
-  if (g.noStudy) return { ok: false, code: 'off', msg: t('rules.no_study') };
+  if (!studyAllowed(g)) return { ok: false, code: 'off', msg: t('rules.no_study') };
   if (!D.cities[cid].facilities.school) return { ok: false, code: 'facility', msg: t('rules.no_school') };
   if (o.int >= 80) return { ok: false, code: 'full', msg: t('rules.int_cap') };
   const [cost, base] = studyFee(o.int);

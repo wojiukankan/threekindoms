@@ -7,7 +7,7 @@
 // original's. Measured numbers: README 「电脑好战」, docs/电脑好战增强方案_2026-11-18.md §6.1. The 阿会喃 march
 // (core/ahuinan.js) keeps the original count.
 
-import { data, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from './game.js';
+import { studyAllowed, data, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from './game.js';
 import { TIERS, tier, aiIncome } from './warliketiers.js';
 export * from './warliketiers.js';
 
@@ -139,7 +139,7 @@ export function pickDomestic(g, f, c, equipPrice) {
   if (c.disaster < t.floodBelow && can(19)) return 'flood'; // 10 + r(10)
   // 30 + r(30) gold and rice; rice also for one march of the whole city (officers × 120)
   if (c.gov < t.charityBelow && can(59) && c.rice >= 59 && c.rice >= off.length * 120) return 'charity';
-  if (!g.noStudy && off.some((o) => o.int >= 50 && o.int < 80) && can(29)) return 'study'; // 20 + r(10)
+  if (studyAllowed(g) && off.some((o) => o.int >= 50 && o.int < 80) && can(29)) return 'study'; // 20 + r(10)
   if (!can(23)) return null; // development: 10 + r(14)
   // Income is pop × (field ÷ A + B): population is the multiplier, so it comes first while low. Then the original
   // month rule (3–7 land, else industry); a field at its 999 cap gives way to population, and population at 9999
