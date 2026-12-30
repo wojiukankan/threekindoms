@@ -9,7 +9,7 @@ MVP=${0:A:h:h:h:h}; ROOT=${MVP:h}
 id=$1
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
 ref=$MVP/assets/ai/portraits/$id.png; [[ -f $ref ]] || ref=$MVP/assets/ai/portraits/$id.webp
-src=$(python3 -c "import json;print(json.load(open('$MVP/data/game-data.json'))['officers'][$id]['portrait'].replace('.png','-expressions.png'))")
+src=$(python3 -c "import json;print(json.load(open('$MVP/tools/legacy/game-data.json'))['officers'][$id]['portrait'].replace('.png','-expressions.png'))")
 python3 -c "from PIL import Image;im=Image.open('$ROOT/$src').convert('RGB');im.resize((im.width*8,im.height*8),Image.NEAREST).save('$work/strip.png')"
 python3 -c "from PIL import Image;Image.open('$ref').convert('RGB').save('$work/portrait.png')"
 out=$MVP/assets/ai/faces/source/$id.png

@@ -3,13 +3,13 @@
 // point is hidden when the board's ground between it and the camera rises above the line of sight. The heights are the board's own
 // (engine/renderer/war/heights.js); the castle's plinth counts, the woods and pictures do not. No browser: the cells' heights alone, a few seconds.
 // The lip of a mesa may touch the hooves of a horse below it, so the limit is a fifth of the box, not none.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { PLAIN_Y, CASTLE_Y, RIVER_BED_Y, hillTop } from '../../engine/renderer/war/heights.js';
 import { nameOf } from '../../engine/i18n/i18n.js';
 
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url), 'utf8'));
+const D = (await readOpening()).data;
 const W = 32, H = 19, PITCH = 0.663, YAWS = [1, 3, 5, 7].map((k) => k * Math.PI / 4); // engine/renderer/war/shared.js, engine/core/battle/field.js
 const FOREST = 0, SAND = 1, PLAIN = 2, RIVER = 3, MOUNT = 4, CASTLE = 5;
 const UP = [0.1, 0.35, 0.6, 0.85, 1.1], ACROSS = [-0.35, 0, 0.35], LIMIT = 0.2;

@@ -1,12 +1,13 @@
 // The pre-rendered 战略地图 (tools/assets/maps/bake_strategy_flat.mjs): the four season pictures and the coordinates the 2D map
 // draws by, read from disk with no browser.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 
 const dir = new URL('../../assets/ai/sandtable/flat/', import.meta.url);
 const board = JSON.parse(readFileSync(new URL('board.json', dir)));
-const data = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const data = (await readOpening()).data;
 const inside = ([x, y]) => x >= 0 && y >= 0 && x <= board.size[0] && y <= board.size[1];
 
 test('every city sits inside the picture, its parts where the 2D layers will draw them', () => {

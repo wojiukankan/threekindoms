@@ -1,5 +1,6 @@
 // Save editor rules (save-editor.html): edits stay inside the game's own ranges, alliances change on both sides,
 // and an edited record still runs a strategic month. Rules only, in Node.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import * as G from '../../engine/core/game/game.js';
 import { setOfficer, setCity, setAlliance, checkRecord, hpText, officerFields } from '../../engine/core/save/saveedit.js';
 import { mergePack, withBaseMap } from '../../engine/core/entity/pack.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 
 test('officer and city values are clamped to the game ranges', () => {
@@ -72,7 +73,7 @@ test('on a pack that allows 100, the editor sets, keeps and restores 100', () =>
   const MVP = new URL('../..', import.meta.url), json = (f) => JSON.parse(readFileSync(new URL(f, MVP)));
   const rd = (f) => { try { return json(`tools/fixtures/packs/test-faction/${f}`); } catch { return undefined; } };
   const pack = { meta: rd('pack.json'), cities: rd('cities.json'), roads: rd('roads.json'), factions: rd('factions.json'), officers: rd('officers.json'), locales: { 'zh-Hans': rd('locales/zh-Hans.json'), en: rd('locales/en.json') } };
-  const { data: PD, errors } = mergePack(withBaseMap(json('data/game-data.json'), json('data/base-map.json')), pack);
+  const { data: PD, errors } = mergePack(withBaseMap(json('tools/legacy/game-data.json'), json('database/maps/base-map.json')), pack);
   assert.deepEqual(errors, []);
   G.setData(PD);
   try {

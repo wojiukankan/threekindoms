@@ -21,7 +21,7 @@
 
 ## 维护旧工具
 
-`data/game-data.json` 和 `data/base-map.json` 仍供旧工具和显式指定旧路径的调用方使用。修改原版资料后，在仓库根目录运行以下命令同步两个导出文件，再核对原版开局、存档和数据包。
+`tools/legacy/game-data.json` 和 `database/maps/base-map.json` 分别供旧工具读取完整数据、游戏读取城址。修改原版资料后，在仓库根目录运行以下命令同步合并导出文件，再核对原版开局、存档和数据包。
 
 ```sh
 node hd2d-mvp/tools/scenarios/export_scenario.mjs

@@ -345,7 +345,7 @@ for (const action of ['edit', 'discard']) {
       await p.evaluate(() => { const { G } = window.__game; G.saveQuick(G.newGame(4, 1, 3)); });
       await p.goto(new URL('save-editor.html?mute', game.url).href); await p.waitForFunction(() => window.__editor?.g);
       const before = await p.evaluate(() => localStorage.getItem('haou-hd2d-save:quick'));
-      await q.goto(new URL('data/game-data.json?mute', game.url).href);
+      await q.goto(new URL('database/rules.json?mute', game.url).href);
       await q.evaluate(() => { window.__holdingQuick = navigator.locks.request('haou-hd2d-save:quick', () => new Promise((resolve) => { window.__releaseQuick = resolve; })); });
       await q.waitForFunction(() => typeof window.__releaseQuick === 'function');
       const war = p.getByLabel('武力数值'); await war.fill('1'); await war.blur();
@@ -406,7 +406,7 @@ test('a confirmed quick load survives another reload while waiting for the suspe
         return set.call(this, k, v);
       };
     });
-    await q.goto(new URL('data/game-data.json?mute', game.url).href);
+    await q.goto(new URL('database/rules.json?mute', game.url).href);
     await q.evaluate(() => { window.__heldSuspend = navigator.locks.request('haou-hd2d-suspend', () => new Promise((resolve) => { window.__releaseSuspend = resolve; })); });
     await q.waitForFunction(() => typeof window.__releaseSuspend === 'function');
     await p.keyboard.press('F8'); await p.locator('.shade .modal').waitFor();
@@ -452,7 +452,7 @@ test('a failed load initialization returns to title and keeps the suspended batt
 test('without Web Locks, suspended-battle operations still wait for another tab', async () => {
   const p = await game.open(), q = await p.context().newPage();
   try {
-    await q.goto(new URL('data/game-data.json?mute', game.url).href);
+    await q.goto(new URL('database/rules.json?mute', game.url).href);
     await q.evaluate(() => new Promise((resolve, reject) => {
       const open = indexedDB.open('haou-hd2d-suspend-lock', 1);
       open.onupgradeneeded = () => open.result.createObjectStore('lock');
@@ -465,7 +465,7 @@ test('without Web Locks, suspended-battle operations still wait for another tab'
         keep(); resolve();
       };
     }));
-    await p.goto(new URL('data/game-data.json?mute', game.url).href);
+    await p.goto(new URL('database/rules.json?mute', game.url).href);
     await p.evaluate(() => {
       Object.defineProperty(navigator, 'locks', { configurable: true, value: undefined });
       window.__fallbackDone = false;

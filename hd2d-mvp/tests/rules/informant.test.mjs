@@ -1,11 +1,11 @@
 // Who brings the news when an AI 离间 or 引拔 strikes the player (terry@devblog #371): the struck faction's sharpest mind, its
 // ruler left out, the later city and slot on a tie, as bank 10 $BD40 scans for $3D before the E6 window. Rules only, in Node.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { informant } from '../../engine/core/turn/ai.js';
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 
 // The player's realm laid out by hand: { cityId: [[officerId, int], …] }, every other city emptied of the player's men.

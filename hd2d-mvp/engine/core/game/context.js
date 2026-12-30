@@ -19,10 +19,11 @@ let D = null, BASE = null; // BASE is the opening before any data pack or sessio
 export const data = () => D;
 const readJson = async path => (await fetch(path)).json();
 export async function loadData(url) {
-  if (url === undefined) {
+  // The former built-in URL still selects the original pair without shipping a duplicate export.
+  if (url === undefined || url === 'data/game-data.json' || url === './data/game-data.json') {
     const { data, map, start } = await readScenario(readJson);
     D = withBaseMap(data, map);
-    D.start = start;
+    if (url === undefined) D.start = start;
   } else {
     // Keep callers that explicitly supply the original two-file export working.
     const [data, map] = await Promise.all([url, url.replace(/game-data\.json$/, 'base-map.json')].map(readJson));

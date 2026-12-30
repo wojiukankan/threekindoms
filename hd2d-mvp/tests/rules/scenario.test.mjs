@@ -7,7 +7,7 @@ import { withBaseMap } from '../../engine/core/entity/pack.js';
 import { readScenario } from '../../engine/core/entity/scenario.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../../' + path, import.meta.url)));
-const legacy = () => withBaseMap(read('data/game-data.json'), read('data/base-map.json'));
+const legacy = () => withBaseMap(read('tools/legacy/game-data.json'), read('database/maps/base-map.json'));
 
 test('default opening matches the legacy export for every ruler and level', async t => {
   G.setData(legacy());
@@ -36,9 +36,9 @@ test('split database and opening reproduce both legacy files, independent of row
     return value;
   });
   assert.deepEqual(start, { year: 189, month: 0 });
-  assert.deepEqual(map, read('data/base-map.json'));
-  assert.deepEqual(data, read('data/game-data.json'));
-  assert.equal(JSON.stringify(data), readFileSync(new URL('../../data/game-data.json', import.meta.url), 'utf8'));
+  assert.deepEqual(map, read('database/maps/base-map.json'));
+  assert.deepEqual(data, read('tools/legacy/game-data.json'));
+  assert.equal(JSON.stringify(data), readFileSync(new URL('../../tools/legacy/game-data.json', import.meta.url), 'utf8'));
 });
 
 test('game loads split sources, respects opening state and reloads cleanly', async t => {

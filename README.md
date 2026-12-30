@@ -23,9 +23,6 @@ hd2d-mvp/
     input/            操作说明、手柄和记录快捷键
     assets/           素材加载、立绘包和解压
     i18n/             显示文字、语言选择、繁体转换和生成的语言表
-  data/
-    game-data.json    为旧工具生成的原版完整数据
-    base-map.json     为旧工具保留的地图资料副本
   locales/            显示文字：zh-Hans（简体，参照）、en（英文）、ja（日文武将名）各一组 <命名空间>.json
   mods/               玩法模组和 JSON 数据包，见 mods/README.md
     vanilla/          原版基础规则（开局、内政、外交、回合、AI、战斗）
@@ -33,6 +30,7 @@ hd2d-mvp/
   assets/             美术、3D 模型与音效（素材包，见下文）；manifest.json 列出可选资源
   tests/              测试（*.test.mjs），公共辅助函数在 shared/
   tools/              开发服务器、无头浏览器、截图与检查、模拟，以及美术切图与烘焙脚本
+    legacy/           旧工具使用的合并导出 game-data.json
   desktop/            Electron 打包脚本
 ```
 

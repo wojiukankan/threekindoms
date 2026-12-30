@@ -39,8 +39,8 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 MVP = os.path.dirname(os.path.dirname(os.path.dirname(TOOLS)))
 SRC = f'{MVP}/assets/ai/sandtable/source'
 # A city of the exported board (tools/assets/maps/export_strategy_board.mjs) or of a prepared layout, by its key: a layout prepared before
-# the data had keys names its cities in 简体 only, and those are the original 30, known by id (data/game-data.json).
-CITY_KEYS = [c['key'] for c in json.load(open(f'{MVP}/data/game-data.json'))['cities']]
+# the data had keys names its cities in 简体 only, and those are the original 30, known by id (tools/legacy/game-data.json).
+CITY_KEYS = [c['key'] for c in json.load(open(f'{MVP}/tools/legacy/game-data.json'))['cities']]
 def city_key(c): return c.get('key') or CITY_KEYS[c['id']]
 # SANDTABLE_WORK / SANDTABLE_DEST: bake to the side, leaving the working files and the shipped board as they are.
 BOARD, MODELS, WORK = f'{SRC}/board', f'{SRC}/models', os.environ.get('SANDTABLE_WORK', f'{SRC}/work')

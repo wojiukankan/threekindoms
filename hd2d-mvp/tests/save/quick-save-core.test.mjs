@@ -1,10 +1,10 @@
 // A quick record must never take a numbered record's place, even when a write fails.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 const store = new Map();
 let failKey = null;
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
@@ -122,13 +122,13 @@ test('quick save identifiers distinguish campaigns without advancing the game RN
   assert.notEqual(a.quickId, b.quickId);
 });
 
-test('a quick record retains legacy saves and restores legitimate copied officers', () => {
+test('a quick record retains legacy saves and restores legitimate copied officers', async () => {
   const g = G.newGame(4, 1, 123), id = g.officers.length;
   g.clones = [id]; g.officers.push({ ...g.officers[0], id });
   g.cities[g.factions[g.player].city].officers.push(id);
   delete g.version; delete g.quickId;
   assert.equal(G.saveQuick(g), true);
-  G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+  G.setData((await readOpening()).data);
   const loaded = G.loadQuick();
   assert.ok(loaded);
   assert.equal(loaded.officers[id].id, id);

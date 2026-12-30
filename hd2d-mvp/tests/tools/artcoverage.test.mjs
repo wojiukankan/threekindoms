@@ -10,7 +10,7 @@ import { halfbodyPrompt } from '../../tools/assets/portraits/halfbody_prompts.mj
 
 const MVP = fileURLToPath(new URL('../..', import.meta.url));
 const A = `${MVP}assets/ai`;
-const D = JSON.parse(readFileSync(`${MVP}data/game-data.json`, 'utf8'));
+const D = JSON.parse(readFileSync(`${MVP}tools/legacy/game-data.json`, 'utf8'));
 
 test('every officer has portrait and four moods', () => {
   const missing = [];

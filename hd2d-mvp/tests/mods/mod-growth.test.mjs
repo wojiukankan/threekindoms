@@ -1,11 +1,12 @@
 // Optional setup rule: level-ups grow HP conservatively and successful study grows Virtue by bands.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { DO } from '../../engine/core/turn/ai.js';
 
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 import { mods } from '../../engine/mod/runtime.js';
 import { discover, loadPlugins } from '../../engine/mod/loader.js';
 import * as rules from '../../mods/growth-stats/rules.js';

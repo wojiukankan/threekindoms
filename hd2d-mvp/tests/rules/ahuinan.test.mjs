@@ -1,12 +1,12 @@
 // 阿会喃 bug (原版漏洞 mode, research/ahuinan-bug-evidence.md): a faction with no attackable neighbour marches on
 // 王莆, and the 阿会喃 copies that walk away land in 幽州/辽东/青州/并州 as officers of their own. Rules only, in Node.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { PHANTOM_ROADS } from '../../engine/core/turn/ahuinan.js';
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 
 // Every faction allied with every other: no AI ever has a legal target. Rich cities so supplies never stop it.

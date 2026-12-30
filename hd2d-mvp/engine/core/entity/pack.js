@@ -1,6 +1,6 @@
 // 数据包 (docs/战略地图数据包扩展设计_2026-11-17.md): a mod is a folder of JSON under mods/<id>/ that adds cities, roads,
 // factions and officers to the game's data, or changes the opening state of the original ones. It is merged here into
-// one object of the same shape as data/game-data.json before setData; the rules read only the merged object.
+// one object of the same shape as tools/legacy/game-data.json before setData; the rules read only the merged object.
 // Pure data (no DOM, no three.js), so tools/mods/check_pack.mjs runs the very same merge and checks in node.
 //
 // With no pack the merge never runs: the data is the assembled scenario with database/maps/base-map.json,

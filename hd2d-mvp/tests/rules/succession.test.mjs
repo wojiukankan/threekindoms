@@ -1,3 +1,4 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 // 继位 (user report, 2026-11-03): a faction is called after its ruler, so when an heir takes over, the city tags,
 // the legend and the rest of the screens must carry the heir's name rather than the founder's from the scenario data.
@@ -6,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { startGame, newCampaign, saveCampaign, resumeCampaign, closeMessages } from '../shared/game.mjs';
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 // The war view's modules (engine/renderer/war/, split out of engine/renderer/war/warview.js), read with it wherever the sources are searched; none before the split.
 const warDir = new URL('../../engine/renderer/war/', import.meta.url);

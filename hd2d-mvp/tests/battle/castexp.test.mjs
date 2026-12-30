@@ -1,14 +1,14 @@
 // A 计略 that hurts several generals pays its experience and checks the level after each of them, as the original does
 // (bank12 $B68B → $D7FB once a target, research/war-strategies-evidence.md §6), and each target's loss is worked out
 // with the caster's level as it then stands ($B070 and $B1E3 read record byte 0B anew for every target). Rules only.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Field, FOREST } from '../../engine/core/battle/field.js';
 import { RNG_TABLE, roll100, realChance } from '../../engine/core/random/origrng.js';
 import { setupWar } from '../../engine/core/battle/warcore.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 // A field where the caster stands at (10,10) and `n` foes stand in a row from (12,10) on forest, every roll 0 (a hit, the least loss).
 function row(n) {

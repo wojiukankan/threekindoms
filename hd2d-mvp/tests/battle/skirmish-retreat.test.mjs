@@ -1,3 +1,4 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 // 白兵 撤退追击 (bank14 $A407–$A4F6; docs/原版白兵撤退追击逻辑与修复交接_2026-11-07.md): a general who leaves over his
 // own edge faces one pursuit draw. U(100) < 32 gets him away untouched (no damage draw); otherwise 5+U(10) off his HP,
@@ -6,10 +7,9 @@ import '../../tools/mods/load_official.mjs';
 // Feedback: 德华小酸奶@小红书, 2026-11-07.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Tactical, GW, GH } from '../../engine/core/battle/tactical.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 // A scripted draw for the pursuit's U(100) and U(10): each takes the next value and is logged; any other draw (the
 // step's own axis picks) answers 0, and so does a pursuit draw past the script.

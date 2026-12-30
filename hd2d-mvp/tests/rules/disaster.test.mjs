@@ -3,11 +3,11 @@
 // loss but wrote the city into the event as [cid, 0], and the window reads 10 as "held" (engine/app.js showEvent), so the
 // player was told 「大事不好」 with a grieving governor. Rule layer: the real settlement at 防灾 99, 98 and 0 for both
 // kinds; what the window makes of it is tests/ui/moods.test.mjs.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 
 const LIST = { drought: D.rules.drought_cities, flood: D.rules.flood_cities };

@@ -1,12 +1,13 @@
 // The 白兵 / 单挑 / 命令演出 / ending / war report text in English (?lang=en): every message of those tables has its English,
 // and the war report's fates read in English once the locale is English. The zh-Hans text is what the other tests assert.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { setLocale } from '../../engine/i18n/i18n.js';
 import { warFate } from '../../engine/ui/panels/warreport.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 const NS = ['tactical', 'duel', 'vignette', 'ending', 'warreport'];
 const table = (loc, ns) => JSON.parse(readFileSync(new URL(`../../locales/${loc}/${ns}.json`, import.meta.url)));

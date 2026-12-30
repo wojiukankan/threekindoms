@@ -9,7 +9,7 @@ import { genericArt } from '../../engine/core/entity/pack.js';
 
 const MVP = new URL('../../', import.meta.url);
 const json = (p) => JSON.parse(fs.readFileSync(new URL(p, MVP), 'utf8'));
-const D = json('data/game-data.json');
+const D = json('tools/legacy/game-data.json');
 const ARMED = ['attacker-spear', 'attacker-sword', 'defender-spear', 'defender-sword'];
 const own = new Set([...json('assets/ai/sprites/officers/index.json').map(String), ...json('assets/ai/sprites/duel/index.json')]);
 const plain = D.officers.filter((o) => !own.has(String(o.id))).map((o) => o.id);

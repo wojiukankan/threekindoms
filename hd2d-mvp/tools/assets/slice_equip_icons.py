@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cut the Codex equipment sheets (assets/ai/icon/source/equip-weapons.png 4x6, equip-armor.png 4x2, on flat
-magenta) into assets/ai/icon/equip/<id>.webp, 64x64 with alpha, and write index.json ([{id, key}]: the equipment's symbol, data/game-data.json).
+magenta) into assets/ai/icon/equip/<id>.webp, 64x64 with alpha, and write index.json ([{id, key}]: the equipment's symbol, tools/legacy/game-data.json).
 A piece named in `--single` is taken whole from source/equip-<id>.png instead (re-painted cell).
   python3 hd2d-mvp/tools/assets/slice_equip_icons.py
 """
@@ -111,7 +111,7 @@ def main():
     assert len(pcs) == len(names) == 32
     for i in POLEARMS: pcs[i] = head(pcs[i])
     for i, p in enumerate(pcs): icon(p).save(OUT / f'{i}.webp', 'WEBP', lossless=True, quality=100, method=6)
-    keys = [e['key'] for e in json.loads((MVP / 'data/game-data.json').read_text(encoding='utf-8'))['equipment']]
+    keys = [e['key'] for e in json.loads((MVP / 'tools/legacy/game-data.json').read_text(encoding='utf-8'))['equipment']]
     (OUT / 'index.json').write_text(json.dumps([{'id': i, 'key': k} for i, k in enumerate(keys)], ensure_ascii=False, indent=1) + '\n')
     sheet = Image.new('RGBA', (8 * 72, 4 * 72), (58, 40, 24, 255))      # contact sheet on the card's wood, local only
     for i in range(32):

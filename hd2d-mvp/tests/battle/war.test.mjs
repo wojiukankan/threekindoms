@@ -516,7 +516,7 @@ const card = (page) => page.evaluate(() => {
 for (const v of VIEWS) test(`the unit card lists every field, the equipment with its bonus, and the status chips (${v})`, async () => {
   const page = await pageOf(v);
   const want = await page.evaluate(async () => {
-    const w = window.__game.war, f = w.field, { g, G } = window.__game, D = await fetch('./data/game-data.json').then((r) => r.json());
+    const w = window.__game.war, f = w.field, { g, G } = window.__game, D = G.data();
     w.cancel(); w.cancel(); w.hoverCell(null);
     const u = f.side(f.human)[0], o = g.officers[u.id], wp = D.equipment[o.weapon], ar = D.equipment[24 + o.armor];
     u.qimen = 3; w.clickCell(u.x, u.y);

@@ -3,13 +3,13 @@
 // banner, and his loyalty is recomputed at once by the new ruler's 人德 (`11:$CF3F`, 8-bit subtraction, then 10..90).
 // A FC ROM replay (2026-11-13) kept 文丑 at (10,8) with 800 men and turned 30 → 49 under 刘备 (人德 99). The remake took
 // him off the field as a prisoner (MrYue66@bilibili: 吕布 for 董卓, 忠诚 76 → 25 here, 90 in the original).
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Field } from '../../engine/core/battle/field.js';
 import { setupWar, resolveWar } from '../../engine/core/battle/warcore.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 // A war between the player's capital and a neighbour with ≥2 officers; `human` is the player's side, `p` the side that
 // persuades, `target` 'commander' or 'other' (whom on the other side he persuades).

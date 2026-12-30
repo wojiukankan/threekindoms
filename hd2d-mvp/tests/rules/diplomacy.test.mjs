@@ -1,10 +1,10 @@
 // 废除同盟 (feedback V01, 2026-10-31): an ally chosen under 谋 → 同盟 is let go for one book, both sides'
 // timers cleared and nothing else, as bank 28 $CEAD→$CEC7 does. Rules only, in Node.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 
 function allied() {

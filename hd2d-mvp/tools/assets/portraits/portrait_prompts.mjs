@@ -1,7 +1,7 @@
 // Prompt source for officer portraits: anime 2D style, varied angle/pose/expression per officer,
 // and canonical iconic traits for the famous high-stat heroes.
 //   node hd2d-mvp/tools/assets/portraits/portrait_prompts.mjs <officer_id> [styleRef]   → prints the full prompt
-// Used by gen_portraits.mjs (OpenAI API) and the Codex imagegen batch alike. Officer data: data/game-data.json.
+// Used by gen_portraits.mjs (OpenAI API) and the Codex imagegen batch alike. Officer data: tools/legacy/game-data.json.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -127,7 +127,7 @@ ${hasStyleRef ? 'Reference image 2 is an approved portrait of a different office
 ${persona(o)}`;
 }
 
-const DATA = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../../data/game-data.json'), 'utf8'));
+const DATA = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../../tools/legacy/game-data.json'), 'utf8'));
 // The data names officers and equipment by key; these tables (ICONIC above, MOUNT/SEAT/DRAWN_AS/CARRIAGE in the other prompt
 // tools) and the prompts themselves use the 简体 names, read from the zh-Hans display table (locales/zh-Hans/; node runs
 // engine/i18n/i18n.js in zh-Hans). A woman general's look (heroine_prompts.mjs) carries its own name.

@@ -1,10 +1,11 @@
 // Records (core/game/game.js save/load): a slot that no longer reads loads the record it held before, an empty slot
 // stays empty, and a record from a newer release is refused. Rules only, in Node, over an in-memory localStorage.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 const store = new Map();
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {

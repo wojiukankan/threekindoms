@@ -1,8 +1,8 @@
 // Headless 白兵 soak: random officer pairs on every terrain, AI on both sides.
-import { readFileSync } from 'node:fs';
+import { readOpening } from '../database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
 import { Tactical } from '../../engine/core/battle/tactical.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 const N = Number(process.argv[2] || 200), stats = { why: {}, rounds: 0, lossA: 0, lossD: 0, duels: 0 };
 for (let i = 0; i < N; i++) {
   const g = G.newGame(4, 1, i + 1), r = G.rng(g);

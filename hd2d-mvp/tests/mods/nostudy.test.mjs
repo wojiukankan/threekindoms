@@ -1,14 +1,14 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 // 武将不能读书 (g.noStudy): an option, off by default, chosen on the setup screen or in ☰ 系统 and kept with the record.
 // With it on no officer raises 智力 by study: the player's 书馆 is greyed out and the computer's study draw finds no one.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { aiDomestic } from '../../engine/core/turn/ai.js';
 import { startGame, skipIntro, closeMessages, openCmds, cmdRow } from '../shared/game.mjs';
 
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 
 test('G.study refuses while it is on', () => {

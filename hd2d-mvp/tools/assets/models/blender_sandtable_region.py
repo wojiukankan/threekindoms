@@ -68,7 +68,7 @@ def review_cameras():
     j, k = round((z - BOX[2]) / ((BOX[3] - BOX[2]) / (G.shape[0] - 1))), round((x - BOX[0]) / ((BOX[1] - BOX[0]) / (G.shape[1] - 1)))
     y = float(G[j, k])
     # 兖州 by key, or by id on a board exported before the data had keys (only 简体 names then)
-    keys = [c['key'] for c in json.load(open(f'{os.path.dirname(os.path.dirname(os.path.dirname(TOOLS)))}/data/game-data.json'))['cities']]
+    keys = [c['key'] for c in json.load(open(f'{os.path.dirname(os.path.dirname(os.path.dirname(TOOLS)))}/tools/legacy/game-data.json'))['cities']]
     ref = next(c for c in china['cities'] if (c.get('key') or keys[c['id']]) == 'yan_zhou')
     cams = {nm: {**c, 'pos': [c['pos'][0] + x - ref['x'], c['pos'][1] + y - ref['y'], c['pos'][2] + z - ref['z']]} for nm, c in china['cams'].items()}
     return cams, {'x': x, 'y': y, 'z': z}

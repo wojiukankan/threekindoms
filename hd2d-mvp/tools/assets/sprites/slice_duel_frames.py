@@ -72,7 +72,7 @@ if not a.weapon:
     m = re.fullmatch(r'(attacker|defender)(?:-(spear|sword))?', a.key)
     if m: a.weapon = m.group(2) or 'blade'
     else:
-        D = json.load(open(os.path.join(MVP, 'data/game-data.json')))
+        D = json.load(open(os.path.join(MVP, 'tools/legacy/game-data.json')))
         o = D['officers'][int(a.key)]
         a.weapon = 'fan' if o['key'] == 'zhuge_liang' else ['sword', 'blade', 'spear'][o['weapon'] // 8]
 

@@ -2,13 +2,13 @@
 // invariant: after every war each serving officer sits in exactly one city roster and every roster
 // entry is serving.
 //   node hd2d-mvp/tools/simulation/sim_roster.mjs [wars=300]
-import { readFileSync } from 'node:fs';
+import { readOpening } from '../database/read_base.mjs';
 import { setData, newGame, roads, SERVING, UNAPPEARED, officerCity, run, buyEquip, data } from '../../engine/core/game/game.js';
 import { Tactical } from '../../engine/core/battle/tactical.js';
 import { setupWar, resolveWar, autoBattle } from '../../engine/core/battle/warcore.js';
 import { Field } from '../../engine/core/battle/field.js';
 import { Duel } from '../../engine/core/battle/skirmish.js';
-setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+setData((await readOpening()).data);
 const N = Number(process.argv[2] || 300);
 let bad = 0;
 const fail = (...m) => { bad++; if (bad <= 12) console.log('BAD', ...m); };

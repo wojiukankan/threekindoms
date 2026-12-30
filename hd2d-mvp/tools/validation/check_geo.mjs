@@ -1,14 +1,15 @@
 // Check the strategy map's geography: every seat on land, on its stated bank, which side of the 长江 and
 // 黄河 it lies, how far drawing moved it, and the closest pairs of cities on the board.
 //   node hd2d-mvp/tools/validation/check_geo.mjs
+import { readOpening } from '../database/read_base.mjs';
 import { readFileSync } from 'node:fs';
 import { RIVERS, placeCities, isLand, nearest } from '../../engine/renderer/strategy/china.js';
 import { nameOf } from '../../engine/i18n/i18n.js';
 
-// The seats and banks are data/base-map.json (hand-kept; core/entity/pack.js merges them into the game's cities), all symbols: the report
+// The seats and banks are database/maps/base-map.json (hand-kept; core/entity/pack.js merges them into the game's cities), all symbols: the report
 // names cities, seats and rivers in 简体 (locales/zh-Hans/).
-const data = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
-const CITY_SITES = JSON.parse(readFileSync(new URL('../../data/base-map.json', import.meta.url))).cities;
+const data = (await readOpening()).data;
+const CITY_SITES = JSON.parse(readFileSync(new URL('../../database/maps/base-map.json', import.meta.url))).cities;
 const BANKS = Object.fromEntries(CITY_SITES.filter((s) => s.bank).map((s) => [s.id, s.bank]));
 const drawn = placeCities(CITY_SITES);
 const river = (n) => RIVERS.find((r) => r.key === n || r.name === nameOf('river', n)); // a bank's river by its symbol

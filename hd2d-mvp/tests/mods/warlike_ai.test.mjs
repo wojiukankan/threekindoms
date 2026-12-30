@@ -1,3 +1,4 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,10 +22,9 @@ test('上级 tier values', () => {
 });
 
 // ---- Task 2: talent search and ronin recruiting by tier (C5D2 / C6CC) ----
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { housekeeping } from '../../engine/core/turn/ai.js';
-const D2 = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D2 = (await readOpening()).data;
 G.setData(D2);
 const oid = (k) => { const i = D2.officers.findIndex((o) => o.key === k); assert.ok(i >= 0, `no officer ${k}`); return i; };
 // 荆州 in 194 for a faction that does not favour 徐庶; 伊籍/周仓 already out, so 徐庶 heads the queue.

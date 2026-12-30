@@ -1,14 +1,14 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 // D49 (smdqj@devblog, 2026-11-13): a ruler whose loyalty was edited below 100 can be taken prisoner. His house then
 // crowns an heir at once and its 自动出仕 queue goes on in the heir's city; with no city left the house falls, and
 // the queue follows the old ruler into the city he now serves in. Rule layer only: constructed settlements.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { setupWar, resolveWar } from '../../engine/core/battle/warcore.js';
 import { Field } from '../../engine/core/battle/field.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 const CAO = 131, MAO = 32, F = 2, LIU = 4; // 曹操, 夏侯楙 (head of 曹操's queue, 196), their house, 刘备's house
 

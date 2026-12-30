@@ -4,10 +4,11 @@
 //   node hd2d-mvp/tools/simulation/sim_warlike.mjs [stats] [seeds=8]      the table quoted in README.md (about 10 seconds)
 //   node hd2d-mvp/tools/simulation/sim_warlike.mjs digest [seeds=6] [core]  a hash of the end states with the option off; pass
 //     another checkout's engine/core as the third argument to check that a change leaves the option-off game as it was
+import { readOpening } from '../database/read_base.mjs';
 import fs from 'node:fs'; import { pathToFileURL, fileURLToPath } from 'node:url'; import crypto from 'node:crypto';
 const [mode = 'stats', N = mode === 'digest' ? 6 : 8, dir = fileURLToPath(new URL('../../engine/core', import.meta.url))] = process.argv.slice(2);
 const imp = (f) => import(pathToFileURL(`${dir}/${fs.existsSync(`${dir}/${f}`) ? f : f.split('/').at(-1)}`));
-const D = JSON.parse(fs.readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 const G = await imp('game/game.js'), A = await imp('turn/ai.js'), W = await imp('battle/warcore.js'), F = await imp('battle/field.js');
 if (!process.argv[4]) await import('../mods/load_official.mjs');
 const STOP = Symbol(), MONTHS = 60;

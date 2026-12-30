@@ -64,7 +64,7 @@ test('every key these namespaces name has its English, and the zh-Hans text its 
 });
 
 test('the rivers are keyed as the banks name them, and a bank holds: 衡阳 stays west of the 湘江', () => {
-  const sites = JSON.parse(readFileSync(new URL('../../data/base-map.json', import.meta.url))).cities;
+  const sites = JSON.parse(readFileSync(new URL('../../database/maps/base-map.json', import.meta.url))).cities;
   const keys = new Set(RIVERS.map((r) => r.key));
   for (const s of sites.filter((c) => c.bank)) assert.ok(keys.has(s.bank[0]), `${s.key}: no river ${s.bank[0]}`);
   for (const r of RIVERS) assert.ok(table('en')[`river.${r.key}`], `river.${r.key} has a name`);

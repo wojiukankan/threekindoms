@@ -1,12 +1,12 @@
 // The player's 离间, 诱纳 and 同盟 make the original's percent roll (`$E843`: `JSR $E87A; CMP #100; BCS` back — table
 // bytes from the moving cursor, those of 100 and over thrown away; core/random/origrng.js), which comes under p more often
 // than p times in 100 (50 → 55.1%). A uniform 0..99 draw made them fail more than the original does (2026-11-14). Rules only.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { realChance } from '../../engine/core/random/origrng.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 const N = 4000;
 // The share of N seeded tries of `cmd` that pass the percent check, on a game put back as it was before each.

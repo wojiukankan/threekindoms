@@ -1,14 +1,14 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 // 白兵 rules in Node (no browser): the archers' four rays (T08 of the 2026-10-30 playtest: the original's left-ray
 // quirk left the attacker's archers, who face right, walking past foes in range).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Tactical, GW, GH } from '../../engine/core/battle/tactical.js';
 import { Field } from '../../engine/core/battle/field.js';
 import { setupWar, resolveWar } from '../../engine/core/battle/warcore.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 // An empty plain (terrain 2 is open ground) with one archer of `side` at (7,4) and the given foes.
 function board(side, foes, { xbow = false, walls = [] } = {}) {

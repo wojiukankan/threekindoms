@@ -2,6 +2,7 @@
 // node hd2d-mvp/tools/simulation/compare_ai_campaigns.mjs --before /path/to/before/core --after /path/to/after/core --out /path/results.json
 // Optional: --seeds 32 --player-seeds 12 --months 120. Before/after are frozen module graphs,
 // so both use the same game/field rules and differ only in the intended AI/tactical changes.
+import { readOpening } from '../database/read_base.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -13,7 +14,7 @@ const outPath = arg('out');
 if (!arg('before') || !arg('after') || !outPath) throw Error('--before, --after and --out are required');
 const seeds = Number(arg('seeds', 32)), playerSeeds = Number(arg('player-seeds', 12)), months = Number(arg('months', 120));
 assert.ok([seeds, playerSeeds, months].every((x) => Number.isInteger(x) && x > 0));
-const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/game-data.json')));
+const D = (await readOpening()).data;
 const variants = {};
 for (const name of ['before', 'after']) {
   const dir = path.resolve(arg(name));

@@ -2,13 +2,13 @@
 // `$C0BB` state 1 buys through `$C21B`, state 2 sells through `$C2C0` → `$C2F2`, which takes q rice from the side's 军粮 and
 // adds floor(q × s / 100) to its 军资金 (research/war-maps-movement-evidence.md §5). The figures are those the original
 // gave for three cities and both sides (docs/review-assets/2026-11-10/devblog-213-219/native-results.json). Rules only.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Field } from '../../engine/core/battle/field.js';
 import { setupWar } from '../../engine/core/battle/warcore.js';
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 
 // A war for city `to` with the player on `human`, one of the player's generals standing on its 米店.

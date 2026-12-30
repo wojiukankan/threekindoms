@@ -122,7 +122,7 @@ def outside():
 # ---------------------------------------------------------------- inside Blender
 
 def field(city):
-    d = json.load(open(f'{MVP}/data/game-data.json'))
+    d = json.load(open(f'{MVP}/tools/legacy/game-data.json'))
     m = d['maps'][city] if isinstance(d['maps'], dict) else d['maps'][int(city)]
     v = d['villages'].get(city, []) if isinstance(d['villages'], dict) else d['villages'][int(city)]
     return m, v

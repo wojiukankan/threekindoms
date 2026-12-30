@@ -1,13 +1,13 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 // D40: a report must describe settlement, not just survival on the battlefield.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Field } from '../../engine/core/battle/field.js';
 import { setupWar, resolveWar } from '../../engine/core/battle/warcore.js';
 import { warFate } from '../../engine/ui/panels/warreport.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 function battle(side = 'def', { fire = false } = {}) {
   const g = G.newGame(2, 1, 1), ruler = g.factions[2].ruler;

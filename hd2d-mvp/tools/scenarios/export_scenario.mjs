@@ -1,8 +1,8 @@
-// Refresh the compatibility files used by older tools. No writes during game startup.
-import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
-import { readScenario } from '../../engine/core/entity/scenario.js';
+// Only older tooling needs this combined export. The map lives in database/maps.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { readOpening } from '../database/read_base.mjs';
 
-const file = path => new URL('../../' + path, import.meta.url);
-const { data } = await readScenario(path => JSON.parse(readFileSync(file(path))));
-writeFileSync(file('data/game-data.json'), JSON.stringify(data));
-copyFileSync(file('database/maps/base-map.json'), file('data/base-map.json'));
+const out = new URL('../legacy/', import.meta.url);
+const { data } = await readOpening();
+mkdirSync(out, { recursive: true });
+writeFileSync(new URL('game-data.json', out), JSON.stringify(data));

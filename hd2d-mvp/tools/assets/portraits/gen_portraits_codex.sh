@@ -9,7 +9,7 @@ set -e
 MVP=${0:A:h:h:h:h}; ROOT=${MVP:h}
 id=$1; style=$2
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
-src=$(python3 -c "import json;print(json.load(open('$MVP/data/game-data.json'))['officers'][$id]['portrait'])")
+src=$(python3 -c "import json;print(json.load(open('$MVP/tools/legacy/game-data.json'))['officers'][$id]['portrait'])")
 python3 -c "from PIL import Image;im=Image.open('$ROOT/$src').convert('RGB');im.resize((im.width*12,im.height*12),Image.NEAREST).save('$work/ref.png')"
 out=$MVP/assets/ai/portraits/$id.png
 imgs=(-i $work/ref.png); [[ -n $style ]] && imgs+=(-i $style)

@@ -1,15 +1,15 @@
 // D159 (冰@devblog #590/#611): an AI ruler behind another officer, beaten on his last city with nowhere to retreat,
 // goes 下野 alive as in the original (`bank8:$BD3E` overwrites the ruler ID kept in $02) and can be found by 搜索.
 // docs/原版非太守君主下野兼容_交接_2026-11-21.md
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { housekeeping } from '../../engine/core/turn/ai.js';
 import { Field } from '../../engine/core/battle/field.js';
 import { setupWar, resolveWar, autoBattle } from '../../engine/core/battle/warcore.js';
 import { warFate } from '../../engine/ui/panels/warreport.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 const SUN = 138, CHEN = 158, CHENG = 164, LIU = 222, ZHAO = 144;
 const YANG = 16, JIANAN = 17; // 扬州 → 建安; 建安's roads: 建业 15, 扬州 16, 江夏 20, 交州 18

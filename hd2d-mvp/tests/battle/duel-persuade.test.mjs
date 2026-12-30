@@ -2,12 +2,12 @@
 // result code 1, the code a retreat leaves, and back on the 白兵 field (`CDCF`) his general order turns to 退却. The remake
 // left both orders as they were, so the two generals, still side by side, met in a new duel at the next general's action.
 // Both seats, the player persuading the AI and the AI persuading the player. Results 3 and 4 end the 白兵 outright.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Tactical, GW, GH } from '../../engine/core/battle/tactical.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 // The two generals side by side mid-field, both ordered forward; side p persuades and the draw picks result `out`.
 function persuaded(p, out, human) {

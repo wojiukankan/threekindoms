@@ -1,11 +1,11 @@
 // The AI buys from its own stock table (ROM 0x164E0/0x164FE), not the player's shop (devblog #130, 2026-11-04). The two
 // differ at 建业 and 涪陵, the only city shops with 关王刀 and 蛇矛, which the AI's table does not hold.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { equip } from '../../engine/core/turn/ai.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 const D = G.data(), SPECIAL = [15, 22, 23, 30], JIANYE = 15, FULING = 27;
 
 // A city with one officer holding `weapon`, rich enough to buy all it may.

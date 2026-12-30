@@ -35,7 +35,7 @@ export function shippedText() {
     ...walk(join(MVP, 'engine')).filter((f) => /\.(js|css)$/.test(f) && !f.endsWith(`${sep}zhtable.js`)),
     join(MVP, 'index.html'), join(MVP, 'save-editor.html'),
     ...walk(join(MVP, 'locales', 'zh-Hans')).filter((f) => f.endsWith('.json')),
-    join(MVP, 'data', 'game-data.json'), join(MVP, 'data', 'base-map.json'),
+    join(MVP, 'tools/legacy', 'game-data.json'), join(MVP, 'database/maps', 'base-map.json'),
     ...walk(join(MVP, 'mods')).filter((f) => f.endsWith('.json')),
   ];
   return files.map((f) => {
@@ -113,7 +113,7 @@ async function build({ names }) {
 
   if (names) {
     const zh = makeConverter(table);
-    const D = JSON.parse(readFileSync(join(MVP, 'data', 'game-data.json'), 'utf8'));
+    const D = JSON.parse(readFileSync(join(MVP, 'tools/legacy', 'game-data.json'), 'utf8'));
     // The data names things by key; their names are the display tables' (the original's Japanese names are the ja table's).
     const { tables } = readTables(), nm = (l, ns, k) => tables[l][`${ns}.${k}`];
     const list = [...D.officers.map((o) => ['武将', nm('zh-Hans', 'officer', o.key), nm('ja', 'officer', o.key)]), ...D.cities.map((c) => ['城', nm('zh-Hans', 'city', c.key)]),

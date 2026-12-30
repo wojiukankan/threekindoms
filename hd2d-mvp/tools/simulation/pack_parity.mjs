@@ -1,6 +1,6 @@
 // No pack ⇒ nothing changes (AGENTS.md rule 4, docs/战略地图数据包扩展设计_2026-11-17.md §2): the same seeded campaigns on a
 // frozen copy of the rules core from before a change and on engine/core now, compared as whole game records after every turn.
-//   git archive <commit> hd2d-mvp/engine hd2d-mvp/mods hd2d-mvp/data | tar -x -C /tmp/before
+//   git archive <commit> hd2d-mvp/engine hd2d-mvp/mods hd2d-mvp/tools/legacy | tar -x -C /tmp/before
 //   node hd2d-mvp/tools/simulation/pack_parity.mjs --before /tmp/before/hd2d-mvp [--seeds 12] [--months 72] [--from-v1]
 // --from-v1: the before side predates the symbol data (record version 1, an officer's 兵种 written 平/山/水); its records are
 // compared as version 2, the way core/save/records.js MIGRATIONS[1] lifts such a record (the army read back to its symbol).
@@ -14,7 +14,7 @@ import { symbolOf } from '../../engine/i18n/i18n.js';
 
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; };
 const MVP = fileURLToPath(new URL('../..', import.meta.url));
-const before = arg('before'); if (!before) throw Error('--before <dir with engine/ and data/> is required');
+const before = arg('before'); if (!before) throw Error('--before <dir with engine/ and the legacy export> is required');
 const seeds = Number(arg('seeds', 12)), months = Number(arg('months', 72)), fromV1 = args.includes('--from-v1');
 const ARMIES = new Set(['plain', 'mountain', 'water']);
 const asV2 = (g) => (g.version !== 1 ? g : { ...g, version: 2, officers: g.officers?.map((o) => (o?.army != null && !ARMIES.has(o.army) ? { ...o, army: symbolOf('army', o.army, 'zh-Hans') ?? o.army } : o)) });
@@ -23,7 +23,7 @@ async function engine(root, current, record = (g) => g) {
   const core = path.join(root, fs.existsSync(path.join(root, 'engine/core')) ? 'engine/core' : 'src/core');
   const imp = f => import(pathToFileURL(path.join(core, fs.existsSync(path.join(core, f)) ? f : path.basename(f))));
   const [G, A, W, F] = await Promise.all(['game/game.js', 'turn/ai.js', 'battle/warcore.js', 'battle/field.js'].map(imp));
-  const D = current ? await readBase() : JSON.parse(fs.readFileSync(path.join(root, 'data/game-data.json')));
+  const D = current ? await readBase() : JSON.parse(fs.readFileSync(path.join(root, fs.existsSync(path.join(root, 'tools/legacy/game-data.json')) ? 'tools/legacy/game-data.json' : 'data/game-data.json')));
   return { G, A, W, F, D, record };
 }
 const STOP = Symbol('done');

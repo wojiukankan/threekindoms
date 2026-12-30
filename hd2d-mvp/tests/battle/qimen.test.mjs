@@ -1,12 +1,12 @@
 // 奇门遁甲 day tick in Node (no browser): the target loses 80–150 a day while 诸葛亮 (109) is on the field, and he
 // gains the original's experience (bank9 $CE94 sums each target's left-soldiers low byte, $D7FB halves it).
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Field } from '../../engine/core/battle/field.js';
 import { setupWar } from '../../engine/core/battle/warcore.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 // A field on the first hostile neighbouring pair (with `minDef` defenders): 诸葛亮 is the attacker's first unit.
 function make(minDef = 1) {

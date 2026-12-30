@@ -1,13 +1,13 @@
 // 战场武器店 in every battle city that has one (devlog comment #29 of 2026-10-31: "战场武器店又不能买武器了"):
 // a general stands on the shop's cell, its button opens the field stock, and a confirmed purchase puts the
 // piece on him and takes its price from the 军资金 — through the same clicks a player makes.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { startGame, newCampaign, saveCampaign, resumeCampaign, closeMessages } from '../shared/game.mjs';
 import { nameOf } from '../../engine/i18n/i18n.js';
 
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url), 'utf8'));
+const D = (await readOpening()).data;
 const shops = D.cities.filter((c) => (D.villages[c.id] || []).some((v) => v.kind === 'weapon_shop'));
 
 // One new campaign, played up to the player's first turn, is saved once; each city starts from that record

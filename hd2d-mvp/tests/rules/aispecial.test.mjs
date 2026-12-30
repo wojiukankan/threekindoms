@@ -2,12 +2,13 @@
 // (feedback D221, 梦回小霸王@devblog, 2026-12-21: 马良 chose 水攻, 连弩 and 劫火, which the original never gives him).
 // The oracle is the replayed decision data of the ROM (research/war-ai-decisions.json: `AAF8`, the 21 names at file
 // 0x10C75 and where in them each 计 starts, counted from 0), not a list typed again here. Rules only.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Field, STRATS, stratCount } from '../../engine/core/battle/field.js';
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 const evidence = new URL('../../../research/war-ai-decisions.json', import.meta.url);
 const skip = existsSync(evidence) ? false : 'research/ is not in the open-source mirror';

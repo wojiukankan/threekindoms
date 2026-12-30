@@ -1,12 +1,13 @@
 // D41: menu and legal/credit text share the available height at every save/suspension state.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { setupWar } from '../../engine/core/battle/warcore.js';
 import { Field } from '../../engine/core/battle/field.js';
 import { startGame, skipIntro } from '../shared/game.mjs';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 let game;
 const layouts = [];
 before(async () => { game = await startGame(); });

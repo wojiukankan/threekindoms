@@ -1,10 +1,10 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Tactical, GW, GH } from '../../engine/core/battle/tactical.js';
 import { mods } from '../../engine/mod/runtime.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 function board() {
   const g = G.newGame(4,1,1);

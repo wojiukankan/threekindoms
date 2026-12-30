@@ -1,9 +1,9 @@
 // Headless war-map soak: AI vs AI on the field engine for N random wars.
-import { readFileSync } from 'node:fs';
+import { readOpening } from '../database/read_base.mjs';
 import { setData, newGame, citiesOf } from '../../engine/core/game/game.js';
 import { setupWar, resolveWar } from '../../engine/core/battle/warcore.js';
 import { Field } from '../../engine/core/battle/field.js';
-setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+setData((await readOpening()).data);
 const N = Number(process.argv[2] || 50), why = {}, days = [];
 let duels = 0, deaths = 0, caps = 0;
 for (let i = 0; i < N; i++) {

@@ -8,8 +8,8 @@ try: from PIL import Image, ImageDraw
 except ImportError: Image = ImageDraw = None  # Blender's Python has no PIL; only the python3 side reads pictures
 
 # A city of a prepared layout or a baked board, by its key: a layout prepared before the data had keys names its cities in
-# 简体 only, and those are the original 30, known by id (data/game-data.json).
-with open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), 'data', 'game-data.json')) as _f:
+# 简体 only, and those are the original 30, known by id (tools/legacy/game-data.json).
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), 'tools/legacy', 'game-data.json')) as _f:
     CITY_KEYS = [c['key'] for c in json.load(_f)['cities']]
 def city_key(c): return c.get('key') or CITY_KEYS[c['id']]
 

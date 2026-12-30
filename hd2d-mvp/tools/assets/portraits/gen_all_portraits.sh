@@ -7,7 +7,7 @@ MVP=${0:A:h:h:h:h}
 par=${1:-5}; style=${2:-$MVP/assets/ai/portraits/38.png}
 ids=$(python3 - "$MVP" <<'EOF'
 import json, sys, os
-mvp = sys.argv[1]; d = json.load(open(f'{mvp}/data/game-data.json'))
+mvp = sys.argv[1]; d = json.load(open(f'{mvp}/tools/legacy/game-data.json'))
 rank = {'initial': 1, 'automatic_faction': 2, 'search_city': 3}
 rulers = {f['ruler'] for f in d['factions']}
 order = sorted(d['officers'], key=lambda o: (0 if o['id'] in rulers else rank[o['appear']], o['year'], o['id']))

@@ -1,10 +1,10 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { startGame, resumeCampaign, skipIntro } from '../shared/game.mjs';
 import * as G from '../../engine/core/game/game.js';
 
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 const flags = { ageless:true, noWarDeath:true, noStudy:true, freeSave:true, sangu:true, warlike:true };
 
 test('legacy campaign keeps all flags, recruitment progress and AI history through reload and save', async () => {

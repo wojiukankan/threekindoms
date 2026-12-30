@@ -1,12 +1,12 @@
 // The war AI's sidestep round its own officer (the remake's N07 deviation from `A60C`, engine/core/battle/field.js approach())
 // must get the walker past, not walk him to and fro. A player's recording of 冀州 (2026-11-17) showed 曹丕 and 田丰
 // spending the whole day's 机动力 stepping one cell aside and back, every day until the 30-day limit. Rules only.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Field, PLAIN, RIVER } from '../../engine/core/battle/field.js';
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 const JI = D.cities.findIndex((c) => c.key === 'ji_zhou'), oid = (k) => { const i = D.officers.findIndex((o) => o.key === k); assert.ok(i >= 0, `no officer ${k}`); return i; };
 

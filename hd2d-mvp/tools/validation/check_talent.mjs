@@ -1,8 +1,8 @@
 // Checks the 人物志 / 登场情报 helpers against the data and the rules they describe.
 //   node hd2d-mvp/tools/validation/check_talent.mjs
-import { readFileSync } from 'node:fs';
+import { readOpening } from '../database/read_base.mjs';
 import { setData, data, name, newGame, debutInfo, cityTalent, queueHead, joinQueue, search, autoJoin, UNAPPEARED, SERVING, RONIN } from '../../engine/core/game/game.js';
-setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+setData((await readOpening()).data);
 const D = data();
 let bad = 0, found = 0, joined = 0;
 const fail = (...m) => { bad++; console.log('FAIL', ...m); };

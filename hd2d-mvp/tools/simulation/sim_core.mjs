@@ -1,10 +1,10 @@
 // Headless soak test of the strategic core: every faction AI-driven, N years.
 //   node hd2d-mvp/tools/simulation/sim_core.mjs [years=10] [seed=1]
-import { readFileSync } from 'node:fs';
+import { readOpening } from '../database/read_base.mjs';
 import { setData, newGame, run, citiesOf, checkFactions, factionName, name, cityName } from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { autoBattle } from '../../engine/core/battle/warcore.js';
-setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+setData((await readOpening()).data);
 const years = Number(process.argv[2] || 10), g = newGame(4, 1, Number(process.argv[3] || 1));
 g.factions.forEach((f) => (f.ai = true));
 const stats = { wars: 0, events: {} };

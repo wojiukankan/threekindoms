@@ -1,14 +1,14 @@
 // 升级提示 (research/experience-evidence.md §5): the rules keep each general's level and 武力 from before his first
 // level-up until the war view tells it; the war view tells the player's generals only, with the window, the phrase and
 // the light on the board, and a 谋士 whose level opens more 计略 is told which. Node part first, then the browser.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Field, stratCount, STRATS } from '../../engine/core/battle/field.js';
 import { setupWar } from '../../engine/core/battle/warcore.js';
 import { startGame, newCampaign, closeMessages } from '../shared/game.mjs';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 const TH = [1000, 2000, 3500, 5000, 7500, 10000, 15000];
 
 test('a level-up is kept until taken, with the level and 武力 before it, and never goes into the save', () => {

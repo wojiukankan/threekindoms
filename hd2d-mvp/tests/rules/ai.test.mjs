@@ -1,14 +1,14 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 // Original-ROM BEC7/BEE6/C298: enter domestic once, charge successful actions only,
 // and stop on the third city-scan wrap. These tests exercise the public AI turn.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { Tactical } from '../../engine/core/battle/tactical.js';
 
-const original = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const original = (await readOpening()).data;
 const io = { event: async () => {}, war: async () => assert.fail('this fixture must not launch a war'), afterWar: async () => {} };
 
 function fixture(owned, { seed = 0, cursor = 0, weights = [0, 0, 1] } = {}) {

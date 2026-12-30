@@ -1,3 +1,4 @@
+import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 // Slaying a general in a 白兵 or its 单挑 pays the slayer floor((the dead's 武力 + 智力) / 2) stored experience, whatever
 // the dead had of his own; a general taken alive pays nothing (fanxibaby@devblog). The original: bank13 $C766 write-back
@@ -7,11 +8,10 @@ import '../../tools/mods/load_official.mjs';
 // 90 / 80 and 150 or 1500 exp of his own, the winner 200 → 285 both times, and a capture +0. Rules only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import { Field } from '../../engine/core/battle/field.js';
 import { setupWar } from '../../engine/core/battle/warcore.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 
 // The player's first officer attacks the nearest held enemy city's first; the 白兵 comes back pending (human attacker),
 // so the battle can be fought to its end before Field settles it.

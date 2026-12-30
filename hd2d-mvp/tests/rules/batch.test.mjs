@@ -1,13 +1,13 @@
 // Commands carried out several times from one confirmation (宙斯之刃@bilibili, 2026-11-16; engine/core/game/batch.js): each time is the
 // command itself, so a run leaves the game exactly as giving the same commands one by one would, and stops where the next could
 // not be given. Rules only, in Node.
+import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as G from '../../engine/core/game/game.js';
 import * as B from '../../engine/core/game/batch.js';
 
-const D = JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const D = (await readOpening()).data;
 G.setData(D);
 
 // A game whose home city has a 书馆 and a 病院, three officers in it besides the ruler.

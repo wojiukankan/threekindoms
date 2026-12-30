@@ -1,12 +1,12 @@
 // Headless campaign: the "player" faction is driven by the field-war AI on both sides, every
 // AI faction by core/turn/ai.js. Exercises the whole loop (events, wars, succession, endings).
 //   node hd2d-mvp/tools/simulation/sim_game.mjs [player=4] [level=1] [years=30] [seed=1]
-import { readFileSync } from 'node:fs';
+import { readOpening } from '../database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { setupWar, resolveWar, occupyEmpty } from '../../engine/core/battle/warcore.js';
 import { Field } from '../../engine/core/battle/field.js';
-G.setData(JSON.parse(readFileSync(new URL('../../data/game-data.json', import.meta.url))));
+G.setData((await readOpening()).data);
 const [P = 4, L = 1, Y = 30, S = 1] = process.argv.slice(2).map(Number);
 const g = G.newGame(P, L, S), stats = { events: {}, fieldWars: 0, playerAttacks: 0 };
 async function field(w, side) {

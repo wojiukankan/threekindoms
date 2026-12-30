@@ -1,12 +1,13 @@
 // node --experimental-vm-modules hd2d-mvp/tools/simulation/verify_ai_domestic_parity.mjs fixtures.json [result.json]
 // Executes the unchanged production aiTurn body with the original RNG dependency. Only the prelude
 // and main-dispatch draws are prefixed to isolate the ROM's BEC7 entry; all domestic calls use the ROM table.
+import { readOpening } from '../database/read_base.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import * as G from '../../engine/core/game/game.js';
 const fixtures = JSON.parse(fs.readFileSync(process.argv[2]));
-const original = JSON.parse(fs.readFileSync(new URL('../../data/game-data.json', import.meta.url)));
+const original = (await readOpening()).data;
 let draw;
 const source = new vm.SourceTextModule(fs.readFileSync(new URL('../../mods/vanilla/turn/ai.js', import.meta.url), 'utf8'));
 await source.link(async (specifier) => {
