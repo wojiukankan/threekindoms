@@ -1,3 +1,4 @@
+import { prepare, stateContext } from './storage.js';
 // One registration per plugin per page. Only plain data belongs to a campaign.
 export class Runtime {
   plugins = new Map();
@@ -32,7 +33,7 @@ export class Runtime {
   }
 
   context(plugin, game) {
-    return { game, ...this.services, random: n => this.services.rng(game)(n) };
+    return { game, ...this.services, ...stateContext(plugin, game), random: n => this.services.rng(game)(n) };
   }
 
   emit(name, game, detail = {}) {
@@ -67,7 +68,23 @@ export class Runtime {
     }
   }
 
+  start(game, loaded, prefs, secrets) {
+    this.exit();
+    this.current = game;
+    for (const p of this.plugins.values()) {
+      try { prepare(p, game, prefs, secrets); }
+      catch (error) { this.report(p.id, error); }
+    }
+    this.notify(loaded ? 'load' : 'new', game);
+  }
+
+  exit() {
+    if (this.current) this.notify('exit', this.current);
+    this.current = null;
+  }
+
   dispose() {
+    this.exit();
     this.notify('dispose');
     this.plugins.clear();
   }

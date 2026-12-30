@@ -1,3 +1,4 @@
+import { mods } from '../mod/runtime.js';
 // Strategic rules core: game state, the monthly faction rotation and every player command.
 // Formulas follow 霸王的大陆_HD-2D重制参考.md (chapters 5.2–5.9, 6.6, 6.9). The original draws from a
 // fixed 256-byte permutation with per-system cursors; here one seeded generator stands in for all
@@ -825,14 +826,14 @@ export function save(g, slot = g.slot ?? 1) {
   try {
     const k = slotKey(slot), prev = localStorage.getItem(k);
     if (prev && upgrade(parse(prev))) localStorage.setItem(bakKey(slot), prev);
-    lift(g); g.slot = slot; g.savedAt = Date.now(); localStorage.setItem(k, JSON.stringify(g));
+    lift(g); mods.notify('save', g); g.slot = slot; g.savedAt = Date.now(); localStorage.setItem(k, JSON.stringify(g));
     return true;
   } catch { return false; }
 }
 // The phone's 自动续玩 (src/app.js): the campaign as it stood when the page went out of sight, kept apart from the eight records
 // and the quick one. It is written when the page is hidden and dropped when the page comes back, so it only outlives a page the
 // system threw away; continuing from it takes it. It is no record: nothing is spent, and it cannot be loaded a second time.
-export function saveAuto(g) { keys(); try { lift(g); localStorage.setItem(AUTO_KEY, JSON.stringify({ ...g, savedAt: Date.now() })); return true; } catch { return false; } }
+export function saveAuto(g) { keys(); try { lift(g); mods.notify('save', g); localStorage.setItem(AUTO_KEY, JSON.stringify({ ...g, savedAt: Date.now() })); return true; } catch { return false; } }
 export function loadAuto() { keys(); const g = upgrade(read(AUTO_KEY)); if (g) { registerClones(g); g.auto = true; } return g; }
 export function dropAuto() { keys(); try { localStorage.removeItem(AUTO_KEY); } catch {} }
 // Why a numbered slot that holds something gives no record (load returns null): another pack's, an older major version, or damaged.
@@ -888,6 +889,7 @@ export function saveQuick(g) {
   try {
     const id = g.quickId || newQuickId();
     lift(g);
+    mods.notify('save', g);
     const text = JSON.stringify({ ...g, quickId: id, savedAt: Date.now() });
     if (!quickUpgrade(parse(text))) return false;
     const prev = localStorage.getItem(QUICK_KEY);

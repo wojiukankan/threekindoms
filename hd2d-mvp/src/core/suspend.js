@@ -1,3 +1,4 @@
+import { mods } from '../mod/runtime.js';
 // 战场中断 (not in the original, whose record is kept from the city menu only): a war can be broken off on the player's own
 // turn and taken up again later, from the title. It is not a record: one place apart from the eight slots, no 命令书, and it
 // is taken out as it is read, so a battle resumes exactly once and cannot be replayed from the same point. The seed goes with
@@ -70,6 +71,7 @@ function valid(rec) {
 export function suspend(g, war, field, { side, start, after, yaw = null }) {
   try {
     // The record keeps its own layout version (a game in play is current); valid() lifts an older one when it is read back.
+    mods.notify('save', g);
     const rec = { version: SUSPEND_VERSION, savedAt: Date.now(), g: { ...g, version: g.version ?? 1 }, war, side, start, after, yaw, field: field.snapshot() };
     const text = JSON.stringify(rec);
     if (!valid(parse(text))) return false;
