@@ -124,7 +124,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const li = args.findIndex((a) => a === '--lang' || a.startsWith('--lang='));
   if (li >= 0) { const [a] = args.splice(li, 1), l = a.includes('=') ? a.slice(7) : args.splice(li, 1)[0]; setLocale(l); }
   if (args.includes('--all')) {
-    const ids = fs.existsSync(MODS) ? fs.readdirSync(MODS).filter((f) => fs.statSync(path.join(MODS, f)).isDirectory()).sort() : [];
+    const ids = fs.existsSync(MODS) ? fs.readdirSync(MODS).filter((f) => fs.statSync(path.join(MODS, f)).isDirectory()
+      && (!fs.existsSync(path.join(MODS, f, 'mod.json')) || fs.existsSync(path.join(MODS, f, 'pack.json')))).sort() : [];
     const ok = ids.map((id) => [id, run(path.join(MODS, id))]);
     if (args.includes('--index')) {
       // The title screen lists the packs before loading any: each one's name in every language it wrote one in.

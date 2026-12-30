@@ -1,3 +1,4 @@
+import { locale } from '../core/i18n.js';
 import { prepare, stateContext } from './storage.js';
 // One registration per plugin per page. Only plain data belongs to a campaign.
 export class Runtime {
@@ -13,7 +14,7 @@ export class Runtime {
     const plugin = { ...meta, entries: [], lifecycle: {} };
     const register = (type, value) => plugin.entries.push({ type, value });
     await module.register({
-      id: meta.id, register,
+      id: meta.id, register, locale,
       lifecycle: handlers => Object.assign(plugin.lifecycle, handlers),
       ...this.api?.(plugin, register),
     });
