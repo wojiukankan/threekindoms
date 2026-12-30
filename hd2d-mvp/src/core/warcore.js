@@ -1,7 +1,6 @@
 import { mods } from './mod/runtime.js';
 // War set-up and write-back shared by field battles (player involved) and AI-vs-AI auto battles.
 // 出阵 (5.9 §7), 战后 (6.10 §3–6), AI 自动战 (6.5 第五/六批).
-import { markFought } from './warlike.js';
 import { data, rng, NONE, DEAD, SERVING, RONIN, roads, officerCity, capturedLoyalty, recruitLoyalty, addExp, citiesOf, kill, isRuler } from './game.js';
 
 // Remove the expedition from its source city and empty the target into the defender's war chest.
@@ -170,7 +169,6 @@ export function resolveWar(g, war, res) {
   if (!res.skipCut) for (const id of res.dead) mods.emit('officer.death', g, { officer:g.officers[id], war });
   if (res.loser === 'def') mods.emit('city.captured', g, { city, previous:war.defender });
   for (const id of [...held('att'), ...held('def')]) mods.emit('officer.captured', g, { officer:g.officers[id], war });
-  if (g.warlike) markFought(g, war);
   // adrift: rulers this settlement sent 下野 alive; the report and checkFactions(g, io, res.adrift) read it.
   const result = { winner: winF, loser: loseF, adrift };
   mods.emit('war.end', g, { war, result, settlement:res });

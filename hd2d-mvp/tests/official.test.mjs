@@ -46,3 +46,23 @@ test('hidden sequence and free recording are independent, setup only touches the
   assert.equal(runtime.entries('setup:level').length, 0);
   assert.equal(runtime.rule('save.consumesBook', game, true), true);
 });
+
+test('a disabled AI plugin leaves the base policy intact even for an old warlike save', async () => {
+  const game = { level:2, warlike:true, warlikeFought:[7] };
+  const base = { extraPoints:0 };
+  await loadPlugins(catalog, { 'warlike-ai':{ enabled:false } }, runtime);
+  assert.equal(runtime.rule('ai.policy', game, base), base);
+  await loadPlugins(catalog, {}, runtime);
+  assert.equal(runtime.rule('ai.policy', game, base).extraPoints, 10);
+  const toggle = runtime.entries('secret').find(e => e.value.id === 'warlike').value;
+  toggle.change(game, false);
+  assert.equal(game.warlikeFought, undefined);
+});
+
+test('AI simulation matches pre-extraction stats for all rulers and difficulties, with both switch values', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const script = fileURLToPath(new URL('../tools/sim_warlike.mjs', import.meta.url));
+  const actual = execFileSync(process.execPath, [script,'stats','1'], { encoding:'utf8' });
+  assert.equal(actual, readFileSync(new URL('./official-ai-baseline.txt', import.meta.url), 'utf8'));
+});

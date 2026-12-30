@@ -6,7 +6,6 @@ import { mods } from './mod/runtime.js';
 
 import { roll100 } from './origrng.js';
 import { withBaseMap, mergePack, readPack } from './pack.js';
-import { aiIncome } from './warliketiers.js';
 import { nameOf, namesOf, setExtra, t, tn, locale } from './i18n.js';
 export const NONE = 7; // city owner value for "no faction"; with a pack's factions (8 on, core/pack.js) its slot is a placeholder
 export const DEAD = 3, SERVING = 2, UNAPPEARED = 1, RONIN = 0;
@@ -176,7 +175,7 @@ export function income(g, kind) {
   for (const c of [...g.cities].reverse()) {
     const Dv = kind === 'gold' ? c.industry : c.land, N = kind === 'gold' ? 80 : 60;
     const q = Math.floor((c.pop * (Math.floor(Dv / A) + B)) / N);
-    const baseIncome = aiIncome(g, c, kind, Math.floor((q * GOV_C(c.gov)) / 100)); // 电脑好战 上级 bonus (off: unchanged)
+    const baseIncome = mods.modify('ai.income', g, Math.floor((q * GOV_C(c.gov)) / 100), { city:c, kind });
     const inc = Math.floor(mods.modify('city.income', g, baseIncome, { city:c, kind }));
     c[kind] = Math.min(9999, c[kind] + inc);
     out.push([c.id, inc]);
@@ -303,7 +302,7 @@ export function followJoin(g, f) {
 }
 
 const DEATH_P = [5, 10, 20, 37, 80, 160, 201];
-// 武将不战死 (g.noWarDeath, an option off by default and absent from older records; playtest of 2026-10-30, T16/T17):
+// 武将不战死 (war.lethalFate; playtest of 2026-10-30, T16/T17):
 // a general brought to 0 HP in war is taken prisoner by the other side instead of slain, coming out with SPARED_HP.
 // A ruler too since 2026-11-26 (the mode is there to gather officers): taken, he leaves the field, so he no longer
 // holds his last city to day 30 as a ruler kept alive there did (Desktop 0.2.3, 2026-10-31); he serves his captor and
@@ -317,7 +316,7 @@ export const preferLost = (g, f) => mods.rule('talent.preferenceLost', g, false,
 const prefHouse = (id) => { const f = Object.entries(D.rules.search_preference).find(([, ids]) => ids.includes(id))?.[0]; return f == null ? null : Number(f); };
 // The house an officer favours in this game, or null (none, or lapsed).
 export const preferOf = (g, id) => { const f = prefHouse(id); return f == null || preferLost(g, f) ? null : f; };
-// 武将不老 (g.ageless, an option off by default and absent from older records): nobody dies of age; war deaths stay.
+// 武将不老 (officer.aging): nobody dies of age; war deaths stay.
 export function naturalDeaths(g, f) {
   if (!mods.rule('officer.aging', g, true, { faction:f })) return [];
   const r = rng(g), dead = [], ruler = g.factions[f].ruler;
@@ -601,7 +600,7 @@ export function charity(g, cid, gold, rice) {
   mods.emit('city.developed', g, { city:c, executor:c.officers[0], action:'gov', cost:gold, rice, gain:c.gov - before, source:'player' });
   return { ok: true, gain: c.gov - before, msg: t('rules.gov_up', { n: c.gov - before }) };
 }
-// 武将不能读书 (g.noStudy, an option off by default and absent from older records; not in the ROM): no officer, the
+// 武将不能读书 (officer.study): no officer, the
 // player's or the computer's, raises 智力 by study. 书馆 is greyed out in the city menu, and the AI's study draw
 // (ai.js domestic) finds no one, as when every officer is outside 50–79.
 // Its refusal reads t('rules.no_study') (study() below, and the dock).

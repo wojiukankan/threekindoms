@@ -9,6 +9,7 @@ const [mode = 'stats', N = mode === 'digest' ? 6 : 8, dir = fileURLToPath(new UR
 const imp = (f) => import(pathToFileURL(`${dir}/${f}`));
 const D = JSON.parse(fs.readFileSync(new URL('../data/game-data.json', import.meta.url)));
 const G = await imp('game.js'), A = await imp('ai.js'), W = await imp('warcore.js'), F = await imp('field.js');
+if (!process.argv[4]) await import('./load_official.mjs');
 const STOP = Symbol(), MONTHS = 60;
 async function run(level, seed, player, warlike, policy) {
   G.setData(structuredClone(D)); const g = G.newGame(player, level, seed); if (warlike) g.warlike = true;

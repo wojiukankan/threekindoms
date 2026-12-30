@@ -7,9 +7,9 @@
 // original's. Measured numbers: README 「电脑好战」, docs/电脑好战增强方案_2026-11-18.md §6.1. The 阿会喃 march
 // (core/ahuinan.js) keeps the original count.
 
-import { studyAllowed, data, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from './game.js';
-import { TIERS, tier, aiIncome } from './warliketiers.js';
-export * from './warliketiers.js';
+import { studyAllowed, data, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../src/core/game.js';
+import { tier } from './tiers.js';
+export * from './tiers.js';
 
 
 // ---- The march on an enemy city (§4.3; not in the ROM; draws no random numbers) ----
@@ -126,7 +126,7 @@ function preparingForDisaster(g, c) {
 
 // Replaces BEC7's r(80) threshold and sub-draw: the first need met in this order, run by ai.js DO with its original cost
 // draws and effects. equipPrice is the price of the item ai.js equipPick would buy first (null: no weapons shop, no
-// upgrade), passed in because this module may not import ai.js (ai.js imports warlike.js). A job is chosen when
+// upgrade), passed in by the engine. A job is chosen when
 // the city can pay its largest cost. Only the upper tier's surplus rewards keep a march reserve.
 // null = nothing qualifies: no points are spent.
 export function pickDomestic(g, f, c, equipPrice) {

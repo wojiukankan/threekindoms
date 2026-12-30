@@ -6,3 +6,21 @@
 - 原版开局偏好沿用 hd2d-setup-options。隐藏秘技只在开局执行一次，不记住按键或选中状态。
 - 规则替换按依赖和管理界面顺序执行。回调接收上一个结果，返回 undefined 表示沿用。查询规则不额外抽随机数。
 - 回归基准取自 fe5ae54。用 node tools/sim_warlike.mjs stats 1 与 tests/official-ai-baseline.txt 对比，覆盖三个难度、七位君主、进攻和防守、好战开关。另跑 tests/mod-baseline.test.mjs 对照普通十年模拟。
+
+## 运行方式
+
+浏览器使用 mods/plugins.json 的相对路径加载脚本。偏好按目录短名保存，移动目录时保留短名。
+单独用 Node 执行原版规则模拟时，在入口导入 tools/load_official.mjs。只导入 src/core 时只运行基础规则。
+例如在 tests/ 下的脚本中使用 `import '../tools/load_official.mjs'`。
+
+| 模组 | 旧存档字段 | 主要接口 |
+|---|---|---|
+| ageless | ageless | officer.aging |
+| no-war-death | noWarDeath、preferLost | war.lethalFate、war.casualties、war.stranded、talent.preferenceLost |
+| three-visits | sangu、visits | talent.search、talent.join、talent.hint |
+| warlike-ai | warlike、warlikeFought | ai.policy、ai.income、war.end |
+| no-study | noStudy | officer.study |
+| free-save | freeSave | save.consumesBook |
+| max-ruler-city | cheat、开局城市数值 | setup:level |
+
+修改原版规则后运行 `node --test tests/official.test.mjs tests/official-ui.test.mjs`。后者需要浏览器测试环境。

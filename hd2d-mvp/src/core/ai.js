@@ -3,10 +3,19 @@ import { mods } from './mod/runtime.js';
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
 // branches), then attack/vacant expansion, inner moves + BD7A reinforcement, diplomacy, or domestic work.
 import { studyAllowed, changeLoyalty, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, recruitLoyalty, books, isRuler, officerCity, searchQueue, maxHp, preferLost } from './game.js';
-import { tier, warlikePrelude, searchOdds, sourceExtra, giveDrop, keepDrop, extraPoints, devK, aiRecruitLoyalty, rewardThreshold, pickDomestic, adjustWeights, pickTarget, strongEnough } from './warlike.js';
 import { setupWar, occupyEmpty, autoBattle } from './warcore.js';
 import { phantomWar } from './ahuinan.js';
 import { tableDraws } from './origrng.js';
+
+// A provider can replace individual decisions without duplicating the turn loop.
+const basePolicy = {
+  extraPoints:0, giveDrop:0, keepDrop:0, sourceExtra:3, rewardCap:100,
+  searchOdds:{ search:10, miss:10, ronin:10, roninMiss:10 },
+  weights:(_game, weights) => weights,
+  recruitLoyalty:(_game, loyalty) => loyalty,
+  rewardThreshold:() => 70,
+};
+const policy = game => mods.rule('ai.policy', game, basePolicy);
 
 const KEEP = [[30, 60, 90], [20, 50, 80], [10, 40, 70]]; // cumulative cut-offs for keeping 4/3/2 (else 1)
 const REAR = [2, 3, 3, 2, 3, 3, 2], FRONT = [4, 5, 4, 3, 4, 5, 4]; // A303 thresholds by faction
@@ -15,7 +24,8 @@ const rowOf = (f) => data().factions[f]?.like ?? f;
 
 export async function aiTurn(g, f, io) {
   const r = rng(g);
-  let pts = books(g, f) * 10 + extraPoints(g);
+  const plan = policy(g);
+  let pts = books(g, f) * 10 + plan.extraPoints;
   const spend = (n) => (pts -= n) > 0;
   // A war on the player hands over the points left at that moment: a war suspended on the field (战场中断, src/core/suspend.js)
   // resumes the rest of this turn through aiDomestic with them, as the turn itself goes on below once the war is settled.
@@ -23,9 +33,9 @@ export async function aiTurn(g, f, io) {
   // A00F is entered twice per turn and runs the whole prelude each time: phase 0 then reads the weights (A043),
   // phase 1 draws from them (A19C), so the second pass does not change them.
   housekeeping(g, f, r, spend);
-  const w = adjustWeights(g, weights(g, f)); // 电脑好战: + the tier's attack weight (off: unchanged)
+  const w = plan.weights(g, weights(g, f));
   if (pts > 0) housekeeping(g, f, r, spend);
-  if (g.warlike && pts > 0) warlikePrelude(g, f, spend);
+  if (pts > 0) plan.prelude?.(g, f, spend);
   if (pts <= 0 || g.over) return;
   // A19C dispatches once. Every path enters BEC7, which stays in domestic work; a war gets there through
   // A8D7/CA19 once settled. D4AD masks to 0–15 even when the nominal weight sum exceeds 16.
@@ -104,7 +114,7 @@ const moveTo = (g, f, from, to, id) => {
 
 // A00F prelude: ruler retreat (C50E), talent search (C5D2/C6CC), medical (C79A), governor (C9A5), rice sale (CC12).
 export function housekeeping(g, f, r, spend) {
-  const D = data(), ruler = g.factions[f].ruler, aff = preferLost(g, f) ? [] : D.rules.search_preference[String(f)] || [], odds = searchOdds(g);
+  const D = data(), ruler = g.factions[f].ruler, aff = preferLost(g, f) ? [] : D.rules.search_preference[String(f)] || [], odds = policy(g).searchOdds;
   evade(g, f, spend);
   for (const c of citiesOf(g, f)) {
     if (r(100) < odds.search && c.officers.length < 10) {
@@ -123,7 +133,7 @@ export function housekeeping(g, f, r, spend) {
       // C6CC (好战 odds.ronin/roninMiss): every ronin spends its affinity draw (C66F 10/90) before the here-or-adjacent check.
       const near = [c.id, ...roads(c.id)];
       const o = g.officers.find((x) => x.status === RONIN && r(100) < (aff.includes(x.id) ? 90 : odds.roninMiss) && near.includes(x.loc));
-      if (o) { o.status = SERVING; o.loyalty = aiRecruitLoyalty(g, recruitLoyalty(g.officers[ruler].virtue, o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); }
+      if (o) { o.status = SERVING; o.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(g.officers[ruler].virtue, o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); }
     }
   }
   medical(g, f, r, spend);
@@ -201,7 +211,7 @@ function outCount(g, n, r, eager = 0) {
 function gather(g, f, dst, need, mode, spend) {
   const ruler = g.factions[f].ruler, home = capitalOf(g, f), link = linker(g, f);
   for (const pass of [0, 1]) {
-    const th = Math.max(2, (pass ? FRONT : REAR)[rowOf(f)] - giveDrop(g));
+    const th = Math.max(2, (pass ? FRONT : REAR)[rowOf(f)] - policy(g).giveDrop);
     for (const c of g.cities) {
       if (c === dst || c.faction !== f || (c === home || isFront(g, f, c)) !== (pass === 1) || !link(dst.id, c.id)) continue;
       while (c.officers.length >= th) {
@@ -255,11 +265,9 @@ async function attackBranch(g, f, r, io, spend, gate) {
   if (gate < (g.level === 2 ? 30 : 20)) return vacant(g, f, r, spend); // A1C5, drawn with the dispatch above
   const open = g.level === 2 || g.year >= 190 || (g.level === 1 && g.month >= 6);
   if (!open) return false;
-  // A240: target with the fewest officers among non-allied enemy neighbours. 电脑好战 中级/上级 rank the same
-  // candidates by troops as well (warlike.js pickTarget).
-  const wt = tier(g);
+  const plan = policy(g);
   let target = null, source = null;
-  if (wt && wt.target !== 'original') { const p = pickTarget(g, f); if (p) ({ target, source } = p); }
+  if (plan.pickTarget) { const p = plan.pickTarget(g, f); if (p) ({ target, source } = p); }
   else for (const c of citiesOf(g, f)) for (const n of roads(c.id)) {
     const t = g.cities[n];
     if (t.faction === NONE || t.faction === f || g.factions[f].alliance[t.faction] > 0) continue;
@@ -276,18 +284,18 @@ async function attackBranch(g, f, r, io, spend, gate) {
   }
   const src = g.cities[source];
   // A208: the source must hold min(10, defenders+3) officers, else A303 gathers them (failure → domestic).
-  const need = Math.min(10, g.cities[target].officers.length + sourceExtra(g));
+  const need = Math.min(10, g.cities[target].officers.length + plan.sourceExtra);
   if (src.officers.length < need) { const ok = gather(g, f, src, need, 0, spend); if (ok !== true) return ok === null; }
-  // 电脑好战 中级/上级 strength check (warlike.js strongEnough): A6C9's count and A79C's order are taken here, before
+  // Optional pre-march strength check: A6C9's count and A79C's order are taken here, before
   // A481, and reused below (A481 draws nothing and moves no one, so the draws keep their order). A march that would
   // take nobody or empty the source exits as below, before any fill. Short → domestic work, as A303's failure (no
   // conscription retry: it changes neither side of the check). Off and 初级: n and ids are taken after A481, as the ROM.
-  const early = wt?.strength > 0;
+  const early = !!plan.strengthCheck;
   let n, ids;
   if (early) {
-    n = outCount(g, src.officers.length, r, keepDrop(g)); ids = marchers(g, src, n);
+    n = outCount(g, src.officers.length, r, plan.keepDrop); ids = marchers(g, src, n);
     if (!ids.length || ids.length >= src.officers.length) return false;
-    if (!strongEnough(g, g.cities[target], ids.length)) return false;
+    if (!plan.strengthCheck(g, g.cities[target], ids.length)) return false;
   }
   // A45C/A481: every officer in the source to 1000, 2 points each. Short of gold, A55C requisitions it; when
   // no city can pay, the whole attack is dropped for domestic work (no one marches under strength).
@@ -300,7 +308,7 @@ async function attackBranch(g, f, r, io, spend, gate) {
     if (!spend(2)) return true;
   }
   // A6C9: marching count and supplies (rice 120 each, gold 100 each ± draw100), requisitioned or → domestic.
-  if (!early) n = outCount(g, src.officers.length, r, keepDrop(g));
+  if (!early) n = outCount(g, src.officers.length, r, plan.keepDrop);
   const rice = n * 120, gold = Math.max(0, n * 100 + (r(256) >= 128 ? 1 : -1) * r(100));
   for (const [k, amt] of [['gold', gold], ['rice', rice]]) { const t = cover(g, f, src, k, amt, spend); if (t !== true) return t === null; }
   if (!early) { ids = marchers(g, src, n); if (!ids.length || ids.length >= src.officers.length) return false; }
@@ -407,8 +415,8 @@ function reinforce(g, f, spend) {
 
 // The BEC7 jobs, each (g, c, r) → true when done, false (gold or rice short, nobody to train) before any debit except
 // charity's gold. Bodies are the original sub-branches verbatim: same draws in the same order, same caps (gov 100 for
-// development, 99 for charity). Exported for tests; the warlike path (pickDomestic) calls the same bodies.
-const devGain = (g, cost) => Math.floor((cost * devK(g, data().rules.ai_domestic.development_multiplier_tenths[g.level])) / 10);
+// development, 99 for charity). Exported for tests; custom domestic policies call the same bodies.
+const devGain = (g, cost) => Math.floor((cost * (policy(g).development ?? data().rules.ai_domestic.development_multiplier_tenths[g.level])) / 10);
 // x < 40: land or industry, the field chosen by month (3–7 land) in the original draw; gov +2 on a gain of 31 or more.
 function developed(g, city, action, cost, before, rice = 0) {
   mods.emit('city.developed', g, { city, action, cost, rice, gain:city[action] - before, executor:city.officers[0], source:'ai' });
@@ -428,7 +436,7 @@ function develop(field) {
 }
 // Lowest loyalty first; officers tied for lowest keep their city order.
 function rewardTarget(g, c) {
-  const threshold = rewardThreshold(g, c);
+  const threshold = policy(g).rewardThreshold(g, c);
   return [...c.officers].sort((a, b) => g.officers[a].loyalty - g.officers[b].loyalty).find((id) => g.officers[id].loyalty < threshold);
 }
 export const DO = {
@@ -469,11 +477,11 @@ export const DO = {
     if (id == null) return false;
     const cost = 20 + r(10); if (c.gold < cost) return false;
     c.gold -= cost;
-    const cap = tier(g)?.surplusRewardBelow ?? 100;
+    const cap = policy(g).rewardCap;
     changeLoyalty(g, id, data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5), cap);
     return true;
   },
-  // Otherwise study. 武将不能读书 (g.noStudy, game.js study): the draw finds no one to study, the same as no officer at 50–79.
+  // Otherwise study. When study is unavailable (studyAllowed): the draw finds no one to study, the same as no officer at 50–79.
   study(g, c, r) {
     const id = !studyAllowed(g) ? null : [...c.officers].sort((a, b) => g.officers[a].int - g.officers[b].int).find((x) => g.officers[x].int >= 50 && g.officers[x].int < 80);
     if (id == null) return false;
@@ -485,11 +493,12 @@ export const DO = {
   },
 };
 
-// One BEC7 action in the selected city: faction threshold out of 80, then the sub-draw. 电脑好战 replaces both draws
-// with pickDomestic (warlike.js, no draws); the chosen job, its cost draws and the five-point charge are unchanged.
+// One BEC7 action in the selected city: faction threshold out of 80, then the sub-draw. A custom policy can replace both draws
+// with its own choice; the chosen job, its cost draws and the five-point charge are unchanged.
 function domestic(g, f, c, r, spend) {
-  if (g.warlike) {
-    const k = pickDomestic(g, f, c, equipPick(g, c)?.price ?? null);
+  const pick = policy(g).domestic;
+  if (pick) {
+    const k = pick(g, f, c, equipPick(g, c)?.price ?? null);
     if (k == null) return false;
     if (k === 'equip') return equip(g, c, r, spend);
     return DO[k](g, c, r) ? (spend(5) || true) : false;
@@ -572,7 +581,7 @@ async function recruit(g, f, r, io) {
   if (r(100) >= th) return;
   const from = officerCity(g, target), lostF = from.faction;
   from.officers = from.officers.filter((x) => x !== target); if (!from.officers.length) from.faction = NONE;
-  dest.officers.push(target); t.loyalty = aiRecruitLoyalty(g, recruitLoyalty(g.officers[g.factions[f].ruler].virtue, t.loyalty));
+  dest.officers.push(target); t.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(g.officers[g.factions[f].ruler].virtue, t.loyalty));
   mods.emit('officer.recruited', g, { officer:t, city:dest });
   await io.event({ type: 'aiLure', faction: f, id: target, from: lostF, city: dest.id, reporter: informant(g, lostF) });
 }

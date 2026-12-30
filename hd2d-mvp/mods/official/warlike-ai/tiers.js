@@ -1,6 +1,3 @@
-// 电脑好战 2.0 tiers and the accessors that read them (see warlike.js). No imports: game.js reads aiIncome from
-// here, so game.js ↔ warlike.js stays free of an import cycle (tests/strategymodules.test.mjs).
-
 // One row per g.level. Off (g.warlike falsy) never reads this table: every accessor returns the original constant.
 export const TIERS = [
   { search: 20, miss: 10, ronin: 20, roninMiss: 10, conscriptShare: 0.5, goldFloor: 300, refillPerMonth: 2,
