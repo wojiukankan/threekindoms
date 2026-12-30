@@ -1637,9 +1637,18 @@ body[data-input=pad][data-screen=strategy][data-pad-record-keys~="view"] .roadsb
 .tq-manual .tq-btn, .tq-manual-ctrl .tq-btn { pointer-events: auto; touch-action: manipulation; }
 .tq-manual-ctrl { position: relative; z-index: 2; pointer-events: auto; justify-content: center; }
 
-/* Tactical announcements stay below the officer cards and clear of the board center. */
-body.tactical-manual > .banner { top: 18%; z-index: 13; }
-body.tactical-manual > .banner span { font-size: clamp(18px, 3.2vw, 30px); padding: 7px clamp(20px, 4vw, 42px); }
+/* Manual-mode announcements are a small top hint. The bottom console remains the only
+   persistent action area, so the hint never covers the board or bottom controls. */
+body.tactical-manual > .banner { top: 15%; z-index: 13; }
+body.tactical-manual > .banner span {
+  max-width: min(78vw, 520px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(14px, 2.2vw, 22px);
+  letter-spacing: clamp(1px, .35vw, 4px);
+  padding: 3px clamp(12px, 2.4vw, 24px);
+  background: rgba(18, 13, 10, .82);
+}
 
 .tq-manual-tactics { position: relative; z-index: 2; pointer-events: auto; }
 .tq-manual-tactics .tq-tactics, .tq-manual-tactics .tq-tac { pointer-events: auto; }
