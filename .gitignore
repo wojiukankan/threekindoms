@@ -2,24 +2,24 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
-hd2d-mvp/platforms/desktop/app/
-hd2d-mvp/platforms/desktop/release/
-hd2d-mvp/vendor/
+platforms/desktop/app/
+platforms/desktop/release/
+vendor/
 # Original-game audio is never part of this repository.
-hd2d-mvp/assets/audio/original/
-hd2d-mvp/assets/audio/remix/
+assets/audio/original/
+assets/audio/remix/
 *.nes
 *.nsf
-# The binary assets are published only as the Release asset pack (unzip it here; ASSETS.sha256 lists every file).
-hd2d-mvp/assets/**/*.webp
-hd2d-mvp/assets/**/*.png
-hd2d-mvp/assets/**/*.jpg
-hd2d-mvp/assets/**/*.glb
-hd2d-mvp/assets/**/*.bin
-hd2d-mvp/assets/**/*.mp3
-hd2d-mvp/platforms/desktop/build/*.png
-hd2d-mvp/platforms/desktop/build/*.icns
-hd2d-mvp/platforms/desktop/build/*.ico
+# The binary assets are published only as the Release asset pack (use tools/assets/import_pack.py; ASSETS.sha256 lists every file).
+assets/**/*.webp
+assets/**/*.png
+assets/**/*.jpg
+assets/**/*.glb
+assets/**/*.bin
+assets/**/*.mp3
+platforms/desktop/build/*.png
+platforms/desktop/build/*.icns
+platforms/desktop/build/*.ico
 /ASSETS-README.txt
-hd2d-mvp/platforms/desktop/.webp-cache/
-hd2d-mvp/platforms/desktop/.mobile-cache/
+platforms/desktop/.webp-cache/
+platforms/desktop/.mobile-cache/

@@ -7,7 +7,7 @@
 ## 项目结构
 
 ```
-hd2d-mvp/
+./
   index.html          游戏入口
   database/           武将、城市、装备、兵种、地图和公共规则表
   scenarios/vanilla-189/  原版 189 年开局、势力、登场和继承表
@@ -41,7 +41,7 @@ hd2d-mvp/
   platforms/desktop/  Electron 桌面端与打包脚本
 ```
 
-[原版基础规则](hd2d-mvp/docs/mod/vanilla.md)随游戏加载，[原版秘策](hd2d-mvp/docs/mod/official.md)按模组设置叠加。游戏和存档编辑器直接读取公共资料和原版剧本，再合并所选数据包。各文件的分工和旧格式导出方法见[数据库与剧本](hd2d-mvp/docs/mod/scenarios.md)。
+[原版基础规则](docs/mod/vanilla.md)随游戏加载，[原版秘策](docs/mod/official.md)按模组设置叠加。游戏和存档编辑器直接读取公共资料和原版剧本，再合并所选数据包。各文件的分工和旧格式导出方法见[数据库与剧本](docs/mod/scenarios.md)。
 
 ## 获取代码与素材
 
@@ -51,7 +51,7 @@ hd2d-mvp/
 git clone https://github.com/tianlin/threekindoms.git
 cd threekindoms
 # 从 Releases 下载素材包，按本分支的目录结构导入
-python3 hd2d-mvp/tools/assets/import_pack.py ~/Downloads/threekindoms-assets-0.5.0.zip
+python3 tools/assets/import_pack.py ~/Downloads/threekindoms-assets-0.5.0.zip
 shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'    # 没有输出就说明素材齐全
 ```
 
@@ -64,22 +64,23 @@ shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'    # 没有输出就说明素�
 背景音乐不在素材包里，单独放在 Releases 的 `threekindoms-bgm-remix-<版本>.zip`，解压位置同样是仓库根目录。音乐包只在曲目有变化时才发新版，用 Releases 里最新的那个即可：
 
 ```bash
-unzip -o ~/Downloads/threekindoms-bgm-remix-0.3.6.zip
-(cd hd2d-mvp/assets/audio/remix && shasum -a 256 -c SHA256SUMS | grep -v ': OK$')    # 没有输出就说明齐全
+mkdir -p assets/audio/remix
+unzip -jo ~/Downloads/threekindoms-bgm-remix-0.3.6.zip 'hd2d-mvp/assets/audio/remix/*' -d assets/audio/remix
+(cd assets/audio/remix && shasum -a 256 -c SHA256SUMS | grep -v ': OK$')    # 没有输出就说明齐全
 ```
 
-文件会放到 `hd2d-mvp/assets/audio/remix/`，这个目录也在 `.gitignore` 里。游戏启动时会自动找到并播放这些文件，不用改任何设置；桌面版打包也会把它们带上。
+文件会放到 `assets/audio/remix/`，这个目录也在 `.gitignore` 里。游戏启动时会自动找到并播放这些文件，不用改任何设置；桌面版打包也会把它们带上。
 
 ## 运行
 
 需要 Node.js 22 以上和 Python 3。
 
 ```bash
-npm --prefix hd2d-mvp/platforms/desktop install     # 首次：安装 three.js、字体和 Electron
-python3 hd2d-mvp/tools/dev/serve.py 8677      # 启动开发服务器
+npm --prefix platforms/desktop install     # 首次：安装 three.js、字体和 Electron
+python3 tools/dev/serve.py 8677      # 启动开发服务器
 ```
 
-然后用浏览器打开 http://localhost:8677/hd2d-mvp/ 。在网址后面加 `?mute` 可以静音。
+然后用浏览器打开 http://localhost:8677/ 。在网址后面加 `?mute` 可以静音。
 
 背景音乐来自上面的 Remix 音乐包。没解压音乐包时，只有战略、战争、白兵三处有代码实时合成的简易替代音乐，其他场景是静音的。音效使用素材包里的文件。
 
@@ -88,8 +89,8 @@ python3 hd2d-mvp/tools/dev/serve.py 8677      # 启动开发服务器
 浏览器测试用 Playwright 驱动本机 Chrome 的无头模式，需要先装 Playwright（`npm i -g playwright`）和 Google Chrome。
 
 ```bash
-node --test hd2d-mvp/tests/tools/artcoverage.test.mjs                  # 单个测试文件
-node --test --test-concurrency=1 'hd2d-mvp/tests/**/*.test.mjs'     # 全部测试（较慢，war.test 约 10 分钟）
+node --test tests/tools/artcoverage.test.mjs                  # 单个测试文件
+node --test --test-concurrency=1 'tests/**/*.test.mjs'     # 全部测试（较慢，war.test 约 10 分钟）
 ```
 
 ## 语言与本地化（Languages / i18n）
@@ -99,46 +100,46 @@ node --test --test-concurrency=1 'hd2d-mvp/tests/**/*.test.mjs'     # 全部测�
 - **数据只写符号。** `database/`、`scenarios/` 和数据包里没有中文：武将、城、势力、装备都用 `key` 指称（`cao_cao`、`luo_yang`），枚举也写成英文（兵种 `plain` / `mountain` / `water`，村落 `rice_shop` / `weapon_shop` / `hospital`，地形、治所、河流同样）。代码显示名字一律经过 `engine/i18n/i18n.js` 的 `nameOf(命名空间, key)` 或 `engine/core/game/game.js` 的 `name(id)`、`cityName(cid)` 等，不从数据里读名字。
 - 通用文字在 `engine/i18n/`，武将与城市名在 `database/`，势力名在 `scenarios/vanilla-189/`。原版玩法、各项秘策、桌面端、编辑器和预览页各自维护语言文件。
 - **显示文字在 `<模块>/locales/<语言>/<命名空间>.json`**，每个文件是扁平的 `{ "命名空间.符号": "文字" }`：数据的名字（`officer.cao_cao`、`city.luo_yang`、`geo.mount_fuji`……）和界面文字（`t('命名空间.消息', { 占位符 })`，`{name}` 由调用处填入）都在这里。`zh-Hans` 是参照，每一条都要有英文；`ja` 目前只有原版的日文武将名，搜索时也能用。繁體没有自己的表：简体文字在显示时由 `engine/i18n/lang.js` 按 `engine/i18n/zhtable.js` 转换（`tools/i18n/zh_hant_table.mjs` 从这些文字生成转换表）。
-- **改了 JSON 之后跑** `node hd2d-mvp/tools/i18n/i18n_build.mjs`，把各语言打包成 `engine/i18n/locales/<语言>.js`（生成的文件，不要手改）；`--check` 检查打包是否最新、每条是否在自己的命名空间里、英文是否齐全、译文的占位符是否都是简体里有的。
-- `node hd2d-mvp/tools/i18n/i18n_lint.mjs [文件或目录…]` 列出注释以外仍写着中文的字符串、页面文字和 CSS，不带参数时查整个仓库应查的部分。`tests/i18n/i18n.test.mjs` 跑这两个工具，并检查数据里用到的每个符号都有简体和英文名字。
-- **这些文件缺一不可**（导出开源镜像时都要带上）：各模块的 `locales/` 和 `engine/i18n/GLOSSARY.md`、`hd2d-mvp/engine/i18n/i18n.js`、`hd2d-mvp/engine/i18n/locales/`、`hd2d-mvp/tools/i18n/i18n_build.mjs`、`hd2d-mvp/tools/i18n/i18n_lint.mjs`。在导出的目录里跑一次 `node hd2d-mvp/tools/i18n/i18n_build.mjs --check`，通过就说明源表和打包一致。
+- **改了 JSON 之后跑** `node tools/i18n/i18n_build.mjs`，把各语言打包成 `engine/i18n/locales/<语言>.js`（生成的文件，不要手改）；`--check` 检查打包是否最新、每条是否在自己的命名空间里、英文是否齐全、译文的占位符是否都是简体里有的。
+- `node tools/i18n/i18n_lint.mjs [文件或目录…]` 列出注释以外仍写着中文的字符串、页面文字和 CSS，不带参数时查整个仓库应查的部分。`tests/i18n/i18n.test.mjs` 跑这两个工具，并检查数据里用到的每个符号都有简体和英文名字。
+- **这些文件缺一不可**（导出开源镜像时都要带上）：各模块的 `locales/` 和 `engine/i18n/GLOSSARY.md`、`engine/i18n/i18n.js`、`engine/i18n/locales/`、`tools/i18n/i18n_build.mjs`、`tools/i18n/i18n_lint.mjs`。在导出的目录里跑一次 `node tools/i18n/i18n_build.mjs --check`，通过就说明源表和打包一致。
 
-English: the game shows Simplified Chinese, Traditional Chinese or English (System → Text; `?lang=en` opens it in English). Data and rules hold only symbols — officer, city, house and equipment keys such as `cao_cao`, and English enum values such as `army: "mountain"` — and the text shown for them is looked up in the display tables, `<module>/locales/<locale>/<namespace>.json` (flat `{ "namespace.symbol": "text" }`, zh-Hans being the reference and every entry needing an English text), through `nameOf()` / `t()` in `engine/i18n/i18n.js`. After editing the tables run `node hd2d-mvp/tools/i18n/i18n_build.mjs` to rebuild the generated bundles in `engine/i18n/locales/` (`--check` validates them); `node hd2d-mvp/tools/i18n/i18n_lint.mjs` lists any Chinese left outside the tables, and `tests/i18n/i18n.test.mjs` runs both.
+English: the game shows Simplified Chinese, Traditional Chinese or English (System → Text; `?lang=en` opens it in English). Data and rules hold only symbols — officer, city, house and equipment keys such as `cao_cao`, and English enum values such as `army: "mountain"` — and the text shown for them is looked up in the display tables, `<module>/locales/<locale>/<namespace>.json` (flat `{ "namespace.symbol": "text" }`, zh-Hans being the reference and every entry needing an English text), through `nameOf()` / `t()` in `engine/i18n/i18n.js`. After editing the tables run `node tools/i18n/i18n_build.mjs` to rebuild the generated bundles in `engine/i18n/locales/` (`--check` validates them); `node tools/i18n/i18n_lint.mjs` lists any Chinese left outside the tables, and `tests/i18n/i18n.test.mjs` runs both.
 
 ## 打包安卓版
 
 安装桌面端的 three.js 和字体依赖后，准备 JDK 17、Gradle、Android SDK 35、Build Tools 35、cwebp、ffmpeg 和带 Brotli 支持的 pyftsubset。设置 `JAVA_HOME` 和 `ANDROID_SDK_ROOT`。如果 pyftsubset 不在 PATH 中，可设置 `PYFTSUBSET` 指向可执行文件。
 
 ```bash
-gradle -p hd2d-mvp/platforms/android assembleDebug
-gradle -p hd2d-mvp/platforms/android assembleRelease
+gradle -p platforms/android assembleDebug
+gradle -p platforms/android assembleRelease
 ```
 
-Gradle 会先生成移动端资源。APK 在 `hd2d-mvp/platforms/android/app/build/outputs/apk/` 下。发布包从环境变量 `APK_KEYSTORE`（绝对路径）、`APK_STORE_PASSWORD`、`APK_KEY_ALIAS`、`APK_KEY_PASSWORD` 读取原签名配置。用 `APK_VERSION_CODE` 指定新版本编号。覆盖安装时沿用之前的签名和包名，保留应用数据。
+Gradle 会先生成移动端资源。APK 在 `platforms/android/app/build/outputs/apk/` 下。发布包从环境变量 `APK_KEYSTORE`（绝对路径）、`APK_STORE_PASSWORD`、`APK_KEY_ALIAS`、`APK_KEY_PASSWORD` 读取原签名配置。用 `APK_VERSION_CODE` 指定新版本编号。覆盖安装时沿用之前的签名和包名，保留应用数据。
 
 ## 打包桌面版
 
 需要 `cwebp`（macOS 上用 `brew install webp` 安装）。
 
 ```bash
-npm --prefix hd2d-mvp/platforms/desktop run dist:mac    # macOS dmg（arm64 与 x64）
-npm --prefix hd2d-mvp/platforms/desktop run dist:win    # Windows x64 zip
-npm --prefix hd2d-mvp/platforms/desktop run dist:dir    # 只出 macOS 的 .app 目录，最快
-npm --prefix hd2d-mvp/platforms/desktop start           # 直接用 Electron 运行游戏（需要先执行一次 build-app）
+npm --prefix platforms/desktop run dist:mac    # macOS dmg（arm64 与 x64）
+npm --prefix platforms/desktop run dist:win    # Windows x64 zip
+npm --prefix platforms/desktop run dist:dir    # 只出 macOS 的 .app 目录，最快
+npm --prefix platforms/desktop start           # 直接用 Electron 运行游戏（需要先执行一次 build-app）
 ```
 
-这几个命令都会先运行 `build-app.mjs`，把游戏快照到 `hd2d-mvp/platforms/desktop/app/`，产物放在 `hd2d-mvp/platforms/desktop/release/`。
+这几个命令都会先运行 `build-app.mjs`，把游戏快照到 `platforms/desktop/app/`，产物放在 `platforms/desktop/release/`。
 
 ## 许可
 
 - 源代码：MIT，见 [LICENSE](LICENSE)。
-- `hd2d-mvp/assets/` 下的美术、3D 模型与生成音频：CC BY-NC 4.0，不可商用，见 [LICENSE-ART](LICENSE-ART)。
+- `assets/` 下的美术、3D 模型与生成音频：CC BY-NC 4.0，不可商用，见 [LICENSE-ART](LICENSE-ART)。
 - 第三方组件：见 [NOTICE](NOTICE)。
 
 代码注释里提到的 `research/`、`analysis/` 等路径，指向作者没有公开的逆向研究资料。原版数据库和剧本来自这些资料的导出文件。要加城、加势力、加武将或改开局，请写数据包，不要直接改它：
 
-- 在 `hd2d-mvp/mods/<包名>/` 放 `pack.json`、需要的 `cities.json`、`roads.json`、`factions.json`、`officers.json`，以及写名字的 `locales/<语言>.json`，写法照 `mods/sample-cities/` 和 `mods/README.md`（[English](hd2d-mvp/mods/README.en.md)）；
-- 用 `node hd2d-mvp/tools/mods/check_pack.mjs hd2d-mvp/mods/<包名>` 校验，`node hd2d-mvp/tools/mods/check_pack.mjs --all --index` 把它登记进标题画面的数据包列表；
+- 在 `mods/<包名>/` 放 `pack.json`、需要的 `cities.json`、`roads.json`、`factions.json`、`officers.json`，以及写名字的 `locales/<语言>.json`，写法照 `mods/sample-cities/` 和 `mods/README.md`（[English](mods/README.en.md)）；
+- 用 `node tools/mods/check_pack.mjs mods/<包名>` 校验，`node tools/mods/check_pack.mjs --all --index` 把它登记进标题画面的数据包列表；
 - 打开 `?pack=<包名>` 载入它；数据包还在试验阶段，标题画面的「数据包」按钮默认隐藏，网址加 `?packs` 才显示。
 
 ## 特别鸣谢
