@@ -41,7 +41,7 @@ async function setup(query = '', opts = {}) {
     await page.waitForFunction(() => { const f = window.__game.war.field; return f.turn === f.human && !document.querySelector('.banner, .panel.msg'); }, null, { timeout: 30000 });
   } finally { stop(); }
   const ok = await page.evaluate(async () => {
-    const F = await import('./engine/core/field.js'), w = window.__game.war, f = w.field;
+    const F = await import('./engine/core/battle/field.js'), w = window.__game.war, f = w.field;
     const me = f.alive.filter((u) => u.side === f.human).sort((a, b) => f.O(b.id).int - f.O(a.id).int)[0], foes = f.alive.filter((u) => u.side !== f.human);
     const free = (x, y) => f.inside(x, y) && !f.unitAt(x, y) && f.terr(x, y) === F.PLAIN;
     let spot = null;
@@ -339,7 +339,7 @@ test('U03: a long target list at the smallest window walks row by row, each in v
   const page = await setup('');
   // Every enemy (up to 10) moved into 火计's reach on plain ground.
   const n = await page.evaluate(async () => {
-    const F = await import('./engine/core/field.js'), w = window.__game.war, f = w.field, { me } = window.__k;
+    const F = await import('./engine/core/battle/field.js'), w = window.__game.war, f = w.field, { me } = window.__k;
     const foes = f.alive.filter((u) => u.side !== f.human).slice(0, 10), top = w.probe().top;
     const cells = [];
     for (let r = 1; r <= 5 && cells.length < foes.length; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
@@ -373,7 +373,7 @@ test('U04: targets packed together are told apart by the list; a hovered one lig
   const page = await setup('');
   // The three foes on cells side by side, the camera turned so they stand in a row behind one another.
   await page.evaluate(async () => {
-    const F = await import('./engine/core/field.js'), w = window.__game.war, f = w.field, { me, foes } = window.__k, top = w.probe().top;
+    const F = await import('./engine/core/battle/field.js'), w = window.__game.war, f = w.field, { me, foes } = window.__k, top = w.probe().top;
     const free = (x, y) => f.inside(x, y) && (!f.unitAt(x, y) || foes.includes(f.unitAt(x, y))) && f.terr(x, y) === F.PLAIN;
     const row = [[me.x + 3, me.y], [me.x + 3, me.y + 1], [me.x + 3, me.y + 2], [me.x + 3, me.y - 1]].filter(([x, y]) => free(x, y)).slice(0, 3);
     foes.forEach((e, i) => { if (row[i]) [e.x, e.y] = row[i]; });

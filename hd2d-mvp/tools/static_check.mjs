@@ -8,7 +8,7 @@
 //      Every relative specifier (static or dynamic) must resolve: to a .js under engine/, or, for a target outside engine/ or not
 //      a .js (../data/x.json, ../assets/...), to a file that exists. Otherwise: `broken import: <from> -> <spec>`.
 //   4. engine/zhtable.js (繁體) has every character of the shipped text that 繁體 writes differently (checkZhHant).
-//   5. No file under engine/ but core/game.js reads the ROM template's 体力 (D.officers[id].hp, data().officers[id].hp): the
+//   5. No file under engine/ but core/game/game.js reads the ROM template's 体力 (D.officers[id].hp, data().officers[id].hp): the
 //      cap is the record's own once the save editor sets it, so a bar or a check reads it through maxHp(o) (checkTemplateHp,
 //      docs/dev/pitfalls/intended.md). Only the direct read is seen: a template entry held in a variable first is not.
 //   6. data/thanks.txt is well formed and holds every ID credited in a commit subject; every file name the agent docs
@@ -53,7 +53,7 @@ export function readModules(srcDir) {
   return files;
 }
 
-// A relative specifier resolved to a path relative to engine/ ('core/game.js'); null for a bare package specifier.
+// A relative specifier resolved to a path relative to engine/ ('core/game/game.js'); null for a bare package specifier.
 const resolveSpec = (from, spec) => (spec.startsWith('.') ? relative('.', join(dirname(from), spec)).split(sep).join('/') : null);
 
 // Strongly connected components with more than one member (or a self import), as sorted member lists.
@@ -152,12 +152,12 @@ const TEMPLATE_HP = /(?:\bD|\bdata\(\))\??\.officers(?:\?\.)?\[[^\]\n]*\]\??\.hp
 export function checkTemplateHp(srcDir, allow = ALLOW_TEMPLATE_HP) {
   const errors = [], seen = new Set();
   for (const rel of listJs(srcDir)) {
-    if (rel === 'core/game.js') continue;
+    if (rel === 'core/game/game.js') continue;
     const lines = strip(readFileSync(join(srcDir, rel), 'utf8')).split('\n');
     lines.forEach((l, i) => {
       if (!TEMPLATE_HP.test(l)) return; TEMPLATE_HP.lastIndex = 0;
       const key = `${rel}:${i + 1}`;
-      if (allow.has(key)) seen.add(key); else errors.push(`template 体力 read: ${key} (read the cap through maxHp(o) from core/game.js)`);
+      if (allow.has(key)) seen.add(key); else errors.push(`template 体力 read: ${key} (read the cap through maxHp(o) from core/game/game.js)`);
     });
   }
   for (const key of allow.keys()) if (!seen.has(key)) errors.push(`stale ALLOW_TEMPLATE_HP entry (read is gone, delete it): ${key}`);

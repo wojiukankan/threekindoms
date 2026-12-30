@@ -3,14 +3,14 @@
 // fx2d and endHuman are reassigned here (the flat map's effects list, the human turn's resolver): they are wv.fx2d and
 // wv.endHuman, never copied; done is interact.js's, read and written as wv.done.
 import * as THREE from 'three';
-import { W, H, STRATS, stratCount } from '../core/field.js';
+import { W, H, STRATS, stratCount } from '../core/battle/field.js';
 import { slash, sparkBurst, dustPuff, STRATEGY_FX, levelUp } from '../fx.js';
-import { name, cityName, takeLevelUps, DEAD } from '../core/game.js';
+import { name, cityName, takeLevelUps, DEAD } from '../core/game/game.js';
 import { playVignette } from '../vignette.js';
 import { ORIGINAL, paced, hold as holdBeat } from '../pace.js';
 import { stage } from '../commitguard.js';
 import { tween, STRAT_SCENE, STRAT_CUE, STRAT_FX } from './shared.js';
-import { castRun } from '../core/batch.js';
+import { castRun } from '../core/game/batch.js';
 import { t } from '../core/i18n.js';
 
 export function makePlay(wv) {
@@ -204,7 +204,7 @@ export function makePlay(wv) {
 
   // 布阵 (6.7 §6.5): the human side may move each unit to any free cell inside its rectangle, any terrain.
   const rect = human ? (human === 'att' ? field.dep.attacker_rect : field.dep.defender_rect) : null;
-  // n: times in a row from the one confirmation (羽之@devblog, 2026-11-18): engine/core/batch.js castRun casts them, each the rules'
+  // n: times in a row from the one confirmation (羽之@devblog, 2026-11-18): engine/core/game/batch.js castRun casts them, each the rules'
   // own cast, and they are shown as one (playRun). One time is the cast as it has always been, shown as ever.
   async function castOn(u, id, t, n = 1) {
     if (st.busy) return;
@@ -353,7 +353,7 @@ export function makePlay(wv) {
   // Drives both sides until the war ends; the human side waits for endTurn().
   wv.endHuman = undefined;
   async function loop() {
-    if (human && rect && !field.resumed) { // a suspended war taken up again (engine/core/suspend.js) was deployed before it stopped
+    if (human && rect && !field.resumed) { // a suspended war taken up again (engine/core/save/suspend.js) was deployed before it stopped
       st.deploying = true; hud(); ui.deploy?.(true);
       const first = field.side(human)[0]; if (first) { focusOn(first); st.sel = first; }
       showDeploy();

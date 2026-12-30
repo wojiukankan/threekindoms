@@ -1,6 +1,6 @@
 // Prompt source for the storyboard 演出 (engine/vignette.js): one locked-camera shot painted as a 3×3 sheet of nine
 // consecutive frames, so figures and scene share one drawing, one light and one scale. Each story follows what the
-// command or 计略 does in the rules (engine/core/field.js STRAT_INFO for 计略).
+// command or 计略 does in the rules (engine/core/battle/field.js STRAT_INFO for 计略).
 //   node hd2d-mvp/tools/storyboard_prompts.mjs <scene>           → prints the prompt
 //   node hd2d-mvp/tools/storyboard_prompts.mjs <scene> --refs    → reference paths, relative to hd2d-mvp/
 //   node hd2d-mvp/tools/storyboard_prompts.mjs --list            → scene names
@@ -63,7 +63,7 @@ export const SCENES = {
       'The first tiny green shoots stand in the furrows. He leans on the hoe and wipes his brow.',
       'Rows of bright young green crops fill the new field, shining in the sun. He stands with the hoe on his shoulder, looking over it.']) },
 
-  // ---------- 计略 (STRAT_INFO in engine/core/field.js says what each does) ----------
+  // ---------- 计略 (STRAT_INFO in engine/core/battle/field.js says what each does) ----------
   // 陷阱: 敌将受伤，目标在森林或山地.
   'st-trap': { old: 'st-trap', prompt: sheet(
     'A rocky mountain path climbing from the left foreground to the right between boulders and scrub pines, in grey morning light. Near the middle of the path the ground looks exactly like the rest of the path: a pit lies under it, perfectly hidden. Until frame 4 there is NO visible hole, no stakes, no branches and no edge anywhere on the path. A low boulder stands at the left.',

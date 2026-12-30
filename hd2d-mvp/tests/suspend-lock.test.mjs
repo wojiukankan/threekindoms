@@ -1,7 +1,7 @@
 // A locking failure must never make a successfully taken suspension disappear without resuming it.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { withSuspendLock } from '../engine/core/suspend.js';
+import { withSuspendLock } from '../engine/core/save/suspend.js';
 
 const originals = Object.fromEntries(['navigator', 'indexedDB'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
 const set = (key, value) => Object.defineProperty(globalThis, key, { configurable: true, value });

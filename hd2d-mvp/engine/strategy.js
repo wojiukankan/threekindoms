@@ -11,7 +11,7 @@ import { buildWorld, SEA_Y } from './worldmap.js';
 import { buildSandtable, territoryHex } from './sandtable.js';
 import { buildBoards } from './sandregions.js';
 import { placeCities } from './china.js';
-import { NONE, factionColor, cityName, factionName } from './core/game.js';
+import { NONE, factionColor, cityName, factionName } from './core/game/game.js';
 import { tagHtml, tagInk } from './citytags.js';
 import { createStrategyRoads } from './strategyroads.js';
 import { createStrategyCities, townShadow } from './strategycities.js';

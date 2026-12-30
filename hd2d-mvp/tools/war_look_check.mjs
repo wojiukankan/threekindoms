@@ -1,6 +1,6 @@
 // The war map's look as numbers, for the A2 rework (docs/review-assets/2026-10-29/war-style): a calm board on
 // which the generals are the first thing the eye finds, every terrain still tells apart (each costs its own
-// mobility, core/field.js cost()), a camera that rests only on the four corner views, in every month and weather, on all 30 battlefields.
+// mobility, core/battle/field.js cost()), a camera that rests only on the four corner views, in every month and weather, on all 30 battlefields.
 // It measures the 3D diorama view, the war map's default; the flat painted one (?flat, the 低 preset) is checked by tools/flat_check.mjs.
 //   node hd2d-mvp/tools/war_look_check.mjs [--url …] [--size 1440x900] [--only maps|seasons] [--cities 0,12] [--jobs 3] [--measure] [--shots dir] [--write-base] [--json file]
 // Each scenario starts a new game, marches 曹操's side on the city in the given month and skips deployment,
@@ -158,7 +158,7 @@ async function run(sc) {
       return { cells, corners, W: innerWidth, H: innerHeight };
     });
     Object.assign(geo, await page.evaluate(async (sc) => {
-      const { MONTHS } = await import('./engine/seasons.js'), { data } = await import('./engine/core/game.js');
+      const { MONTHS } = await import('./engine/seasons.js'), { data } = await import('./engine/core/game/game.js');
       return { snowing: data().cities[sc.city].lat > MONTHS[sc.month].snow - 0.6, blossomMonth: MONTHS[sc.month].blossom > 0 };
     }, sc));
     await page.waitForTimeout(700);

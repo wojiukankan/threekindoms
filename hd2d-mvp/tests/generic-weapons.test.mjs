@@ -1,11 +1,11 @@
-// The generic generals in the weapon they hold (core/pack.js genericArt): an officer without strips of his own rides as his side's
+// The generic generals in the weapon they hold (core/entity/pack.js genericArt): an officer without strips of his own rides as his side's
 // general with a 剑 (0–7), 刀 (8–15) or 枪 (16–23) — in the 白兵, the 单挑 and on the war map — and a 武器店 purchase of another class
 // changes his figure on the spot. Without a set's pictures he keeps the glaive (the 刀 set), quietly.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { startGame, newCampaign, closeMessages } from './game.mjs';
-import { genericArt } from '../engine/core/pack.js';
+import { genericArt } from '../engine/core/entity/pack.js';
 
 const MVP = new URL('../', import.meta.url);
 const json = (p) => JSON.parse(fs.readFileSync(new URL(p, MVP), 'utf8'));
@@ -67,7 +67,7 @@ test('in the 白兵 and the 单挑 a generic officer rides with the weapon he ho
   assert.ok(field.some((s) => /^duel\/attacker-spear(-|$)/.test(s)) && field.some((s) => /^duel\/defender-sword(-|$)/.test(s)), field.join(' '));
   assert.ok(!field.some((s) => /^duel\/(attacker|defender)(-turn|-wheel)?$/.test(s)), `no glaive: ${field.join(' ')}`);
   const duel = await page.evaluate(async ([a, d]) => {
-    const { debug, G, g } = window.__game, dv = debug.duelView, { Tactical } = await import('./engine/core/tactical.js');
+    const { debug, G, g } = window.__game, dv = debug.duelView, { Tactical } = await import('./engine/core/battle/tactical.js');
     dv.setPlace({ month: 2, city: 12, siege: null }); debug.show('dview');
     await dv.enter(new Tactical(g, a, d, 2, G.rng(g), { human: 'a' }), { a: 'attacker', d: 'defender' });
   }, plain.slice(0, 2)).then(() => drawn(page, 'duel'));

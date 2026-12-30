@@ -3,7 +3,7 @@
 //   node hd2d-mvp/tools/bake_strategy_flat.mjs <scratch_dir> [--dest assets/ai/sandtable/flat] [--ss 1.5] [--only spring] [--metadata-only]
 //   node hd2d-mvp/tools/bake_strategy_flat.mjs <scratch_dir> --towns    the town pictures a data pack's new cities stand in on the 2D map:
 //     each tier's model alone, photographed by the same camera in each season at three latitudes (snow), into towns-<season>.webp and towns.json
-//   node hd2d-mvp/tools/bake_strategy_flat.mjs <scratch_dir> --towns --style japan    the same in a building style (core/pack.js STYLES), into
+//   node hd2d-mvp/tools/bake_strategy_flat.mjs <scratch_dir> --towns --style japan    the same in a building style (core/entity/pack.js STYLES), into
 //     towns-<style>-<season>.webp and towns-<style>.json; a tier the style has no model for yet is photographed as the Han one
 //   node hd2d-mvp/tools/bake_strategy_flat.mjs <scratch_dir> --region <name>    an extension region's pictures for the 2D map
 //     (docs/战略地图数据包扩展设计_2026-11-17.md §5.5): the board with the region on one table, photographed by the original pictures'
@@ -216,7 +216,7 @@ async function regionRoutes(context, region, HD2D) {
   await context.route(/\/mods\/region-bake\/[a-z]+\.json$/, (r) => (r.request().url().endsWith('/pack.json')
     ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'region-bake', name: '地块烘焙', version: '1.0.0', game: 1, regions: [region] }) })
     : r.fulfill({ status: 404 })));
-  // A region opened as several boards (its spec's `with`: japan with the north strip) has them all, as engine/core/pack.js regionBoards.
+  // A region opened as several boards (its spec's `with`: japan with the north strip) has them all, as engine/core/entity/pack.js regionBoards.
   const box = (b) => ({ lon: [b[0], b[1]], lat: [b[2], b[3]] }), boards = spec.with ? Object.fromEntries([...spec.with.map((m) => [m, box(JSON.parse(readFileSync(join(HD2D, 'tools/regions', `${m}.json`), 'utf8')).box)]), [region, box(spec.box)]]) : null;
   await context.route(/\/assets\/ai\/sandtable\/regions\/index\.json$/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ [region]: boards ? { boards } : { lon: [w, e], lat: [s, n] } }) }));
 }

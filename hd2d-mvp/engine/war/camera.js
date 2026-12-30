@@ -3,7 +3,7 @@
 // camera methods of the view's api. focusMode is reassigned by the entry's focus point each frame: it is wv.focusMode, never copied.
 import * as THREE from 'three';
 import { blurWeight } from '../post.js';
-import { W, H } from '../core/field.js';
+import { W, H } from '../core/battle/field.js';
 import { YAWS, PITCH, TOP_PITCH, TURN_MS, EDGE, tween } from './shared.js';
 
 const PINCH_STEP = Math.round(Math.log(1.5) * 1000); // two fingers' span 1.5× wider or narrower is one zoom step (zoom below)

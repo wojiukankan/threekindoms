@@ -129,7 +129,7 @@ export async function skipIntro(page) {
   throw new Error('the title opening did not end');
 }
 
-// A test data pack, tools/fixtures/packs/<id>, served as mods/<id>/ through the context's routes (core/pack.js readPack):
+// A test data pack, tools/fixtures/packs/<id>, served as mods/<id>/ through the context's routes (core/entity/pack.js readPack):
 // pack.json, its data files and its locales/<locale>.json; a file the pack does not have is a 404, as from a static server.
 export function fixturePack(ctx, id) {
   const dir = new URL(`../tools/fixtures/packs/${id}/`, import.meta.url), at = new RegExp(`/mods/${id}/((?:locales/)?[A-Za-z-]+\\.json)$`);

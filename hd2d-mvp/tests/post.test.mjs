@@ -11,7 +11,7 @@ before(async () => {
   // A 白兵 board, still: its sprites, shadows and ground give the occlusion edges against open field.
   await page.evaluate(async () => {
     const { debug, tview, G } = window.__game;
-    const { Tactical } = await import('./engine/core/tactical.js');
+    const { Tactical } = await import('./engine/core/battle/tactical.js');
     const g = G.newGame(4, 1, 3);
     tview.setPlace({ month: 2, city: 12 }); await tview.ready(); debug.show('tview');
     tview.build(new Tactical(g, 38, 51, 2, G.rng(g), { human: 'a' }), { a: 'attacker', d: 'defender' });

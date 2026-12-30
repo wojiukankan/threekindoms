@@ -1,5 +1,5 @@
 // 数据包校验 (docs/战略地图数据包扩展设计_2026-11-17.md §5.6): the same merge and checks the game makes when it loads a pack
-// (engine/core/pack.js), plus the geography only the board can tell: every new seat on land of the original sand table or of a
+// (engine/core/entity/pack.js), plus the geography only the board can tell: every new seat on land of the original sand table or of a
 // region the pack declares, its town's footprint clear of the water.
 //   node hd2d-mvp/tools/check_pack.mjs hd2d-mvp/mods/<id>      one pack; exit 1 and every problem listed
 //   node hd2d-mvp/tools/check_pack.mjs --all [--index]         every pack under mods/; --index rewrites mods/index.json (the
@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { withBaseMap, mergePack, PACK_FILES, PACK_LOCALES, HEROINE_LOOKS, weaponClassOf } from '../engine/core/pack.js';
+import { withBaseMap, mergePack, PACK_FILES, PACK_LOCALES, HEROINE_LOOKS, weaponClassOf } from '../engine/core/entity/pack.js';
 import { setExtra, nameOf, setLocale, t, tn } from '../engine/core/i18n.js';
 import { regionHeights, gridHeightAt } from '../engine/regionseam.js';
 

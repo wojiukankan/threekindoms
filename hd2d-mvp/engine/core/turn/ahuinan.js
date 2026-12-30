@@ -7,8 +7,8 @@
 // The original's copies all share officer 0's one record. Here each copy that leaves 王莆 is an officer of its own,
 // made from 阿会喃's record as it stands at the march (so raising 阿会喃 in the save editor raises every later copy).
 // AI and player defenders alike auto-resolve; the original opens the war map when 王莆's owner is human.
-import { data, maxHp, NONE, SERVING, RONIN, DEAD, citiesOf } from './game.js';
-import { fight } from './warcore.js';
+import { data, maxHp, NONE, SERVING, RONIN, DEAD, citiesOf } from '../game/game.js';
+import { fight } from '../battle/warcore.js';
 
 export const PHANTOM = 0xff;
 export const PHANTOM_ROADS = [1, 0, 3, 2]; // bank16 $9D72 + (FF×8 & FF): table bytes past city 29, then city 0's roads, up to FF

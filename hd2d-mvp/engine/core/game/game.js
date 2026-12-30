@@ -1,18 +1,18 @@
-import { mods } from '../mod/runtime.js';
+import { mods } from '../../mod/runtime.js';
 // Strategic rules core: game state, the monthly faction rotation and every player command.
 // Formulas follow 霸王的大陆_HD-2D重制参考.md (chapters 5.2–5.9, 6.6, 6.9). The original draws from a
 // fixed 256-byte permutation with per-system cursors; here one seeded generator stands in for all
 // of them, so outcomes follow the same ranges and rejection rules but not the original sequence.
 
-import { roll100 } from './origrng.js';
-import { withBaseMap, mergePack, readPack } from './pack.js';
-import { nameOf, namesOf, setExtra, t, tn, locale } from './i18n.js';
-export const NONE = 7; // city owner value for "no faction"; with a pack's factions (8 on, core/pack.js) its slot is a placeholder
+import { roll100 } from '../random/origrng.js';
+import { withBaseMap, mergePack, readPack } from '../entity/pack.js';
+import { nameOf, namesOf, setExtra, t, tn, locale } from '../i18n.js';
+export const NONE = 7; // city owner value for "no faction"; with a pack's factions (8 on, core/entity/pack.js) its slot is a placeholder
 export const DEAD = 3, SERVING = 2, UNAPPEARED = 1, RONIN = 0;
 export const FACTION_COLORS = ['#5a5a66', '#c8402f', '#7a4ad0', '#e0a020', '#3f8f4f', '#c060a0', '#2f9fb0'];
-// A faction's banner colour: the original seven's, a pack faction's own (core/pack.js).
+// A faction's banner colour: the original seven's, a pack faction's own (core/entity/pack.js).
 export const factionColor = (f) => D?.factions[f]?.colors?.flag ?? FACTION_COLORS[f];
-// A pack faction's 白兵 troop looks ({ soldier: 'ashigaru', … }, core/pack.js TROOP_LOOKS), or null: the original kinds' looks.
+// A pack faction's 白兵 troop looks ({ soldier: 'ashigaru', … }, core/entity/pack.js TROOP_LOOKS), or null: the original kinds' looks.
 export const factionTroops = (f) => D?.factions[f]?.troops ?? null;
 // The troop looks of the squads an officer leads into a 白兵: his own (officers.json troops), kind by kind over those of the
 // faction he fights for, or null: the original kinds' looks. Not bound to a house: a pack can dress an original officer's men.
@@ -28,7 +28,7 @@ export async function loadData(url = 'data/game-data.json') {
   BASE = structuredClone(withBaseMap(d, map)); D = d; nameCities(); return D;
 }
 export const setData = (d) => { D = d; nameCities(); return D; };
-// The data holds symbols only (core/pack.js, locales/): what each one is called in the language shown is core/i18n.js's.
+// The data holds symbols only (core/entity/pack.js, locales/): what each one is called in the language shown is core/i18n.js's.
 // A pack's own names go over the base tables while its data is in play.
 // 地名 原版／考据 (佛砸米兰@qq, 2026-11-18): thirteen of the original thirty are named after a 州 or a 关 (幽州, 荆州, 西平关…); with
 // the switch on each shows a more particular name (data/base-map.json `hist`): for most the 郡 or 县 its seat stands in (南郡, 金城, 寿春…), for three the better known name of a place one or two hundred km off (北平 for 蓟, 陈留 for 昌邑, 许昌 for 谯). The name shown
@@ -56,7 +56,7 @@ const shownKey = (c) => (histNames && c.hist != null && !c.mod && !packKeys.has(
 export const cityOrigName = (cid) => { const c = D.cities[cid]; return shownKey(c) !== c.key ? nameOf('city', c.key) : null; };
 // [original, 考据] of every city the switch renames, in city order (the 说明 lists them whichever way the switch stands).
 export const placeNamePairs = () => D.cities.filter((c) => c.hist != null && !c.mod).map((c) => [nameOf('city', c.key), nameOf('city', c.hist)]);
-// Play on a data pack (mods/<id>/, core/pack.js): merged over the unchanged base data, so nothing of an earlier pack or of a
+// Play on a data pack (mods/<id>/, core/entity/pack.js): merged over the unchanged base data, so nothing of an earlier pack or of a
 // session's 阿会喃 copies stays behind. Returns the problems found; on any, the data is left as it was.
 export async function usePack(id, { regions, fetchJson = fetchOptional } = {}) {
   if (!BASE) throw Error('loadData first');
@@ -83,12 +83,12 @@ export async function loadRegions() {
   try { return (await fetchOptional('assets/ai/sandtable/regions/index.json')) ?? {}; } catch { return {}; }
 }
 const fetchOptional = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (r.status === 404) return undefined; if (!r.ok) throw Error(`${u}: ${r.status}`); return r.json(); };
-// The officer whose pictures and sprites an officer uses: a pack's officer borrows a whole set (core/pack.js `like`), an 阿会喃
+// The officer whose pictures and sprites an officer uses: a pack's officer borrows a whole set (core/entity/pack.js `like`), an 阿会喃
 // copy is 阿会喃's own.
-// A pack officer's woman-general battle look (core/pack.js HEROINE_LOOKS), or null: he fights in his art officer's look.
+// A pack officer's woman-general battle look (core/entity/pack.js HEROINE_LOOKS), or null: he fights in his art officer's look.
 export const lookOf = (id) => D?.officers[id]?.look ?? null;
 export const artOf = (id) => D?.officers[id]?.art ?? (D?.officers[id]?.clone ? 0 : id);
-// The original city whose painted battlefield a city's war uses (a pack's city borrows one whole, core/pack.js `like`).
+// The original city whose painted battlefield a city's war uses (a pack's city borrows one whole, core/entity/pack.js `like`).
 export const fieldArtOf = (cid) => D?.cities[cid]?.like ?? cid;
 // 体力上限: the ROM template's hp, unless the save editor set one on the record (o.maxHp). id for copies of a record.
 export const maxHp = (o, id = o.id) => o.maxHp ?? D.officers[id].hp;
@@ -116,7 +116,7 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
     id: o.id, hp: o.hp, war: o.war, int: o.int, loyalty: o.loyalty, virtue: o.virtue, exp: o.exp, soldiers: o.soldiers,
     weapon: o.weapon, armor: o.armor, level: o.level, army: o.army, status: o.appear === 'initial' ? SERVING : UNAPPEARED, loc: o.city,
   }));
-  const n = D.factions.length; // 7, or with a pack's factions their last number + 1 (NONE's slot stays empty: core/pack.js)
+  const n = D.factions.length; // 7, or with a pack's factions their last number + 1 (NONE's slot stays empty: core/entity/pack.js)
   g.factions = D.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : D.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
   g.aiCursor = new Array(n).fill(0);
   if (D.pack) g.pack = { id: D.pack.id, version: D.pack.version };
@@ -233,7 +233,7 @@ export function riots(g) {
 // ---------- Appearance, death, succession (6.6) ----------
 // 登场队列: a city's 搜索 table and a faction's 自动出仕 table are read in order; only the first officer
 // not yet appeared counts, and until his year comes the queue waits (搜索 then finds nearby ronin instead).
-// An AI faction's 搜索 reads the same table its own way (C5D2, core/ai.js housekeeping).
+// An AI faction's 搜索 reads the same table its own way (C5D2, core/turn/ai.js housekeeping).
 export const searchQueue = (cid) => D.search_table[String(cid)] || [];
 export const joinQueue = (f) => D.join_table[String(f)] || [];
 export function queueHead(g, list) {
@@ -242,7 +242,7 @@ export function queueHead(g, list) {
 }
 // How and where an officer enters play: kind 'initial' (in a city at the start), 'search' (city's 搜索 queue,
 // order = place in it), 'auto' (joins the faction's ruler city by himself) or 'phantom' (an 阿会喃 copy that came
-// out of 王莆, core/ahuinan.js); prefer = faction he favours when found.
+// out of 王莆, core/turn/ahuinan.js); prefer = faction he favours when found.
 export function debutInfo(id) {
   const o = D.officers[id];
   if (o.clone) return { year: o.year, prefer: null, kind: 'phantom' };
@@ -472,7 +472,7 @@ async function rotate(g, io) {
   if (g.current != null) await mods.sequence('faction.turnEnd', g, { faction:g.current });
   for (;;) {
     g.turnIdx++;
-    if (g.turnIdx >= D.rules.turn_orders[g.order].length) { // 7 houses, or with a pack's after them (core/pack.js)
+    if (g.turnIdx >= D.rules.turn_orders[g.order].length) { // 7 houses, or with a pack's after them (core/entity/pack.js)
       g.turnIdx = 0; g.monthDone = false; g.month++;
       if (g.month >= 12) { g.month = 0; g.year++; }
       for (const f of g.factions) f.alliance = f.alliance.map((t) => Math.max(0, t - 1));
@@ -960,7 +960,7 @@ export function loadSnapshot(g, { quick = false, backup = false } = {}) {
   registerClones(g);
   return g;
 }
-// 阿会喃 copies made by the 原版漏洞 mode (core/ahuinan.js) are officers past the original 237. Each borrows officer
+// 阿会喃 copies made by the 原版漏洞 mode (core/turn/ahuinan.js) are officers past the original 237. Each borrows officer
 // 0's static entry (name, portrait, army, appearance) under its own id, so every lookup by id keeps working.
 export function registerClones(g) {
   if (D) for (const id of g.clones ?? []) D.officers[id] = { ...D.officers[0], id, clone: true, year: g.officers[id]?.debut ?? g.year };
@@ -976,7 +976,7 @@ export function reseed(g, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0) { g
 
 // ---------- Diplomacy (5.6, player side) ----------
 // 同盟 (`bank25` proposal), 诱纳 and 离间 (`$D036` → `$E843`) all make the original's percent roll: table bytes from the
-// moving cursor, those of 100 and over thrown away (core/origrng.js), which comes under p more often than p in 100.
+// moving cursor, those of 100 and over thrown away (core/random/origrng.js), which comes under p more often than p in 100.
 export function allianceOffer(g, cid, actor, target) {
   const r = rng(g), me = g.cities[cid].faction, a = g.officers[actor], tr = g.officers[g.factions[target].ruler];
   const sum = Math.max(a.int + a.virtue - tr.int, 0);

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
-import { suspend, peekSuspend } from '../engine/core/suspend.js';
+import * as G from '../engine/core/game/game.js';
+import { suspend, peekSuspend } from '../engine/core/save/suspend.js';
 import { mods } from '../engine/mod/runtime.js';
 
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));

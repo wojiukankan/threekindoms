@@ -2,13 +2,13 @@
 // the HUD and the unit panel kept in step with it, a click on a cell, Esc, the 攻击 and 计略 questions and their answers, undo, 退却,
 // the village's shop and clinic, and the 布阵. What it sets playing (a march, a 白兵, a 计略) is play.js's, read as wv.name when used.
 // endDeploy and done are reassigned (play.js's loop and check): they are wv.endDeploy and wv.done, never copied.
-import { CASTLE, ATTACK_COST, MAX_DAY, STRATS, terrainName } from '../core/field.js';
-import { name, cityName, factionName, maxHp } from '../core/game.js';
+import { CASTLE, ATTACK_COST, MAX_DAY, STRATS, terrainName } from '../core/battle/field.js';
+import { name, cityName, factionName, maxHp } from '../core/game/game.js';
 import { STRATEGY_FX } from '../fx.js';
 import { stage, fresh } from '../commitguard.js';
 import { PHONE, phoneTouch } from '../phone.js';
-import { UNTIL_HIT } from '../core/batch.js';
-import { genericArt } from '../core/pack.js';
+import { UNTIL_HIT } from '../core/game/batch.js';
+import { genericArt } from '../core/entity/pack.js';
 import { t } from '../core/i18n.js';
 
 export function makeInteract(wv) {
@@ -99,7 +99,7 @@ export function makeInteract(wv) {
     return { t: s.t, cost: ATTACK_COST, pool: field.pool[human], left, attacks: Math.max(0, Math.floor(left / ATTACK_COST)), ground: terrainName(T), castle: T === CASTLE, commander: !!s.t.commander, entering: !!s.entering, from: s.from };
   }
   // What the panel's confirmation states: the caster, the 计略, its target, the odds, the cost and what the army has left after it.
-  // n: how many times in a row (羽之@devblog, 2026-11-18; engine/core/batch.js castRun), 1 to max = the pool ÷ the cost; the left and the
+  // n: how many times in a row (羽之@devblog, 2026-11-18; engine/core/game/batch.js castRun), 1 to max = the pool ÷ the cost; the left and the
   // attacks are for all n. until: 虚兵, 笼络, 连环, 奇门遁甲, whose n is "at most, the first that takes ends it". No count for 十面埋伏.
   function confirmInfo() {
     const c = st.confirm; if (!c) return null;
@@ -323,7 +323,7 @@ export function makeInteract(wv) {
     if (!u || u.gone || u.side !== human || (st.busy && !held) || field.over || field.turn !== human) return;
     const before = genericArt('', field.O(u.id).weapon), res = field.buyEquip(u, eq);
     ui.log(res.ok ? res.msg : t('war.said', { who: name(u.id), msg: res.msg }));
-    // A general riding as the generic one takes up the look of the new weapon's class at once (core/pack.js genericArt, war/units.js).
+    // A general riding as the generic one takes up the look of the new weapon's class at once (core/entity/pack.js genericArt, war/units.js).
     if (res.ok && genericArt('', field.O(u.id).weapon) !== before && views.get(u)) { wv.drop(views.get(u).g); views.delete(u); wv.addUnit(u); }
     wv.tag(u); hud(); if (res.ok) st.flash = true;
     if (st.sel === u) showOptions(); st.flash = false;

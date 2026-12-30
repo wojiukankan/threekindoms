@@ -1,6 +1,6 @@
 // Small DOM toolkit for the game HUD: element builder, modal dialogs that resolve to a value,
 // click-through message boxes, toasts, banners and officer/city pickers.
-import { data, name, cityName, maxHp, artOf, armyName } from './core/game.js';
+import { data, name, cityName, maxHp, artOf, armyName } from './core/game/game.js';
 import { PHONE } from './phone.js';
 import { t } from './core/i18n.js';
 
@@ -41,7 +41,7 @@ export const blocking = () => layer().childElementCount > 0;
 
 let portraitFiles = {};
 export const setPortraits = (p) => (portraitFiles = p);
-// Painted art is indexed by officer id; an 阿会喃 copy (原版漏洞, core/ahuinan.js) wears 阿会喃's.
+// Painted art is indexed by officer id; an 阿会喃 copy (原版漏洞, core/turn/ahuinan.js) wears 阿会喃's.
 // Every officer has a painted portrait and four expressions (tests/artcoverage.test.mjs);
 // 阿会喃's portrait is only a last resort, never the original pixel art.
 // Which set they come from (the shipped 铁线工笔 one or the player's 旧版立绘包) is engine/artset.js's to say.

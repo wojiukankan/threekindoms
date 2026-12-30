@@ -1,5 +1,5 @@
 // The 白兵 and its 单挑 in English (?lang=en): the formation picker, the console and cards, and the duel panel show no Chinese
-// and no untranslated message id, text or tooltip. Strings from core/tactical.js's own tables (formation, order and tactic
+// and no untranslated message id, text or tooltip. Strings from core/battle/tactical.js's own tables (formation, order and tactic
 // names) are left out of the check: that module's text is core's to translate.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,9 +9,9 @@ let game;
 before(async () => { game = await startGame(); });
 after(() => game?.close());
 
-// Every text node and every title / aria-label / placeholder under the selector, with core/tactical.js's names cut out.
+// Every text node and every title / aria-label / placeholder under the selector, with core/battle/tactical.js's names cut out.
 const shown = (page, sel) => page.evaluate(async (sel) => {
-  const T = await import('./engine/core/tactical.js');
+  const T = await import('./engine/core/battle/tactical.js');
   const core = [...Object.values(T.COMMANDS), ...T.TACTICS.map((x) => x.name), ...T.FORMATIONS].filter(Boolean).sort((a, b) => b.length - a.length);
   const out = [];
   for (const root of document.querySelectorAll(sel)) {

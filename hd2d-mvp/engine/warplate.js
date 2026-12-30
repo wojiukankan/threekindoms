@@ -7,7 +7,7 @@
 // cheaper than the procedural tile shader it replaces; the woods are one instanced quad mesh.
 import * as THREE from 'three';
 import { groundSeason, seasonKey } from './warseason.js';
-import { data, fieldArtOf } from './core/game.js';
+import { data, fieldArtOf } from './core/game/game.js';
 import { vnoise } from './diorama.js';
 
 export { groundSeason };

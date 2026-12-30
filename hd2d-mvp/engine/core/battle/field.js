@@ -1,12 +1,12 @@
-import { mods } from '../mod/runtime.js';
+import { mods } from '../../mod/runtime.js';
 // War map rules (6.2, 6.7, 6.8, 6.10) without rendering. One Field per war; the renderer drives it.
 // Ported: deployment blocks and AI role sub-lists, movement costs (600-troop split), shared daily
 // mobility, rice per day, 30-day limit, castle capture, commander loss, retreat thresholds, field
 // hospital/rice shop, AI roles 0–4 with their decision order. Strategies (计略) are not ported yet.
-import { data, rng, NONE, DEAD, roads, addExp, takeLevelUps, equipBlock, wearEquip, spared, SPARED_HP, maxHp, recruitLoyalty, name, equipName } from './game.js';
-import { nameOf, t, t as tr, table } from './i18n.js'; // tr: where a target unit is called t
+import { data, rng, NONE, DEAD, roads, addExp, takeLevelUps, equipBlock, wearEquip, spared, SPARED_HP, maxHp, recruitLoyalty, name, equipName } from '../game/game.js';
+import { nameOf, t, t as tr, table } from '../i18n.js'; // tr: where a target unit is called t
 import { Tactical } from './tactical.js';
-import { roll100, realChance } from './origrng.js';
+import { roll100, realChance } from '../random/origrng.js';
 
 const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]]; // 上下左右
 export const W = 32, H = 19, FOREST = 0, SAND = 1, PLAIN = 2, RIVER = 3, MOUNT = 4, CASTLE = 5;
@@ -82,7 +82,7 @@ export class Field {
     this.day = 1; this.turn = 'att'; this.over = null; this.log = [];
     this.recover();
   }
-  // 战场中断 (engine/core/suspend.js): the whole field as plain data, taken on the player's own idle turn (nothing pending:
+  // 战场中断 (engine/core/save/suspend.js): the whole field as plain data, taken on the player's own idle turn (nothing pending:
   // no 十面埋伏 still to tell, no 白兵 open). The set ambushes name their general by his place in `units`.
   snapshot() {
     const ambush = this.ambush && Object.fromEntries(Object.entries(this.ambush).map(([s, a]) => [s, a && { ...a, u: this.units.indexOf(a.u) }]));
@@ -118,7 +118,7 @@ export class Field {
   assignRoles(side, ids) {
     const n = ids.length;
     if (n < 2) return [0];
-    // A pack's house (core/pack.js) takes the row of the original house it names as `like`.
+    // A pack's house (core/entity/pack.js) takes the row of the original house it names as `like`.
     const f = data().factions[this.faction(side)]?.like ?? this.faction(side), row = ROLE_TABLE[side].find(([, fs]) => fs.includes(f))[0].split(' ')[n - 2];
     const counts = [...row].map(Number);
     // sort non-commanders by war descending (bubble with swap on ≥, kept as an approximation)
@@ -201,7 +201,7 @@ export class Field {
   }
 
   // A duel involving the human side comes back pending; the renderer runs it and calls settle().
-  // 白兵 (core/tactical.js). With the human side involved it comes back pending: the renderer runs the
+  // 白兵 (core/battle/tactical.js). With the human side involved it comes back pending: the renderer runs the
   // battle (player commands one side) and calls settle(); otherwise it is fought out by the AI.
   attack(a, d) {
     this.pool[a.side] -= ATTACK_COST;
@@ -367,7 +367,7 @@ export class Field {
     return (b.loyalty <= 30 ? 60 : b.loyalty <= 50 ? 30 : 10) + Math.floor(((a.int + a.virtue) & 255) / 10) + 2 * Math.max(a.level - b.level, 0);
   }
   // What the player is told: the chance the cast really has. hitChance / lureChance are the numbers the roll is
-  // compared with; the original's roll (core/origrng.js) comes under them more often than that many times in 100.
+  // compared with; the original's roll (core/random/origrng.js) comes under them more often than that many times in 100.
   odds(u, id, t) { return Math.round(realChance(id === 8 ? this.lureChance(u, t) : this.hitChance(u, t))); }
   // Connected enemy component from t (right,left,down,up), castles excluded (`$B8A1`).
   component(t) {

@@ -11,7 +11,7 @@ after(() => game?.close());
 
 test('the rules core never imports presentation code', () => {
   const dir = new URL('../engine/core/', import.meta.url);
-  for (const f of readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+  for (const f of readdirSync(dir, { recursive:true }).filter((f) => f.endsWith('.js'))) {
     const src = readFileSync(new URL(f, dir), 'utf8');
     assert.doesNotMatch(src, /from '\.\.\/(pace|ui|app|vignette|warview|war\/\w+|tacticalhud|tacticalview|strategyview)\.js'/, f);
   }
@@ -478,7 +478,7 @@ test('when an AI faction attacks the player right after another\'s turn, no æˆ˜ç
       for (const id of g.cities[from].officers) g.officers[id].soldiers ||= 500;
       for (const id of g.cities[home].officers) g.officers[id].soldiers ||= 500;
       await io.aiTurn(fA);
-      // the next faction's turn opens and it marches on the player straight away, as core/ai.js attackBranch does
+      // the next faction's turn opens and it marches on the player straight away, as core/turn/ai.js attackBranch does
       io.aiTurn(fB);
       await new Promise((r) => requestAnimationFrame(r));
       const w = debug.setupWar(g, { from, to: home, ids: g.cities[from].officers.slice(0, 2), commander: g.cities[from].officers[0], gold: 100, rice: 400 });

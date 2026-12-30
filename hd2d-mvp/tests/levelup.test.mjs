@@ -4,9 +4,9 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
-import { Field, stratCount, STRATS } from '../engine/core/field.js';
-import { setupWar } from '../engine/core/warcore.js';
+import * as G from '../engine/core/game/game.js';
+import { Field, stratCount, STRATS } from '../engine/core/battle/field.js';
+import { setupWar } from '../engine/core/battle/warcore.js';
 import { startGame, newCampaign, closeMessages } from './game.mjs';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 const TH = [1000, 2000, 3500, 5000, 7500, 10000, 15000];

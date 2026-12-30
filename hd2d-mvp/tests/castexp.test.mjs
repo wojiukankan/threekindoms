@@ -4,10 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
-import { Field, FOREST } from '../engine/core/field.js';
-import { RNG_TABLE, roll100, realChance } from '../engine/core/origrng.js';
-import { setupWar } from '../engine/core/warcore.js';
+import * as G from '../engine/core/game/game.js';
+import { Field, FOREST } from '../engine/core/battle/field.js';
+import { RNG_TABLE, roll100, realChance } from '../engine/core/random/origrng.js';
+import { setupWar } from '../engine/core/battle/warcore.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 // A field where the caster stands at (10,10) and `n` foes stand in a row from (12,10) on forest, every roll 0 (a hit, the least loss).
@@ -54,7 +54,7 @@ test('a 计略 on one general is paid as before', () => {
   assert.equal(o.exp, 55); assert.equal(o.level, 1);
 });
 
-// The percent roll of a 计略 is the original's (core/origrng.js): bytes of the fixed table from a moving cursor, those of
+// The percent roll of a 计略 is the original's (core/random/origrng.js): bytes of the fixed table from a moving cursor, those of
 // 100 and over thrown away. Checked here against that loop run from every one of the 256 cursors (2026-11-14: players
 // found 计略 landing less often than in the original; a uniform 0..99 draw gave 20% where the original gives 25.8%).
 test('a 计略 rolls as the original does: more often under the number than a uniform draw', () => {

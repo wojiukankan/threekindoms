@@ -2,7 +2,7 @@
 // measures tools/war_look_check.mjs and the tests take, and flatState(), what the flat painted map draws each frame. lastFigs (reassigned
 // by units.js's declutter), cells and fx2d are read as wv.lastFigs, wv.cells and wv.fx2d at the moment they are asked for.
 import { cutEllipse, CUT_CORE } from '../seethrough.js';
-import { W, H } from '../core/field.js';
+import { W, H } from '../core/battle/field.js';
 import { YAWS, villageMark } from './shared.js';
 
 export function makeProbe(wv) {

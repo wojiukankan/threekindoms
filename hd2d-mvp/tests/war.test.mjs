@@ -127,7 +127,7 @@ test('at 4× the whole 计略 takes a quarter as long', async () => {
 // the war view's STRAT_FX recipe names.
 test('every 计略 has a picture and a board effect of its own, and all of them play', async () => {
   const r = await page.evaluate(async () => {
-    const P = await import('./engine/pace.js'), W = await import('./engine/warview.js'), F = await import('./engine/core/field.js'); P.setPace(4);
+    const P = await import('./engine/pace.js'), W = await import('./engine/warview.js'), F = await import('./engine/core/battle/field.js'); P.setPace(4);
     const w = window.__game.war, f = w.field;
     const foe = f.alive.find((u) => u.side !== f.human), me = f.alive.find((u) => u.side === f.human);
     const index = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
@@ -225,7 +225,7 @@ for (const v of VIEWS) test(`Enter in the 计略 list picks a 计略 and does no
 for (const v of VIEWS) test(`the 计略 list tells each 计略's effect and condition, and the real reason it is greyed (${v})`, async () => {
   const page = await pageOf(v);
   const why = await page.evaluate(async () => {
-    const F = await import('./engine/core/field.js'), w = window.__game.war, f = w.field, { me } = window.__t01, terr = f.terr;
+    const F = await import('./engine/core/battle/field.js'), w = window.__game.war, f = w.field, { me } = window.__t01, terr = f.terr;
     f.pool[f.human] = 30; f.terr = () => F.PLAIN;
     const r = { 11: f.whyNot(me, 11), 9: f.whyNot(me, 9), 13: f.whyNot(me, 13) };
     f.pool[f.human] = 0; r.pool = f.whyNot(me, 0);
@@ -1062,7 +1062,7 @@ test('turning or Tab during an AI march leaves the march whole and no page error
     if ((await viewOf(p)).tactical) await p.keyboard.press('Tab');
     await p.waitForTimeout(1500);
     const off = await p.evaluate(async () => {
-      const { W, H } = await import('./engine/core/field.js'), w = window.__game.war;
+      const { W, H } = await import('./engine/core/battle/field.js'), w = window.__game.war;
       return w.field.alive.map((u) => { const g = w.spriteOf(u); return Math.abs(g.position.x - (u.x - W / 2 + 0.5)) + Math.abs(g.position.z - (u.y - H / 2 + 0.5)); });
     });
     assert.ok(off.length && off.every((d) => d < 1e-3), `every figure stands on his cell: ${off}`);

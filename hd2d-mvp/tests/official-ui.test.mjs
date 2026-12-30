@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { startGame, resumeCampaign, skipIntro } from './game.mjs';
-import * as G from '../engine/core/game.js';
+import * as G from '../engine/core/game/game.js';
 
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 const flags = { ageless:true, noWarDeath:true, noStudy:true, freeSave:true, sangu:true, warlike:true };

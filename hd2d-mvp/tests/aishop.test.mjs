@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
-import { equip } from '../engine/core/ai.js';
+import * as G from '../engine/core/game/game.js';
+import { equip } from '../engine/core/turn/ai.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 const D = G.data(), SPECIAL = [15, 22, 23, 30], JIANYE = 15, FULING = 27;
 

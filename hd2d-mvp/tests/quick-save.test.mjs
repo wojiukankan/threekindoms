@@ -283,7 +283,7 @@ test('the editor refuses to overwrite a quick record replaced after it was opene
     await p.evaluate(() => { const { G } = window.__game; G.saveQuick(G.newGame(4, 1, 3)); });
     await p.goto(new URL('save-editor.html?mute', game.url).href); await p.waitForFunction(() => window.__editor?.g);
     const war = p.getByLabel('武力数值'); await war.fill('1'); await war.blur();
-    const replacement = await p.evaluate(async () => { const G = await import('./engine/core/game.js'); const q = { ...window.__editor.g, quickId: 'other', year: 202 }; G.saveQuick(q); return localStorage.getItem('haou-hd2d-save:quick'); });
+    const replacement = await p.evaluate(async () => { const G = await import('./engine/core/game/game.js'); const q = { ...window.__editor.g, quickId: 'other', year: 202 }; G.saveQuick(q); return localStorage.getItem('haou-hd2d-save:quick'); });
     await p.click('#write'); await p.locator('.modal button', { hasText: '写回' }).click();
     await p.getByText(/快捷存档已改变/).first().waitFor({ timeout: 4000 });
     assert.ok(await p.evaluate((raw) => localStorage.getItem('haou-hd2d-save:quick') === raw, replacement));
@@ -469,7 +469,7 @@ test('without Web Locks, suspended-battle operations still wait for another tab'
     await p.evaluate(() => {
       Object.defineProperty(navigator, 'locks', { configurable: true, value: undefined });
       window.__fallbackDone = false;
-      import('../engine/core/suspend.js').then(({ withSuspendLock }) => withSuspendLock(() => {
+      import('../engine/core/save/suspend.js').then(({ withSuspendLock }) => withSuspendLock(() => {
         localStorage.setItem('fallback-test', 'changed'); return 'saved';
       })).then((result) => { window.__fallbackDone = result; });
     });

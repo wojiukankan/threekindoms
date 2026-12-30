@@ -430,7 +430,7 @@ ${rows.map((r, i) => `${i + 1}. ${r}`).join('\n')}
 ${notes} Exactly two hands in every cell.`;
 }
 
-// The generic generals, one per side, in each weapon class (engine/core/pack.js genericArt): `attacker` / `defender` carry the
+// The generic generals, one per side, in each weapon class (engine/core/entity/pack.js genericArt): `attacker` / `defender` carry the
 // glaive, `<side>-spear` and `<side>-sword` are the same riders with the other two weapons.
 export const genericOf = (key) => { const m = /^(attacker|defender)(?:-(spear|sword))?$/.exec(String(key)); return m && { side: m[1], cls: m[2] || 'blade' }; };
 export const GENERIC_WEAPON = {

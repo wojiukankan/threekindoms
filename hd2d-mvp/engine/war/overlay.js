@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { canvasTex } from '../pixel.js';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { W, H, MOUNT, CASTLE, RIVER, ATTACK_COST, STRATS } from '../core/field.js';
-import { name, data } from '../core/game.js';
+import { W, H, MOUNT, CASTLE, RIVER, ATTACK_COST, STRATS } from '../core/battle/field.js';
+import { name, data } from '../core/game/game.js';
 import { equipIcon } from '../assets.js';
 import { FIGURE_STENCIL } from './shared.js';
 import { t, tn } from '../core/i18n.js';

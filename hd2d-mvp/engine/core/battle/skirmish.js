@@ -5,8 +5,8 @@
 // difficulty from round 4, and the duel hit matrix / damage / 舍身 / initiative formulas.
 // Abstracted: there is no 16×10 grid — targets are drawn instead of path-found, and both sides
 // fight on "前进" automatically for up to 6 rounds. Generals meeting starts a duel.
-import { data, addExp, isRuler, maxHp } from './game.js';
-import { tableDraws, realChance } from './origrng.js';
+import { data, addExp, isRuler, maxHp } from '../game/game.js';
+import { tableDraws, realChance } from '../random/origrng.js';
 
 const CASTLE = 5;
 const B = (h) => (h < 15 ? 20 : h < 35 ? 40 : h < 60 ? 50 : h < 80 ? 70 : h < 90 ? 85 : h < 100 ? 95 : 100);
@@ -123,7 +123,7 @@ export class Duel {
   cursed(s) { return this.curse[s] > 0; }
   // What the hit roll of s's blow is held under: 100 / the matrix / 30, less the 20 his own 骂倒 adds to the roll.
   threshold(s, cmd) { return Math.max(0, (cmd === 'feint' ? 100 : cmd === 'desperate' ? 30 : this.hitChance(s)) - (this.cursed(s) ? 20 : 0)); }
-  // The chance in percent that it lands. The roll is the original's table roll (core/origrng.js), which comes under
+  // The chance in percent that it lands. The roll is the original's table roll (core/random/origrng.js), which comes under
   // p more often than p in 100: 舍身 lands 36.7% of the time, 14.5% under 骂倒. The menu shows this number.
   odds(s, cmd) { return realChance(this.threshold(s, cmd)); }
   next() {

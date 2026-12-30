@@ -33,7 +33,7 @@ async function war(query = '&flat', { two = false, castle = false, size = null }
     await page.waitForFunction(() => { const f = window.__game.war.field; return f.turn === f.human && !document.querySelector('.banner, .panel.msg'); }, null, { timeout: 30000 });
   } finally { stop(); }
   const ok = await page.evaluate(async ({ two, castle }) => {
-    const F = await import('./engine/core/field.js'), w = window.__game.war, f = w.field;
+    const F = await import('./engine/core/battle/field.js'), w = window.__game.war, f = w.field;
     const me = f.alive.find((u) => u.side === f.human && !u.commander) ?? f.alive.find((u) => u.side === f.human);
     const foes = f.alive.filter((u) => u.side !== f.human).sort((a, b) => Number(!!a.commander) - Number(!!b.commander));
     const free = (x, y) => f.inside(x, y) && !f.unitAt(x, y) && f.terr(x, y) === F.PLAIN;

@@ -68,7 +68,7 @@ def build(oid):
 ids = sys.argv[1:] or [k for k in json.load(open(os.path.join(DUEL, 'index.json'))) if k.isdigit()]
 os.makedirs(OUT, exist_ok=True)
 for oid in ids: print(build(oid))
-# The generic generals' spear and sword sets (engine/core/pack.js genericArt) ride in strips built the same way and are listed after
+# The generic generals' spear and sword sets (engine/core/entity/pack.js genericArt) ride in strips built the same way and are listed after
 # the officers; the glaive pair keeps its three-quarter sheets, loaded by name (slice_march_frames.py).
 ARMED = re.compile(r'(attacker|defender)-(spear|sword)')
 keys = {f[:-5] for f in os.listdir(OUT) if f.endswith('.json')}

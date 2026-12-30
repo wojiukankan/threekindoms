@@ -6,7 +6,7 @@
 // With no pack the merge never runs: the data is game-data.json plus the hand-kept map fields of data/base-map.json,
 // and every rule, draw and record stays as before (AGENTS.md rule 4).
 
-import { t, t as tr, table } from './i18n.js'; // tr: in checkTroops, whose argument is called t
+import { t, t as tr, table } from '../i18n.js'; // tr: in checkTroops, whose argument is called t
 
 // pack.json "game": the layout of the files below. 2: symbols in the data, names in locales/<locale>.json; 1: names in 简体
 // (still read, fromLegacy).

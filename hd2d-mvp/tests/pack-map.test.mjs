@@ -35,7 +35,7 @@ test('the sand table: 越 is played, its towns stand on the board and its land i
   assert.deepEqual(page.errors, []);
 });
 
-// A format-1 pack (names in 简体, no locales/: core/pack.js fromLegacy), tools/fixtures/packs/test-legacy, is test-faction as it
+// A format-1 pack (names in 简体, no locales/: core/entity/pack.js fromLegacy), tools/fixtures/packs/test-legacy, is test-faction as it
 // was first written: it still plays, its towns and house named as it wrote them.
 test('a format-1 pack still plays, named as it was written', async () => {
   const page = await game.open('&pack=test-legacy', { setup: (ctx) => fixturePack(ctx, 'test-legacy') });

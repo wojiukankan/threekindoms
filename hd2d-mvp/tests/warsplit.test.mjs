@@ -20,7 +20,7 @@ test('the war view is split into its modules', () => {
 });
 test('a war module imports no other war module, and the rules import none of them', () => {
   for (const m of MODULES) assert.doesNotMatch(src(`war/${m}.js`), /from '\.\/(board|units|overlay|camera|pick|interact|play|probe)\.js'/, m);
-  for (const f of readdirSync(new URL('../engine/core/', import.meta.url)).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(src(`core/${f}`), /from '\.\.\/(war\/|warview)/, f);
+  for (const f of readdirSync(new URL('../engine/core/', import.meta.url), { recursive:true }).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(src(`core/${f}`), /from '\.\.\/(war\/|warview)/, f);
 });
 
 // --- Browser cases: each one presses on a seam the split could break unseen (a reassigned name copied into a module). ---
@@ -62,7 +62,7 @@ test('a general added under the overview has his roundel, and the last figures a
   let c = await count();
   assert.equal(c.roundels, c.alive, 'every general on the field has a roundel'); assert.equal(c.tags, 0, 'no name tag under the overview');
   await p.evaluate(async () => {
-    const P = await import('./engine/pace.js'), F = await import('./engine/core/field.js'); P.setPace(4);
+    const P = await import('./engine/pace.js'), F = await import('./engine/core/battle/field.js'); P.setPace(4);
     const w = window.__game.war, f = w.field, me = f.alive.find((u) => u.side === f.human), foe = f.alive.find((u) => u.side !== f.human);
     await w.playStrategy(me, foe, 8, { ok: true, hit: true, name: F.STRATS[8].name, lines: ['测试'], hits: [] });
     P.setPace(1);

@@ -4,7 +4,7 @@ import '../tools/load_official.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
+import * as G from '../engine/core/game/game.js';
 import { startGame, newCampaign, saveCampaign, resumeCampaign, closeMessages } from './game.mjs';
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);

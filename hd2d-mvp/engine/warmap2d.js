@@ -6,8 +6,8 @@
 // this layer draws its state each frame and turns a pointer into a cell for it.
 // The HUD sits in a strip above and a strip below the map (body.flat2d in ui.css), never over it.
 import { painter, MR } from './warplate.js';
-import { W, H, FOREST, RIVER, MOUNT, CASTLE } from './core/field.js';
-import { name, maxHp } from './core/game.js';
+import { W, H, FOREST, RIVER, MOUNT, CASTLE } from './core/battle/field.js';
+import { name, maxHp } from './core/game/game.js';
 import { createSky2d } from './skyfx2d.js';
 import { rng } from './pixel.js';
 import { PHONE, TOUCH, FLAT_DPR, margins } from './phone.js';

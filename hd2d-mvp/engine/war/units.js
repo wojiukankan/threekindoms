@@ -6,8 +6,8 @@ import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { unitTex, canvasTex } from '../pixel.js';
 import { litSprite, shadowCaster, sunYaw, silhouetteNormals } from '../sprite3d.js';
 import { xraySprite } from '../seethrough.js';
-import { name, maxHp } from '../core/game.js';
-import { genericArt } from '../core/pack.js';
+import { name, maxHp } from '../core/game/game.js';
+import { genericArt } from '../core/entity/pack.js';
 import { markFigure, tween, holdName, nameMark } from './shared.js';
 import { labelK } from '../labelsize.js';
 import { t } from '../core/i18n.js';
@@ -68,7 +68,7 @@ export function makeUnits(wv) {
   // his heading relative to the camera, mirrored for leftward headings, walking frames stepped by distance.
   // Without one he is the single side sprite, flipped left or right.
   function addUnit(u) {
-    // Without a strip of his own he rides as his side's general in the weapon class he holds now (core/pack.js genericArt).
+    // Without a strip of his own he rides as his side's general in the weapon class he holds now (core/entity/pack.js genericArt).
     const g = new THREE.Group(), lk = look(u.side), march = sprites[`march-${u.id}`] || sprites[`march-${genericArt(lk, field.O(u.id)?.weapon)}`] || sprites[`march-${lk}`];
     let tex, ntex = null, frames = null, aspect, bh, n = 1;
     if (march) {

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Rewrite a format-1 data pack (names in 简体, pack.json name/description) as format 2: symbols in the data files, the names in
-// locales/zh-Hans.json. The same conversion the game makes when it loads a format-1 pack (engine/core/pack.js fromLegacy); a new
+// locales/zh-Hans.json. The same conversion the game makes when it loads a format-1 pack (engine/core/entity/pack.js fromLegacy); a new
 // thing gets the symbol `<pack>_<kind><n>` unless its name is one the base game already has a symbol for. Rename the symbols
 // to something readable afterwards if you like (every file of the pack, and its locales), and add locales/en.json.
 //   node hd2d-mvp/tools/pack_upgrade.mjs hd2d-mvp/mods/<id>
 import fs from 'node:fs';
 import path from 'node:path';
-import { fromLegacy, legacySymbol, PACK_FILES } from '../engine/core/pack.js';
+import { fromLegacy, legacySymbol, PACK_FILES } from '../engine/core/entity/pack.js';
 
 const dir = process.argv[2];
 if (!dir) { console.log('usage: node hd2d-mvp/tools/pack_upgrade.mjs hd2d-mvp/mods/<id>'); process.exit(2); }

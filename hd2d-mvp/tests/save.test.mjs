@@ -1,9 +1,9 @@
-// Records (core/game.js save/load): a slot that no longer reads loads the record it held before, an empty slot
+// Records (core/game/game.js save/load): a slot that no longer reads loads the record it held before, an empty slot
 // stays empty, and a record from a newer release is refused. Rules only, in Node, over an in-memory localStorage.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
+import * as G from '../engine/core/game/game.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 
 const store = new Map();
@@ -111,8 +111,8 @@ test('a version-1 record migrates on every path in: its slot\'s backup, the quic
 // to the current layout before it stamps the version, so it is never stored as version 2 with 山 still in it, and a 山 officer
 // of it can take the field (Field.cost reads move_cost by army: an old value made it throw).
 test('a version-1 export written straight to a slot (the editor\'s 导入) is migrated before it is stamped', async () => {
-  const { Field } = await import('../engine/core/field.js');
-  const { setupWar } = await import('../engine/core/warcore.js');
+  const { Field } = await import('../engine/core/battle/field.js');
+  const { setupWar } = await import('../engine/core/battle/warcore.js');
   const exported = readFileSync(new URL('../tools/fixtures/records/v1-main-export.json', import.meta.url), 'utf8');
   const raw = JSON.parse(exported);
   assert.equal(raw.version, 1);

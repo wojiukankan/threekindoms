@@ -11,8 +11,8 @@ import { seasonalize } from '../seasons.js';
 import { warGround, bakePlate, paintTerrain, paintedWater, plantWoods } from '../warplate.js';
 import { seasonEnv } from '../seasonenv.js';
 import { seeThrough } from '../seethrough.js';
-import { W, H, FOREST, SAND, PLAIN, RIVER, MOUNT, CASTLE } from '../core/field.js';
-import { factionColor } from '../core/game.js';
+import { W, H, FOREST, SAND, PLAIN, RIVER, MOUNT, CASTLE } from '../core/battle/field.js';
+import { factionColor } from '../core/game/game.js';
 import { WATER_Y, PITCH, KIND, PLATE_M, PLATE_PX, DIRS, woodsOf, keySun, phase, WAR_RAIN, villageMark } from './shared.js';
 import { PLAIN_Y, CASTLE_Y, RIVER_BED_Y, hillTop } from './heights.js';
 

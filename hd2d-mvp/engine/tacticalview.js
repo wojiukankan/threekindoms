@@ -1,4 +1,4 @@
-// 白兵 battlefield renderer: a 16×10 HD-2D diorama for core/tactical.js, built from the war map's terrain
+// 白兵 battlefield renderer: a 16×10 HD-2D diorama for core/battle/tactical.js, built from the war map's terrain
 // and set dressing (engine/diorama.js). A squad is a small formation of men, each playing his own action strip
 // (tools/slice_troop_frames.py; generals ride their 单挑 strips): they march, charge, strike, flinch and
 // fall a beat apart, lag their squad's moves a little, and the fallen stay on the field. Every man casts his
@@ -14,8 +14,8 @@ import { seasonalize } from './seasons.js';
 import { seasonEnv } from './seasonenv.js';
 import { buildTerrain, dressBoard, azureWaterTex, vnoise } from './diorama.js';
 import { loadTacticalGround, tacticalGround, fieldOf, bakeGround, groundMesh, waterMesh, towerMeshes, towersOf, woodsOf, plantWoods, bannerMesh, WATER_Y } from './tacticalground.js';
-import { GW, GH } from './core/tactical.js';
-import { genericArt } from './core/pack.js';
+import { GW, GH } from './core/battle/tactical.js';
+import { genericArt } from './core/entity/pack.js';
 import { blastRig } from './blastfx.js';
 import { t } from './core/i18n.js';
 
@@ -231,7 +231,7 @@ export function createTacticalView(T, sprites) {
   // stays and only the men are made again (PERF-05: the ground's bake was most of the pause after the pick).
   let laid = null;
   const sameField = (b, looks) => !!laid && laid.b === b && laid.G === tacticalGround(where.month, where.city) && laid.month === where.month && laid.city === where.city && laid.a === looks.a && laid.d === looks.d;
-  // troops: each side's pack troop looks ({ a: { soldier: 'ashigaru' }, d: null }, core/game.js factionTroops); a look whose
+  // troops: each side's pack troop looks ({ a: { soldier: 'ashigaru' }, d: null }, core/game/game.js factionTroops); a look whose
   // strips are not loaded (the release packages leave them out) wears its original kind's.
   let wear = {};
   function build(b, looks, troops = {}) {
@@ -276,7 +276,7 @@ export function createTacticalView(T, sprites) {
   // of his strip, a proxy of the same plane turned to the sun that only casts his shadow, and a contact blob.
   function strips(look, u) {
     if (u.kind === 'gen') {
-      // Without strips of his own he rides as his side's generic general in the weapon class he holds (core/pack.js genericArt).
+      // Without strips of his own he rides as his side's generic general in the weapon class he holds (core/entity/pack.js genericArt).
       const S = battle.side[u.side], id = S.id, A = sprites[`duel-${id}`] || (sprites[`officer-${id}`] ? null : sprites[`duel-${genericArt(look, S.o?.weapon)}`] || sprites[`duel-${look}`]);
       return [A || { tex: sprites[`officer-${id}`] || sprites[look] || unitTex(look), meta: null }];
     }
@@ -287,7 +287,7 @@ export function createTacticalView(T, sprites) {
   // One camera-facing card of a strip (with its shadow proxy): the side strip, or the front / back one.
   function card(A, kind, face, shade, line) {
     const { meta } = A, img = A.tex.image, n = meta ? meta.frames.length : 1;
-    // A pack troop look (core/pack.js TROOP_LOOKS) keeps its borrowed kind's pixel scale (meta.ref): the elephant towers over a horse.
+    // A pack troop look (core/entity/pack.js TROOP_LOOKS) keeps its borrowed kind's pixel scale (meta.ref): the elephant towers over a horse.
     const [cw, ch] = meta ? meta.cell : [img.width, img.height], figH = meta ? meta.ref ?? meta.figH : img.height;
     const unit = FIG[kind] / figH, tex = A.tex.clone(); tex.repeat.set(1 / n, 1); tex.needsUpdate = true;
     const geo = new THREE.PlaneGeometry(cw * unit, ch * unit); geo.translate((cw / 2 - (meta ? meta.anchor : cw / 2)) * unit, (ch * unit) / 2, 0);
@@ -367,7 +367,7 @@ export function createTacticalView(T, sprites) {
     }
   }
   // The tactic badges on a unit's tag (暴力倾向@devblog, 2026-11-13): one character over the troop chip for each effect that
-  // works on it (core/tactical.js effects()), a hindrance in red; the general's 咒缚 carries the rounds left. The character is
+  // works on it (core/battle/tactical.js effects()), a hindrance in red; the general's 咒缚 carries the rounds left. The character is
   // tactical.fx_<id>_char, the one the cards and tactic buttons wear (tacticalhud.js).
   const badges = (u) => { const l = battle.effects(u.side).filter((e) => e.on === 'all' || e.on === u.kind);
     return l.length ? `<span class="fxs">${l.map((e) => `<b class="fx-${e.id}${e.bad ? ' bad' : ''}"${e.bad ? ` data-n="${e.n}"` : ''}>${t(`tactical.fx_${e.id}_char`)}</b>`).join('')}</span>` : ''; };
@@ -382,7 +382,7 @@ export function createTacticalView(T, sprites) {
       v.el.innerHTML = `<i class="sb${low ? ' low' : ''}" style="--w:${hp}%;${gate != null ? `--gate:${gate}%` : ''}" data-n="${hp}${low ? t(u.side === battle.human ? 'tactical.tag_danger' : 'tactical.tag_capturable') : ''}">${gate != null ? '<u></u>' : ''}${badges(u)}</i>`;
       return;
     }
-    // A squad holds at most 100 men (core/tactical.js splits ceil(N/100) ways), so the bar is out of 100.
+    // A squad holds at most 100 men (core/battle/tactical.js splits ceil(N/100) ways), so the bar is out of 100.
     v.el.innerHTML = `<i class="sb" style="--w:${Math.max(0, u.hp)}%" data-n="${Math.max(0, u.hp)}">${u.hp > 0 ? badges(u) : ''}</i>`;
     if (u.hp <= 0) for (const M of [...v.alive]) fall(v, M, 60 + Math.random() * 120);
   }
@@ -518,7 +518,7 @@ export function createTacticalView(T, sprites) {
         if (ev.kill) await kill(ev.t);
         else if (ev.spared) { popup(t('tactical.pop_captured'), posOf(ev.t).clone().setY(2.2), units.get(ev.t).look); await kill(ev.t, { fade: true }); } // 武将不战死
         else await sleep(d(60));
-        // he turned to strike; the original writes his facing back once the stroke is done (core/tactical.js faceOf), and
+        // he turned to strike; the original writes his facing back once the stroke is done (core/battle/tactical.js faceOf), and
         // his 爆炎 flies that way, so the figure shows it again
         if (battle.faceOf) turn(v, ...battle.faceOf(ev.u));
         break;
@@ -528,7 +528,7 @@ export function createTacticalView(T, sprites) {
         const dir = ev.u.side === 'a' ? -1 : 1, p = ev.pursuit;
         turn(v, dir);
         v.moving = true;
-        // A general is pursued at the rim (core/tactical.js pursue()): the HUD names it, the blow lands on him there and
+        // A general is pursued at the rim (core/battle/tactical.js pursue()): the HUD names it, the blow lands on him there and
         // his bar takes it before he goes, so the HP never changes after he has gone; a pursuit that kills him fells him.
         // No sound: the original's pursuit plays none, the blow (off screen there) included (docs/review-assets/2026-11-26/pursuit-audio).
         if (p) {
@@ -573,7 +573,7 @@ export function createTacticalView(T, sprites) {
     hide(v);
   }
   // 爆炎's landing, shown on the ground while the player points at the tactic (tacticalhud.js): the 3×3 two cells along
-  // the general's facing (core/tactical.js blastAt). cells: [cx, cy], or null to clear.
+  // the general's facing (core/battle/tactical.js blastAt). cells: [cx, cy], or null to clear.
   const aimMat = new THREE.MeshBasicMaterial({ color: '#ff7a30', transparent: true, opacity: 0.38, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const aimTiles = Array.from({ length: 9 }, () => { const m = new THREE.Mesh(blobGeo, aimMat); m.scale.setScalar(0.92); m.visible = false; m.renderOrder = 5; m.userData.noSeason = true; scene.add(m); return m; });
   const choiceGeo = new THREE.PlaneGeometry(0.88, 0.88);

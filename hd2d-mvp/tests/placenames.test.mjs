@@ -5,8 +5,8 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import * as P from '../engine/core/pack.js';
-import * as G from '../engine/core/game.js';
+import * as P from '../engine/core/entity/pack.js';
+import * as G from '../engine/core/game/game.js';
 import { setLocale } from '../engine/core/i18n.js';
 import { startGame, newCampaign } from './game.mjs';
 
@@ -14,7 +14,7 @@ const MVP = fileURLToPath(new URL('..', import.meta.url));
 const json = (f) => JSON.parse(fs.readFileSync(MVP + f));
 const base = () => P.withBaseMap(json('data/game-data.json'), json('data/base-map.json'));
 const WANT = { 幽州: '北平', 并州: '晋阳', 冀州: '邺', 兖州: '陈留', 豫州: '许昌', 青州: '北海', 徐州: '下邳', 扬州: '寿春', 荆州: '南郡', 凉州: '武威', 交州: '南海', 西平关: '金城', 西安阳: '五原' };
-// A pack folder as the game reads it (core/pack.js readPack): the data files, and locales/<locale>.json for format 2.
+// A pack folder as the game reads it (core/entity/pack.js readPack): the data files, and locales/<locale>.json for format 2.
 const readDir = (dir) => {
   const rd = (f) => (fs.existsSync(MVP + dir + f) ? json(dir + f) : undefined);
   const meta = rd('pack.json');
@@ -70,7 +70,7 @@ test('a pack is read against the original symbols with the switch on, and its ow
   assert.equal(G.cityName(30), '寿春', 'the pack\'s city, made like 扬州, is not renamed');
   assert.equal(G.cityName(yang), '扬州', 'and the original stays 扬州 beside it'); assert.equal(G.cityOrigName(yang), null);
   assert.equal(new Set(shownNames(r.data)).size, r.data.cities.length);
-  // The same pack written in format 1 (简体 names, core/pack.js fromLegacy) comes out the same way.
+  // The same pack written in format 1 (简体 names, core/entity/pack.js fromLegacy) comes out the same way.
   const legacy = readDir('tools/fixtures/packs/test-legacy/');
   legacy.cities.add[0] = { ...legacy.cities.add[0], name: '寿春', like: '扬州' };
   legacy.roads = legacy.roads.map((p) => p.map((n) => (n === '会稽' ? '寿春' : n))).concat([['寿春', '扬州']]);

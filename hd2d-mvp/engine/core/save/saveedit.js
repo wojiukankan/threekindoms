@@ -7,9 +7,9 @@
 // 体力 is the one exception to "as the game keeps it": the original caps healing at the ROM template's hp and never
 // stores a cap on the record. Here editing 体力 sets the officer's 体力上限 (o.maxHp) to the same value, so an edited
 // officer is at full 体力 and the 病院, AI healing and the cards all read the edited cap (game.js maxHp).
-import { DEAD, maxHp, data, packMismatch } from './game.js';
-import { OFFICER_NUM } from './pack.js';
-import { t } from './i18n.js';
+import { DEAD, maxHp, data, packMismatch } from '../game/game.js';
+import { OFFICER_NUM } from '../entity/pack.js';
+import { t } from '../i18n.js';
 
 // 体力 as the editor shows and compares it: current / cap, so a change to either one counts.
 export const hpText = (o) => `${o.hp}/${maxHp(o)}`;
@@ -19,7 +19,7 @@ export const OFFICER_FIELDS = [
   ['war', 'saveedit.war', 1, 99], ['int', 'saveedit.int', 1, 99], ['virtue', 'saveedit.virtue', 1, 99], ['hp', 'saveedit.hp', 1, 99], ['loyalty', 'saveedit.loyalty', 0, 100],
   ['level', 'saveedit.level', 1, 8], ['exp', 'saveedit.exp', 0, 49999], ['soldiers', 'saveedit.soldiers', 0, 1000], ['weapon', 'saveedit.weapon', 0, 23], ['armor', 'saveedit.armor', 0, 7],
 ];
-// The ranges in play: on a data pack 武力、智力、人德、体力 go to the pack's 100 (core/pack.js), which a new game and every
+// The ranges in play: on a data pack 武力、智力、人德、体力 go to the pack's 100 (core/entity/pack.js), which a new game and every
 // save keep; the base scenario's officers stop at 99 (D172). Read when called, as the pack loads after this module.
 const PACK_STATS = ['war', 'int', 'virtue', 'hp'];
 export const officerFields = () => (data()?.pack
@@ -60,14 +60,14 @@ export function setAlliance(g, a, b, v) {
 export function checkRecord(g) {
   if (!g || typeof g !== 'object') return t('saveedit.not_record');
   if (!Array.isArray(g.officers) || !Array.isArray(g.cities) || !Array.isArray(g.factions)) return t('saveedit.missing_parts');
-  const n = data()?.cities.length ?? 30; // 30, or the pack's count (core/pack.js)
+  const n = data()?.cities.length ?? 30; // 30, or the pack's count (core/entity/pack.js)
   if (g.cities.length !== n) return t('saveedit.city_count', { n: g.cities.length, want: n });
   const other = packMismatch(g); if (other) return other;
   if (g.cities.some((c) => !Array.isArray(c.officers))) return t('saveedit.rosters_damaged');
   return null;
 }
 
-// 原版漏洞 switches kept on the record (g.bugs) and 王莆's owner for the 阿会喃 bug (core/ahuinan.js); the name is a message key.
+// 原版漏洞 switches kept on the record (g.bugs) and 王莆's owner for the 阿会喃 bug (core/turn/ahuinan.js); the name is a message key.
 export const BUGS = [['ahuinan', 'saveedit.bug_ahuinan']];
 export function setBug(g, key, on) {
   if (!BUGS.some(([k]) => k === key)) return null;

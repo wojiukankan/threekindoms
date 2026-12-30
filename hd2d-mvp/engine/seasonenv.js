@@ -5,7 +5,7 @@
 // painted horizon ring (GPT-image panoramas, tools/gen_backdrops_codex.sh) shows the same season.
 import * as THREE from 'three';
 import { canvasTex } from './pixel.js';
-import { data } from './core/game.js';
+import { data } from './core/game/game.js';
 import { lookOf, paintSky, MONTHS, U } from './seasons.js';
 import { createWeather } from './weather.js';
 

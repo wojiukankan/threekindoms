@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
-import { informant } from '../engine/core/ai.js';
+import * as G from '../engine/core/game/game.js';
+import { informant } from '../engine/core/turn/ai.js';
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);
 
@@ -55,7 +55,7 @@ test('other factions’ men in the scan are not counted', () => {
 });
 
 test('an AI turn hands the news of its 离间 and 引拔 to that reporter, never to the lured man himself', async () => {
-  const { aiTurn } = await import('../engine/core/ai.js');
+  const { aiTurn } = await import('../engine/core/turn/ai.js');
   const seen = { aiLure: 0, aiIncite: 0 };
   for (let seed = 0; seed < 400 && !(seen.aiLure && seen.aiIncite); seed++) {
     const Dx = structuredClone(D);

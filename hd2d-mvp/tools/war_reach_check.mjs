@@ -1,13 +1,13 @@
 // Guard for visual work on the war map: the terrain rules must not move. For every one of the 30 battlefields,
 // each army kind (平 / 水 / 山) at both troop sizes (≥600 large, else small), it records what every cell
-// costs (core/field.js cost(), the ROM's move_cost table) and the cells a general reaches from each of a
+// costs (core/battle/field.js cost(), the ROM's move_cost table) and the cells a general reaches from each of a
 // spread of starting cells with a full mobility pool, then compares that against the committed fixture.
 //   node hd2d-mvp/tools/war_reach_check.mjs          check against tools/fixtures/war_reach.json
 //   node hd2d-mvp/tools/war_reach_check.mjs --write  record the fixture (only when the rules are meant to change)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { setData, newGame, data } from '../engine/core/game.js';
-import { Field, W, H } from '../engine/core/field.js';
+import { setData, newGame, data } from '../engine/core/game/game.js';
+import { Field, W, H } from '../engine/core/battle/field.js';
 import { nameOf } from '../engine/core/i18n.js';
 setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 const fixture = new URL('./fixtures/war_reach.json', import.meta.url);

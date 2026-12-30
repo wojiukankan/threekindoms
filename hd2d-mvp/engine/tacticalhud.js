@@ -1,14 +1,14 @@
 import { controllers } from './mod/ui/controllers.js';
-// 白兵 command console and battle loop. The player commands one side of a core/tactical.js battle:
+// 白兵 command console and battle loop. The player commands one side of a core/battle/tactical.js battle:
 // formation, standing orders per troop type (前进/后退/待机/包围), six tactics, pause / speed / auto,
 // full withdrawal, 挑发 answers and the 单挑 menu (played in its own scene, engine/duelview.js). The other side follows the original AI schedule.
 import { PHONE, phoneTouch } from './phone.js';
 import { h, avatar, figure, keyName } from './ui.js';
-import { COMMANDS, TACTICS, FORMATIONS, KINDS } from './core/tactical.js';
+import { COMMANDS, TACTICS, FORMATIONS, KINDS } from './core/battle/tactical.js';
 import { ORIGINAL, paceSpeed } from './pace.js';
-import { realChance } from './core/origrng.js';
+import { realChance } from './core/random/origrng.js';
 import { stage as markStage, fresh, GUARD } from './commitguard.js'; // `stage` is runTactical's 单挑 stage below
-import { maxHp, armyName, equipName } from './core/game.js';
+import { maxHp, armyName, equipName } from './core/game/game.js';
 import { zh } from './lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 import { t, tn } from './core/i18n.js';
 
@@ -36,9 +36,9 @@ const CMD_ICON = { advance: '▶', retreat: '◀', wait: '■', surround: '◎' 
 const cmdShort = (c) => t(`tactical.cmd_short_${c}`);
 // What each tactic does (tactical.tip_*).
 const tacticTip = (id) => t(`tactical.tip_${id}`);
-// The battle's ground by core/tactical.js terrain index, for its label under the round (tactical.field_*).
+// The battle's ground by core/battle/tactical.js terrain index, for its label under the round (tactical.field_*).
 const FIELD = ['forest', 'sand', 'plain', 'river', 'mountain', 'castle'];
-// Each formation's line on its card (tactical.form_note_*), by index of core/tactical.js FORMATIONS.
+// Each formation's line on its card (tactical.form_note_*), by index of core/battle/tactical.js FORMATIONS.
 const FORM_NOTE = ['snake', 'geese', 'wedge', 'scales'];
 // The tactic badges (暴力倾向@devblog, 2026-11-13): the character each running effect wears on the field's tags (tacticalview.js
 // FX_CHAR), on the cards and on the tactic buttons, and what it does to the side it works on: tactical.fx_<id>_char / _name / _does.
@@ -129,7 +129,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   redeploy(choosing);
   await warm?.();
   if (choosing) {
-    // The squads this general fields and each one's troop type (the split is the same in every formation: core/tactical.js deploy()).
+    // The squads this general fields and each one's troop type (the split is the same in every formation: core/battle/tactical.js deploy()).
     const kinds = []; for (const u of battle.units) if (u.side === hs && u.kind !== 'gen') kinds[u.idx] = u.kind;
     const count = (k) => kinds.filter((x) => x === k).length;
     let framePick = () => {}; // fits the field between the picker's two bands
@@ -213,7 +213,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         hpBar(s, X, mine),
         h('div', { class: 'tq-bar tr', title: t('tactical.troops_tip') }, h('i', { style: { width: `${Math.min(100, troops / 10)}%` } }), h('span', {}, t('tactical.troops_short', { n: troops }))),
         h('div', { class: 'tq-tp', title: t('tactical.tp_tip') }, ...Array.from({ length: Math.max(X.tp, 0) }, () => h('i')), h('em', {}, t('tactical.tp_short', { n: Math.max(0, X.tp) }))),
-        // what works on this general's side (core/tactical.js effects()): a foe's 咒缚 shows on the bound one's card, not the caster's
+        // what works on this general's side (core/battle/tactical.js effects()): a foe's 咒缚 shows on the bound one's card, not the caster's
         h('div', { class: 'tq-fx' }, ...(fxHold?.[s] ?? battle.effects(s)).map((e) => h('span', { class: `fx-${e.id} ${e.bad ? 'bad' : ''}`, title: tn('tactical.fx_tip', e.n, { does: t(`tactical.fx_${e.id}_does`) }) }, h('b', {}, t(`tactical.fx_${e.id}_char`)), tn('tactical.fx_rounds', e.n, { name: t(`tactical.fx_${e.id}_name`) }))))));
   };
   // The cards stand over their own troops, as in the original: the attacker's on the left, the defender's on the right.
@@ -240,13 +240,13 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   };
   const drawConsole = () => {
     const counts = Object.fromEntries(KINDS.map((k) => [k, battle.live.filter((u) => u.side === hs && u.kind === k).length]));
-    // 围 never strikes; whether it can take him is the 体力 bar's gate (core/tactical.js captureGate, endRound).
+    // 围 never strikes; whether it can take him is the 体力 bar's gate (core/battle/tactical.js captureGate, endRound).
     const gateE = battle.captureGate(es), ring = gateE == null ? t('tactical.ring_never', { who: name(E.id) }) : t('tactical.ring_gate', { gate: gateE });
     const rows = KINDS.slice().reverse().map((k) => h('div', { class: `tq-row ${counts[k] ? '' : 'none'}${PHONE && open === k ? ' open' : ''}`, 'data-kind': k },
       // (phone, unfolded: the name keeps the folded cell's place and width, so a quick second tap there folds it again and never
       // lands on an order)
       h('span', { class: 'tq-kind', onclick: PHONE ? () => unfold(null) : null }, kindName(k), h('small', {}, k === 'gen' ? '' : `×${counts[k]}`)),
-      // (phone, folded: the computer's own order, 'rnd' (core/tactical.js aiCommands, each step a coin for 进 or 待), has no button
+      // (phone, folded: the computer's own order, 'rnd' (core/battle/tactical.js aiCommands, each step a coin for 进 or 待), has no button
       // of the four to show, and the row stood empty after 自动 was turned off (D205, Kim-JUBA@devblog #932): this cell unfolds it)
       PHONE && !(S.cmd[k] in COMMANDS) ? h('button', { class: 'tq-cmd tq-aifold', 'aria-expanded': 'false', 'aria-label': t('tactical.ai_order', { kind: kindName(k) }),
         title: t('tactical.ai_order', { kind: kindName(k) }), disabled: !counts[k] || auto, onclick: () => unfold(k) }, kindName(k)) : null,
@@ -368,7 +368,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   const hooks = {
     sfx: (k, opt) => audio.sfx(k, opt),
     update,
-    // 追击 at the edge (core/tactical.js pursue()), worded as the original's 18:7E / 18:FA. Silent, hit or not, as on the original
+    // 追击 at the edge (core/battle/tactical.js pursue()), worded as the original's 18:7E / 18:FA. Silent, hit or not, as on the original
     // (traced 2026-11-26: docs/review-assets/2026-11-26/pursuit-audio); the remake had played the 升级 phrase (123×4) on a hit.
     pursuit: async (ev) => {
       const p = ev.pursuit, nm = name(battle.side[ev.u.side].id), mine = ev.u.side === hs;
@@ -402,7 +402,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       const el = h('div', { class: `tq-dcard ${s === hs ? 'me' : 'foe'} ${s === 'a' ? 'l' : 'r'} ${looks[s]}` },
         dface,
         h('div', { class: 'tq-dinfo' }, h('b', {}, name(X.id)), h('small', {}, t('duel.stats', { war: X.o.war, int: X.o.int })), h('div', { class: 'tq-dbar' }, chip, bar), h('div', { class: 'tq-dfoot' }, hp, dfx)));
-      // 骂倒 on this general: the badge with the actions it still lasts (core/skirmish.js curse), beside his 体力.
+      // 骂倒 on this general: the badge with the actions it still lasts (core/battle/skirmish.js curse), beside his 体力.
       el.fx = () => { const n = duel.curse?.[s] || 0; dfx.replaceChildren(...(n > 0 ? [h('b', {}, t('duel.taunted_char')), tn('duel.taunted_n', n)] : [])); dfx.title = n > 0 ? tn('duel.taunted_tip', n) : ''; };
       // The card shows the HP the audience has seen so far: the rules settle first, the bar moves on the
       // blow's contact event. The bright bar drops at once; the pale chip follows a beat later.
@@ -450,7 +450,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       'data-pad': 'y', onclick: () => setDAuto(!dAuto) }, t(PHONE ? (dAuto ? 'duel.auto_on_phone' : 'duel.auto_off_phone') : dAuto ? 'duel.auto_on' : 'duel.auto_off'), h('kbd', {}, 'T'));
     const drawDuel = (turn) => {
       shown = turn;
-      for (const s of [hs, es]) { cards[s].classList.toggle('turn', s === turn); cards[s].fx(); } // 骂倒's counter drops as the cursed side's action starts (core/skirmish.js next())
+      for (const s of [hs, es]) { cards[s].classList.toggle('turn', s === turn); cards[s].fx(); } // 骂倒's counter drops as the cursed side's action starts (core/battle/skirmish.js next())
       acts.replaceChildren(dlog, turn === hs && !dAuto ? h('div', { class: 'tq-duel-acts' },
         ...CMDS.map(([c, l, sub], i) => h('button', { class: `tq-btn dcmd ${c === 'attack' ? 'primary' : ''}`, disabled: !!blocked(c), title: t('duel.menu_title', { pre: c === 'attack' || c === 'feint' || c === 'desperate' ? atkTip(hs, c) : '', tip: TIP[c], key: i + 1 }), onclick: () => pickCmd?.(c) },
           h('span', {}, l, h('kbd', {}, i + 1)), h('small', {}, ...[blocked(c) || sub(hs)].flat()))),
@@ -505,7 +505,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     drawDuel(null); await sleep(400);
     const end = battle.resolveDuel();
     const r = end.res;
-    await stage.view.finish(r); // the fall (武将不战死 turns it into r.captured: core/tactical.js), the loser leaving, the winner's salute
+    await stage.view.finish(r); // the fall (武将不战死 turns it into r.captured: core/battle/tactical.js), the loser leaving, the winner's salute
     const won = r.winner === S.id;
     if (r.winner != null) cards[sideOf(r.winner) === hs ? es : hs].mood('grief'); // 原版败方「不甘心」用忧容
     // 原版：一方退却时，对手怒容喝止（bank 23 $BAF7，18:2A）
@@ -517,7 +517,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const outcome = r.dead != null ? t('duel.out_slay', { who: name(r.winner), foe: name(r.dead) }) : r.captured != null ? t('duel.out_capture', { who: name(r.winner), foe: name(r.captured) }) : r.surrendered != null ? t('duel.out_surrender', { who: name(r.surrendered) }) : r.retreated != null ? t('duel.out_routed', { who: name(r.retreated) }) : r.endSkirmish ? t('duel.out_both') : t('duel.out_end');
     const endSound = duelEndSound(r); if (endSound) audio.sfx(endSound);
     await banner(outcome, won ? (looks[hs] === 'attacker' ? '#6ab8ff' : '#ff8a70') : '#a0a0a0');
-    // 原版：斩杀特定武将或君主后，胜者得到宝物，留在单挑画面上以讯息窗告知（core/tactical.js duelLoot）；
+    // 原版：斩杀特定武将或君主后，胜者得到宝物，留在单挑画面上以讯息窗告知（core/battle/tactical.js duelLoot）；
     // the duel's last line and buttons go first, so the window is the only thing on the bottom of the frame.
     if (r.loot) {
       acts.remove();

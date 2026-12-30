@@ -12,7 +12,7 @@ import { territoryHex, nearestSeat, TERRITORY_PALETTE, TERRITORY_FILL, TERRITORY
 import { createSky2d } from './skyfx2d.js';
 import { layoutTags, measureTags, tagHtml, tagInk } from './citytags.js';
 import { labelK } from './labelsize.js';
-import { NONE, cityName, factionName } from './core/game.js';
+import { NONE, cityName, factionName } from './core/game/game.js';
 import { zh } from './lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 
 const DIR = 'assets/ai/sandtable/flat';
@@ -58,7 +58,7 @@ async function packBoard(board, data) {
       .then(([meta, h, flat]) => ({ name, dir, meta, flat, height: new Uint16Array(h) }))
       .catch((e) => { console.error(`strategy map: extension region ${name} not loaded`, e); return null; });
   };
-  // The town pictures of each building style the pack's towns use (core/pack.js STYLES): towns-<style>.json beside the Han towns.json,
+  // The town pictures of each building style the pack's towns use (core/entity/pack.js STYLES): towns-<style>.json beside the Han towns.json,
   // baked by tools/bake_strategy_flat.mjs --towns --style. A style whose pictures fail to load draws its towns in the Han ones, loudly.
   const want = [...new Set(data.cities.filter((c) => c.mod && c.style).map((c) => c.style))];
   const [meta, hbuf, towns, ...rs] = await Promise.all([fetch(`${SAND}/board.json`).then((r) => r.json()), fetch(`${SAND}/height.bin`).then((r) => r.arrayBuffer()), fetch(`${DIR}/towns.json`).then((r) => r.json()),

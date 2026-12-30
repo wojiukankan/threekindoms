@@ -1,4 +1,4 @@
-// A data pack's women generals (core/pack.js HEROINE_LOOKS): "look": "f-sword" on a new officer dresses her in that look's 白兵
+// A data pack's women generals (core/entity/pack.js HEROINE_LOOKS): "look": "f-sword" on a new officer dresses her in that look's 白兵
 // sprite, 单挑 strips and war-map march strip, her portrait and rules staying her `like` officer's. The pictures ship with the
 // open-source repository only: in a release package (no sprites/heroines.json) she fights in the `like` officer's look, quietly.
 import { test, before, after } from 'node:test';

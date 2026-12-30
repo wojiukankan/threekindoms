@@ -5,9 +5,9 @@
 // check, and for 上级 extra resources (command points, free refill after battle, development multiplier, gold and
 // rice income, recruits' loyalty up to 95). Draws are added or replaced where these choices stand in for the
 // original's. Measured numbers: README 「电脑好战」, docs/电脑好战增强方案_2026-11-18.md §6.1. The 阿会喃 march
-// (core/ahuinan.js) keeps the original count.
+// (core/turn/ahuinan.js) keeps the original count.
 
-import { studyAllowed, data, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../engine/core/game.js';
+import { studyAllowed, data, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../engine/core/game/game.js';
 import { tier } from './tiers.js';
 export * from './tiers.js';
 

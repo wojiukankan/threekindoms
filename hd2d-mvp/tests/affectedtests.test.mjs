@@ -32,7 +32,7 @@ test('the function a hunk sits in counts, as git prints it after the hunk header
   const via = (fn) => [...selectTests(APP, (ctx) => (ctx ? fn : '+  x = 1;')).keys()];
   assert.ok(via('function sysButtons() {').includes('sysmenu'));
   assert.ok(!selectTests(APP, (ctx) => (ctx ? '' : '+  x = 1;')).has('sysmenu'));
-  assert.ok(!selectTests('hd2d-mvp/engine/core/game.js', (ctx) => (ctx ? 'function sysButtons() {' : '+  x = 1;')).has('sysmenu'));
+  assert.ok(!selectTests('hd2d-mvp/engine/core/game/game.js', (ctx) => (ctx ? 'function sysButtons() {' : '+  x = 1;')).has('sysmenu'));
 });
 
 test('ui.js picks message for its message box', () => {

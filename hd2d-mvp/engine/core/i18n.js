@@ -16,7 +16,7 @@ import JA from './locales/ja.js';
 
 export const LOCALES = ['zh-Hans', 'en', 'ja'];
 const BASE = { 'zh-Hans': ZH, en: EN, ja: JA };
-// A data pack's own names (core/pack.js `strings`), over the base tables while it is in play.
+// A data pack's own names (core/entity/pack.js `strings`), over the base tables while it is in play.
 let extra = {};
 let current = 'zh-Hans';
 

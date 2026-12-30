@@ -3,11 +3,11 @@
 // entry is serving.
 //   node hd2d-mvp/tools/sim_roster.mjs [wars=300]
 import { readFileSync } from 'node:fs';
-import { setData, newGame, roads, SERVING, UNAPPEARED, officerCity, run, buyEquip, data } from '../engine/core/game.js';
-import { Tactical } from '../engine/core/tactical.js';
-import { setupWar, resolveWar, autoBattle } from '../engine/core/warcore.js';
-import { Field } from '../engine/core/field.js';
-import { Duel } from '../engine/core/skirmish.js';
+import { setData, newGame, roads, SERVING, UNAPPEARED, officerCity, run, buyEquip, data } from '../engine/core/game/game.js';
+import { Tactical } from '../engine/core/battle/tactical.js';
+import { setupWar, resolveWar, autoBattle } from '../engine/core/battle/warcore.js';
+import { Field } from '../engine/core/battle/field.js';
+import { Duel } from '../engine/core/battle/skirmish.js';
 setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 const N = Number(process.argv[2] || 300);
 let bad = 0;

@@ -30,7 +30,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { TROOP_LOOKS, HEROINE_LOOKS } from '../engine/core/pack.js';
+import { TROOP_LOOKS, HEROINE_LOOKS } from '../engine/core/entity/pack.js';
 
 const run = promisify(execFile);
 
@@ -44,19 +44,19 @@ const mods = join(here, 'node_modules');
 // Generator inputs and editor-only material that the game never loads, the dropped generated score (新编, assets/audio/bgm-*), the
 // retired waist-up set (assets/ai/halfbody/, engine/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
 const SKIP = [/(^|\/)source(\/|$)/, /^assets\/ai\/title-source/, /^assets\/ai\/halfbody\//, /^assets\/ai\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
-const KEEP = [/^index\.html$/, /^save-editor\.html$/, /^engine\//, /^data\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/pack.js)
+const KEEP = [/^index\.html$/, /^save-editor\.html$/, /^engine\//, /^data\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/entity/pack.js)
 // An extension region of the 战略地图 ships only once it is open to packs (listed in its regions/index.json): until then no pack can
 // declare it, and its pictures would only weigh the package (docs/战略地图数据包_交接_2026-11-17.md).
 const REGIONS = 'assets/ai/sandtable/regions', regionIndex = join(game, REGIONS, 'index.json');
-// The boards of the open regions (one of a region's name, or a region's `boards`: engine/core/pack.js regionBoards).
+// The boards of the open regions (one of a region's name, or a region's `boards`: engine/core/entity/pack.js regionBoards).
 const openRegions = new Set(existsSync(regionIndex) ? Object.entries(JSON.parse(readFileSync(regionIndex, 'utf8'))).flatMap(([n, e]) => (e.boards ? Object.keys(e.boards) : [n])) : []);
 SKIP.push({ test: (f) => f.startsWith(`${REGIONS}/`) && f !== `${REGIONS}/index.json` && !openRegions.has(f.slice(REGIONS.length + 1).split('/')[0]) });
-// The pack troop looks (战象, 蛮兵, 足轻, 铁骑: core/pack.js TROOP_LOOKS) are for packs built on the open-source repository, not for the
+// The pack troop looks (战象, 蛮兵, 足轻, 铁骑: core/entity/pack.js TROOP_LOOKS) are for packs built on the open-source repository, not for the
 // release packages (user's decision, 2026-11-24): their strips, their list and their battle sprites stay out, and a pack faction that
 // names one fights in its original kind's look there (engine/app.js loadTroopLooks).
 const LOOKS = Object.values(TROOP_LOOKS).flat().join('|');
 SKIP.push(new RegExp(`^assets/ai/sprites/(troops/)?(attacker|defender)-(${LOOKS})[-.]`), /^assets\/ai\/sprites\/troops\/looks\.json$/);
-// The women generals' battle looks (core/pack.js HEROINE_LOOKS) likewise (user's decision, 2026-11-24): their sprites, 单挑 and march
+// The women generals' battle looks (core/entity/pack.js HEROINE_LOOKS) likewise (user's decision, 2026-11-24): their sprites, 单挑 and march
 // strips and their list stay out, and a pack officer who wears one fights in his `like` officer's look there (engine/app.js battleArt).
 const HEROINES = Object.keys(HEROINE_LOOKS).join('|');
 SKIP.push(new RegExp(`^assets/ai/sprites/(officers|duel|march|source/officers|source/duel)/(${HEROINES})[-.]`), /^assets\/ai\/sprites\/heroines\.json$/);

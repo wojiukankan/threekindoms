@@ -5,8 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
-import { Field, STRATS, stratCount } from '../engine/core/field.js';
+import * as G from '../engine/core/game/game.js';
+import { Field, STRATS, stratCount } from '../engine/core/battle/field.js';
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);
 const evidence = new URL('../../research/war-ai-decisions.json', import.meta.url);
@@ -65,7 +65,7 @@ test('马良 stops at 十面埋伏 at any level, for the AI as for the player', 
   }
 });
 
-// The other tables of the war AI copied by hand into core/field.js, against the same data.
+// The other tables of the war AI copied by hand into core/battle/field.js, against the same data.
 test('the war AI\'s step estimates and 计略 costs are the original\'s', { skip }, () => {
   const { f, u } = field(), armies = ['plain', 'mountain', 'water'];
   f.villages = [];

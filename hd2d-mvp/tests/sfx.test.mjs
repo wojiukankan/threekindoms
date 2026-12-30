@@ -23,7 +23,7 @@ test('a 单挑 plays the original sound of each action, the same on a hit and a 
   await spy(page);
   const r = await page.evaluate(async () => {
     const { debug, G } = window.__game, dv = debug.duelView, out = {};
-    const { Tactical } = await import('./engine/core/tactical.js');
+    const { Tactical } = await import('./engine/core/battle/tactical.js');
     (await import('./engine/pace.js')).setPace(4);
     const g = G.newGame(4, 1, 3), battle = new Tactical(g, 38, 51, 2, G.rng(g), { human: 'a' });
     dv.setPlace({ month: 2, city: 12, siege: null }); debug.show('dview');
@@ -65,7 +65,7 @@ test('a 白兵 volley sounds as it looses and again as the arrows land', async (
   await spy(page);
   const r = await page.evaluate(async () => {
     const { tview, G, debug } = window.__game;
-    const { Tactical } = await import('./engine/core/tactical.js');
+    const { Tactical } = await import('./engine/core/battle/tactical.js');
     const g = G.newGame(4, 1, 3); g.officers[38].soldiers = g.officers[51].soldiers = 900; const b = new Tactical(g, 38, 51, 2, G.rng(g), { human: 'a' }); b.deploy();
     tview.setPlace({ month: 2, city: 12 }); await tview.ready(); debug.show('tview');
     tview.build(b, { a: 'attacker', d: 'defender' });

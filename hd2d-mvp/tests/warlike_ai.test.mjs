@@ -22,8 +22,8 @@ test('上级 tier values', () => {
 
 // ---- Task 2: talent search and ronin recruiting by tier (C5D2 / C6CC) ----
 import { readFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
-import { housekeeping } from '../engine/core/ai.js';
+import * as G from '../engine/core/game/game.js';
+import { housekeeping } from '../engine/core/turn/ai.js';
 const D2 = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D2);
 const oid = (k) => { const i = D2.officers.findIndex((o) => o.key === k); assert.ok(i >= 0, `no officer ${k}`); return i; };
@@ -73,8 +73,8 @@ test('上级 ronin join with loyalty +10 capped at 95', () => {
 
 // ---- Task 3: monthly conscription, refilling and free refill after a battle (上级) ----
 import { conscriptCity, warlikePrelude, markFought, marchReserve } from '../mods/official/warlike-ai/policy.js';
-import { aiTurn } from '../engine/core/ai.js';
-import { autoBattle, setupWar } from '../engine/core/warcore.js';
+import { aiTurn } from '../engine/core/turn/ai.js';
+import { autoBattle, setupWar } from '../engine/core/battle/warcore.js';
 function cityOf4(level, n, { gold = 0, reserve = 0, soldiers = 0 } = {}) {
   const g = G.newGame(4, level, 1); g.warlike = true;
   const f = g.factions.findIndex((x, i) => i !== g.player && x);
@@ -178,7 +178,7 @@ test('resolveWar marks both sides only when warlike', () => {
 
 // ---- Task 4: domestic work by need (pickDomestic, §4.4) ----
 import { pickDomestic } from '../mods/official/warlike-ai/policy.js';
-import { DO, aiDomestic } from '../engine/core/ai.js';
+import { DO, aiDomestic } from '../engine/core/turn/ai.js';
 // A city with three officers who need nothing: loyal, int 90, and no shortfall anywhere.
 function needCity(level) {
   const g = G.newGame(4, level, 1); g.warlike = true; g.month = 9;

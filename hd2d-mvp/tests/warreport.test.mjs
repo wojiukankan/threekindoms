@@ -3,9 +3,9 @@ import '../tools/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
-import { Field } from '../engine/core/field.js';
-import { setupWar, resolveWar } from '../engine/core/warcore.js';
+import * as G from '../engine/core/game/game.js';
+import { Field } from '../engine/core/battle/field.js';
+import { setupWar, resolveWar } from '../engine/core/battle/warcore.js';
 import { warFate } from '../engine/warreport.js';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 

@@ -353,7 +353,7 @@ test('导入 of a version-1 export migrates it before it is written to the slot'
   await p.waitForFunction(() => window.__game?.debug, null, { timeout: 60000 });
   const priced = await p.evaluate(async (id) => {
     const { G } = window.__game, g = G.load(3), D = G.data();
-    const { Field } = await import('./engine/core/field.js'), { setupWar } = await import('./engine/core/warcore.js');
+    const { Field } = await import('./engine/core/battle/field.js'), { setupWar } = await import('./engine/core/battle/warcore.js');
     const home = g.cities.find((c) => c.faction === g.player);
     for (const c of g.cities) c.officers = c.officers.filter((x) => x !== id);
     home.officers.push(id); g.officers[id].status = G.SERVING;

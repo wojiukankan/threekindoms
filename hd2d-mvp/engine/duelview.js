@@ -12,14 +12,14 @@
 // round through side, three-quarter and head-on views (tools/duel_frame_prompts.mjs --wheel) and rides off.
 // Every animation runs on this view's own presentation clock, so the hit-stop freezes motion, timing
 // is the same at any frame rate, and leaving the scene cancels whatever is still playing.
-// Presentation only: core/skirmish.js Duel decides every action; tacticalhud.js drives the turns.
+// Presentation only: core/battle/skirmish.js Duel decides every action; tacticalhud.js drives the turns.
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { unitTex, treeTex, canvasTex, rng } from './pixel.js';
 import { edgeOcclusion, scatterTufts, backdrop, lightShafts, slash, thrust, sparkBurst, dustPuff, ring as groundRing, skyLit, release, shakeOffset, shakeLevel, hazeBack, glowTex } from './fx.js';
 import { seasonalize } from './seasons.js';
-import { genericArt } from './core/pack.js';
+import { genericArt } from './core/entity/pack.js';
 import { seasonEnv } from './seasonenv.js';
 import { t } from './core/i18n.js';
 
@@ -543,7 +543,7 @@ export function createDuelView(T, sprites = {}, audio) {
     return { body, unit };
   }
   // weapon: the equipment he holds; an officer without strips of his own rides as his side's generic general with that weapon class
-  // (core/pack.js genericArt), or with the glaive when that set is not there.
+  // (core/entity/pack.js genericArt), or with the glaive when that set is not there.
   function rider(id, look, dir, weapon) {
     // A star officer without his own strip keeps his own sprite rather than borrowing the generic rider.
     const strip = sprites[`duel-${id}`] || sprites[`duel-${genericArt(look, weapon)}`] || sprites[`duel-${look}`];

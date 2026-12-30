@@ -2,9 +2,9 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import * as G from '../engine/core/game.js';
-import { setupWar } from '../engine/core/warcore.js';
-import { Field } from '../engine/core/field.js';
+import * as G from '../engine/core/game/game.js';
+import { setupWar } from '../engine/core/battle/warcore.js';
+import { Field } from '../engine/core/battle/field.js';
 import { startGame, skipIntro } from './game.mjs';
 G.setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 let game;

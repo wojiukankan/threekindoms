@@ -7,7 +7,7 @@
 // in front of it (N09: nothing between the camera and the front row). 城战's towers are raised stone decks rimmed
 // by a painted crenellated wall (tools/gen_tactical_codex.sh) over a paved yard; woods are painted crowns on quads.
 import * as THREE from 'three';
-import { data } from './core/game.js';
+import { data } from './core/game/game.js';
 import { plateKey } from './seasonenv.js';
 import { vnoise } from './diorama.js';
 
@@ -77,11 +77,11 @@ export function fieldOf({ map, terrain, GW, GH, apron, seed }) {
   const wood = blur(layer((x, y) => cls(x, y) === 1), w, h, 2);
   const at = (F, i, j) => F[Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))];
   // For river battles (terrain === 3), build a connected meandering stream linking nearby water/ford cells (V-24)
-  // purely visually without altering core/tactical.js passability rules.
+  // purely visually without altering core/battle/tactical.js passability rules.
   const streamSegs = [];
   if (terrain === 3) {
     // Build a single minimum spanning tree connecting water/ford cells into one organic meandering stream
-    // (no criss-cross X spiderweb) purely visually without changing core/tactical.js passability rules (V-24).
+    // (no criss-cross X spiderweb) purely visually without changing core/battle/tactical.js passability rules (V-24).
     const wc = [];
     for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
       const c = cls(x, y); if (c === 3 || c === 4) wc.push([x + 0.5, y + 0.5]);

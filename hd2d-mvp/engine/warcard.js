@@ -2,12 +2,12 @@
 // bonus, state chips, and a hint line. One builder for both cards of the pair: ours on the left, and the foe's
 // on the right (side 'right') while one of ours is selected and the pointer or a confirmation is on him.
 import { h } from './ui.js';
-import { maxHp as maxHpOf, armyName, equipName } from './core/game.js';
-import { STRATS } from './core/field.js';
+import { maxHp as maxHpOf, armyName, equipName } from './core/game/game.js';
+import { STRATS } from './core/battle/field.js';
 import { t, tn } from './core/i18n.js';
 import { holdName } from './war/shared.js';
 
-const TROOPS_FULL = 1000; // 分兵 caps a unit at 1000 (core/game.js), so a full bar is a full unit
+const TROOPS_FULL = 1000; // 分兵 caps a unit at 1000 (core/game/game.js), so a full bar is a full unit
 
 // tip: the bar's title, when the label is an abbreviation (English)
 const bar = (cls, label, now, max, text, tip = label) => h('div', { class: `bar ${cls}`, title: tip },

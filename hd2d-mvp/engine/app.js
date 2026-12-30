@@ -1,5 +1,5 @@
 // Game shell: renderer and screens (title → setup → strategy ⇄ war ⇄ cut-in), the HUD, and the
-// io bridge the rules core (core/game.js run loop) calls for events, AI turns, wars and the player turn.
+// io bridge the rules core (core/game/game.js run loop) calls for events, AI turns, wars and the player turn.
 // lang.js first: in 繁體 it patches the page's text sinks before any module below writes to them.
 import { toHans, lang, savedLang, setLang, LANGS, rawText } from './lang.js';
 import { t, tn, has } from './core/i18n.js';
@@ -32,14 +32,14 @@ import { loadWarGround } from './warplate.js';
 import { FLAT_INSET } from './warmap2d.js';
 import { PHONE, TOUCH, layoutStale, phoneTouch, cityFold, hint } from './phone.js';
 import { unitCard } from './warcard.js';
-import * as G from './core/game.js';
-import { genericArt } from './core/pack.js';
-import * as B from './core/batch.js';
-import { aiTurn, aiDomestic } from './core/ai.js';
-import { suspend, peekSuspend, takeSuspend, dropSuspend, withSuspendLock } from './core/suspend.js';
+import * as G from './core/game/game.js';
+import { genericArt } from './core/entity/pack.js';
+import * as B from './core/game/batch.js';
+import { aiTurn, aiDomestic } from './core/turn/ai.js';
+import { suspend, peekSuspend, takeSuspend, dropSuspend, withSuspendLock } from './core/save/suspend.js';
 import { warFate } from './warreport.js';
-import { setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/warcore.js';
-import { Field, STRAT_INFO } from './core/field.js';
+import { setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
+import { Field, STRAT_INFO } from './core/battle/field.js';
 import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui.js';
 import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './artset.js';
 import { MONTH_NAMES, SEASON_OF, WEATHER_OF } from './seasons.js';
@@ -69,7 +69,7 @@ const json = (url) => fetch(url, { cache: 'no-store' }).then((r) => r.json());
 const optional = (p) => p.catch(() => null);
 // Text from outside the game (an error's message) going into markup (a toast): shown as its own characters, never as tags.
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-// The data pack in play (core/pack.js, ?pack= or the title screen's choice): { pack, errors }, errors when it would not load.
+// The data pack in play (core/entity/pack.js, ?pack= or the title screen's choice): { pack, errors }, errors when it would not load.
 let packLoad = null;
 // Officers' pictures (engine/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
 const [D, files, , titleArt, officerList, duelList, marchList, troopList, catalog] = await Promise.all([
@@ -116,9 +116,9 @@ const loadMarch = async (key) => {
   try { sprites[`march-${key}`] = { meta: await (await fetch(`assets/ai/sprites/march/${key}.json`, { cache: 'no-store' })).json(), tex: await loadPixelTexture(`assets/ai/sprites/march/${key}.png`) }; } catch {}
 };
 const marchStrips = Array.isArray(marchList) ? marchList : [];
-// A pack's officer rides in the strips of the officer he borrows his pictures from (core/pack.js `like`): loaded under that one's
+// A pack's officer rides in the strips of the officer he borrows his pictures from (core/entity/pack.js `like`): loaded under that one's
 // key, then known by his own as well, so every lookup by id finds them.
-// The generic generals' spear and sword sets (core/pack.js genericArt) come along for every war, all four: a general who buys a
+// The generic generals' spear and sword sets (core/entity/pack.js genericArt) come along for every war, all four: a general who buys a
 // weapon of another class at the field's 武器店 changes his look on the spot (war/interact.js shop).
 const GENERIC_ARMED = ['attacker', 'defender'].flatMap((s) => [0, 16].map((w) => genericArt(s, w))); // 0 a sword, 16 a spear
 const loadOfficerMarch = async (ids) => Promise.all([...(await Promise.all(ids.map(async (id) => [id, await battleArt(id)]))).filter(([, a]) => marchStrips.includes(String(a)))
@@ -132,7 +132,7 @@ const loadTroops = async () => {
     await Promise.all(troopList.map(async (k) => { try { sprites[`troop-${k}`] = { ...(await strip(k)), turn: await strip(`${k}-turn`).catch(() => null) }; } catch {} }));
   } catch {}
 };
-// A pack faction's troop looks (core/pack.js TROOP_LOOKS: 战象, 蛮兵, 足轻, 铁骑), loaded for the 白兵 that needs them: the strips of
+// A pack faction's troop looks (core/entity/pack.js TROOP_LOOKS: 战象, 蛮兵, 足轻, 铁骑), loaded for the 白兵 that needs them: the strips of
 // each side's colours under troop-<attacker|defender>-<look>, as the original kinds'. Their list (troops/looks.json) and strips are
 // not in the release packages (desktop/build-app.mjs); there, or when one will not load, the squads wear the original kinds.
 let troopLookList;
@@ -152,7 +152,7 @@ await Promise.all([
     .filter(([, f]) => files.sprites[f]).map(async ([key, f]) => { sprites[key] = await loadPixelTexture(files.sprites[f]); }),
   ...['attacker', 'defender'].map(loadMarch), loadTroops(),
 ]);
-// A pack officer's woman-general look (core/pack.js HEROINE_LOOKS) rides in its own sprite, 单挑 and march strips, listed in
+// A pack officer's woman-general look (core/entity/pack.js HEROINE_LOOKS) rides in its own sprite, 单挑 and march strips, listed in
 // sprites/heroines.json rather than the index lists and left out of the release packages (desktop/build-app.mjs): the look's key
 // joins the three lists once the list says it is there, and an officer whose look is missing fights as his `like` officer.
 let heroineList = null;
@@ -173,7 +173,7 @@ async function loadOfficerSprites(ids) {
     if (officerSprites.includes(a) && !sprites[`officer-${a}`]) sprites[`officer-${a}`] = await loadPixelTexture(`assets/ai/sprites/officers/${a}.png`);
     if (a !== id && sprites[`officer-${a}`]) sprites[`officer-${id}`] = sprites[`officer-${a}`];
   }
-  // One without strips of his own rides as the generic general in the weapon class he holds (core/pack.js genericArt): that class's
+  // One without strips of his own rides as the generic general in the weapon class he holds (core/entity/pack.js genericArt): that class's
   // set for both sides, the side being the view's to say.
   const plain = ids.filter((id, i) => !duelStrips.includes(String(arts[i])) && !officerSprites.includes(arts[i]));
   const armed = plain.flatMap((id) => ['attacker', 'defender'].map((s) => genericArt(s, g?.officers[id]?.weapon)));
@@ -258,7 +258,7 @@ const strategy = await createStrategyShell({
   // At boot, no sand table means the procedural board as ever; a map already up stays rather than give way to that.
   // Mid-game the download may come in at any time, but the build is one long task: it waits for a map with nothing running on it, or it would freeze a war or a 白兵.
   load3d: async (c) => {
-    const sand = await loadSandtable(D.pack?.boards ?? [], D.cities.filter((c) => c.mod)); // the boards of a pack's extension regions (design §5.5, core/pack.js regionBoards); none without a pack
+    const sand = await loadSandtable(D.pack?.boards ?? [], D.cities.filter((c) => c.mod)); // the boards of a pack's extension regions (design §5.5, core/entity/pack.js regionBoards); none without a pack
     if (c.month != null) {
       if (!sand) throw new Error('no sand table');
       while (!mapCalm()) await sleep(120);
@@ -339,7 +339,7 @@ function strategyHudTop() {
 if (PHONE) document.addEventListener('visibilitychange', () => { const c = audio.ctx; if (!c) return; if (document.hidden) c.suspend?.().catch(() => {}); else audio.wake(); });
 // 自动续玩 (phone): a phone's browser may throw a hidden page away (another app in front for a while) and the campaign with it.
 // As the page goes out of sight the game is put down where 中断战斗 or a record would put it: the war in progress as a suspended
-// battle, the 战略地图 on the player's turn as the auto record (engine/core/game.js). Both are dropped when the page comes back,
+// battle, the 战略地图 on the player's turn as the auto record (engine/core/game/game.js). Both are dropped when the page comes back,
 // so they are there only for a page that never did; nothing is spent and nothing can be loaded twice.
 let autoHeld = false;
 function autoPut() {
@@ -488,7 +488,7 @@ addEventListener('keydown', (e) => { if (keyName(e) === 't' && !e.repeat && mode
 addEventListener('keyup', (e) => { if (keyName(e) === 't' && terrainHeld) { terrainHeld = false; terrainView(); } });
 addEventListener('blur', () => { terrainHeld = false; terrainView(); });
 // The enemy's threat range (第 3 期): R held, or the 威胁 button pinned, shows the cells any one enemy general could strike when his
-// side next acts (core/field.js threat); with the pointer on an enemy, his alone. A view only: nothing is rolled or changed.
+// side next acts (core/battle/field.js threat); with the pointer on an enemy, his alone. A view only: nothing is rolled or changed.
 let threatHeld = false, threatPinned = readFlag(PREF.threat); // the pin is remembered (engine/prefs.js); R held is not
 const pinThreat = (on) => { threatPinned = on; writeFlag(PREF.threat, on); threatView(); };
 const threatView = () => { const on = threatHeld || threatPinned; document.body.classList.toggle('threat-view', on); $('.wardock .threatbtn')?.setAttribute('aria-pressed', String(threatPinned)); war?.setThreatView?.(on); };
@@ -1087,7 +1087,7 @@ function help() {
   h('div', { class: 'foot' }, h('button', { class: 'btn primary', onclick: () => close(null) }, t('shell.close')))], { wide: true });
 }
 
-// 地名 原版／考据 (core/game.js setPlaceNames): what the row, its tooltip and the 说明 say follows the switch, and the pairs are read
+// 地名 原版／考据 (core/game/game.js setPlaceNames): what the row, its tooltip and the 说明 say follows the switch, and the pairs are read
 // from the data, so a name changed there is changed in every sentence here.
 const placeModeText = () => t(G.placeNames() ? 'shell.placenames_historical' : 'shell.placenames_original');
 const placeNamesText = () => t('shell.placenames_row', { mode: placeModeText() });
@@ -1874,7 +1874,7 @@ async function setup() {
 }
 
 // ---------- Game ----------
-// resume: a suspended war (engine/core/suspend.js) to take up first; its game keeps its seed, as it never stopped.
+// resume: a suspended war (engine/core/save/suspend.js) to take up first; its game keeps its seed, as it never stopped.
 async function begin(state, loaded, resume = null, { keepSuspend = false, notice = null, pendingRaw = null, expectedHeld = null, source = state.slot, modSecrets } = {}) {
   if (!resume && !keepSuspend && !(await leaveSuspend())) return title();
   G.dropAuto(); delete state.auto; // 自动续玩 is taken by whatever starts: it never becomes a second record
@@ -2216,7 +2216,7 @@ function onCity(cid) {
 
 // 搜索 never reveals who is left to find; the city remembers only what the player's own searches turned up,
 // so an empty city is not searched again by mistake and a fruitful one is not forgotten. g.searched[cid] = { at, what }, kept in
-// the record: what is what was found as data (core/batch.js searchNoteText), told in the page's language when shown.
+// the record: what is what was found as data (core/game/batch.js searchNoteText), told in the page's language when shown.
 function noteSearch(cid, what) { (g.searched ||= {})[cid] = { at: g.year * 12 + g.month, what }; }
 function searchNote(cid) {
   const s = g.searched?.[cid]; if (!s) return null;
@@ -2703,11 +2703,11 @@ function cmdVignette(result, cid, sub, onShow, part, books = 1) {
 }
 // voice { title, text = res.msg, who, mood }: the original tells this result in a window, with the speaker's
 // face set by the outcome ($00A4, research/assets-music.md). It stands in for the toast, once the picture is done.
-// A picture's caption: what a run of several officers did is one line each (engine/core/batch.js joins them with 　), and a line
+// A picture's caption: what a run of several officers did is one line each (engine/core/game/batch.js joins them with 　), and a line
 // breaks only between them, never inside a name or a count (word joiners and no-break spaces hold each one together).
 // More than three would not fit the picture on a phone: the first two, and how many more, whom the toast after it names in full.
 const glue = (x) => [...x.replace(/ /g, '\u00a0')].join('\u2060');
-const LINE_SEP = '\u3000'; // what engine/core/batch.js puts between the officers' lines (a full-width space)
+const LINE_SEP = '\u3000'; // what engine/core/game/batch.js puts between the officers' lines (a full-width space)
 const caption = (res) => {
   const n = res.lines?.length ?? 0;
   if (n < 2) return res.msg;
@@ -2897,7 +2897,7 @@ function confirmCount(act, max, text) {
 }
 // The 是/否 of 医馆, 书馆 and 赏赐, which can take others along with the one picked (宙斯之刃@bilibili): the others who could go
 // stand as buttons to press in ("一并"), numbered in the order they will go, and the command can be given each once or until he is
-// full. Each time is still a command of its own (engine/core/batch.js). Every time it opens on the one picked, once: what to add is
+// full. Each time is still a command of its own (engine/core/game/batch.js). Every time it opens on the one picked, once: what to add is
 // chosen afresh, so a press or two of Enter never spends a month's books.
 // pool: who else could go; tag(id): what to show by his name (体力 30/80); until: the label of 'until full', or null when there is
 // no such thing; plan(ids, until) → { books, gold, treasure }, the most it could take, the dice falling low; what(ids, until): the
@@ -3367,7 +3367,7 @@ function flatInfo() {
       h('button', { class: 'btn', onclick: () => close() }, t('warui.close')),
       next3d || PIN_FLAT ? null : h('button', { class: 'btn primary', onclick: () => { warView.set('3d'); syncQualityRows(); toast(t('warui.flat_set3d_toast'), 3000); close(); } }, t('warui.flat_set3d')))]);
 }
-// ---------- 战场中断 (engine/core/suspend.js) ----------
+// ---------- 战场中断 (engine/core/save/suspend.js) ----------
 // The war being fought, as 中断 needs it: its war, the player's side, the ledger's opening soldiers, what follows it and its field.
 let warCtx = null;
 function suspendBlocked() {
@@ -4145,7 +4145,7 @@ async function showEvent(e) {
       break;
     }
     case 'phantom': {
-      // 阿会喃 bug (原版漏洞 mode, core/ahuinan.js): the march on 王莆 resolves off the map. The original shows the AI
+      // 阿会喃 bug (原版漏洞 mode, core/turn/ahuinan.js): the march on 王莆 resolves off the map. The original shows the AI
       // turn's own window and nothing else; the log says what happened, and the player hears of it when 王莆 was
       // theirs or copies came to their side of the board.
       const where = (p) => (p.city == null ? t('io.in_the_wild') : cityName(p.city)), ahn = name(0); // the copies are all officer 0's
@@ -4340,7 +4340,7 @@ if (TOUCH) {
 // player commands ('d' to defend; the player's side wears the blue 'attacker' look, as from the war map); troopLooks: each side's
 // pack troop looks ({ a: { soldier: 'ashigaru' }, d: … }; default: the general's own over those of the faction holding his city).
 async function quickTactical(aId = 38, dId = 51, terrain = 2, { month = g?.month ?? 2, city = 12, siege = terrain === 5 ? { color: '#5a5a66', look: 'defender' } : null, human = 'a', troopLooks = null } = {}) {
-  const { Tactical } = await import('./core/tactical.js');
+  const { Tactical } = await import('./core/battle/tactical.js');
   g ||= G.newGame(4, 1, 3);
   const battle = new Tactical(g, aId, dId, terrain, G.rng(g), { human });
   await loadOfficerSprites([aId, dId]);

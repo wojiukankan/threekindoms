@@ -464,7 +464,7 @@ test('a neutral city tints nothing', async () => {
   const n = T.near.findIndex((near, i) => near === id && T.k[i] > 0.08 && fine[(Math.floor(i / T.w) * scale + Math.floor(scale / 2)) * T.territory.w + (i % T.w) * scale + Math.floor(scale / 2)] === id + 1 && Math.hypot((i % T.w + 0.5) / T.w * board.size[0] - c.cx, (Math.floor(i / T.w) + 0.5) / T.h * board.size[1] - c.cy) > 110);
   const spot = toScreen(v, (n % T.w + 0.5) / T.w * board.size[0], (Math.floor(n / T.w) + 0.5) / T.h * board.size[1]);
   const owned = (await pixels([spot]))[0];
-  const NONE = await page.evaluate(async () => (await import(new URL('engine/core/game.js', location.href).href)).NONE);
+  const NONE = await page.evaluate(async () => (await import(new URL('engine/core/game/game.js', location.href).href)).NONE);
   await ownerIs(id, NONE); await page.waitForTimeout(150);
   const none = (await pixels([spot]))[0];
   const lum = (c) => c[0] * .3 + c[1] * .59 + c[2] * .11;

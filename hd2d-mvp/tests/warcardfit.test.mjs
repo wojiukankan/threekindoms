@@ -34,7 +34,7 @@ for (const [view, q] of [['3D', ''], ['flat', '&flat']]) {
     } finally { stop(); }
     // a general of ours with two enemies beside him (the commander one of them), on plain ground
     await p.evaluate(async () => {
-      const F = await import('./engine/core/field.js'), wv = window.__game.war, f = wv.field;
+      const F = await import('./engine/core/battle/field.js'), wv = window.__game.war, f = wv.field;
       const me = f.alive.find((u) => u.side === f.human), foes = f.alive.filter((u) => u.side !== f.human).sort((a, b) => Number(!!b.commander) - Number(!!a.commander));
       const free = (x, y) => f.inside(x, y) && !f.unitAt(x, y) && f.terr(x, y) === F.PLAIN;
       let s = null;

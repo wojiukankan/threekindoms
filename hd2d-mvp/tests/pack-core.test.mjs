@@ -1,21 +1,21 @@
-// Data packs in the rules core (core/pack.js, docs/战略地图数据包扩展设计_2026-11-17.md): the merge, its errors, and whole
+// Data packs in the rules core (core/entity/pack.js, docs/战略地图数据包扩展设计_2026-11-17.md): the merge, its errors, and whole
 // AI campaigns on a pack's map. Node only, no browser. The no-pack side (every record unchanged) is tools/pack_parity.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import * as P from '../engine/core/pack.js';
-import * as G from '../engine/core/game.js';
-import * as A from '../engine/core/ai.js';
-import * as W from '../engine/core/warcore.js';
-import * as F from '../engine/core/field.js';
-import { checkRecord } from '../engine/core/saveedit.js';
+import * as P from '../engine/core/entity/pack.js';
+import * as G from '../engine/core/game/game.js';
+import * as A from '../engine/core/turn/ai.js';
+import * as W from '../engine/core/battle/warcore.js';
+import * as F from '../engine/core/battle/field.js';
+import { checkRecord } from '../engine/core/save/saveedit.js';
 import { setLocale, nameOf } from '../engine/core/i18n.js';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url));
 const json = (f) => JSON.parse(fs.readFileSync(MVP + f));
 const BASE = P.withBaseMap(json('data/game-data.json'), json('data/base-map.json'));
-// A pack folder as the game reads it (core/pack.js readPack): the data files, and locales/<locale>.json for format 2.
+// A pack folder as the game reads it (core/entity/pack.js readPack): the data files, and locales/<locale>.json for format 2.
 const readDir = (dir) => {
   const rd = (f) => (fs.existsSync(MVP + dir + f) ? json(dir + f) : undefined);
   const meta = rd('pack.json');
@@ -148,7 +148,7 @@ test('a pack named only in English shows its English names in zh-Hans too', () =
   assert.equal(G.packName(), '', 'no pack, no name');
 });
 
-// Format 1 (names in 简体, pack.json name) still loads (core/pack.js fromLegacy). tools/fixtures/packs/test-legacy is
+// Format 1 (names in 简体, pack.json name) still loads (core/entity/pack.js fromLegacy). tools/fixtures/packs/test-legacy is
 // test-faction as it was written in format 1: it merges to the same data, but for the new things' symbols and the strings.
 test('a format-1 pack still loads: the same data as its format-2 rewrite, its 简体 names as zh-Hans strings', () => {
   assert.equal(LEGACY.meta.game, 1);
@@ -417,11 +417,11 @@ test('the author\'s checker: the shipped packs pass, a seat in the sea or on a r
   assert.ok(!st.some((w) => w.includes('"style"') && !w.includes('博多')) && st.some((w) => w.includes('博多') && w.includes('"style"')), st.join(' | '));
 });
 
-// A new officer goes into an original city's 搜索 queue or an original house's 自动出仕 queue by year (core/pack.js byYear). Both
+// A new officer goes into an original city's 搜索 queue or an original house's 自动出仕 queue by year (core/entity/pack.js byYear). Both
 // are taken from the head, which waits for his year (game.js queueHead; the AI's search stops at the first entry not yet due), so
 // one put at the end behind an original of a later year could not come out before that one: a 190 officer in 长安 waited for 钟会
 // (209). A pack's own city keeps its author's order, which he can set (its search list, then the rest as written).
-// A new officer goes into an original queue by year (core/pack.js byYear, #5), in format 2 and in format 1 alike.
+// A new officer goes into an original queue by year (core/entity/pack.js byYear, #5), in format 2 and in format 1 alike.
 test('a new officer goes into an original search or join queue by year; a pack city keeps its author\'s order', () => {
   const N = BASE.officers.length;
   const pack2 = {

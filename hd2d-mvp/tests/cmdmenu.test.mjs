@@ -122,7 +122,7 @@ test('at the cap: the number is green, its field and its command are greyed with
     assert.deepEqual((await full()).sort(), [...KEYS].sort());
     assert.deepEqual([await row('开发'), await row('防灾')], [['已经达到上限', true], ['防灾已满', true]]);
     await openCmds(page, '仓');
-    assert.deepEqual(await row('赈济'), [await page.evaluate(async () => (await import('./engine/core/game.js')).charity(window.__game.g, window.__game.g.factions[window.__game.g.player].city, 10, 0).msg), true]);
+    assert.deepEqual(await row('赈济'), [await page.evaluate(async () => (await import('./engine/core/game/game.js')).charity(window.__game.g, window.__game.g.factions[window.__game.g.player].city, 10, 0).msg), true]);
   } finally { await set(saved); if (await shown()) await page.locator('.dock .tabs .btn.on').click(); }
 });
 

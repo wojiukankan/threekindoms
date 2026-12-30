@@ -184,7 +184,7 @@ test('an envoy\'s offer accepted: the ruler, 喜', async () => {
 test('搜索 turns up someone who names a price: whoever went out, 喜, before the 求仕 question', async () => {
   const { me } = await stock();
   const saved = await page.evaluate(async () => {
-    const { g } = window.__game, D = (await import('./engine/core/game.js')).data(), home = g.factions[g.player].city;
+    const { g } = window.__game, D = (await import('./engine/core/game/game.js')).data(), home = g.factions[g.player].city;
     const taken = new Set(Object.values(D.rules.search_preference).flat());
     const o = g.officers.find((x) => x.status === 1 && !taken.has(x.id)); // not yet out in the world
     o.status = 0; o.loc = home; window.__ronin = o.id;

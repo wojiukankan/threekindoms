@@ -1,4 +1,4 @@
-import { mods } from '../mod/runtime.js';
+import { mods } from '../../mod/runtime.js';
 // 战场中断 (not in the original, whose record is kept from the city menu only): a war can be broken off on the player's own
 // turn and taken up again later, from the title. It is not a record: one place apart from the eight slots, no 命令书, and it
 // is taken out as it is read, so a battle resumes exactly once and cannot be replayed from the same point. The seed goes with
@@ -6,7 +6,7 @@ import { mods } from '../mod/runtime.js';
 //
 // The record: { version, savedAt, g, war, side, start, after, yaw, field } (yaw: which way the war map faced). `after` says what follows the settled war: the
 // player's own turn ({ kind: 'att' }), or the rest of the attacking AI's turn ({ kind: 'def', faction, pts }: ai.js aiDomestic).
-import { upgrade, registerClones, data } from './game.js';
+import { upgrade, registerClones, data } from '../game/game.js';
 
 // A data pack's suspended war is kept under its own key (`haou-hd2d-suspend@<pack>`), as its records are (game.js).
 export const SUSPEND_KEY = 'haou-hd2d-suspend';

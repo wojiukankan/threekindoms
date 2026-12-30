@@ -127,7 +127,7 @@ test('phone 白兵: tactics fold behind 战术; it unfolds them, the first tap o
 });
 
 // D205 (Kim-JUBA@devblog #932): 自动 and back in the opening pause of a field battle. The computer's orders for rounds 1–4 give
-// 骑 and 弓 'rnd' (each step a coin for 进 or 待; core/tactical.js aiCommands), which none of the four buttons stands for; folded,
+// 骑 and 弓 'rnd' (each step a coin for 进 or 待; core/battle/tactical.js aiCommands), which none of the four buttons stands for; folded,
 // a row shows only its lit button, so both rows stood with nothing to tap. From round 5 将 gets 'rnd' too. The order is kept
 // (the computer's rules are unchanged), and the row shows a cell that unfolds the four orders.
 test('phone 白兵: after 自动 and back every troop type of ours keeps a folded cell that unfolds its orders (field and castle)', async () => {

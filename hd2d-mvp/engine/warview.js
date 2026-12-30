@@ -1,4 +1,4 @@
-// War map renderer (战争地图) for any of the 30 battlefields, driven by core/field.js.
+// War map renderer (战争地图) for any of the 30 battlefields, driven by core/battle/field.js.
 // The human side gets move/attack/retreat/village/undo/end-turn; the AI side's actions are animated.
 // The view is built by the modules under engine/war/ (docs/战场3D拆分实施计划_2026-11-13.md), each from the shared object wv, in
 // this order: what a module destructures from wv at build time was made by one before it and is never reassigned.

@@ -1,11 +1,11 @@
-import { mods } from '../mod/runtime.js';
+import { mods } from '../../mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
 // branches), then attack/vacant expansion, inner moves + BD7A reinforcement, diplomacy, or domestic work.
-import { studyAllowed, changeLoyalty, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, recruitLoyalty, books, isRuler, officerCity, searchQueue, maxHp, preferLost } from './game.js';
-import { setupWar, occupyEmpty, autoBattle } from './warcore.js';
+import { studyAllowed, changeLoyalty, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, recruitLoyalty, books, isRuler, officerCity, searchQueue, maxHp, preferLost } from '../game/game.js';
+import { setupWar, occupyEmpty, autoBattle } from '../battle/warcore.js';
 import { phantomWar } from './ahuinan.js';
-import { tableDraws } from './origrng.js';
+import { tableDraws } from '../random/origrng.js';
 
 // A provider can replace individual decisions without duplicating the turn loop.
 const basePolicy = {
@@ -19,7 +19,7 @@ const policy = game => mods.rule('ai.policy', game, basePolicy);
 
 const KEEP = [[30, 60, 90], [20, 50, 80], [10, 40, 70]]; // cumulative cut-offs for keeping 4/3/2 (else 1)
 const REAR = [2, 3, 3, 2, 3, 3, 2], FRONT = [4, 5, 4, 3, 4, 5, 4]; // A303 thresholds by faction
-// A pack's faction (8 on) takes the AI rows of the original house it names (core/pack.js `like`); the originals their own.
+// A pack's faction (8 on) takes the AI rows of the original house it names (core/entity/pack.js `like`); the originals their own.
 const rowOf = (f) => data().factions[f]?.like ?? f;
 
 export async function aiTurn(g, f, io) {
@@ -27,7 +27,7 @@ export async function aiTurn(g, f, io) {
   const plan = policy(g);
   let pts = books(g, f) * 10 + plan.extraPoints;
   const spend = (n) => (pts -= n) > 0;
-  // A war on the player hands over the points left at that moment: a war suspended on the field (战场中断, engine/core/suspend.js)
+  // A war on the player hands over the points left at that moment: a war suspended on the field (战场中断, engine/core/save/suspend.js)
   // resumes the rest of this turn through aiDomestic with them, as the turn itself goes on below once the war is settled.
   const base = io; io = { ...base, war: (war) => base.war(war, { faction: f, pts }) };
   // A00F is entered twice per turn and runs the whole prelude each time: phase 0 then reads the weights (A043),
@@ -40,7 +40,7 @@ export async function aiTurn(g, f, io) {
   // A19C dispatches once. Every path enters BEC7, which stays in domestic work; a war gets there through
   // A8D7/CA19 once settled. D4AD masks to 0–15 even when the nominal weight sum exceeds 16.
   // A19C's D4AD and A1C5's D4BB(100) read the AI table (cursor $52) back to back, so they are taken as the ROM
-  // takes them (core/origrng.js): the vacant gate then passes ~1.3× as often as two independent draws give
+  // takes them (core/random/origrng.js): the vacant gate then passes ~1.3× as often as two independent draws give
   // (weights 15/5/6, gate 20: 24.6% of turns, not 18.8%), and the remake took fewer empty cities than the
   // original (docs/dev/pitfalls/rules.md, 123@devblog).
   const td = tableDraws(r), x = td(Math.min(16, w[0] + w[1] + w[2]), 15);
@@ -121,7 +121,7 @@ export function housekeeping(g, f, r, spend) {
       // C5D2 (gate 10, miss 10; 好战 per-tier odds.search/miss): each entry in turn whose year has come, up to the first whose has not, on its own affinity draw, so a
       // later one can come first (诸葛亮 194 before 徐庶 192 in 荆州). The head alone (F23, 2026-10-31) left an entry the
       // ruler does not favour holding back those he does, for years (devblog #98/#102, 2026-11-03). The player's 搜索 keeps
-      // to the head (`$B964`, core/game.js), the original's own asymmetry.
+      // to the head (`$B964`, core/game/game.js), the original's own asymmetry.
       for (const id of searchQueue(c.id)) {
         const o = g.officers[id];
         if (D.officers[id].year > g.year) break;
@@ -275,8 +275,8 @@ async function attackBranch(g, f, r, io, spend, gate) {
     else if (n === target && c.officers.length >= g.cities[source].officers.length) source = c.id;
   }
   if (target == null) {
-    // A208 never checks for FF; the remake gives up here unless the record keeps the 阿会喃 bug (core/ahuinan.js).
-    if (!g.bugs?.ahuinan || data().pack) return false; // a pack's map has no 王莆 byte past city 29 (core/ahuinan.js)
+    // A208 never checks for FF; the remake gives up here unless the record keeps the 阿会喃 bug (core/turn/ahuinan.js).
+    if (!g.bugs?.ahuinan || data().pack) return false; // a pack's map has no 王莆 byte past city 29 (core/turn/ahuinan.js)
     const res = phantomWar(g, f, r, { cover, outCount, spend });
     if (!res) return res === null; // as the other cover() exits: out of budget → true, no supplies → domestic
     await io.event({ type: 'phantom', ...res });
