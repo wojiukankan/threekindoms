@@ -1,3 +1,4 @@
+import { controllers } from './mod/ui/controllers.js';
 // 白兵 command console and battle loop. The player commands one side of a core/tactical.js battle:
 // formation, standing orders per troop type (前进/后退/待机/包围), six tactics, pause / speed / auto,
 // full withdrawal, 挑发 answers and the 单挑 menu (played in its own scene, src/duelview.js). The other side follows the original AI schedule.
@@ -229,6 +230,14 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   // Phone, on the pad (a handheld's own): an order given folds its row away, and the focus goes back to that row's folded button
   // (else the redraw's restore takes the nearest control, 全军撤退 under 全军).
   const padBack = (sel) => { if (document.body.dataset.input === 'pad') con.querySelector(sel)?.focus(); };
+  const control = controllers(battle, view, () => drawConsole(), kindName);
+  const switchMode = (entry, automatic = false) => {
+    control.select(entry);
+    auto = automatic;
+    if (auto) battle.aiCommands(hs);
+    drawConsole();
+    reframe();
+  };
   const drawConsole = () => {
     const counts = Object.fromEntries(KINDS.map((k) => [k, battle.live.filter((u) => u.side === hs && u.kind === k).length]));
     // 围 never strikes; whether it can take him is the 体力 bar's gate (core/tactical.js captureGate, endRound).
@@ -270,13 +279,23 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       const live = battle.untold(hs, tac.id) ? 0 : Math.max(0, (fxHold?.fx ?? S.fx)[tac.id] || 0); // ours running: the button wears the rounds left on its corner (not before a cast under 自动 is told)
       if (live && !running) running = [tac, live];
       return h('button', { class: `tq-tac ${live ? `live fx-${tac.id}` : ''}${PHONE && armed === tac.id ? ' armed' : ''}`, disabled: !ok, title: [tacticTip(tac.id), S.tp < tac.cost ? t('tactical.tac_cost_short', { cost: tac.cost, tp: S.tp }) : t('tactical.tac_cost', { cost: tac.cost }), live ? tn('tactical.tac_live', live) : !battle.canTactic(hs, tac.id) ? t('tactical.tac_busy') : edge ? t('tactical.tac_edge') : null].filter((x) => x != null).join('\n'),
-        onmouseenter: () => aimAt(true), onfocus: () => aimAt(true), onmouseleave: () => aimAt(false), onblur: () => aimAt(false), onclick: () => { if (queued || casting || battle.duel) return; if (phoneTouch() && armed !== tac.id) { arm(tac.id); unfold('tac'); return; } armed = null; queued = tac.id; if (PHONE) open = null; drawConsole(); resume(); } },
+        onmouseenter: () => aimAt(true), onfocus: () => aimAt(true), onmouseleave: () => aimAt(false), onblur: () => aimAt(false), onclick: () => { if (queued || casting || battle.duel) return; if (phoneTouch() && armed !== tac.id) { arm(tac.id); unfold('tac'); return; } armed = null; control.interrupt(); queued = tac.id; if (PHONE) open = null; drawConsole(); resume(); } },
         h('b', {}, tac.name), h('span', {}, tac.cost), live ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.tac_live', live) }, tn('tactical.rounds_short', live)) : null);
     });
     const fold = PHONE ? h('button', { class: `tq-tac tq-tacfold${running ? ` live fx-${running[0].id}` : ''}`, 'aria-expanded': String(open === 'tac'), title: t('tactical.tactics'),
       onclick: () => { if (open === 'tac') armed = null; unfold(open === 'tac' ? null : 'tac'); } },
       h('b', {}, t('tactical.tactics')), h('span', { 'aria-label': t('tactical.tp_tip') }, S.tp), running ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.fold_live', running[1], { name: running[0].name }) }, `${running[0].name}${running[1]}`) : null) : null;
     const tactics = h('div', { class: `tq-tactics${PHONE && open === 'tac' ? ' open' : ''}` }, ...tacs, fold);
+    if (control.active) {
+      con.replaceChildren(control.panel ?? h('div', { class:'tq-controller-panel' }), tactics,
+        h('div', { class:'tq-ctrl' },
+          h('button', { class:'tq-btn', 'data-pad':'start', onclick:e => begun ? setPaused(!(paused || holding)) : begin(e) },
+            t(paused || holding ? 'tactical.resume' : 'tactical.pause')),
+          h('button', { class:'tq-btn', 'data-orders':'1', onclick:() => switchMode(null) }, t('tactical.orders')),
+          h('button', { class:'tq-btn', 'data-pad':'y', onclick:() => switchMode(null, true) }, t('tactical.auto'))));
+      view.aim?.(null);
+      return;
+    }
     // Two low rows (orders; tactics and controls), so the field keeps most of the screen's height.
     con.replaceChildren(
       h('div', { class: 'tq-orders' }, h('div', { class: 'tq-label' }, t('tactical.orders')), ...rows, all),
@@ -284,6 +303,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         h('div', { class: 'tq-ctrl' },
           h('button', { class: `tq-btn ${paused || holding ? 'on' : ''}${holding ? ' pending' : ''}`, title: t('tactical.pause_tip'), 'data-pad': 'start', onclick: (e) => (begun ? setPaused(!(paused || holding)) : begin(e)) }, paused || holding ? t('tactical.resume') : t('tactical.pause'), h('kbd', { class: 'pad-only' })),
           h('div', { class: 'tq-speed' }, h('kbd', { class: 'pad-only', 'data-glyph': 'lt' }), ...[0.5, 1, 2, 4].map((v) => h('button', { class: `tq-btn ${speed === v ? 'on' : ''}`, title: v < 1 ? t('tactical.slow_tip') : null, onclick: () => { speed = v; view.setSpeed(rate()); drawConsole(); } }, `${v}×`)), h('kbd', { class: 'pad-only', 'data-glyph': 'rt' })),
+          ...control.controls(switchMode),
           h('button', { class: `tq-btn ${auto ? 'on' : ''}`, title: t('tactical.auto_tip'), 'data-pad': 'y', onclick: () => { auto = !auto; if (auto) { battle.aiCommands(hs); } drawConsole(); } }, t('tactical.auto'), h('kbd', { class: 'pad-only' })),
           h('button', { class: `tq-btn warn${PHONE && armed === 'withdraw' ? ' armed' : ''}`, onclick: () => { if (PHONE && armed !== 'withdraw') { arm('withdraw'); return; } armed = null; battle.withdrawAll(hs); log(t('tactical.log_withdraw_all')); drawConsole(); } }, PHONE && armed === 'withdraw' ? t('tactical.confirm_withdraw') : t('tactical.withdraw_all')))),
       ...(told ? [h('div', { class: 'tq-told' }, told, h('b', {}, t(armed === 'withdraw' ? 'tactical.told_again_withdraw' : 'tactical.told_again')))] : []));
@@ -587,7 +607,18 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     if (battle.duel) { view.hold?.(false); await off(runDuel()); detail(); continue; }
     if (queued) { const id = queued; queued = null; view.hold?.(false); await off(useTactic(id)); detail(); continue; }
     if (paused) { await new Promise((r) => (wake = r)); continue; }
-    const ev = battle.step();
+    let ev = battle.step(!!control.active);
+    if (ev?.type === 'control') {
+      stop();
+      const action = await control.decide(ev.u);
+      go();
+      if (!action || paused || queued) {
+        battle.currentUnit = null;
+        battle.queue.unshift(ev.u);
+        continue;
+      }
+      ev = battle.perform(action);
+    }
     if (ev?.type === 'tactic') { await off((async () => { await announce(ev); if (ev.ask) await answerTaunt(ev); })()); drawTop(); drawConsole(); continue; }
     if (battle.duel) { if (ev) await view.play(ev, hooks); await off(runDuel()); continue; }
     if (!ev) { if (battle.awaitTaunt) await off(answerTaunt({ side: battle.awaitTaunt })); continue; }
@@ -617,6 +648,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       if (p.fell) log(t(p.fell === 'dead' ? 'tactical.log_killed' : 'tactical.log_captured', { who: nm }));
     }
   }
+  control.select(null);
   removeEventListener('keydown', spaceKey); opening?.remove(); upright?.removeEventListener('change', turned); view.hold?.(false);
   document.body.classList.remove('tq-detail');
   await view.settle?.();

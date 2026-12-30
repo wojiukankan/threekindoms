@@ -18,6 +18,7 @@ export function setupWar(g, { from, to, ids, commander, gold, rice }) {
     att: { ids: att, gold, rice }, def: { ids: [...dst.officers], gold: dst.gold, rice: dst.rice },
   };
   dst.officers = []; dst.gold = 0; dst.rice = 0;
+  mods.emit('war.start', g, { war });
   return war;
 }
 
@@ -181,7 +182,9 @@ export function resolveWar(g, war, res) {
   for (const id of [...held('att'), ...held('def')]) mods.emit('officer.captured', g, { officer:g.officers[id], war });
   if (g.warlike) markFought(g, war);
   // adrift: rulers this settlement sent 下野 alive; the report and checkFactions(g, io, res.adrift) read it.
-  return { winner: winF, loser: loseF, adrift };
+  const result = { winner: winF, loser: loseF, adrift };
+  mods.emit('war.end', g, { war, result, settlement:res });
+  return result;
 }
 
 // AI-vs-AI automatic battle (`10:ACD5`, `A91F`, `A9CC`, `AF9C`, `ABA3`, `11:CD68`).

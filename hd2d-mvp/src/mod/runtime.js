@@ -28,6 +28,7 @@ export class Runtime {
 
   api(plugin, register) {
     return {
+      tactical: { registerController: spec => register('controller', spec) },
       commands: { register: spec => register('menu:' + (spec.category ?? 'city'), spec) },
       ui: { menu: (slot, spec) => register('menu:' + slot, spec) },
       secrets: { register: spec => register('secret', spec) },
