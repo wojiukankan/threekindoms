@@ -5,6 +5,7 @@ import { mods } from '../../mod/runtime.js';
 // of them, so outcomes follow the same ranges and rejection rules but not the original sequence.
 
 import { roll100 } from '../random/origrng.js';
+import { readScenario } from '../entity/scenario.js';
 import { withBaseMap, mergePack, readPack } from '../entity/pack.js';
 import { nameOf, namesOf, setExtra, t, tn, locale } from '../../i18n/i18n.js';
 export const NONE = 7; // city owner value for "no faction"; with a pack's factions (8 on, core/entity/pack.js) its slot is a placeholder
@@ -21,11 +22,22 @@ export const officerTroops = (id, f) => {
   return Object.keys(t).length ? t : null;
 };
 
-let D = null, BASE = null; // static data (data/game-data.json with data/base-map.json, and a pack's when one is in use); BASE without the pack
+let D = null, BASE = null; // BASE is the opening before any data pack or session changes.
 export const data = () => D;
-export async function loadData(url = 'data/game-data.json') {
-  const [d, map] = await Promise.all([url, url.replace(/game-data\.json$/, 'base-map.json')].map(async (u) => (await fetch(u)).json()));
-  BASE = structuredClone(withBaseMap(d, map)); D = d; nameCities(); return D;
+const readJson = async path => (await fetch(path)).json();
+export async function loadData(url) {
+  if (url === undefined) {
+    const { data, map, start } = await readScenario(readJson);
+    D = withBaseMap(data, map);
+    D.start = start;
+  } else {
+    // Keep callers that explicitly supply the original two-file export working.
+    const [data, map] = await Promise.all([url, url.replace(/game-data\.json$/, 'base-map.json')].map(readJson));
+    D = withBaseMap(data, map);
+  }
+  BASE = structuredClone(D);
+  nameCities();
+  return D;
 }
 export const setData = (d) => { D = d; nameCities(); return D; };
 // The data holds symbols only (core/entity/pack.js, locales/): what each one is called in the language shown is i18n/i18n.js's.
@@ -105,7 +117,7 @@ export function rng(g) {
 
 // ---------- New game ----------
 export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0) {
-  const g = { version: SAVE_VERSION, level, player: playerFaction, year: 189, month: 0, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
+  const g = { version: SAVE_VERSION, level, player: playerFaction, year: D.start?.year ?? 189, month: D.start?.month ?? 0, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
   const r = rng(g);
   g.order = r(5); // 新游戏随机0–4 (5.2)
   g.cities = D.cities.map((c) => ({

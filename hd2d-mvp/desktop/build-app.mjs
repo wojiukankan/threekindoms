@@ -3,7 +3,7 @@
 //   node hd2d-mvp/desktop/build-app.mjs --generated-music     # no local audio: chiptune BGM stand-ins, committed SFX
 //   node hd2d-mvp/desktop/build-app.mjs --no-original-music   # leave the original-game BGM out (SFX stay original)
 //   node hd2d-mvp/desktop/build-app.mjs --official            # the release build: online updates on, and its snapshot (see build.json below)
-// Copies index.html, save-editor.html (系统 → 记录编辑 on the title), engine/, data/, mods/ (the shipped data packs) and the runtime assets (git-tracked plus untracked-but-not-ignored files,
+// Copies index.html, save-editor.html (系统 → 记录编辑 on the title), engine/, database/, scenarios/, data/, mods/ (the shipped data packs) and the runtime assets (git-tracked plus untracked-but-not-ignored files,
 // so generator sources never ship), adds for every BGM slot each git-ignored local version the manifest
 // lists (the Suno remix in assets/audio/remix/ and the original track in assets/audio/original/), so the
 // package offers the same 曲目 choice (Remix / 原版) as local play, and the original-game SFX for
@@ -44,7 +44,7 @@ const mods = join(here, 'node_modules');
 // Generator inputs and editor-only material that the game never loads, the dropped generated score (新编, assets/audio/bgm-*), the
 // retired waist-up set (assets/ai/halfbody/, engine/ui/components/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
 const SKIP = [/(^|\/)source(\/|$)/, /^assets\/ai\/title-source/, /^assets\/ai\/halfbody\//, /^assets\/ai\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
-const KEEP = [/^index\.html$/, /^save-editor\.html$/, /^engine\//, /^data\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/entity/pack.js)
+const KEEP = [/^index\.html$/, /^save-editor\.html$/, /^engine\//, /^database\//, /^scenarios\//, /^data\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/entity/pack.js)
 // An extension region of the 战略地图 ships only once it is open to packs (listed in its regions/index.json): until then no pack can
 // declare it, and its pictures would only weigh the package (docs/战略地图数据包_交接_2026-11-17.md).
 const REGIONS = 'assets/ai/sandtable/regions', regionIndex = join(game, REGIONS, 'index.json');

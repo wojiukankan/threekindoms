@@ -3,7 +3,7 @@
 // one object of the same shape as data/game-data.json before setData; the rules read only the merged object.
 // Pure data (no DOM, no three.js), so tools/check_pack.mjs runs the very same merge and checks in node.
 //
-// With no pack the merge never runs: the data is game-data.json plus the hand-kept map fields of data/base-map.json,
+// With no pack the merge never runs: the data is the assembled scenario with database/maps/base-map.json,
 // and every rule, draw and record stays as before (AGENTS.md rule 4).
 
 import { t, t as tr, table } from '../../i18n/i18n.js'; // tr: in checkTroops, whose argument is called t
@@ -37,7 +37,7 @@ export const weaponClassOf = (weapon) => ['sword', 'blade', 'spear'][Math.floor(
 export const genericArt = (look, weapon) => { const c = weaponClassOf(weapon); return c && c !== 'blade' ? `${look}-${c}` : look; };
 export const MIN_CITY_GAP = 0.9; // board units between two seats (the closest original pair, 兖州–豫州, is 1.13 apart as drawn)
 
-// The map fields of the original 30 (data/base-map.json) go onto game-data.json's cities by id.
+// The map fields of the original 30 (database/maps/base-map.json) go onto game-data.json's cities by id.
 const MAP_FIELDS = ['lon', 'lat', 'seat', 'tier', 'bank', 'fort', 'hist'];
 export function withBaseMap(d, base) {
   for (const s of base.cities) for (const k of MAP_FIELDS) if (s[k] !== undefined) d.cities[s.id][k] = s[k];
