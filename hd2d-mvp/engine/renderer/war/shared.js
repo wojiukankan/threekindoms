@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { MONTHS, lookOf } from '../environment/seasons.js';
 import { W, H, STRATS } from '../../core/battle/field.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 // What holds a general in place (u.stopBy: the 计略's id, 虚兵 or 连环; a war saved before it was an id names it in text): his
 // tag, the general card and the roster (engine/ui/panels/warcard.js, engine/ui/panels/warroster.js) say it.

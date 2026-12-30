@@ -1,8 +1,8 @@
 // Game shell: renderer and screens (title → setup → strategy ⇄ war ⇄ cut-in), the HUD, and the
 // io bridge the rules core (core/game/game.js run loop) calls for events, AI turns, wars and the player turn.
 // lang.js first: in 繁體 it patches the page's text sinks before any module below writes to them.
-import { toHans, lang, savedLang, setLang, LANGS, rawText } from './lang.js';
-import { t, tn, has } from './core/i18n.js';
+import { toHans, lang, savedLang, setLang, LANGS, rawText } from './i18n/lang.js';
+import { t, tn, has } from './i18n/i18n.js';
 import { actName } from './ui/components/acts.js';
 import { viewport } from './ui/layout/viewport.js';
 import { syncHas } from './ui/layout/hasstate.js'; // the state classes phone.css and ui.css select in place of :has() (old Android WebViews)
@@ -12,8 +12,8 @@ import { terrainTextures } from './renderer/pixel.js';
 import { createPost } from './renderer/effects/post.js';
 import { createQuality, savedQuality, warView } from './renderer/quality.js';
 import { frameCap, pacer } from './renderer/framecap.js';
-import { loadManifest, loadPixelTexture, equipIcon } from './assets.js';
-import { Audio } from './audio.js';
+import { loadManifest, loadPixelTexture, equipIcon } from './assets/assets.js';
+import { Audio } from './audio/audio.js';
 import { playVignette, sceneFor, cueFor, sceneFrame, vignettesOn, setVignettes, recordText, warWindow } from './ui/panels/vignette.js';
 import { playUnification, playFall } from './ui/panels/ending.js';
 import { createStrategy, colorOf } from './renderer/strategy/strategy.js';
@@ -41,15 +41,15 @@ import { warFate } from './ui/panels/warreport.js';
 import { setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
 import { Field, STRAT_INFO } from './core/battle/field.js';
 import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui/components/ui.js';
-import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './artset.js';
+import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './assets/artset.js';
 import { MONTH_NAMES, SEASON_OF, WEATHER_OF } from './renderer/environment/seasons.js';
 import { ORIGINAL, PACES, paceSpeed, paceLabel, setPace, paced, hold } from './ui/pace.js';
 import { shakeLevel, setShakeLevel, onShake } from './renderer/effects/fx.js';
 import { labelSizeText, cycleLabelSize } from './ui/layout/labelsize.js';
 import { uiSizeOn, uiSizeLabel, uiSizeNote, onUiZoom, cycleUiSize } from './ui/layout/uiscale.js';
-import { RECORD_ACTIONS, recordAction, recordKey, configureRecordButton, resetRecordButtons } from './padrecords.js';
-import { controls, quickSaveKey } from './controls.js';
-import { createPad, sendKey, walk, focusFirst, firstIn, focusables, isControl, shown, glyphOf } from './pad.js';
+import { RECORD_ACTIONS, recordAction, recordKey, configureRecordButton, resetRecordButtons } from './input/padrecords.js';
+import { controls, quickSaveKey } from './input/controls.js';
+import { createPad, sendKey, walk, focusFirst, firstIn, focusables, isControl, shown, glyphOf } from './input/pad.js';
 import { fresh as freshInput, padPressed, GUARD } from './ui/components/commitguard.js';
 import { PREF, readFlag, writeFlag, readPref, writePref } from './ui/prefs.js';
 
@@ -71,7 +71,7 @@ const optional = (p) => p.catch(() => null);
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // The data pack in play (core/entity/pack.js, ?pack= or the title screen's choice): { pack, errors }, errors when it would not load.
 let packLoad = null;
-// Officers' pictures (engine/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
+// Officers' pictures (engine/assets/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
 const [D, files, , titleArt, officerList, duelList, marchList, troopList, catalog] = await Promise.all([
   G.loadWithPack().then((r) => { packLoad = r; return G.data(); }), loadManifest(), loadArt({ desk: !!window.desktop || nativeApp() }),
   fetch('assets/ai/title.webp', { method: 'HEAD' }).then((r) => r.ok, () => false),
@@ -540,7 +540,7 @@ addEventListener('keydown', (e) => {
   if (mode === war && (k === 'f' || k === 'x' || k === 'l') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !blocking()) $(`:is(.unitpanel .acts, .actpanel) [data-key="${k}"]:not(:disabled)`)?.click();
   // With a 攻击 or a 计略 asked about, Enter answers it (its button shows ⏎) and Esc steps back; otherwise Enter ends the day.
   // A focused button of the panel keeps its own Enter, so 返回 never strikes.
-  // (The gamepad's A is not an Enter here: it acts on the cell under its cursor, engine/pad.js.)
+  // (The gamepad's A is not an Enter here: it acts on the cell under its cursor, engine/input/pad.js.)
   if (mode === war && k === 'enter' && !e.fromPad) {
     // The count buttons keep focus after a redraw. Enter confirms that count; Space still presses the button (#527).
     if (e.target.closest?.('.actpanel.confirm [data-run]')) { e.preventDefault(); war.commitCast(e); }
@@ -564,7 +564,7 @@ addEventListener('keydown', (e) => {
   if (mode === strategy && k === 'escape' && tabOpen && !busy && !layer().lastElementChild && $('.dock')) commandDock.close?.({ focus: true });
 });
 
-// ---------- Gamepad (engine/pad.js; docs/手柄操作可行性方案_2026-11-08.md) ----------
+// ---------- Gamepad (engine/input/pad.js; docs/手柄操作可行性方案_2026-11-08.md) ----------
 // What each button does where. The input goes to one of three places (padZone):
 //   'map'  — the cursor on the 战略地图 (it snaps from city to city) or on the war map (cell by cell, "up" always up the screen
 //            whichever way the board is turned); A acts on what it is on, as a click there would.
@@ -596,7 +596,7 @@ function padBound(zone, k) {
   return scope && [...scope.querySelectorAll(`[data-pad~="${k}"]`)].find((el) => !el.disabled && shown(el)) || null;
 }
 const confirmText = () => t(pad.confirm === 'east' ? 'shell.pad_confirm_east' : 'shell.pad_confirm_south', { key: padKey('a') });
-// 面键 (an Android pad without the standard mapping, engine/pad.js: the AYN Odin 2's own): where the A printed on it is. It shares
+// 面键 (an Android pad without the standard mapping, engine/input/pad.js: the AYN Odin 2's own): where the A printed on it is. It shares
 // 确定键's row, as the 系统 menu's left column has no room for one more (tests/desktopwindow.test.mjs; only a phone has such a pad).
 const faceText = () => t(pad.face === 'east' ? 'shell.pad_face_east' : 'shell.pad_face_south');
 // A button's label on the pad in hand (Xbox A, PlayStation ✕, Nintendo B…), for text that names it.
@@ -1082,7 +1082,7 @@ function help() {
     h('p', {}, t('shell.help_tactics')),
     h('p', {}, t('shell.help_duel', { blade: t('equip.dragon_fang_glaive'), cao: t('officer.cao_cao'), dong: t('officer.dong_zhuo'), ma: t('officer.ma_teng'), liu: t('officer.liu_bei') })),
     h('p', {}, t('shell.help_flat', { flat: t('shell.flat_rule'), war: t('shell.war_rule') })),
-    // What the help used to leave out (feedback R11, 2026-11-02) is in the 操作 page's 键鼠 tabs (engine/controls.js).
+    // What the help used to leave out (feedback R11, 2026-11-02) is in the 操作 page's 键鼠 tabs (engine/input/controls.js).
     h('p', {}, t('shell.help_pace'))),
   h('div', { class: 'foot' }, h('button', { class: 'btn primary', onclick: () => close(null) }, t('shell.close')))], { wide: true });
 }
@@ -1113,7 +1113,7 @@ function syncHd2dRow(rows = $$('.hd2d-row')) {
 }
 const hd2dRow = (b) => { b.classList.add('hd2d-row'); syncHd2dRow([b]); return b; };
 // 立绘 (the desktop window's 系统 menu): which set the officers wear, the shipped 铁线工笔 one or the 旧版立绘包 the player has
-// imported here (engine/artset.js); every picture on screen changes with it (ui.js restyleArt).
+// imported here (engine/assets/artset.js); every picture on screen changes with it (ui.js restyleArt).
 const artText = () => t('title.art_row', { set: ART_SETS[artSet()] });
 const syncArtRows = () => { for (const r of $$('.art-row')) r.textContent = artText(); };
 // The row: in the desktop window; in the Android package where its shell can download the pack (0.4.6 on) or a pack is in.
@@ -1670,7 +1670,7 @@ async function leaveGame(heading, question, go) {
   }
   return true;
 }
-// 系统 → 文字: 简体 → 繁體（台湾标准）→ English → 简体 (engine/lang.js). The page is converted as it loads, so the choice applies by reloading: at
+// 系统 → 文字: 简体 → 繁體（台湾标准）→ English → 简体 (engine/i18n/lang.js). The page is converted as it loads, so the choice applies by reloading: at
 // once on the title, where nothing is lost; in a game it is kept and applies at 回到标题 (which reloads), so a switch never
 // throws away a game the player has not recorded. Each language goes by its own name (LANGS), in every language.
 const LANG_CYCLE = ['hans', 'hant', 'en'];

@@ -5,7 +5,7 @@
 // where the next one could not be given (the gold, the books, a cap), and says where and why. Rules only: no rendering.
 import { name, maxHp, studyFee, heal, study, reward, charity, sow, lure, search } from './game.js';
 import { STRATS } from '../battle/field.js';
-import { t, t as tr, tn } from '../i18n.js'; // tr: where a target unit is called t
+import { t, t as tr, tn } from '../../i18n/i18n.js'; // tr: where a target unit is called t
 
 // For each officer in the order given: step(id) once, or (until) again and again till he is full (full(result): the refusal that
 // says so). A refusal that is not his being full stops the whole run (金不足, 没有宝物); so does a time that raised nothing (a gift

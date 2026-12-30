@@ -1,6 +1,6 @@
 // Battle report presentation, after resolveWar has placed every officer.
 import { cityName, officerCity, isRuler, DEAD, RONIN } from '../../core/game/game.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 export function warFate(g, war, res, id) {
   const o = g.officers[id];

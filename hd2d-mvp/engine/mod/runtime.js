@@ -1,4 +1,4 @@
-import { locale } from '../core/i18n.js';
+import { locale } from '../i18n/i18n.js';
 import { prepare, stateContext } from './state.js';
 // One registration per plugin per page. Only plain data belongs to a campaign.
 export class Runtime {

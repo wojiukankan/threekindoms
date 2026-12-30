@@ -14,7 +14,7 @@
 
 import { PHONE } from '../layout/phone.js';
 import { pacer } from '../../renderer/framecap.js';
-import { t as tr } from '../../core/i18n.js'; // t is this splash's clock below
+import { t as tr } from '../../i18n/i18n.js'; // t is this splash's clock below
 
 const CUE = 0.8;                  // splash seconds at which the chime is heard
 const FILE_ONSET = 0.017;         // where the sound starts inside sfx-chime.mp3 (the encoder's lead-in)

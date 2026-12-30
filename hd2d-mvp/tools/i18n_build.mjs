@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The display tables: hd2d-mvp/locales/<locale>/<namespace>.json (flat { "namespace.symbol": "text" }) bundled into one
-// module per locale, engine/core/locales/<locale>.js, which engine/core/i18n.js imports. Data and rules hold only symbols (officer and city
+// module per locale, engine/i18n/locales/<locale>.js, which engine/i18n/i18n.js imports. Data and rules hold only symbols (officer and city
 // keys, enum values, ui.* message ids); what reaches the screen is looked up there. Edit the JSON, then run this.
-//   node hd2d-mvp/tools/i18n_build.mjs            write engine/core/locales/*.js (and lay the JSON out one way: one key per line)
+//   node hd2d-mvp/tools/i18n_build.mjs            write engine/i18n/locales/*.js (and lay the JSON out one way: one key per line)
 //   node hd2d-mvp/tools/i18n_build.mjs --check    exit 1 when a bundle is stale or a table breaks the rules below
 // Rules: every key starts with its file's namespace and a dot; zh-Hans is the reference (every other locale's key must exist
 // there, except `<key>.one`: the singular a language with plurals may add for tn()); every zh-Hans key has an English text
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url));
-const SRC = join(MVP, 'locales'), OUT = join(MVP, 'engine/core/locales');
+const SRC = join(MVP, 'locales'), OUT = join(MVP, 'engine/i18n/locales');
 export const LOCALES = ['zh-Hans', 'en', 'ja'];
 const vars = (s) => new Set([...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
 
@@ -62,7 +62,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync(OUT, { recursive: true });
   for (const loc of LOCALES) {
     const text = bundle(loc, tables[loc]), file = join(OUT, `${loc}.js`);
-    if (check) { if (!existsSync(file) || readFileSync(file, 'utf8') !== text) stale.push(`engine/core/locales/${loc}.js is stale: run node hd2d-mvp/tools/i18n_build.mjs`); }
+    if (check) { if (!existsSync(file) || readFileSync(file, 'utf8') !== text) stale.push(`engine/i18n/locales/${loc}.js is stale: run node hd2d-mvp/tools/i18n_build.mjs`); }
     else writeFileSync(file, text);
   }
   for (const p of [...problems, ...stale]) console.error(p);

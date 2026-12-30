@@ -10,7 +10,7 @@
 import { h } from '../components/ui.js';
 import { pacer } from '../../renderer/framecap.js';
 import { keyTaken, paced, paceSpeed, ORIGINAL } from '../pace.js';
-import { t, tn } from '../../core/i18n.js';
+import { t, tn } from '../../i18n/i18n.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // How long an outcome told after the picture stays up when the show closes by itself (快速 / 最快; 原版 waits for a key).

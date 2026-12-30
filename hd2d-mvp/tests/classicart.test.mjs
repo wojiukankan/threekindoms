@@ -1,4 +1,4 @@
-// The 旧版立绘包 (engine/artset.js): in the desktop window 系统 → 立绘 imports it from its zip or its unzipped folder into the page's
+// The 旧版立绘包 (engine/assets/artset.js): in the desktop window 系统 → 立绘 imports it from its zip or its unzipped folder into the page's
 // own store, so any desktop package takes it, a 0.4.4 or 0.4.5 one updated online too (the shell is not involved). Once in, the
 // pack's portraits, moods and waist-up figures show at once (those on screen too), stay over a reload, and an officer the pack has
 // no whole set for stays in the shipped one; a pick that is not a pack is refused and said why; the pack can be deleted; one the
@@ -9,8 +9,8 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startGame, skipIntro, classicPackFiles, zipOf, CLASSIC_LEFT_OUT } from './game.mjs';
-import { setOf, mergeSets, CLASSIC_ONLINE } from '../engine/artset.js';
-import { zipEntries } from '../engine/unzip.js';
+import { setOf, mergeSets, CLASSIC_ONLINE } from '../engine/assets/artset.js';
+import { zipEntries } from '../engine/assets/unzip.js';
 
 const LEFT_OUT = CLASSIC_LEFT_OUT;
 const shell = (ctx) => ctx.addInitScript(() => {

@@ -2,7 +2,7 @@
 // from its natural runs (docs/游玩节奏计时对照_2026-10-29.md, analysis/pacing-original.json); 快速 and
 // 最快 divide those lengths. Only presentation waits read this: rules, dice and the player's own
 // decision windows never do.
-import { t } from '../core/i18n.js';
+import { t } from '../i18n/i18n.js';
 
 export const ORIGINAL = {
   aiTurn: 1500,         // one AI faction's turn on the strategy map: 90 frames of 「××军　战略中」

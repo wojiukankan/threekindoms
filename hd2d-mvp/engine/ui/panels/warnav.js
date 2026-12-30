@@ -4,7 +4,7 @@
 // the camera: nothing here touches the rules. The flat painted map shows the whole field at once and has none of this.
 import { W, H, FOREST, SAND, PLAIN, RIVER, MOUNT, CASTLE } from '../../core/battle/field.js';
 import { name } from '../../core/game/game.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 import { nameMark } from '../../renderer/war/shared.js';
 
 const CELL = 6, MINI_KEY = 'hd2d-minimap', EDGE_KEY = 'hd2d-edgescroll';

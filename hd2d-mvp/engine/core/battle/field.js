@@ -4,7 +4,7 @@ import { mods } from '../../mod/runtime.js';
 // mobility, rice per day, 30-day limit, castle capture, commander loss, retreat thresholds, field
 // hospital/rice shop, AI roles 0–4 with their decision order. Strategies (计略) are not ported yet.
 import { data, rng, NONE, DEAD, roads, addExp, takeLevelUps, equipBlock, wearEquip, spared, SPARED_HP, maxHp, recruitLoyalty, name, equipName } from '../game/game.js';
-import { nameOf, t, t as tr, table } from '../i18n.js'; // tr: where a target unit is called t
+import { nameOf, t, t as tr, table } from '../../i18n/i18n.js'; // tr: where a target unit is called t
 import { Tactical } from './tactical.js';
 import { roll100, realChance } from '../random/origrng.js';
 

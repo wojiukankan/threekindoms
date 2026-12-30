@@ -1,7 +1,7 @@
 // The 战略地图's city tags (DOM .ctag), spaced the same on the 3D map and the flat one.
 // A mark is { el, dy, w, h }; an entry is { m: mark, s: scale, d: nearness (smaller goes first), keep: wanted right now, x, y0: the tag's middle on screen, foot: how far below that its city's anchor is (0 if there), px }.
 
-import { tn } from '../../core/i18n.js';
+import { tn } from '../../i18n/i18n.js';
 
 // Tag sizes, read once after their text or form changes; false while they have no size yet (their layer hidden, say).
 export function measureTags(marks) {

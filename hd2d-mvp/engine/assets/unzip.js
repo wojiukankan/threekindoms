@@ -1,7 +1,7 @@
-// Reads a .zip the player picked (the 旧版立绘包, engine/artset.js) without loading it whole: the central directory from its end,
+// Reads a .zip the player picked (the 旧版立绘包, engine/assets/artset.js) without loading it whole: the central directory from its end,
 // then each wanted entry sliced out of the file and inflated by the browser's own DecompressionStream. Stored (0) and deflated
 // (8) entries, as Windows, macOS, Info-ZIP and tools/build_classic_art_pack.mjs write them; no Zip64, no encryption.
-import { t } from './core/i18n.js';
+import { t } from '../i18n/i18n.js';
 
 const u16 = (v, o) => v.getUint16(o, true), u32 = (v, o) => v.getUint32(o, true);
 

@@ -1,9 +1,9 @@
 import { h, modal, toast } from '../../ui/components/ui.js';
-import { english } from '../../lang.js';
+import { english } from '../../i18n/lang.js';
 import { mods } from '../runtime.js';
 import { preferences, PREF_KEY } from '../storage.js';
 import { plan } from '../order.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 export const managerTitle = t('plugins.title');
 export const local = text => typeof text === 'string' ? text : (english && text?.en) || text?.['zh-Hans'] || text?.en || '';

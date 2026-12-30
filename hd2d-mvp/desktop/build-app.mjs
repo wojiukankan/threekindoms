@@ -92,12 +92,12 @@ if (existsSync(sumsFile)) {
   }
 }
 
-// The display tables: engine/core/locales/<locale>.js (tools/i18n_build.mjs bundles them from locales/, which is never read at
-// run time and does not ship), read by the page and by this shell's own words (desktop/main.js imports app/engine/core/i18n.js).
+// The display tables: engine/i18n/locales/<locale>.js (tools/i18n_build.mjs bundles them from locales/, which is never read at
+// run time and does not ship), read by the page and by this shell's own words (desktop/main.js imports app/engine/i18n/i18n.js).
 // Copied with engine/ above; a bundle older than its locales/ JSON stops the build.
 try { execFileSync(process.execPath, [join(game, 'tools/i18n_build.mjs'), '--check'], { stdio: 'pipe' }); }
 catch (e) { console.error(String(e.stderr || e.message).trim()); console.error('the display tables are stale: run node hd2d-mvp/tools/i18n_build.mjs'); process.exit(1); }
-for (const f of ['engine/core/i18n.js', 'engine/core/locales/zh-Hans.js', 'engine/core/locales/en.js', 'engine/core/locales/ja.js'])
+for (const f of ['engine/i18n/i18n.js', 'engine/i18n/locales/zh-Hans.js', 'engine/i18n/locales/en.js', 'engine/i18n/locales/ja.js'])
   if (!existsSync(join(out, f))) throw new Error(`${f} is not in the snapshot: update KEEP in build-app.mjs`);
 
 // BGM and the command / 计略 phrases (cue-*): per manifest slot, every remix and original candidate that exists locally, so the 曲目 switch finds
@@ -153,7 +153,7 @@ for (const { dir, ref: [from, to], in: file } of WEBP) {
 
 // --mobile: the 旧版立绘 (0.4.4 and before, with the waist-up figures) ride in the APK under assets/ai/classic/, as the game shipped
 // them before 91ae9332 put the 铁线工笔 set in their place (the same pictures as tools/build_classic_art_pack.mjs's zip); the player
-// picks one on the first start (engine/artset.js artUnchosen). Re-encoded below as the shipped set is. A clone without that history
+// picks one on the first start (engine/assets/artset.js artUnchosen). Re-encoded below as the shipped set is. A clone without that history
 // (the open-source mirror) builds without them, and the game then offers only the 铁线工笔 set as before.
 const CLASSIC_REF = '91ae9332^', CLASSIC_DIRS = ['portraits', 'faces', 'halfbody'];
 if (MOBILE) {
@@ -249,7 +249,7 @@ writeFileSync(join(out, 'index.html'), html);
 // Fonts: the same families and weights index.html asks Google Fonts for, woff2 only. --mobile: every character of
 // the shipped text (code, data, markup, the 鸣谢 list) plus printable ASCII; each fontsource slice is cut to the characters
 // of its unicode-range that occur, and a slice with none is left out (as toy/build-toy.mjs on the Toy branch).
-// LXGW WenKai TC is the 繁體 brush face (系统 → 文字, engine/lang.js; Ma Shan Zheng has no 繁體 glyphs): it only ever draws the
+// LXGW WenKai TC is the 繁體 brush face (系统 → 文字, engine/i18n/lang.js; Ma Shan Zheng has no 繁體 glyphs): it only ever draws the
 // shipped text, so the desktop build too keeps just the slices that text touches (whole, no pyftsubset needed).
 const faces = [['noto-serif-sc', [400, 600, 900]], ['ma-shan-zheng', [400]], ['lxgw-wenkai-tc', [700]]];
 const TRIMMED = new Set(['lxgw-wenkai-tc']);

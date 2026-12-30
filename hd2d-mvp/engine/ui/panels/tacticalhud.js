@@ -9,8 +9,8 @@ import { ORIGINAL, paceSpeed } from '../pace.js';
 import { realChance } from '../../core/random/origrng.js';
 import { stage as markStage, fresh, GUARD } from '../components/commitguard.js'; // `stage` is runTactical's 单挑 stage below
 import { maxHp, armyName, equipName } from '../../core/game/game.js';
-import { zh } from '../../lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
-import { t, tn } from '../../core/i18n.js';
+import { zh } from '../../i18n/lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
+import { t, tn } from '../../i18n/i18n.js';
 
 // The formation each of the player's generals deployed last, and the army's last (D32 §7): the picker starts on it, so a player
 // who keeps to one formation deploys with one press, as before. For this game only (app.js begin clears it).
@@ -386,7 +386,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     audio.playBgm('bgm-duel');
     // Cut to the 单挑 scene: the field HUD steps aside and both generals ride in before the face-off panel appears.
     // The console goes inert under it, not only see-through: the pad's focus left on an order would otherwise walk its hidden
-    // buttons (engine/pad.js shown() reads an element's own opacity) and their notes stand over the duel.
+    // buttons (engine/input/pad.js shown() reads an element's own opacity) and their notes stand over the duel.
     root.classList.add('dueling');
     con.inert = true; con.setAttribute('aria-hidden', 'true');
     for (const b of con.querySelectorAll('button')) { b.dataset.oldTab = b.hasAttribute('tabindex') ? String(b.tabIndex) : ''; b.tabIndex = -1; }

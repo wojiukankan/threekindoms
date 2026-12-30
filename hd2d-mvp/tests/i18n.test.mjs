@@ -1,5 +1,5 @@
 // The data are symbols, the display tables name them (locales/<locale>/<namespace>.json, bundled by tools/i18n_build.mjs into
-// engine/core/locales/): the data, the map, the shipped packs' data files and the overseas regions' specs hold no Chinese; every symbol
+// engine/i18n/locales/): the data, the map, the shipped packs' data files and the overseas regions' specs hold no Chinese; every symbol
 // they use has a zh-Hans and an English name; the tables build, and the other languages name only what zh-Hans names, with the same
 // {placeholders}; and no user-visible Chinese is left outside the tables (tools/i18n_lint.mjs).
 import { test } from 'node:test';
@@ -12,9 +12,9 @@ import { readTables } from '../tools/i18n_build.mjs';
 import { CJK } from '../tools/i18n_lint.mjs';
 import { setData, name, nameMatches } from '../engine/core/game/game.js';
 import { fromLegacy } from '../engine/core/entity/pack.js';
-import { setLocale, nameOf } from '../engine/core/i18n.js';
-import { makeConverter } from '../engine/zh.js';
-import TABLE from '../engine/zhtable.js';
+import { setLocale, nameOf } from '../engine/i18n/i18n.js';
+import { makeConverter } from '../engine/i18n/zh.js';
+import TABLE from '../engine/i18n/zhtable.js';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url));
 const json = (rel) => JSON.parse(readFileSync(join(MVP, rel), 'utf8'));
@@ -237,7 +237,7 @@ test('English and Japanese name only what zh-Hans names, with the same placehold
   const bad = [];
   for (const l of ['en', 'ja']) {
     for (const [k, v] of Object.entries(tables[l])) {
-      // `<key>.one`: the singular a language with plurals adds for tn() (core/i18n.js); it may leave out {n}.
+      // `<key>.one`: the singular a language with plurals adds for tn() (i18n/i18n.js); it may leave out {n}.
       const one = !Object.hasOwn(ZH, k) && k.endsWith('.one'), base = one ? k.slice(0, -4) : k;
       if (!Object.hasOwn(ZH, base)) { bad.push(`${l} ${k}: no zh-Hans entry`); continue; }
       const want = vars(ZH[base]), got = vars(v);

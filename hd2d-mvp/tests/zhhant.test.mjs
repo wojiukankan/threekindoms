@@ -1,12 +1,12 @@
-// 系统 → 文字 繁體（台湾标准，engine/lang.js）: the converter on the names and words it must get right, and the game in 繁體 with
+// 系统 → 文字 繁體（台湾标准，engine/i18n/lang.js）: the converter on the names and words it must get right, and the game in 繁體 with
 // no 简体 character left on the screens a player passes (title, 选择君主, the 战略地图, 系统 menu, 人物志), CSS text
 // included; the 人物志 search takes 繁體 typed; in 简体 nothing is patched. The row cycles 简体 → 繁體 → English → 简体; English
 // (last test) reads the English table.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import TABLE from '../engine/zhtable.js';
-import { makeConverter, makeReverse } from '../engine/zh.js';
+import TABLE from '../engine/i18n/zhtable.js';
+import { makeConverter, makeReverse } from '../engine/i18n/zh.js';
 import { startGame, skipIntro, closeMessages } from './game.mjs';
 
 const zh = makeConverter(TABLE), back = makeReverse(TABLE);
@@ -27,7 +27,7 @@ test('converter: names and words as 台湾 writes them, the overrides over OpenC
 // Text on screen that 繁體 would still change (lang.js zh, the page's own converter): a 简体 character left behind. Covers text
 // nodes, the attributes a player reads, ::before / ::after and the page title; players' own names (rawText) are left out.
 const leftovers = (page) => page.evaluate(async () => {
-  const { zh, isRaw } = await import(new URL('engine/lang.js', location.href).href);
+  const { zh, isRaw } = await import(new URL('engine/i18n/lang.js', location.href).href);
   const bad = new Set();
   const note = (s, where) => { if (s && zh(s) !== s) bad.add(`${where}: ${s.trim().slice(0, 40)} → ${zh(s).trim().slice(0, 40)}`); };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -152,7 +152,7 @@ test('繁體: the 记录编辑 page', async () => {
   await p.close();
 });
 
-// English (?lang=en, engine/core/i18n.js): the title, 选择君主 and the 战略地图's HUD and 人物志 read from the English table, no
+// English (?lang=en, engine/i18n/i18n.js): the title, 选择君主 and the 战略地图's HUD and 人物志 read from the English table, no
 // message id shows for a missing entry, the 文字 row fits its half of the row, and from English it goes on to 简体.
 test('English: title, 选择君主, the 战略地图 HUD and 人物志, and the 文字 row', async () => {
   const p = await game.open('&lang=en');

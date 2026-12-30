@@ -21,7 +21,7 @@ export const PHONE = fits();
 export const layoutStale = () => fits() !== PHONE;
 export const TOUCH = PHONE || (q.has('touch') ? q.get('touch') !== '0' : touchSeen);
 // The phone layout's two-tap steps (a gold cell first shows the route, a 计略 or 战术 first tells what it does) are for a finger,
-// which covers what it taps. A phone driven by its own pad (a handheld, the AYN Odin 2; engine/pad.js) has a cursor or a focus that
+// which covers what it taps. A phone driven by its own pad (a handheld, the AYN Odin 2; engine/input/pad.js) has a cursor or a focus that
 // already shows those, and A acts at once as on a desktop. Asked at the moment of the tap: the input may change at any time.
 export const phoneTouch = () => PHONE && globalThis.document?.body?.dataset.input !== 'pad';
 // The flat maps' canvas pixels per CSS px (engine/renderer/war/warmap2d.js, engine/renderer/strategy/strategyflat.js). 2 on a touch screen: a 3× phone at 3 cost frames

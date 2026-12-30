@@ -20,10 +20,10 @@
   --ink: #f3e9d2; --dim: #b9aa8c; --gold: #d8b46a; --red: #c8402f; --atk: #5fa8ff; --atk-rgb: 95 168 255; --def: #ff7a62; --def-rgb: 255 122 98; --good: #8fd46a; --bad: #ff8a70;
   --serif: "Noto Serif SC", "Songti SC", serif; --brush: "Ma Shan Zheng", "Noto Serif SC", serif;
 }
-/* 繁體 (系统 → 文字, engine/lang.js): Ma Shan Zheng has no 繁體 glyphs (選擇、劉備 fell back to the serif mid-word), so the brush
+/* 繁體 (系统 → 文字, engine/i18n/lang.js): Ma Shan Zheng has no 繁體 glyphs (選擇、劉備 fell back to the serif mid-word), so the brush
    lettering is LXGW WenKai TC, a 楷書 face that has them all; canvas text follows in lang.js. */
 :root:lang(zh-Hant) { --brush: "LXGW WenKai TC", "Noto Serif SC", serif; }
-/* English (系统 → 文字, ?lang=en; engine/lang.js sets <html lang="en">): Ma Shan Zheng is Chinese calligraphy, so the brush headings
+/* English (系统 → 文字, ?lang=en; engine/i18n/lang.js sets <html lang="en">): Ma Shan Zheng is Chinese calligraphy, so the brush headings
    take the serif at a heavier weight, and the wide letter-spacing made for two to four characters closes up (an English heading
    spaced like 武将 overflowed its panel). The title's lettering stays the painted 三国志 (engine/ui/panels/titlescreen.js). */
 :root:lang(en) { --brush: "Noto Serif SC", "Songti SC", serif; }
@@ -349,7 +349,7 @@ body.handoff .dock, body.handoff .endturn { pointer-events: none; opacity: .45; 
 .mappick .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .mappick .chips .btn small { margin-left: 6px; color: var(--dim); letter-spacing: 0; }
 /* 侦察 / 出阵 / 运输 (app.js pickOnMap list: false): with the mouse the glowing cities are the list; the keys and the pad
-   (data-input, engine/pad.js) and a phone still get the names to step through and tap. */
+   (data-input, engine/input/pad.js) and a phone still get the names to step through and tap. */
 /* ...except a candidate the view could not bring clear of the HUD (.reach, app.js pickOnMap, D203): its name is the way in. */
 body:not(.phone)[data-input="mouse"] .mappick.nolist .chips .btn:not(.ghost, .reach) { display: none; }
 body:not(.phone)[data-input="mouse"] .mappick.nolist .chips { justify-content: flex-end; margin-top: -2px; }
@@ -968,7 +968,7 @@ body.h-tq #ui-top.h-shade { z-index: 15; }
 .tk.gen { z-index: 9999 !important; } /* over the squads' tags, and opaque so none shows through: CSS2DRenderer writes z-index inline each frame, by distance */
 .tk.gen .sb { width: 56px; background: linear-gradient(90deg, #f6a03c var(--w), #17120c var(--w)); }
 .tk.gen .sb::before { content: '将'; color: #ffe08a; background: #0c0a08; box-shadow: inset 0 0 0 1px #e9c46a, 0 0 0 1.5px var(--kc), 0 1px 3px rgba(0,0,0,.7); }
-/* 繁體 (系统 → 文字, engine/lang.js): the drawn letters too; tests/zhhant.test.mjs checks every ::before / ::after text. */
+/* 繁體 (系统 → 文字, engine/i18n/lang.js): the drawn letters too; tests/zhhant.test.mjs checks every ::before / ::after text. */
 :lang(zh-Hant) .tk.cav .sb::before { content: '騎'; } :lang(zh-Hant) .tk.gen .sb::before { content: '將'; }
 /* English: the troop types' initials (infantry, archers, cavalry; G the general). */
 :lang(en) .tk.inf .sb::before { content: 'I'; } :lang(en) .tk.arc .sb::before { content: 'A'; } :lang(en) .tk.cav .sb::before { content: 'C'; } :lang(en) .tk.gen .sb::before { content: 'G'; }
@@ -1399,7 +1399,7 @@ body.scenic .labels * { pointer-events: none !important; }
   .end-names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ---------- Gamepad (engine/pad.js, app.js "Gamepad") ----------
+/* ---------- Gamepad (engine/input/pad.js, app.js "Gamepad") ----------
    body[data-input=pad] while the pad is the input in use: the pointer goes, the focus shows on whatever has it (a focus moved by
    the pad never counts as :focus-visible), and each <kbd> on a control bound to a button (data-pad) or naming one (data-glyph)
    shows that button's glyph (--g-a … from pad.js) instead of the key; keys with no button (the 单挑 numbers) step aside. */
@@ -1458,7 +1458,7 @@ body[data-glyph-art][data-input=pad] .dock .tabs::before, body[data-glyph-art][d
   background: var(--gi) center / contain no-repeat; width: calc(var(--gw) * 20px); margin: 0 4px; }
 body[data-glyph-art][data-input=pad] .dock .tabs::before { --gi: var(--gi-lb); --gw: var(--gw-lb); } body[data-glyph-art][data-input=pad] .dock .tabs::after { --gi: var(--gi-rb); --gw: var(--gw-rb); }
 
-/* The help's 操作 page (engine/controls.js): 键鼠 / 手柄, a tab per scene, the picture with a line from each callout to its control. */
+/* The help's 操作 page (engine/input/controls.js): 键鼠 / 手柄, a tab per scene, the picture with a line from each callout to its control. */
 .ctl { margin: 4px 0 10px; }
 .ctl-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; }
 .ctl-kind, .ctl-tabs { display: flex; gap: 4px; } .ctl-head .btn { padding: 4px 12px; font-size: 15px; }

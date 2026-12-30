@@ -26,8 +26,8 @@
 <div class="grid" id="grid"></div>
 <div class="panel" id="stage" style="position:relative;width:340px;height:300px;margin-top:24px"></div>
 <script type="module">
-import './engine/lang.js'; // first: the page's language (系统 → 文字 or ?lang=), and 繁體 converts as the game does
-import { t, nameOf } from './engine/core/i18n.js';
+import './engine/i18n/lang.js'; // first: the page's language (系统 → 文字 or ?lang=), and 繁體 converts as the game does
+import { t, nameOf } from './engine/i18n/i18n.js';
 import { sceneFrame, playVignette, recordText } from './engine/ui/panels/vignette.js';
 // The markup holds no text: each [data-i18n] element gets its message.
 for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.dataset.i18n);

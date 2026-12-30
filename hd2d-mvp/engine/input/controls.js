@@ -3,10 +3,10 @@
 // family in hand's layout (offset sticks: Xbox, Switch Pro; side by side: PlayStation) with that family's glyphs laid on its
 // buttons and a line from each callout to its button. The pictures are assets/ai/pad/{offset,sym,mouse}.webp
 // (tools/gen_pad_glyphs_codex.sh, tools/slice_pad_glyphs.py --pictures), POS the buttons' places on them.
-import { h } from './ui/components/ui.js';
+import { h } from '../ui/components/ui.js';
 import { RECORD_ACTIONS, recordAction } from './padrecords.js';
 import { cellOf } from './pad.js';
-import { t, symbolOf } from './core/i18n.js';
+import { t, symbolOf } from '../i18n/i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const lines = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'ctl-lines'); s.setAttribute('aria-hidden', 'true'); return s; };

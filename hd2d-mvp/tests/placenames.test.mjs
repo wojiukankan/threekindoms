@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as P from '../engine/core/entity/pack.js';
 import * as G from '../engine/core/game/game.js';
-import { setLocale } from '../engine/core/i18n.js';
+import { setLocale } from '../engine/i18n/i18n.js';
 import { startGame, newCampaign } from './game.mjs';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url));

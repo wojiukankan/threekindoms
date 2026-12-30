@@ -419,7 +419,7 @@ const SHAKE_KEY = 'hd2d-shake';
 let shakeK = (() => { try { const v = localStorage.getItem(SHAKE_KEY); return v == null ? 1 : Math.max(0, Math.min(1, Number(v) || 0)); } catch { return 1; } })();
 export const shakeLevel = () => shakeK;
 export function setShakeLevel(v) { shakeK = v; try { localStorage.setItem(SHAKE_KEY, String(v)); } catch {} }
-// The pad's rumble follows the shake (app.js sets it; engine/pad.js): the same strength, so 震屏 关 stills both.
+// The pad's rumble follows the shake (app.js sets it; engine/input/pad.js): the same strength, so 震屏 关 stills both.
 let rumbleHook = null;
 export const onShake = (f) => { rumbleHook = f; };
 export function shakeOffset(t, k, out, ky = 1) {

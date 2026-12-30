@@ -19,7 +19,7 @@ class FakeCtx {
   suspend() { this.state = 'suspended'; return Promise.resolve(); }
 }
 globalThis.AudioContext = FakeCtx;
-const { Audio } = await import('../engine/audio.js');
+const { Audio } = await import('../engine/audio/audio.js');
 
 test('声音 关 is kept for the next page, and 开 again too', () => {
   mem.clear();

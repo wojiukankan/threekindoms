@@ -12,7 +12,7 @@ import { createSky2d } from '../environment/skyfx2d.js';
 import { rng } from '../pixel.js';
 import { PHONE, TOUCH, FLAT_DPR, margins } from '../../ui/layout/phone.js';
 import { labelK } from '../../ui/layout/labelsize.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 const KIND = ['forest', 'sand', 'grass', 'river', 'hill', 'castle'];
 // px kept for the HUD strips (ui.css body.flat2d). Under 1200 px the foe's card stacks as a strip above ours (ui.css .unitpanel.compare), so the bottom strip is that much taller.

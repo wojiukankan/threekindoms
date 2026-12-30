@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { symbolOf } from '../engine/core/i18n.js';
+import { symbolOf } from '../engine/i18n/i18n.js';
 
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; };
 const MVP = fileURLToPath(new URL('..', import.meta.url));

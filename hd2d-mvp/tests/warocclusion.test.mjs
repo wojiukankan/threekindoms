@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PLAIN_Y, CASTLE_Y, RIVER_BED_Y, hillTop } from '../engine/renderer/war/heights.js';
-import { nameOf } from '../engine/core/i18n.js';
+import { nameOf } from '../engine/i18n/i18n.js';
 
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url), 'utf8'));
 const W = 32, H = 19, PITCH = 0.663, YAWS = [1, 3, 5, 7].map((k) => k * Math.PI / 4); // engine/renderer/war/shared.js, engine/core/battle/field.js

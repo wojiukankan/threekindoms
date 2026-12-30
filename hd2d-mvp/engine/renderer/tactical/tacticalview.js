@@ -17,7 +17,7 @@ import { loadTacticalGround, tacticalGround, fieldOf, bakeGround, groundMesh, wa
 import { GW, GH } from '../../core/battle/tactical.js';
 import { genericArt } from '../../core/entity/pack.js';
 import { blastRig } from '../effects/blastfx.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ease = (k) => k * k * (3 - 2 * k);

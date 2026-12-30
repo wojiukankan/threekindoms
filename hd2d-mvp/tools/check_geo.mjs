@@ -3,7 +3,7 @@
 //   node hd2d-mvp/tools/check_geo.mjs
 import { readFileSync } from 'node:fs';
 import { RIVERS, placeCities, isLand, nearest } from '../engine/renderer/strategy/china.js';
-import { nameOf } from '../engine/core/i18n.js';
+import { nameOf } from '../engine/i18n/i18n.js';
 
 // The seats and banks are data/base-map.json (hand-kept; core/entity/pack.js merges them into the game's cities), all symbols: the report
 // names cities, seats and rivers in 简体 (locales/zh-Hans/).

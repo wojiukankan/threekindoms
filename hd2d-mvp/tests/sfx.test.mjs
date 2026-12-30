@@ -333,7 +333,7 @@ test('a 单挑 that ends in a death plays the result phrase whoever fell; a retr
 
 test('every sound with only an original file has a stand-in when the file is missing', async () => {
   const r = await page.evaluate(async () => {
-    const { Audio } = await import('./engine/audio.js'), m = await (await fetch('assets/manifest.json')).json(), a = new Audio({}, {});
+    const { Audio } = await import('./engine/audio/audio.js'), m = await (await fetch('assets/manifest.json')).json(), a = new Audio({}, {});
     a.ctx = new AudioContext(); a.sfxGain = a.ctx.createGain();
     const out = {};
     for (const [k, list] of Object.entries(m.audio)) {

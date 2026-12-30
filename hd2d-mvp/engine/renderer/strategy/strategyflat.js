@@ -13,7 +13,7 @@ import { createSky2d } from '../environment/skyfx2d.js';
 import { layoutTags, measureTags, tagHtml, tagInk } from './citytags.js';
 import { labelK } from '../../ui/layout/labelsize.js';
 import { NONE, cityName, factionName } from '../../core/game/game.js';
-import { zh } from '../../lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
+import { zh } from '../../i18n/lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 
 const DIR = 'assets/ai/sandtable/flat';
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'], seasonOf = (m) => Math.floor(m / 3);

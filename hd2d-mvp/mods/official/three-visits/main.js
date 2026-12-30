@@ -1,4 +1,4 @@
-import { t } from '../../../engine/core/i18n.js';
+import { t } from '../../../engine/i18n/i18n.js';
 import { name, queueHead, searchQueue } from '../../../engine/core/game/game.js';
 import { option } from '../option.js';
 

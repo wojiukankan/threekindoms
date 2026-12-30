@@ -9,7 +9,7 @@ import { mods } from '../../mod/runtime.js';
 // The engine is stepped by the UI (one event per call) or run to the end for AI-only battles.
 import { data, addExp, isRuler, spared, SPARED_HP } from '../game/game.js';
 import { Duel } from './skirmish.js';
-import { t } from '../i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 export const GW = 16, GH = 10, KINDS = ['inf', 'arc', 'cav', 'gen'];
 // The four standing orders by id, each to its name in the language shown (tacticalcore.cmd_<id>, looked up when read).

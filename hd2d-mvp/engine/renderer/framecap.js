@@ -2,7 +2,7 @@
 // every refresh). Phones always draw at 30. Elsewhere, 60 by default; 不限 draws on every display refresh as before. Animation and input go by real time
 // (each loop measures its own dt), so the cap changes how often a frame is drawn, never how fast anything moves.
 import { PHONE } from '../ui/layout/phone.js';
-import { t } from '../core/i18n.js';
+import { t } from '../i18n/i18n.js';
 
 const KEY = 'hd2d-fps';
 const store = (v) => { try { if (v === undefined) return localStorage.getItem(KEY); localStorage.setItem(KEY, v); } catch {} return null; };

@@ -13,7 +13,7 @@ test('the rules core never imports presentation code', () => {
   const dir = new URL('../engine/core/', import.meta.url);
   for (const f of readdirSync(dir, { recursive:true }).filter((f) => f.endsWith('.js'))) {
     const src = readFileSync(new URL(f, dir), 'utf8');
-    assert.doesNotMatch(src, /from '\.\.\/(pace|ui|app|vignette|warview|war\/\w+|tacticalhud|tacticalview|strategyview)\.js'/, f);
+    assert.doesNotMatch(src, /from ['"](?:\.\.\/)+(?:ui\/|renderer\/|app\.js|audio\/|assets\/|input\/)/, f);
   }
 });
 
@@ -234,7 +234,7 @@ test('the 人物志 lists each officer\'s 体力上限 as 体', async () => {
   await page.evaluate((hp) => { const { g } = window.__game, [a, b] = g.cities[g.factions[g.player].city].officers; g.officers[a].hp = hp; delete g.officers[b].maxHp; }, want.hp);
 });
 
-// The help tells the keys it used to leave out (feedback R11, 2026-11-02): on its 操作 page (engine/controls.js), 键鼠, across
+// The help tells the keys it used to leave out (feedback R11, 2026-11-02): on its 操作 page (engine/input/controls.js), 键鼠, across
 // the scene tabs, each key cap beside what it does.
 test('the 说明 tells the menu number keys, T, Alt, Esc and the 资料', async () => {
   await page.click('.sysmenu-btn'); await page.locator('.sysmenu-list button', { hasText: '说明' }).click();

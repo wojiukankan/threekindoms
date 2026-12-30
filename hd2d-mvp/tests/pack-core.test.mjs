@@ -10,7 +10,7 @@ import * as A from '../engine/core/turn/ai.js';
 import * as W from '../engine/core/battle/warcore.js';
 import * as F from '../engine/core/battle/field.js';
 import { checkRecord } from '../engine/core/save/saveedit.js';
-import { setLocale, nameOf } from '../engine/core/i18n.js';
+import { setLocale, nameOf } from '../engine/i18n/i18n.js';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url));
 const json = (f) => JSON.parse(fs.readFileSync(MVP + f));
@@ -121,7 +121,7 @@ test('a pack\'s names: each kind of mistake in its locales is named', () => {
   has(edit((p) => { p.locales.en['seat.jian_an'] = 'Jianan'; }), '「seat.jian_an」不是本包新增的城、武将或势力');
 });
 
-// A pack that names something in English only shows that name in every language, zh-Hans included (core/i18n.js falls back
+// A pack that names something in English only shows that name in every language, zh-Hans included (i18n/i18n.js falls back
 // zh-Hans → en → the key): nothing is ever shown blank or as its symbol.
 test('a pack named only in English shows its English names in zh-Hans too', () => {
   const r = edit((p) => { p.locales = { en: p.locales.en }; });

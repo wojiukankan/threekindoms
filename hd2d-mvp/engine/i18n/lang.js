@@ -1,4 +1,4 @@
-// 系统 → 文字: 简体, 繁體（台湾标准） or English. Data and rules hold only symbols; engine/i18n.js maps them to the text shown
+// 系统 → 文字: 简体, 繁體（台湾标准） or English. Data and rules hold only symbols; engine/i18n/i18n.js maps them to the text shown
 // (locales/zh-Hans, locales/en). 繁體 has no table of its own: the zh-Hans text is converted where it reaches the screen. This module patches those places once, before any screen is built (it is
 // app.js's and save-editor's first import): text nodes, textContent / innerHTML / innerText, the title, placeholder,
 // aria-label and alt attributes, the page title, and canvas fillText / strokeText / measureText (city plates, banners, unit
@@ -10,8 +10,8 @@
 // 简体 is untouched: no patch is installed and zh() is the identity.
 import TABLE from './zhtable.js';
 import { makeConverter, makeReverse } from './zh.js';
-import { readPref, writePref } from './ui/prefs.js';
-import { setLocale } from './core/i18n.js';
+import { readPref, writePref } from '../ui/prefs.js';
+import { setLocale } from './i18n.js';
 
 export const LANG_PREF = 'hd2d-lang';
 // Each language's own name for itself (never translated: a player who cannot read the current text still finds his).
@@ -32,7 +32,7 @@ export const lang = url ?? savedLang();
 export const setLang = (v) => writePref(LANG_PREF, v);
 export const hant = lang === 'hant';
 export const english = lang === 'en';
-// The display tables (engine/core/i18n.js): English, or zh-Hans for both Chinese scripts (繁體 is converted on the way to the screen).
+// The display tables (engine/i18n/i18n.js): English, or zh-Hans for both Chinese scripts (繁體 is converted on the way to the screen).
 setLocale(english ? 'en' : 'zh-Hans');
 if (english && typeof document !== 'undefined') document.documentElement.lang = 'en';
 

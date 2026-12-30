@@ -16,7 +16,7 @@
 // taken (labelled), and with 面键 A在右 (the default for a pad in NINTENDO_LABELLED, the player's choice in 系统 → 手柄
 // otherwise) its four face buttons are put back by place and it counts as a Nintendo pad.
 
-import { t } from './core/i18n.js';
+import { t } from '../i18n/i18n.js';
 
 const STD = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 'start', 'l3', 'r3', 'up', 'down', 'left', 'right', 'home'];
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };

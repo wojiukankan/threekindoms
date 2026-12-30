@@ -16,8 +16,8 @@ export const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-
 // path (relative to hd2d-mvp/) → why Chinese is allowed there. A directory entry ends in /.
 export const ALLOW = {
   'locales/': 'the display tables themselves',
-  'engine/core/locales/': 'the display tables, bundled (tools/i18n_build.mjs)',
-  'engine/zhtable.js': '简体 → 繁體 conversion table (generated, display)',
+  'engine/i18n/locales/': 'the display tables, bundled (tools/i18n_build.mjs)',
+  'engine/i18n/zhtable.js': '简体 → 繁體 conversion table (generated, display)',
   'tools/zh_hant_overrides.json': 'conversion table overrides (display)',
   'tools/zh_hant_st_keys.txt': 'conversion table input (display)',
   'tools/zh_hant_table.mjs': 'builds the conversion table',
@@ -30,7 +30,7 @@ export const ALLOW = {
 };
 // file → literal strings allowed in it (each with its reason in a comment where it stands).
 export const ALLOW_STRINGS = {
-  'engine/lang.js': ['简体', '繁體'], // each language's own name for itself, in its own script
+  'engine/i18n/lang.js': ['简体', '繁體'], // each language's own name for itself, in its own script
   'engine/ui/panels/titlescreen.js': ['三国志'], // the painted logo's lettering (art; English adds a Latin line under it)
   'engine/core/game/game.js': ['平', '山', '水'], // SAVE_VERSION 1 → 2 migration of older records
   'engine/core/entity/pack.js': ['平', '山', '水'], // format-1 packs (fromLegacy)

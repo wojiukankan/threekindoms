@@ -9,7 +9,7 @@ import { stage, fresh } from '../../ui/components/commitguard.js';
 import { PHONE, phoneTouch } from '../../ui/layout/phone.js';
 import { UNTIL_HIT } from '../../core/game/batch.js';
 import { genericArt } from '../../core/entity/pack.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 export function makeInteract(wv) {
   const { field, audio, ui, human, scene, terr, inside, views, removeGone, mark, clearMarks, clearPreview, cursor, frameCast, keepInView, unframeCast } = wv;

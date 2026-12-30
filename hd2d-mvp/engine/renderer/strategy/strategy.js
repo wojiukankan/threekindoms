@@ -19,7 +19,7 @@ import { TIER_KIND } from './packgeo.js';
 import { createStrategySky } from './strategysky.js';
 import { createStrategyMarks } from './strategymarks.js';
 import { createStrategyWar } from './strategywar.js';
-import { zh } from '../../lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
+import { zh } from '../../i18n/lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 
 // A world-depth band keeps the playable neighbourhood sharp at any zoom; low tilt retains a soft far rim.
 const DOF_BAND = [6.5, 0.16], DOF_RAMP = [9, 0.08], DOF_STRENGTH = [0.95, 0.9], DOF_FAR = [1, 0.4], DOF_NEAR = [0.7, -0.2];

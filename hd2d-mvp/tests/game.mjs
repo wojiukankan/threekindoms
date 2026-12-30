@@ -182,7 +182,7 @@ export async function cmd(page, tab, act, sub) {
   if (sub) await page.locator(`.shade .cities .btn[data-k="${sub}"]`).click();
 }
 
-// A 旧版立绘包 (engine/artset.js, tools/build_classic_art_pack.mjs) to import in a test: a zip Buffer with every officer but
+// A 旧版立绘包 (engine/assets/artset.js, tools/build_classic_art_pack.mjs) to import in a test: a zip Buffer with every officer but
 // CLASSIC_LEFT_OUT (one drawn after the pack was made), one small WebP standing in for every picture. faces: the mood list to
 // give; drop: paths inside classic-art/ to leave out of the zip though listed (a pack unzipped in part); put: more files
 // ({ path inside the zip: Buffer or string }); top: the folder the pack is in.

@@ -4,14 +4,14 @@
 //   node hd2d-mvp/tools/check_pack.mjs hd2d-mvp/mods/<id>      one pack; exit 1 and every problem listed
 //   node hd2d-mvp/tools/check_pack.mjs --all [--index]         every pack under mods/; --index rewrites mods/index.json (the
 //                                                               list the title screen offers, as a static server cannot list a folder)
-//   --lang <locale> (zh-Hans, en, ja): the language of the report, zh-Hans when not given (core/i18n.js, locales pack.*)
+//   --lang <locale> (zh-Hans, en, ja): the language of the report, zh-Hans when not given (i18n/i18n.js, locales pack.*)
 // Only the pack's fixed files are read (pack.json, cities.json, roads.json, factions.json, officers.json, locales/<locale>.json):
 // nothing else in or out of it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withBaseMap, mergePack, PACK_FILES, PACK_LOCALES, HEROINE_LOOKS, weaponClassOf } from '../engine/core/entity/pack.js';
-import { setExtra, nameOf, setLocale, t, tn } from '../engine/core/i18n.js';
+import { setExtra, nameOf, setLocale, t, tn } from '../engine/i18n/i18n.js';
 import { regionHeights, gridHeightAt } from '../engine/renderer/strategy/regionseam.js';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url)), MODS = path.join(MVP, 'mods');

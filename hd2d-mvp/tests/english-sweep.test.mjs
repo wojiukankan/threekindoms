@@ -32,7 +32,7 @@ after(async () => {
 
 // What one screen shows, checked in the page. allowCjk: where Chinese is meant; skip: where cut-off text is meant (map labels).
 const scan = (p, { allowCjk = [], skip = [] }) => p.evaluate(async ({ allowCjk, skip }) => {
-  const keys = new Set(Object.keys((await import('./engine/core/locales/en.js')).default));
+  const keys = new Set(Object.keys((await import('./engine/i18n/locales/en.js')).default));
   const CJK = /[\u2e80-\u2fff\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]/;
   const ID = /[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+/g;
   const inAny = (el, sels) => !!el && sels.some((s) => el.closest(s));

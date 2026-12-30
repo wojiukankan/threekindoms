@@ -1,4 +1,4 @@
-import { locale, t } from '../core/i18n.js';
+import { locale, t } from '../i18n/i18n.js';
 import { plan } from './order.js';
 import { mods } from './runtime.js';
 

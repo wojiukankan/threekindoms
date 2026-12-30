@@ -6,7 +6,7 @@
 // With no pack the merge never runs: the data is game-data.json plus the hand-kept map fields of data/base-map.json,
 // and every rule, draw and record stays as before (AGENTS.md rule 4).
 
-import { t, t as tr, table } from '../i18n.js'; // tr: in checkTroops, whose argument is called t
+import { t, t as tr, table } from '../../i18n/i18n.js'; // tr: in checkTroops, whose argument is called t
 
 // pack.json "game": the layout of the files below. 2: symbols in the data, names in locales/<locale>.json; 1: names in 简体
 // (still read, fromLegacy).
@@ -85,7 +85,7 @@ export function regionBoards(regions, index = {}) {
 // the name is one of the base game's, else `<pack>_<kind><n>`), and the 简体 names become the pack's zh-Hans strings.
 const LEGACY_ARMY = { 平: 'plain', 山: 'mountain', 水: 'water' };
 // The symbol of the base game's thing of kind ns ('officer', 'city', 'faction') whose 简体 name is `name`, or null: the base zh-Hans
-// table alone, never the names of a pack that may still be loaded (core/i18n.js setExtra), so the pack played before cannot claim them.
+// table alone, never the names of a pack that may still be loaded (i18n/i18n.js setExtra), so the pack played before cannot claim them.
 const legacyIndex = new Map();
 export function legacySymbol(ns, name) {
   if (!legacyIndex.has(ns)) {
@@ -160,7 +160,7 @@ export function fromLegacy(pack, symbolOf = legacySymbol) {
 // together (japan: the north strip and the east of the table to 46°N, so the table stays one rectangle; regionBoards).
 // opts.symbolOf(ns, 简体 name) → symbol: reads a format-1 pack's names (legacySymbol by default: the base zh-Hans table).
 // Returns { data, errors }: data is null when anything is wrong (the game then never starts on half a pack). The merged data
-// carries the pack's strings ({ locale: { key: text } }) as data.strings, for engine/i18n.js.
+// carries the pack's strings ({ locale: { key: text } }) as data.strings, for engine/i18n/i18n.js.
 export function mergePack(base, pack, opts = {}) {
   // Each problem as one line, '<file or thing>：<what is wrong>', in the language shown (locales pack.*).
   const errors = [], err = (where, msg) => errors.push(t('pack.at', { where, msg }));

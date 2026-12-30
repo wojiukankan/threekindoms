@@ -55,13 +55,13 @@ const log = (line) => {
   try { appendFileSync(logFile, `${new Date().toISOString()} ${line}\n`); logLines++; } catch { /* nothing more can be done */ }
 };
 // The window's own words (the error box, its questions, the macOS menu) come from the game's display tables, desktop.* keys
-// (engine/core/i18n.js of the snapshot), in the language the page shows (系统 → 文字; the page says which: preload setLang 'hans',
+// (engine/i18n/i18n.js of the snapshot), in the language the page shows (系统 → 文字; the page says which: preload setLang 'hans',
 // 'hant' or 'en'). English reads the English table; 简体 and 繁體 the zh-Hans one, 繁體 through the game's own converter and
-// table (engine/zh.js, engine/zhtable.js) as the page does. The language last said is kept beside the saves (lang.json), for what
+// table (engine/i18n/zh.js, engine/i18n/zhtable.js) as the page does. The language last said is kept beside the saves (lang.json), for what
 // is said before the page is up; never said, 简体. Tables that cannot be read (a snapshot missing files): the failure box in
 // English (STARTUP below), anything else by its key.
 const LANG_FILE = path.join(app.getPath('userData'), 'lang.json'), LANGS = ['hans', 'hant', 'en'];
-// Never said (the first run): the system's, as engine/lang.js decides it (繁體 for a Taiwan, Hong Kong or Macau Chinese, else 简体).
+// Never said (the first run): the system's, as engine/i18n/lang.js decides it (繁體 for a Taiwan, Hong Kong or Macau Chinese, else 简体).
 const fromSystem = () => {
   try { const zhTag = (app.getPreferredSystemLanguages?.() ?? []).find((t) => /^zh\b/i.test(t ?? '')); return zhTag && /hant|-(tw|hk|mo)\b/i.test(zhTag) ? 'hant' : 'hans'; }
   catch { return 'hans'; }
@@ -81,14 +81,14 @@ async function useLang(next) {
   if (next !== lang) { lang = next; try { writeFileSync(LANG_FILE, JSON.stringify({ lang })); } catch (err) { log(`language not kept: ${err}`); } }
   let conv = (s) => s;
   if (next === 'hant') {
-    try { const [{ makeConverter }, { default: table }] = await Promise.all(['engine/zh.js', 'engine/zhtable.js'].map(snapshot)); conv = makeConverter(table); }
+    try { const [{ makeConverter }, { default: table }] = await Promise.all(['engine/i18n/zh.js', 'engine/i18n/zhtable.js'].map(snapshot)); conv = makeConverter(table); }
     catch { /* an older snapshot without them: 简体 */ }
   }
   if (next !== lang) return; // the page has said another since
   zh = conv; i18n?.setLocale(next === 'en' ? 'en' : 'zh-Hans');
   if (process.platform === 'darwin' && app.isReady()) Menu.setApplicationMenu(appMenu()); // its 退出游戏
 }
-const i18nReady = snapshot('engine/core/i18n.js').then((m) => { i18n = m; return useLang(lang); }, (err) => log(`display tables unreadable: ${err?.message || err}`));
+const i18nReady = snapshot('engine/i18n/i18n.js').then((m) => { i18n = m; return useLang(lang); }, (err) => log(`display tables unreadable: ${err?.message || err}`));
 // Tells the player once what failed and where the record is (AGENTS.md: never a silent black window), and opens its folder.
 let told = false;
 function fail(what, detail = '') {
@@ -135,7 +135,7 @@ const UPDATE_MANIFEST = `${UPDATES_REPO}/-/git/raw/main/desktop-latest.json`, DO
 // A check of this shell (tools/desktop_window_check.cjs) turns them on in an unpackaged run with its own server and keys; a
 // package ignores this.
 const updateTest = (() => { if (app.isPackaged || !process.env.HD2D_UPDATES_TEST) return null; try { return JSON.parse(process.env.HD2D_UPDATES_TEST); } catch { return null; } })();
-// 旧版立绘包 在线下载 (engine/artset.js downloadArt): fetched here, not by the page, because CNB refuses any request that carries an
+// 旧版立绘包 在线下载 (engine/assets/artset.js downloadArt): fetched here, not by the page, because CNB refuses any request that carries an
 // Origin, which every fetch from a page does. Only files of the updates repository's Releases, of the size and SHA-256 the page
 // names; the bytes reach the page only once both match. Off where the repository is (the open-source build). A check of this shell
 // (tools/desktop_window_check.cjs) gives its own server's address in an unpackaged run; a package ignores it.

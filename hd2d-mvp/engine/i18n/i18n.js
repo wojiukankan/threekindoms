@@ -1,7 +1,7 @@
 // Display text. Data, configuration and rules hold only symbols (an officer's or city's key, enum values such as
 // army 'mountain' or village 'rice_shop', ui.* message ids); this module maps a symbol to the text shown, in the language
-// chosen under 系统 → 文字 (engine/lang.js, which calls setLocale before any screen is built). The tables are
-// locales/<locale>/<namespace>.json, bundled by tools/i18n_build.mjs into engine/core/locales/<locale>.js. 繁體 reads the zh-Hans
+// chosen under 系统 → 文字 (engine/i18n/lang.js, which calls setLocale before any screen is built). The tables are
+// locales/<locale>/<namespace>.json, bundled by tools/i18n_build.mjs into engine/i18n/locales/<locale>.js. 繁體 reads the zh-Hans
 // text and lang.js converts it where it reaches the screen, as before.
 //   t('ui.records.saved')                       → '已记录'
 //   t('ui.shop.buy_confirm', { who, item, n })  → {who} {item} {n} filled in
@@ -21,7 +21,7 @@ let extra = {};
 let current = 'zh-Hans';
 
 export const locale = () => current;
-// The page's language (engine/lang.js, at load), or a test's or tool's.
+// The page's language (engine/i18n/lang.js, at load), or a test's or tool's.
 export function setLocale(l) { if (BASE[l]) current = l; }
 const look = (l, key) => extra[l]?.[key] ?? BASE[l]?.[key];
 export const has = (key, l = current) => look(l, key) != null;

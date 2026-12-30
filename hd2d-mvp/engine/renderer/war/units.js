@@ -10,7 +10,7 @@ import { name, maxHp } from '../../core/game/game.js';
 import { genericArt } from '../../core/entity/pack.js';
 import { markFigure, tween, holdName, nameMark } from './shared.js';
 import { labelK } from '../../ui/layout/labelsize.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 export function makeUnits(wv) {
   const { field, human, sprites, scene, camera, sun, wx, wz, topY, r, vsigns, LANDMARK_KEEP } = wv;

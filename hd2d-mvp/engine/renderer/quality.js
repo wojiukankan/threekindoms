@@ -11,7 +11,7 @@
 // take or ignore; it never switches by itself.
 import { h } from '../ui/components/ui.js';
 import { PHONE, TOUCH } from '../ui/layout/phone.js';
-import { t } from '../core/i18n.js';
+import { t } from '../i18n/i18n.js';
 
 const HIGH_PIXELS = 3.7e6, MEDIUM_PIXELS = 2.3e6; // 2560×1440 and about 2020×1140: on an M4 a frame is about 4 ms + 4.9 ms per million pixels
 // label: the preset's name, read when shown (settings.quality.*).

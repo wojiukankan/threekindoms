@@ -3,7 +3,7 @@
 // plaques, the 3D war map's tags and signs and the 白兵 squads' bars (engine/ui/layout/ui.css, by --label-k on <body>). The HUD's panels and buttons are not labels
 // and keep their sizes. A phone's maps are small and a desktop's large for the same tag, so one fixed size suits neither end.
 import { readPref, writePref } from '../prefs.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 const KEY = 'hd2d-label-size';
 // [id, factor, name]; the name is read when shown (settings.label_size.*).

@@ -7,7 +7,7 @@
 //      ref[0]) and, in the private repository, every public.json rule of tools/opensource works in export order.
 //      Every relative specifier (static or dynamic) must resolve: to a .js under engine/, or, for a target outside engine/ or not
 //      a .js (../data/x.json, ../assets/...), to a file that exists. Otherwise: `broken import: <from> -> <spec>`.
-//   4. engine/zhtable.js (繁體) has every character of the shipped text that 繁體 writes differently (checkZhHant).
+//   4. engine/i18n/zhtable.js (繁體) has every character of the shipped text that 繁體 writes differently (checkZhHant).
 //   5. No file under engine/ but core/game/game.js reads the ROM template's 体力 (D.officers[id].hp, data().officers[id].hp): the
 //      cap is the record's own once the save editor sets it, so a bar or a check reads it through maxHp(o) (checkTemplateHp,
 //      docs/dev/pitfalls/intended.md). Only the direct read is seen: a template entry held in a variable first is not.
@@ -76,7 +76,8 @@ export function findCycles(files) {
 }
 
 // Check the runtime itself too: it cannot pull in the plugin loader, preferences or UI.
-const isRuleModule = f => f.startsWith('core/') || f === 'mod/runtime.js' || f === 'mod/state.js';
+const isRuleModule = f => f.startsWith('core/') || f === 'mod/runtime.js' || f === 'mod/state.js'
+  || f === 'i18n/i18n.js' || f.startsWith('i18n/locales/');
 export function coreViolations(files) {
   const bad = [];
   for (const [f, m] of files) {
@@ -134,17 +135,17 @@ export function checkWebp(mvp = MVP) {
   return errors;
 }
 
-// 繁體 (系统 → 文字): every character of the shipped text that 繁體 writes differently has its entry in engine/zhtable.js, so
+// 繁體 (系统 → 文字): every character of the shipped text that 繁體 writes differently has its entry in engine/i18n/zhtable.js, so
 // new text never shows a 简体 character in 繁體. A new word the table lacks is not caught (characters convert one by one
 // there); rebuild the table before a release (docs/dev/release.md).
 export async function checkZhHant(mvp = MVP) {
   const { shippedText, runs, ST_KEYS, TABLE } = await import('./zh_hant_table.mjs');
-  if (resolve(TABLE) !== join(mvp, 'engine', 'zhtable.js')) return [];
+  if (resolve(TABLE) !== join(mvp, 'engine', 'i18n', 'zhtable.js')) return [];
   const keys = new Set([...readFileSync(ST_KEYS, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).join('')]);
   const { default: table } = await import(`${new URL(`file://${TABLE}`).href}?t=${Date.now()}`);
   const miss = new Set();
   for (const r of runs(shippedText())) for (const c of r) if (keys.has(c) && !(c in table.chars)) miss.add(c);
-  return miss.size ? [`engine/zhtable.js lacks ${miss.size} character(s) the text now uses (${[...miss].slice(0, 20).join('')}): run node hd2d-mvp/tools/zh_hant_table.mjs`] : [];
+  return miss.size ? [`engine/i18n/zhtable.js lacks ${miss.size} character(s) the text now uses (${[...miss].slice(0, 20).join('')}): run node hd2d-mvp/tools/zh_hant_table.mjs`] : [];
 }
 
 // D.officers[id].hp, D?.officers?.[id]?.hp, data().officers[id].hp, G.data().officers[id].hp; not g.officers[id].hp (current 体力).

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ACTS, actName } from '../engine/ui/components/acts.js';
-import { setLocale, has } from '../engine/core/i18n.js';
+import { setLocale, has } from '../engine/i18n/i18n.js';
 
 const inLocale = (l, f) => { setLocale(l); try { f(); } finally { setLocale('zh-Hans'); } };
 // What the dock and the 系统 menu always called each command (the ids the code passed about before the keys).

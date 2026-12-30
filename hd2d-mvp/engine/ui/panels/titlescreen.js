@@ -7,7 +7,7 @@
 import { h } from '../components/ui.js';
 import { pacer } from '../../renderer/framecap.js';
 import { shakeLevel } from '../../renderer/effects/fx.js';
-import { t as tr } from '../../core/i18n.js'; // t is the title's clock below
+import { t as tr } from '../../i18n/i18n.js'; // t is the title's clock below
 
 // The lettering is the game's logo, painted (assets/ai/title-logo.webp) or brushed in Ma Shan Zheng where that is missing: the
 // same 三国志 in every language, as art. The line under it is text (ui.title.subtitle: 霸王的大陆; in English it also reads

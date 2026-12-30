@@ -9,7 +9,7 @@
 // officer is at full 体力 and the 病院, AI healing and the cards all read the edited cap (game.js maxHp).
 import { DEAD, maxHp, data, packMismatch } from '../game/game.js';
 import { OFFICER_NUM } from '../entity/pack.js';
-import { t } from '../i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 // 体力 as the editor shows and compares it: current / cap, so a change to either one counts.
 export const hpText = (o) => `${o.hp}/${maxHp(o)}`;

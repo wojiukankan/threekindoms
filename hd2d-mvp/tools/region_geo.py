@@ -3,7 +3,7 @@
 # engine/renderer/strategy/china.js: land polygons and rivers clipped to the region's box and thinned to the board's grain, its lakes and ranges
 # from the region's spec (tools/regions/<name>.json). Writes engine/renderer/strategy/regions/<name>.js.
 # Names are symbols: each river, lake and range has a `key` whose display names are locales/<locale>/geo.json (geo.<key>), and
-# the region's title is locales/<locale>/region.json (region.<name>): nameOf('geo', r.key), nameOf('region', name) (engine/core/i18n.js).
+# the region's title is locales/<locale>/region.json (region.<name>): nameOf('geo', r.key), nameOf('region', name) (engine/i18n/i18n.js).
 #   python3 -I hd2d-mvp/tools/region_geo.py hd2d-mvp/tools/regions/<name>.json --land <ne_10m_land.geojson> --rivers <ne_10m_rivers_lake_centerlines.geojson>
 # The Natural Earth files (public domain, naturalearthdata.com) are inputs only; they are not kept in the repository.
 import json, math, os, sys

@@ -2,7 +2,7 @@
 // click-through message boxes, toasts, banners and officer/city pickers.
 import { data, name, cityName, maxHp, artOf, armyName } from '../../core/game/game.js';
 import { PHONE } from '../layout/phone.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 // A mouse's side buttons (3 back, 4 forward) mean history back/forward to Chromium and Electron, and a game is
 // never saved on its own, so a brushed side button used to leave the running game. Both pages swallow them here;
@@ -44,7 +44,7 @@ export const setPortraits = (p) => (portraitFiles = p);
 // Painted art is indexed by officer id; an 阿会喃 copy (原版漏洞, core/turn/ahuinan.js) wears 阿会喃's.
 // Every officer has a painted portrait and four expressions (tests/artcoverage.test.mjs);
 // 阿会喃's portrait is only a last resort, never the original pixel art.
-// Which set they come from (the shipped 铁线工笔 one or the player's 旧版立绘包) is engine/artset.js's to say.
+// Which set they come from (the shipped 铁线工笔 one or the player's 旧版立绘包) is engine/assets/artset.js's to say.
 const art = artOf; // a pack's officer, or an 阿会喃 copy, shows the officer whose pictures he borrows
 const FALLBACK = 'assets/ai/portraits/0.webp';
 export const portrait = (id) => portraitFiles[art(id)] || portraitFiles[0] || FALLBACK;

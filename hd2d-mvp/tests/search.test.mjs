@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as G from '../engine/core/game/game.js';
 import * as B from '../engine/core/game/batch.js';
-import { setLocale } from '../engine/core/i18n.js';
+import { setLocale } from '../engine/i18n/i18n.js';
 import { housekeeping } from '../engine/core/turn/ai.js';
 const D = JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url)));
 G.setData(D);

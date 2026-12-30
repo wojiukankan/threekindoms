@@ -7,8 +7,8 @@
 import { name, equipName } from '../../core/game/game.js';
 import { h, avatar, frame } from '../components/ui.js';
 // The 鸣谢 and makers are players' own names: rawText keeps them as written in 繁體 too.
-import { rawText } from '../../lang.js';
-import { t, tn } from '../../core/i18n.js';
+import { rawText } from '../../i18n/lang.js';
+import { t, tn } from '../../i18n/i18n.js';
 
 const ART = { dusk: 'assets/ai/ending/dusk.webp', dawn: 'assets/ai/ending/dawn.webp', court: 'assets/ai/ending.webp', hall: 'assets/ai/ending/hall.webp', fallen: 'assets/ai/ending/fallen.webp' };
 const MAKERS = ['tianlin@GitHub'];

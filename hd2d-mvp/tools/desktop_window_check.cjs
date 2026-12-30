@@ -100,7 +100,7 @@ if (!process.versions.electron) {
       assert.ok(Number(/frames (\d+)/.exec(l)[1]) > 0, `the page draws: ${l}`);
     }
 
-    // 系统 → 立绘 → 导入压缩包 (engine/artset.js) in this shell, the 0.4.5 one: the file picked, the pictures kept in the page's own
+    // 系统 → 立绘 → 导入压缩包 (engine/assets/artset.js) in this shell, the 0.4.5 one: the file picked, the pictures kept in the page's own
     // store and shown from it, again after the page is loaded anew. Nothing of the shell is needed, so an online update brings it.
     {
       const { execFileSync } = require('node:child_process');
@@ -419,11 +419,11 @@ app.whenReady().then(async () => {
     win.close();
   } else if (report.step === 'classic-online') { try {
     await until(() => js('!!window.__game?.debug'), 60000, 'game');
-    await js('import("./engine/artset.js").then((m) => m.removeArt()).then(() => true)'); // the pack of the step before is in this profile
+    await js('import("./engine/assets/artset.js").then((m) => m.removeArt()).then(() => true)'); // the pack of the step before is in this profile
     await until(() => js('(() => { const r = document.querySelector(".sysmenu-list .art-row"); if (r && r.offsetParent) { r.click(); return true; } document.querySelector(".sysmenu-btn")?.click(); return false; })()'), 20000, 'the 立绘 row');
     await until(() => js('!!document.querySelector(\'.modal[aria-label="立绘"]\')'), 10000, 'the 立绘 dialog');
     report.button = await js('[...document.querySelectorAll(\'.modal[aria-label="立绘"] .foot button\')].some((b) => b.textContent === "在线下载")');
-    report.online = await js('import("./engine/artset.js").then((m) => !!m.CLASSIC_ONLINE.url)');
+    report.online = await js('import("./engine/assets/artset.js").then((m) => !!m.CLASSIC_ONLINE.url)');
     const spec = JSON.parse(process.env.CHECK_SPEC);
     report.refused = await js(`(async () => {
       const s = ${JSON.stringify(spec)}, d = window.desktop;
@@ -431,7 +431,7 @@ app.whenReady().then(async () => {
         wrongHash: (await d.download({ ...s, sha256: '0'.repeat(64) })).error, wrongSize: (await d.download({ ...s, size: s.size - 1 })).error };
     })()`);
     report.got = await js(`(async () => {
-      const m = await import('./engine/artset.js'), ui = await import('./engine/ui/components/ui.js');
+      const m = await import('./engine/assets/artset.js'), ui = await import('./engine/ui/components/ui.js');
       const { officers } = await m.downloadArt(() => {}, ${JSON.stringify(spec)});
       await m.setArtSet('classic');
       const i = ui.figure(1);

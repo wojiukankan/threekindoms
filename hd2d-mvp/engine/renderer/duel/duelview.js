@@ -21,7 +21,7 @@ import { edgeOcclusion, scatterTufts, backdrop, lightShafts, slash, thrust, spar
 import { seasonalize } from '../environment/seasons.js';
 import { genericArt } from '../../core/entity/pack.js';
 import { seasonEnv } from '../environment/seasonenv.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 const FOREST = 0, RIVER = 3, MOUNT = 4, CASTLE = 5;
 // The block stage covers what the duel shot sees (z -4…7, rows Z0…Z0+1 hold the riders' lane); flat ground

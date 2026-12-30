@@ -6,7 +6,7 @@ import { mods } from '../../mod/runtime.js';
 
 import { roll100 } from '../random/origrng.js';
 import { withBaseMap, mergePack, readPack } from '../entity/pack.js';
-import { nameOf, namesOf, setExtra, t, tn, locale } from '../i18n.js';
+import { nameOf, namesOf, setExtra, t, tn, locale } from '../../i18n/i18n.js';
 export const NONE = 7; // city owner value for "no faction"; with a pack's factions (8 on, core/entity/pack.js) its slot is a placeholder
 export const DEAD = 3, SERVING = 2, UNAPPEARED = 1, RONIN = 0;
 export const FACTION_COLORS = ['#5a5a66', '#c8402f', '#7a4ad0', '#e0a020', '#3f8f4f', '#c060a0', '#2f9fb0'];
@@ -28,7 +28,7 @@ export async function loadData(url = 'data/game-data.json') {
   BASE = structuredClone(withBaseMap(d, map)); D = d; nameCities(); return D;
 }
 export const setData = (d) => { D = d; nameCities(); return D; };
-// The data holds symbols only (core/entity/pack.js, locales/): what each one is called in the language shown is core/i18n.js's.
+// The data holds symbols only (core/entity/pack.js, locales/): what each one is called in the language shown is i18n/i18n.js's.
 // A pack's own names go over the base tables while its data is in play.
 // 地名 原版／考据 (佛砸米兰@qq, 2026-11-18): thirteen of the original thirty are named after a 州 or a 关 (幽州, 荆州, 西平关…); with
 // the switch on each shows a more particular name (data/base-map.json `hist`): for most the 郡 or 县 its seat stands in (南郡, 金城, 寿春…), for three the better known name of a place one or two hundred km off (北平 for 蓟, 陈留 for 昌邑, 许昌 for 谯). The name shown

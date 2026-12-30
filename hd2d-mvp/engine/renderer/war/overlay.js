@@ -6,9 +6,9 @@ import { canvasTex } from '../pixel.js';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { W, H, MOUNT, CASTLE, RIVER, ATTACK_COST, STRATS } from '../../core/battle/field.js';
 import { name, data } from '../../core/game/game.js';
-import { equipIcon } from '../../assets.js';
+import { equipIcon } from '../../assets/assets.js';
 import { FIGURE_STENCIL } from './shared.js';
-import { t, tn } from '../../core/i18n.js';
+import { t, tn } from '../../i18n/i18n.js';
 
 export function makeOverlay(wv) {
   const { field, human, scene, flat, wx, wz, terr, topY, APRON, GW, grid, where } = wv;

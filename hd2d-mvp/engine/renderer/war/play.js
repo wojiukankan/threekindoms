@@ -11,7 +11,7 @@ import { ORIGINAL, paced, hold as holdBeat } from '../../ui/pace.js';
 import { stage } from '../../ui/components/commitguard.js';
 import { tween, STRAT_SCENE, STRAT_CUE, STRAT_FX } from './shared.js';
 import { castRun } from '../../core/game/batch.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 export function makePlay(wv) {
   const { ctx, field, audio, ui, human, scene, wx, wz, topY, terr, views, place, removeGone, drop, addUnit, FIGURE, clearMarks, view, focusOn, followPoint,

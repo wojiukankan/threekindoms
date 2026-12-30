@@ -2,7 +2,7 @@
 // assets/audio/loops.json points), else a chiptune stand-in so every hook point is audible.
 // Includes a master DynamicsCompressorNode limiter, per-track trim for known hot assets, BGM ducking
 // under heavy impacts, voice cap/cooldown throttling, optional stereo panning, and click-free ramps.
-import { t } from './core/i18n.js';
+import { t } from '../i18n/i18n.js';
 
 const PENTA = [0, 2, 4, 7, 9];
 const THEMES = {

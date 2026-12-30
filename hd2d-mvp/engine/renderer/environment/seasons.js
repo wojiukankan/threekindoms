@@ -6,7 +6,7 @@
 // the bright, clean green land, azure sea and white castles that made the FC map readable.
 // One set of uniforms (U) drives every patched material, so a month change is one tween.
 import * as THREE from 'three';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 const SAND_LEAF_REF_SCALE = [2.1, 1.45, 1.45]; // darken and cool leaves after their trunk test; autumn and snow retain their own colours
 const col = (h) => new THREE.Color(h);

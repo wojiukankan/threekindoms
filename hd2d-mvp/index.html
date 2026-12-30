@@ -23,9 +23,9 @@
 <div id="tip" class="panel" hidden></div>
 <div id="fade"></div>
 <script type="module">
-// The window's title in the language chosen (engine/lang.js picks it, as app.js's first import does; 繁體 converts it as it is set).
-import './engine/lang.js';
-import { t } from './engine/core/i18n.js';
+// The window's title in the language chosen (engine/i18n/lang.js picks it, as app.js's first import does; 繁體 converts it as it is set).
+import './engine/i18n/lang.js';
+import { t } from './engine/i18n/i18n.js';
 document.title = t('page.title');
 </script>
 <script type="module" src="engine/app.js"></script>

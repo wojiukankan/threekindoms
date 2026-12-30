@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { setData, newGame, data } from '../engine/core/game/game.js';
 import { Field, W, H } from '../engine/core/battle/field.js';
-import { nameOf } from '../engine/core/i18n.js';
+import { nameOf } from '../engine/i18n/i18n.js';
 setData(JSON.parse(readFileSync(new URL('../data/game-data.json', import.meta.url))));
 const fixture = new URL('./fixtures/war_reach.json', import.meta.url);
 

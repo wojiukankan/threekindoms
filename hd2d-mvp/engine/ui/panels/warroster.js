@@ -6,7 +6,7 @@
 // the board shifts right and the roster starts open; otherwise the flat map starts collapsed (N or click to toggle).
 import { CASTLE, ATTACK_COST, STRATS } from '../../core/battle/field.js';
 import { name, maxHp as maxHpOf, villageName } from '../../core/game/game.js';
-import { t, tn } from '../../core/i18n.js';
+import { t, tn } from '../../i18n/i18n.js';
 import { holdName, villageMark, SHOP_KINDS } from '../../renderer/war/shared.js';
 import { readFlag, writeFlag, PREF } from '../prefs.js';
 import { PHONE } from '../layout/phone.js';

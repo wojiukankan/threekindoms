@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvasTex, rng } from './pixel.js';
-import { t } from '../core/i18n.js';
+import { t } from '../i18n/i18n.js';
 
 // ---------- Textures ----------
 const px = (w, h, draw) => canvasTex(w, h, draw, { repeat: true });

@@ -5,7 +5,7 @@
 // The row names the zoom in use (界面大小 标准 175%): a window can hold two sizes to one zoom, and the name alone did not say
 // so (一光年的距离@devblog #643: 标准 and 大 both 175% in a window, 2026-11-24).
 import { readPref, writePref } from '../prefs.js';
-import { t } from '../../core/i18n.js';
+import { t } from '../../i18n/i18n.js';
 
 const KEY = 'hd2d-ui-size';
 // The order of the row's clicks: 标准 first (the default), then larger, then the smallest and up again.
