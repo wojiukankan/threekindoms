@@ -1,4 +1,4 @@
-import { mods } from './mod/runtime.js';
+import { mods } from '../mod/runtime.js';
 // 白兵 tactical battle on the original 16×10 grids (6.4, S01–S21). Ported: per-terrain grid maps and
 // army passability (山军 class 2, 水军 class 3/4, arrows over 4/5), four formations plus the two castle
 // tables, squad split and type cut-points, F factor, troop/HP ladder B, cavalry and general damage

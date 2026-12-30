@@ -2,7 +2,7 @@
 // Exit 0 when everything holds, otherwise one line per violation and exit 1.
 //   1. engine/**/*.js: the static import graph (import … from, import '…', export … from) has no cycle. Dynamic import()
 //      is listed separately and never counts as an edge.
-//   2. engine/core/**/*.js imports only other files under engine/core/ (no three, no bare package, nothing outside core/).
+//   2. engine/core and the pure MOD runtime import only rule-layer modules (no three, no bare package, nothing outside core/).
 //   3. The build and mirror hooks still hit: every WEBP entry of desktop/build-app.mjs (its `in` file exists and holds
 //      ref[0]) and, in the private repository, every public.json rule of tools/opensource works in export order.
 //      Every relative specifier (static or dynamic) must resolve: to a .js under engine/, or, for a target outside engine/ or not
@@ -75,15 +75,16 @@ export function findCycles(files) {
   return out.sort((a, b) => a[0].localeCompare(b[0]));
 }
 
-// Core files importing anything that is not another file under core/ (static and dynamic alike).
+// Check the runtime itself too: it cannot pull in the plugin loader, preferences or UI.
+const isRuleModule = f => f.startsWith('core/') || f === 'mod/runtime.js' || f === 'mod/state.js';
 export function coreViolations(files) {
   const bad = [];
   for (const [f, m] of files) {
-    if (!f.startsWith('core/')) continue;
+    if (!isRuleModule(f)) continue;
     for (const spec of [...m.statics, ...m.dynamics]) {
       const t = resolveSpec(f, spec);
       if (t === null) bad.push(`${f} -> ${spec} (bare package; core stays free of three and the DOM)`);
-      else if (!t.startsWith('core/')) bad.push(`${f} -> ${spec} (outside engine/core/)`);
+      else if (!isRuleModule(t)) bad.push(`${f} -> ${spec} (outside rule layer)`);
     }
   }
   return bad;

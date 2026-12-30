@@ -1,4 +1,4 @@
-import { mods } from './mod/runtime.js';
+import { mods } from '../mod/runtime.js';
 // War map rules (6.2, 6.7, 6.8, 6.10) without rendering. One Field per war; the renderer drives it.
 // Ported: deployment blocks and AI role sub-lists, movement costs (600-troop split), shared daily
 // mobility, rice per day, 30-day limit, castle capture, commander loss, retreat thresholds, field

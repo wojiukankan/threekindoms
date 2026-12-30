@@ -1,4 +1,4 @@
-import { mods } from './mod/runtime.js';
+import { mods } from '../mod/runtime.js';
 // Strategic rules core: game state, the monthly faction rotation and every player command.
 // Formulas follow 霸王的大陆_HD-2D重制参考.md (chapters 5.2–5.9, 6.6, 6.9). The original draws from a
 // fixed 256-byte permutation with per-system cursors; here one seeded generator stands in for all

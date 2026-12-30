@@ -1,4 +1,4 @@
-import { mods } from './mod/runtime.js';
+import { mods } from '../mod/runtime.js';
 // 战场中断 (not in the original, whose record is kept from the city menu only): a war can be broken off on the player's own
 // turn and taken up again later, from the title. It is not a record: one place apart from the eight slots, no 命令书, and it
 // is taken out as it is read, so a battle resumes exactly once and cannot be replayed from the same point. The seed goes with
