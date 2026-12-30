@@ -1,9 +1,9 @@
 // No pack ⇒ nothing changes (AGENTS.md rule 4, docs/战略地图数据包扩展设计_2026-11-17.md §2): the same seeded campaigns on a
 // frozen copy of the rules core from before a change and on engine/core now, compared as whole game records after every turn.
-//   git archive <commit> hd2d-mvp/engine hd2d-mvp/data | tar -x -C /tmp/before
+//   git archive <commit> hd2d-mvp/engine hd2d-mvp/mods hd2d-mvp/data | tar -x -C /tmp/before
 //   node hd2d-mvp/tools/pack_parity.mjs --before /tmp/before/hd2d-mvp [--seeds 12] [--months 72] [--from-v1]
 // --from-v1: the before side predates the symbol data (record version 1, an officer's 兵种 written 平/山/水); its records are
-// compared as version 2, the way core/game/game.js MIGRATIONS[1] lifts such a record (the army read back to its symbol).
+// compared as version 2, the way core/save/records.js MIGRATIONS[1] lifts such a record (the army read back to its symbol).
 // Both sides play every house by the AI, and in a second run the player's 刘备 ends each turn at once (so AI wars on him go
 // through the war map's own Field AI). Exit code 1 and the first differing turn on any mismatch.
 import { readBase } from './read_base.mjs';

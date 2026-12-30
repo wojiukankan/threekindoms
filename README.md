@@ -15,7 +15,7 @@ hd2d-mvp/
   scenarios/vanilla-189/  原版 189 年开局、势力、登场和继承表
   engine/
     app.js            游戏入口与流程调度
-    core/             规则层，按 game、turn、entity、battle、save、random 分组
+    core/             数据加载、状态查询、存读档和规则调用接口
     mod/              模组加载、规则注册、状态管理和模组界面
     renderer/         地图、白兵、单挑、特效和环境渲染
     ui/               通用组件、面板、布局和样式
@@ -29,13 +29,15 @@ hd2d-mvp/
     thanks.txt        片尾鸣谢名单
   locales/            显示文字：zh-Hans（简体，参照）、en（英文）、ja（日文武将名）各一组 <命名空间>.json
   mods/               玩法模组和 JSON 数据包，见 mods/README.md
+    vanilla/          原版基础规则（开局、内政、外交、回合、AI、战斗）
+    official/         原版秘策和隐藏秘技
   assets/             美术、3D 模型与音效（素材包，见下文）；manifest.json 列出可选资源
   tests/              测试（*.test.mjs），公共辅助函数在 game.mjs
   tools/              开发服务器、无头浏览器、截图与检查、模拟，以及美术切图与烘焙脚本
   desktop/            Electron 打包脚本
 ```
 
-游戏和存档编辑器直接读取公共资料和原版剧本，再合并所选数据包。各文件的分工和旧格式导出方法见[数据库与剧本](hd2d-mvp/docs/mod/scenarios.md)。
+[原版基础规则](hd2d-mvp/docs/mod/vanilla.md)随游戏加载，[原版秘策](hd2d-mvp/docs/mod/official.md)按模组设置叠加。游戏和存档编辑器直接读取公共资料和原版剧本，再合并所选数据包。各文件的分工和旧格式导出方法见[数据库与剧本](hd2d-mvp/docs/mod/scenarios.md)。
 
 ## 获取代码与素材
 
