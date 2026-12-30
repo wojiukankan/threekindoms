@@ -53,7 +53,7 @@ test('an older record, with no note of who a fallen house fell under, still name
 
 test('every caller hands the game over, and none reads the scenario name', () => {
   const strategy = ['strategy', 'strategyroads', 'strategycities', 'strategysky', 'strategymarks', 'strategywar'].map((n) => `engine/renderer/strategy/${n}.js`);
-  for (const file of ['engine/app.js', ...strategy, 'engine/renderer/war/warview.js', ...WAR, 'save-editor.html', 'tools/simulation/sim_core.mjs', 'tools/simulation/sim_game.mjs']) {
+  for (const file of ['engine/app.js', ...strategy, 'engine/renderer/war/warview.js', ...WAR, 'tools/editor/save-editor.html', 'tools/simulation/sim_core.mjs', 'tools/simulation/sim_game.mjs']) {
     const src = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(src, /\bG\.factionName\((?![\w.]+, )/, file);
   }

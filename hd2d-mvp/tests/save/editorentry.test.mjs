@@ -15,7 +15,7 @@ test('系统 → 记录编辑 opens the editor and 返回游戏 comes back to th
   await skipIntro(page);
   await page.click('.sysmenu-btn');
   await page.locator('.sysmenu-list button', { hasText: '记录编辑' }).click();
-  await page.waitForFunction(() => location.pathname.endsWith('/save-editor.html') && window.__editor?.g, null, { timeout: 30000 });
+  await page.waitForFunction(() => location.pathname.endsWith('/tools/editor/save-editor.html') && window.__editor?.g, null, { timeout: 30000 });
   assert.match(page.url(), /\?mute/, 'the query (mute) is kept');
 
   // an unwritten change: 返回游戏 asks first, and 取消 stays
@@ -23,7 +23,7 @@ test('系统 → 记录编辑 opens the editor and 返回游戏 comes back to th
   await page.click('#back');
   await page.locator('.modal', { hasText: '会丢失' }).waitFor();
   await page.locator('.modal button', { hasText: '取消' }).click();
-  assert.ok(page.url().includes('save-editor.html'), '取消 stays in the editor');
+  assert.ok(page.url().includes('tools/editor/save-editor.html'), '取消 stays in the editor');
 
   await page.click('#back');
   await page.locator('.modal button', { hasText: '放弃并返回' }).click();
@@ -113,7 +113,7 @@ test('a mouse side button does not leave a running game', async () => {
   const p = await game.open(); await skipIntro(p);
   await p.click('.sysmenu-btn');
   await p.locator('.sysmenu-list button', { hasText: '记录编辑' }).click();
-  await p.waitForFunction(() => location.pathname.endsWith('/save-editor.html') && window.__editor, null, { timeout: 30000 });
+  await p.waitForFunction(() => location.pathname.endsWith('/tools/editor/save-editor.html') && window.__editor, null, { timeout: 30000 });
   await p.click('#back');
   await p.waitForFunction(() => window.__game?.debug && document.querySelector('.tt'), null, { timeout: 60000 });
   assert.equal(await p.evaluate(() => history.length), 2, 'the trip to the editor and back leaves no history entries (the first is about:blank)');
@@ -147,7 +147,7 @@ async function typeOnKeypad(p, box, digits) {
 test('on short landscape screens nothing in the editor lies under the action bar', async () => {
   const p = await game.open();
   await p.evaluate(() => { const { G } = window.__game; for (let s = 1; s <= 8; s++) G.save(G.newGame(4, 1, 1), s); });
-  await p.goto(new URL('save-editor.html?mute&phone', p.url()).href);
+  await p.goto(new URL('tools/editor/save-editor.html?mute&phone', p.url()).href);
   await p.waitForFunction(() => window.__editor?.g, null, { timeout: 30000 });
   for (const [width, height] of [[844, 390], [812, 375], [667, 375], [568, 320]]) {
     await p.setViewportSize({ width, height });
@@ -189,7 +189,7 @@ test('on short landscape screens nothing in the editor lies under the action bar
 test('on short landscape screens the editor fits the screen and every control is finger-sized', async () => {
   const p = await game.open();
   await p.evaluate(() => { const { G } = window.__game; G.save(G.newGame(4, 1, 1), 1); G.save(G.newGame(2, 0, 1), 2); });
-  await p.goto(new URL('save-editor.html?mute&phone', p.url()).href);
+  await p.goto(new URL('tools/editor/save-editor.html?mute&phone', p.url()).href);
   await p.waitForFunction(() => window.__editor?.g, null, { timeout: 30000 });
   for (const [width, height] of [[844, 390], [812, 375], [667, 375], [568, 320]]) {
     await p.setViewportSize({ width, height });
@@ -256,7 +256,7 @@ test('in the Android package 导出 and 导入 use the shell\'s file sheets and 
       open: () => { window.__calls.push({ open: true }); setTimeout(() => window.__nativeFile(window.__answer), 30); },
     };
   });
-  await p.goto(new URL('save-editor.html?mute&phone', p.url()).href);
+  await p.goto(new URL('tools/editor/save-editor.html?mute&phone', p.url()).href);
   await p.waitForFunction(() => window.__editor?.g, null, { timeout: 30000 });
   await p.setViewportSize({ width: 812, height: 375 });
   let downloads = 0; p.on('download', () => downloads++);
@@ -300,7 +300,7 @@ const servePack = (ctx) => fixturePack(ctx, 'test-faction');
 test('on a data pack the editor sets and keeps 100 in 武力、智力、人德、体力', async () => {
   const p = await game.open('&pack=test-faction', { setup: servePack });
   const guan = await p.evaluate(() => { const { G } = window.__game, g = G.newGame(4, 1, 1); G.save(g, 1); return G.data().officers.findIndex((o) => o.key === 'guan_yu'); });
-  await p.goto(new URL('save-editor.html?mute&pack=test-faction', p.url()).href);
+  await p.goto(new URL('tools/editor/save-editor.html?mute&pack=test-faction', p.url()).href);
   await p.waitForFunction(() => window.__editor?.g, null, { timeout: 30000 });
   const stat = (id) => p.evaluate((id) => { const o = window.__editor.g.officers[id]; return [o.war, o.int, o.virtue, o.hp, o.maxHp ?? null]; }, id);
   await p.getByLabel('搜索武将').fill('关羽');
@@ -335,7 +335,7 @@ test('导入 of a version-1 export migrates it before it is written to the slot'
     window.__answer = null;
     window.NativeFiles = { save: () => {}, open: () => setTimeout(() => window.__nativeFile(window.__answer), 30) };
   });
-  await p.goto(new URL('save-editor.html?mute', p.url()).href);
+  await p.goto(new URL('tools/editor/save-editor.html?mute', p.url()).href);
   await p.waitForFunction(() => window.__editor?.g, null, { timeout: 30000 });
   await p.evaluate((text) => { window.__answer = { ok: true, name: 'v1.json', text }; }, exported);
   await p.click('#import');
@@ -349,7 +349,7 @@ test('导入 of a version-1 export migrates it before it is written to the slot'
   assert.equal(await p.evaluate((id) => window.__editor.g.officers[id].army, hill), 'mountain', 'the editor shows the migrated record');
   // Back in the game (the same browser profile, so the same slots): the record loads, and the 山 officer can march and be
   // priced on a war map.
-  await p.goto(new URL('index.html?mute', p.url()).href);
+  await p.goto(new URL('index.html?mute', game.url).href);
   await p.waitForFunction(() => window.__game?.debug, null, { timeout: 60000 });
   const priced = await p.evaluate(async (id) => {
     const { G } = window.__game, g = G.load(3), D = G.data();

@@ -45,6 +45,14 @@ class NoCache(SimpleHTTPRequestHandler):
     # muted, since development and tests never play sound (AGENTS.md).
     def send_head(self):
         p = self.path.split('?', 1)[0]
+        # Keep old bookmarks, including the language and pack query.
+        if p in ('/hd2d-mvp/save-editor.html', '/hd2d-mvp/vignettes.html'):
+            folder = 'editor' if p.endswith('save-editor.html') else 'preview'
+            self.send_response(302)
+            self.send_header('Location', f'tools/{folder}/{self.path[len("/hd2d-mvp/"):]}')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return None
         if p == '/':
             self.send_response(302)
             self.send_header('Location', '/hd2d-mvp/?mute')

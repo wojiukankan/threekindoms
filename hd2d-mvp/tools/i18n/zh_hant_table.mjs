@@ -33,7 +33,7 @@ const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.is
 export function shippedText() {
   const files = [
     ...walk(join(MVP, 'engine')).filter((f) => /\.(js|css)$/.test(f) && !f.endsWith(`${sep}zhtable.js`)),
-    join(MVP, 'index.html'), join(MVP, 'save-editor.html'),
+    join(MVP, 'index.html'), join(MVP, 'tools/editor/save-editor.html'),
     ...walk(join(MVP, 'locales', 'zh-Hans')).filter((f) => f.endsWith('.json')),
     join(MVP, 'tools/legacy', 'game-data.json'), join(MVP, 'database/maps', 'base-map.json'),
     ...walk(join(MVP, 'mods')).filter((f) => f.endsWith('.json')),

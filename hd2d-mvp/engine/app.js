@@ -1552,9 +1552,9 @@ function sysButtons() {
         toast(G.placeNames() ? t('title.placenames_now_historical', { from: a0, to: b0, n: G.placeNamePairs().length }) : t('title.placenames_now_original', { from: b0, to: a0 }), 4000);
       }, placeNamesTitle()),
       g ? item(() => t('title.scenic'), () => { close(); if (!canScenic()) return toast(t('title.scenic_unavailable'), 2500); setScenic(true); }, t(strategy.flat ? 'title.scenic_title_flat' : 'title.scenic_title')) : '',
-      // The save editor (save-editor.html, same origin, so the same record slots) is opened from the title only, where no
+      // The save editor (tools/editor/save-editor.html, same origin, so the same record slots) is opened from the title only, where no
       // unsaved game is lost; the title's opening is skipped on the way back.
-      !g ? item(() => t('title.save_editor'), () => { close(); try { sessionStorage.setItem('hd2d-title-seen', '1'); } catch {} location.replace(`save-editor.html${location.search}`); },
+      !g ? item(() => t('title.save_editor'), () => { close(); try { sessionStorage.setItem('hd2d-title-seen', '1'); } catch {} location.replace(`tools/editor/save-editor.html${location.search}`); },
       t('title.save_editor_title', { ahuinan: t('officer.ahuinan'), load: RECORD_ACTIONS.load }), 'common') : ''),
     PHONE && g ? item(() => t('shell.war_log'), () => { close(); logBook(); }, t('title.war_log_title')) : '',
     // 文字 shares 说明's row: the right column is at its height in a 1024x600 window (tests/ui/sysmenu.test.mjs).

@@ -25,7 +25,7 @@ test('every module under engine/, mods/vanilla and desktop/, and each page\'s in
     if (r.status !== 0) bad.push(`${relative(MVP, f)}: ${(r.stderr.split('\n').find((l) => /Error/.test(l)) ?? r.stderr).trim()}`);
   }
   // The pages' own <script type="module"> blocks, checked as modules (node --check reads .mjs as ESM).
-  for (const page of readdirSync(MVP).filter((f) => f.endsWith('.html'))) {
+  for (const page of [...readdirSync(MVP).filter((f) => f.endsWith('.html')), 'tools/editor/save-editor.html', 'tools/preview/vignettes.html']) {
     const html = readFileSync(join(MVP, page), 'utf8');
     for (const [k, m] of [...html.matchAll(/<script\b[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/g)].entries()) {
       const r = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: m[1], encoding: 'utf8' });

@@ -167,6 +167,7 @@ export function files() {
   const walkJson = (d) => { for (const e of readdirSync(d)) { if (e === 'source') continue; const p = join(d, e), st = statSync(p); if (st.isDirectory()) walkJson(p); else if (e.endsWith('.json')) out.push(p); } };
   try { walkJson(join(MVP, 'assets')); } catch { /* no art checked out */ }
   for (const f of readdirSync(MVP)) if (f.endsWith('.html')) out.push(join(MVP, f));
+  out.push(join(MVP, 'tools/editor/save-editor.html'), join(MVP, 'tools/preview/vignettes.html'));
   walk(join(MVP, 'tools/fixtures')); walk(join(MVP, 'tools/regions'));
   for (const f of ['tools/i18n/zh_hant_overrides.json']) out.push(join(MVP, f));
   return out.filter((f) => !/desktop\/(package-lock|node_modules)/.test(f));

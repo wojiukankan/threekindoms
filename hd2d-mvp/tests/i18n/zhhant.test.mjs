@@ -144,7 +144,7 @@ test('繁體: the 说明 and a war (deploy, HUD, 系统) show no 简体 characte
 
 test('繁體: the 记录编辑 page', async () => {
   const p = await game.open('&lang=hant');
-  await p.goto(new URL('save-editor.html?mute&lang=hant', p.url()).href);
+  await p.goto(new URL('tools/editor/save-editor.html?mute&lang=hant', p.url()).href);
   await p.waitForTimeout(1500);
   assert.equal(await p.evaluate(() => document.documentElement.lang), 'zh-Hant-TW');
   assert.deepEqual(await leftovers(p), [], '记录编辑');

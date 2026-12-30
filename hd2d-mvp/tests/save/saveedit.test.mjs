@@ -1,4 +1,4 @@
-// Save editor rules (save-editor.html): edits stay inside the game's own ranges, alliances change on both sides,
+// Save editor rules (tools/editor/save-editor.html): edits stay inside the game's own ranges, alliances change on both sides,
 // and an edited record still runs a strategic month. Rules only, in Node.
 import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';

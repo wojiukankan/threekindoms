@@ -2,13 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<base href="../../">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="editor.title"></title>
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="engine/ui/layout/ui.css">
 <style>
   /* Save editor for the browser build: reads and writes the game's own record slots, so it must be opened on the
-     same origin as the game (/hd2d-mvp/save-editor.html). Opened from the title's 系统 → 记录编辑; 返回游戏 goes back. Editable fields and their
+     same origin as the game (/hd2d-mvp/tools/editor/save-editor.html). Opened from the title's 系统 → 记录编辑; 返回游戏 goes back. Editable fields and their
      ranges come from engine/core/save/saveedit.js; the look is the game's own lacquer panels, busts and gear icons. */
   html, body { overflow: auto; height: auto; min-height: 100%; }
   body { background: #0c0907; }

@@ -9,8 +9,6 @@
 ```
 hd2d-mvp/
   index.html          游戏入口
-  save-editor.html    存档（记录）编辑器
-  vignettes.html      命令演出预览页
   database/           武将、城市、装备、兵种、地图和公共规则表
   scenarios/vanilla-189/  原版 189 年开局、势力、登场和继承表
   engine/
@@ -30,6 +28,8 @@ hd2d-mvp/
   assets/             美术、3D 模型与音效（素材包，见下文）；manifest.json 列出可选资源
   tests/              测试（*.test.mjs），公共辅助函数在 shared/
   tools/              开发服务器、无头浏览器、截图与检查、模拟，以及美术切图与烘焙脚本
+    editor/           存档编辑器 save-editor.html
+    preview/          命令演出预览页 vignettes.html 和截图工具
     legacy/           旧工具使用的合并导出 game-data.json
   desktop/            Electron 打包脚本
 ```

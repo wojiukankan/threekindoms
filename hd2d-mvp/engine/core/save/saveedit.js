@@ -1,4 +1,4 @@
-// Save editor rules (save-editor.html): which fields of a record can be changed and to what range. The ranges are
+// Save editor rules (tools/editor/save-editor.html): which fields of a record can be changed and to what range. The ranges are
 // the ones the game itself keeps (stats as in game-data.json, or a data pack's 100: officerFields, 9999 for city stores, 统治 100 as 开发 and 施舍 reach,
 // 后备兵 10000 as 征兵 fills it, 1000 soldiers per officer), so an
 // edited record never holds a value the rules cannot produce; the original's overflows (兵力溢出 and the like) stay out.

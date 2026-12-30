@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { startGame, newCampaign, closeMessages } from '../shared/game.mjs';
 
-// Browsers without @property (Safari before 16.4, Firefox before 128) drop those rules: a colour defined only there leaves .panel and .btn transparent, in save-editor.html too.
+// Browsers without @property (Safari before 16.4, Firefox before 128) drop those rules: a colour defined only there leaves .panel and .btn transparent, in tools/editor/save-editor.html too.
 test('each registered colour has the same value in :root, so the two cannot drift', () => {
   const css = readFileSync(new URL('../../engine/ui/layout/ui.css', import.meta.url), 'utf8');
   const registered = [...css.matchAll(/@property (--[\w-]+)\s*\{[^}]*initial-value:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]);

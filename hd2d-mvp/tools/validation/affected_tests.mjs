@@ -85,6 +85,8 @@ const areaWhen = (areas) => {
 const CSS_TESTS = ['csscompat', 'hudlayout', 'warcardfit', 'seasonui', 'sysmenu', 'titlelayout', 'strategyhud', 'phonecitypanel', 'phonetopbar',
   'phonehelpbar', 'phonetactical', 'phone-input', 'shortwindowtactical'];
 const RULES = [
+  { path: /^hd2d-mvp\/tools\/editor\/save-editor\.html$/, tests: ['editorentry', 'quick-save', 'zhhant', 'parse'] },
+  { path: /^hd2d-mvp\/tools\/preview\/vignettes\.html$/, tests: ['parse', 'i18n'] },
   { path: /^hd2d-mvp\/(tests\/shared\/(?:game|pad)\.mjs|tools\/(shared\/headless\.mjs|dev\/serve\.py))$/, tests: ALL },
   { path: /^README\.md$/, tests: ['ending', 'doccheck', 'staticcheck'] }, // read by the credits and tools/validation/doc_check.mjs only
   { path: /^hd2d-mvp\/(tools\/legacy|database|scenarios|mods\/vanilla)\//, tests: ALL },

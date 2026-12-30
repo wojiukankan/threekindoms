@@ -167,7 +167,7 @@ test('title and record editor can open the quick record without a numbered recor
   await page.waitForFunction(() => window.__game?.debug);
   await skipIntro(page);
   assert.match(await page.locator('button', { hasText: '继续记录' }).innerText(), /快捷/);
-  await page.goto(new URL('save-editor.html?mute', game.url).href);
+  await page.goto(new URL('tools/editor/save-editor.html?mute', game.url).href);
   await page.waitForFunction(() => window.__editor);
   assert.match(await page.locator('#slots .slotc').first().innerText(), /快捷存档/);
   await page.locator('#slots .slotc', { hasText: '快捷' }).click();
@@ -209,7 +209,7 @@ test('the editor shows the ruler and date on all nine records at desktop width',
       G.saveQuick(g);
       for (let n = 1; n <= 8; n++) G.save({ ...g, year: 189 + n }, n);
     });
-    await p.goto(new URL('save-editor.html?mute', game.url).href);
+    await p.goto(new URL('tools/editor/save-editor.html?mute', game.url).href);
     await p.waitForFunction(() => window.__editor);
     const clipped = await p.locator('#slots .slotc:not(:disabled) .when').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
     assert.deepEqual(clipped, [], 'the added quick record must not hide dates or rulers on the ordinary slots');
@@ -281,7 +281,7 @@ test('the editor refuses to overwrite a quick record replaced after it was opene
   const p = await game.open();
   try {
     await p.evaluate(() => { const { G } = window.__game; G.saveQuick(G.newGame(4, 1, 3)); });
-    await p.goto(new URL('save-editor.html?mute', game.url).href); await p.waitForFunction(() => window.__editor?.g);
+    await p.goto(new URL('tools/editor/save-editor.html?mute', game.url).href); await p.waitForFunction(() => window.__editor?.g);
     const war = p.getByLabel('武力数值'); await war.fill('1'); await war.blur();
     const replacement = await p.evaluate(async () => { const G = await import('./engine/core/game/game.js'); const q = { ...window.__editor.g, quickId: 'other', year: 202 }; G.saveQuick(q); return localStorage.getItem('haou-hd2d-save:quick'); });
     await p.click('#write'); await p.locator('.modal button', { hasText: '写回' }).click();
@@ -343,7 +343,7 @@ for (const action of ['edit', 'discard']) {
     const p = await game.open(), q = await p.context().newPage();
     try {
       await p.evaluate(() => { const { G } = window.__game; G.saveQuick(G.newGame(4, 1, 3)); });
-      await p.goto(new URL('save-editor.html?mute', game.url).href); await p.waitForFunction(() => window.__editor?.g);
+      await p.goto(new URL('tools/editor/save-editor.html?mute', game.url).href); await p.waitForFunction(() => window.__editor?.g);
       const before = await p.evaluate(() => localStorage.getItem('haou-hd2d-save:quick'));
       await q.goto(new URL('database/rules.json?mute', game.url).href);
       await q.evaluate(() => { window.__holdingQuick = navigator.locks.request('haou-hd2d-save:quick', () => new Promise((resolve) => { window.__releaseQuick = resolve; })); });
