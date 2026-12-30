@@ -86,7 +86,7 @@ const CSS_TESTS = ['csscompat', 'hudlayout', 'warcardfit', 'seasonui', 'sysmenu'
 const RULES = [
   { path: /^hd2d-mvp\/(tests\/game\.mjs|tools\/(headless\.mjs|serve\.py))$/, tests: ALL },
   { path: /^hd2d-mvp\/data\/thanks\.txt$/, tests: ['ending', 'doccheck', 'staticcheck'] }, // read by the credits and tools/doc_check.mjs only
-  { path: /^hd2d-mvp\/data\//, tests: ALL },
+  { path: /^hd2d-mvp\/(data|database|scenarios)\//, tests: ALL },
   { path: /^hd2d-mvp\/(mods\/(official\/|plugins\.json)|tools\/load_official\.mjs)/,
     tests: ['official', 'official-ui', 'mod-ui', 'setupcheat', 'prefs', 'freesave', 'quick-save', 'nostudy', 'capturedruler', 'succession', 'search', 'tactical', 'warreport', 'skirmish-retreat', 'killexp', 'ai', 'warlike', 'warlike_ai'] },
   { path: /^hd2d-mvp\/tests\/([\w-]+)\.test\.mjs$/, self: true },

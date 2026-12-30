@@ -1,7 +1,7 @@
 // Geography of the 战略地图: city seats, coastline, rivers, lakes and mountain ranges in real lon/lat.
 // Pure data and lookups (no three.js), so tools/ can check it in node.
 
-// The city seats and the bank each riverside seat stands on are data: the original 30 in data/base-map.json (checked by
+// The city seats and the bank each riverside seat stands on are data: the original 30 in database/maps/base-map.json (checked by
 // tools/check_geo.mjs), a pack's own in its cities.json (core/entity/pack.js). Each is { lon, lat, seat, tier, bank? }, a bank
 // being [river key, 'left' | 'right'] looking downstream: the map nudges a city off the water onto that bank.
 // Rivers, lakes and ranges are named by key (a river's is its locales river.* symbol, as in a bank); the map never shows

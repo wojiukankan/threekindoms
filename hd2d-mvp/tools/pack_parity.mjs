@@ -6,6 +6,7 @@
 // compared as version 2, the way core/game/game.js MIGRATIONS[1] lifts such a record (the army read back to its symbol).
 // Both sides play every house by the AI, and in a second run the player's 刘备 ends each turn at once (so AI wars on him go
 // through the war map's own Field AI). Exit code 1 and the first differing turn on any mismatch.
+import { readBase } from './read_base.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -18,12 +19,11 @@ const seeds = Number(arg('seeds', 12)), months = Number(arg('months', 72)), from
 const ARMIES = new Set(['plain', 'mountain', 'water']);
 const asV2 = (g) => (g.version !== 1 ? g : { ...g, version: 2, officers: g.officers?.map((o) => (o?.army != null && !ARMIES.has(o.army) ? { ...o, army: symbolOf('army', o.army, 'zh-Hans') ?? o.army } : o)) });
 
-async function engine(root, mergeMap, record = (g) => g) {
+async function engine(root, current, record = (g) => g) {
   const core = path.join(root, fs.existsSync(path.join(root, 'engine/core')) ? 'engine/core' : 'src/core');
   const imp = f => import(pathToFileURL(path.join(core, fs.existsSync(path.join(core, f)) ? f : path.basename(f))));
   const [G, A, W, F] = await Promise.all(['game/game.js', 'turn/ai.js', 'battle/warcore.js', 'battle/field.js'].map(imp));
-  const D = JSON.parse(fs.readFileSync(path.join(root, 'data/game-data.json')));
-  if (mergeMap) (await imp('entity/pack.js')).withBaseMap(D, JSON.parse(fs.readFileSync(path.join(root, 'data/base-map.json'))));
+  const D = current ? await readBase() : JSON.parse(fs.readFileSync(path.join(root, 'data/game-data.json')));
   return { G, A, W, F, D, record };
 }
 const STOP = Symbol('done');

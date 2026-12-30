@@ -55,7 +55,7 @@ export function createStrategyCities({ scene, data, sand, world, sites, onCity, 
     // Cities, built from the war map's set pieces: 都城 the walled castle with its three-storey keep, 关隘 a
     // long gate wall, 普通城 a walled county town. Main roofs share one grey tile tinted toward the owner's
     // colour (update() deepens it with distance), and the full colour flies on a banner.
-    // The walled castle for 都城 (data/base-map.json `fort` where it differs from the sand table's tier), the gate wall for 关隘.
+    // The walled castle for 都城 (database/maps/base-map.json `fort` where it differs from the sand table's tier), the gate wall for 关隘.
     const fort = (c) => c.fort ?? c.tier === 'capital', pass = (c) => c.tier === 'pass';
     const tileTex = roofTex('#b4b4b4', '#787878', '#dcdcdc'), NEUTRAL = new THREE.Color('#8a9098');
     const flagGeo = new THREE.PlaneGeometry(0.26, 0.16, 6, 1); flagGeo.translate(0.13, 0, 0);

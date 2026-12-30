@@ -11,8 +11,8 @@ hd2d-mvp/
   index.html          游戏入口
   save-editor.html    存档（记录）编辑器
   vignettes.html      命令演出预览页
-  database/           公共资料目录（预留，当前仍读取 data/）
-  scenarios/          剧本目录（预留，当前仍按原有规则开局）
+  database/           武将、城市、装备、兵种、地图和公共规则表
+  scenarios/vanilla-189/  原版 189 年开局、势力、登场和继承表
   engine/
     app.js            游戏入口与流程调度
     core/             规则层，按 game、turn、entity、battle、save、random 分组
@@ -24,8 +24,8 @@ hd2d-mvp/
     assets/           素材加载、立绘包和解压
     i18n/             显示文字、语言选择、繁体转换和生成的语言表
   data/
-    game-data.json    武将、城市、地图、事件等全部规则数据（名字和枚举都写成英文符号，见下文「语言与本地化」）
-    base-map.json     原版 30 城的治所经纬度、模型等级与河岸
+    game-data.json    为旧工具生成的原版完整数据
+    base-map.json     为旧工具保留的地图资料副本
     thanks.txt        片尾鸣谢名单
   locales/            显示文字：zh-Hans（简体，参照）、en（英文）、ja（日文武将名）各一组 <命名空间>.json
   mods/               玩法模组和 JSON 数据包，见 mods/README.md
@@ -34,6 +34,8 @@ hd2d-mvp/
   tools/              开发服务器、无头浏览器、截图与检查、模拟，以及美术切图与烘焙脚本
   desktop/            Electron 打包脚本
 ```
+
+游戏和存档编辑器直接读取公共资料和原版剧本，再合并所选数据包。各文件的分工和旧格式导出方法见[数据库与剧本](hd2d-mvp/docs/mod/scenarios.md)。
 
 ## 获取代码与素材
 
@@ -88,7 +90,7 @@ node --test --test-concurrency=1 'hd2d-mvp/tests/*.test.mjs'     # 全部测试�
 
 游戏有简体、繁體、English 三种文字，在「☰ 系统 → 文字」里选；网址加 `?lang=en`（或 `?lang=hant`）直接用那种文字打开，方便测试和截图。
 
-- **数据只写符号。** `data/game-data.json`、`data/base-map.json` 和数据包里没有中文：武将、城、势力、装备都用 `key` 指称（`cao_cao`、`luo_yang`），枚举也写成英文（兵种 `plain` / `mountain` / `water`，村落 `rice_shop` / `weapon_shop` / `hospital`，地形、治所、河流同样）。代码显示名字一律经过 `engine/i18n/i18n.js` 的 `nameOf(命名空间, key)` 或 `engine/core/game/game.js` 的 `name(id)`、`cityName(cid)` 等，不从数据里读名字。
+- **数据只写符号。** `database/`、`scenarios/` 和数据包里没有中文：武将、城、势力、装备都用 `key` 指称（`cao_cao`、`luo_yang`），枚举也写成英文（兵种 `plain` / `mountain` / `water`，村落 `rice_shop` / `weapon_shop` / `hospital`，地形、治所、河流同样）。代码显示名字一律经过 `engine/i18n/i18n.js` 的 `nameOf(命名空间, key)` 或 `engine/core/game/game.js` 的 `name(id)`、`cityName(cid)` 等，不从数据里读名字。
 - **显示文字在 `hd2d-mvp/locales/<语言>/<命名空间>.json`**，每个文件是扁平的 `{ "命名空间.符号": "文字" }`：数据的名字（`officer.cao_cao`、`city.luo_yang`、`geo.mount_fuji`……）和界面文字（`t('命名空间.消息', { 占位符 })`，`{name}` 由调用处填入）都在这里。`zh-Hans` 是参照，每一条都要有英文；`ja` 目前只有原版的日文武将名，搜索时也能用。繁體没有自己的表：简体文字在显示时由 `engine/i18n/lang.js` 按 `engine/i18n/zhtable.js` 转换（`tools/zh_hant_table.mjs` 从这些文字生成转换表）。
 - **改了 JSON 之后跑** `node hd2d-mvp/tools/i18n_build.mjs`，把各语言打包成 `engine/i18n/locales/<语言>.js`（生成的文件，不要手改）；`--check` 检查打包是否最新、每条是否在自己的命名空间里、英文是否齐全、译文的占位符是否都是简体里有的。
 - `node hd2d-mvp/tools/i18n_lint.mjs [文件或目录…]` 列出注释以外仍写着中文的字符串、页面文字和 CSS，不带参数时查整个仓库应查的部分。`tests/i18n.test.mjs` 跑这两个工具，并检查数据里用到的每个符号都有简体和英文名字。
@@ -115,7 +117,7 @@ npm --prefix hd2d-mvp/desktop start           # 直接用 Electron 运行游戏�
 - `hd2d-mvp/assets/` 下的美术、3D 模型与生成音频：CC BY-NC 4.0，不可商用，见 [LICENSE-ART](LICENSE-ART)。
 - 第三方组件：见 [NOTICE](NOTICE)。
 
-代码注释里提到的 `research/`、`analysis/` 等路径，指向作者没有公开的逆向研究资料。`data/game-data.json` 就是由这些资料导出的。要加城、加势力、加武将或改开局，请写数据包，不要直接改它：
+代码注释里提到的 `research/`、`analysis/` 等路径，指向作者没有公开的逆向研究资料。原版数据库和剧本来自这些资料的导出文件。要加城、加势力、加武将或改开局，请写数据包，不要直接改它：
 
 - 在 `hd2d-mvp/mods/<包名>/` 放 `pack.json`、需要的 `cities.json`、`roads.json`、`factions.json`、`officers.json`，以及写名字的 `locales/<语言>.json`，写法照 `mods/sample-cities/` 和 `mods/README.md`（[English](hd2d-mvp/mods/README.en.md)）；
 - 用 `node hd2d-mvp/tools/check_pack.mjs hd2d-mvp/mods/<包名>` 校验，`node hd2d-mvp/tools/check_pack.mjs --all --index` 把它登记进标题画面的数据包列表；

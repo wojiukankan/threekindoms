@@ -162,7 +162,7 @@ export function lintFile(file) {
 export function files() {
   const out = [];
   const walk = (d) => { for (const e of readdirSync(d)) { if (SKIP_DIR.has(e)) continue; const p = join(d, e), st = statSync(p); if (st.isDirectory()) walk(p); else if (/\.(m?js|cjs|css|html|json)$/.test(e)) out.push(p); } };
-  for (const d of ['engine', 'desktop', 'data', 'mods', 'locales']) walk(join(MVP, d));
+  for (const d of ['engine', 'desktop', 'data', 'database', 'scenarios', 'mods', 'locales']) walk(join(MVP, d));
   // The art's lists (assets/**/*.json: indexes, sprite metadata) are configuration too.
   // source/ holds generator inputs that never ship (desktop/build-app.mjs SKIP); some are only on the machine that bakes (gitignored).
   const walkJson = (d) => { for (const e of readdirSync(d)) { if (e === 'source') continue; const p = join(d, e), st = statSync(p); if (st.isDirectory()) walkJson(p); else if (e.endsWith('.json')) out.push(p); } };

@@ -10,13 +10,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { withBaseMap, mergePack, PACK_FILES, PACK_LOCALES, HEROINE_LOOKS, weaponClassOf } from '../engine/core/entity/pack.js';
+import { readBase } from './read_base.mjs';
+import { mergePack, PACK_FILES, PACK_LOCALES, HEROINE_LOOKS, weaponClassOf } from '../engine/core/entity/pack.js';
 import { setExtra, nameOf, setLocale, t, tn } from '../engine/i18n/i18n.js';
 import { regionHeights, gridHeightAt } from '../engine/renderer/strategy/regionseam.js';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url)), MODS = path.join(MVP, 'mods');
 const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
-const base = withBaseMap(json(path.join(MVP, 'data/game-data.json')), json(path.join(MVP, 'data/base-map.json')));
+const base = await readBase();
 const REGIONS_DIR = path.join(MVP, 'assets/ai/sandtable/regions');
 const regionIndex = fs.existsSync(path.join(REGIONS_DIR, 'index.json')) ? json(path.join(REGIONS_DIR, 'index.json')) : {};
 // A town's half footprint by tier (tools/blender_sandtable.py SIZE): its whole model must stand on land.
