@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The sand table's ground without its baked roads (2026-11-21): the 战略地图 draws no road until asked (engine/strategyroads.js).
+"""The sand table's ground without its baked roads (2026-11-21): the 战略地图 draws no road until asked (engine/renderer/strategy/strategyroads.js).
   python3 -I hd2d-mvp/tools/sandtable_deroad.py <board dir as baked> <dest dir>
 The bake (blender_sandtable.py) paints the 64 roads into the ground. This paints them out again along board.json's road courses,
 in every picture the bake left a mark in:

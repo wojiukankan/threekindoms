@@ -1,8 +1,8 @@
-// 画质 presets (engine/quality.js): the 3D canvas is held to a count of pixels as well as to a pixel ratio, so a large or dense
+// 画质 presets (engine/renderer/quality.js): the 3D canvas is held to a count of pixels as well as to a pixel ratio, so a large or dense
 // screen does not draw more than the preset's frame can carry (4K at 2×: 8.3 M pixels at 高, 21–26 frames a second on an M4).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESETS, pixelRatioFor } from '../engine/quality.js';
+import { PRESETS, pixelRatioFor } from '../engine/renderer/quality.js';
 
 const drawn = (level, w, h, dpr) => { const r = pixelRatioFor(level, w, h, dpr); return w * h * r * r; };
 // Windows a player has: the desktop shell's default, a MacBook Pro's panel, a 4K screen at 2× and at 1.5×, a 5K one.

@@ -2,7 +2,7 @@
 // (webContents.setZoomFactor). The page's px are fixed, so on a 1920x1080 or 2560x1440 screen at Windows' 100% the
 // panels and menus came out small, in a corner of the map (2026-11-21). Page zoom is what Windows' own 缩放 does to the
 // game: the layout sees a smaller window (its width rules, tests/desktopwindow.test.mjs down to 1024x600, hold as they
-// are) and devicePixelRatio rises with it, so the 3D and the type stay as sharp as the screen (engine/quality.js keeps
+// are) and devicePixelRatio rises with it, so the 3D and the type stay as sharp as the screen (engine/renderer/quality.js keeps
 // the pixel budget). A browser has no such switch: there the player's own Ctrl + does the same.
 //   zoomFor(w, h, sw, sh, size): w×h the window's content and sw×sh its screen, both at zoom 1 (DIP: Windows' 缩放 already
 //   counted); size a key of SIZES.

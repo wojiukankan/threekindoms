@@ -1,4 +1,4 @@
-// The flat painted war map (engine/warmap2d.js) as the player meets it, at the common window sizes: the HUD never
+// The flat painted war map (engine/renderer/war/warmap2d.js) as the player meets it, at the common window sizes: the HUD never
 // covers a playable cell, every general stands on the board, a click on a gold cell moves the selected general
 // there (with dust kicked up on the way), and a 白兵 cut-in is not hidden under the map. Exit 1 on a failure.
 //   node hd2d-mvp/tools/flat_check.mjs [--url http://localhost:8679/hd2d-mvp/] [--city 4] [--month 5] [--shots dir]

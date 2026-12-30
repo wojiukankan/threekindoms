@@ -12,7 +12,7 @@ Out: assets/ai/sprites/march/<id>.png  — one row of equal cells, frames <side|
      assets/ai/sprites/march/<id>.json — cell, anchor, frames, standHeight (the side stand's height, so the game
      draws him at the generic general's on-screen size).
      assets/ai/sprites/march/index.json — the officers that have a strip.
-The war map shows front / back only for headings within ~35° of the camera axis (engine/warview.js pose()), where
+The war map shows front / back only for headings within ~35° of the camera axis (engine/renderer/war/warview.js pose()), where
 the straight-on views read right; the generic generals keep their three-quarter sheets (slice_march_frames.py).
 """
 import json, os, re, sys

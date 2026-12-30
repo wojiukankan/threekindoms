@@ -149,7 +149,7 @@ test('the sand table shows no road until asked: none in its ground, none drawn, 
 
 test('tree LODs drop only isolated instances and keep the shared near footprint', async () => {
   const r = await page.evaluate(async () => {
-    const { TREE_ISOLATED_RADIUS, TREE_ISOLATED_MAX_NEIGHBORS } = await import(new URL('engine/sandtable.js', location.href).href);
+    const { TREE_ISOLATED_RADIUS, TREE_ISOLATED_MAX_NEIGHBORS } = await import(new URL('engine/renderer/strategy/sandtable.js', location.href).href);
     const meta = await (await fetch('assets/ai/sandtable/board/board.json')).json(), points = [];
     for (const kind of ['tree-broad', 'tree-pine', 'grove']) { const a = meta.pieces[kind] ?? []; for (let i = 0; i < a.length; i += 6) points.push([a[i], a[i + 2]]); }
     const bins = new Map(), cell = (x, z) => `${x},${z}`;

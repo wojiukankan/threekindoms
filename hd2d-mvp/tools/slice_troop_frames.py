@@ -1,4 +1,4 @@
-"""Slice a 白兵 troop action sheet (tools/gen_troop_frames_codex.sh) into the strip engine/tacticalview.js plays.
+"""Slice a 白兵 troop action sheet (tools/gen_troop_frames_codex.sh) into the strip engine/renderer/tactical/tacticalview.js plays.
 
   python3 hd2d-mvp/tools/slice_troop_frames.py <side>-<kind>[-v2][-turn] [--height N]
   python3 hd2d-mvp/tools/slice_troop_frames.py --duel <officer_id|attacker|defender>   (a general's -turn sheet)

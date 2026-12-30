@@ -32,7 +32,7 @@
 # writes assets/ai/sandtable/board/: the ground's albedo seen straight down (snow-free, roads painted in), its light
 # (R: the lamp with every piece's shadow and bounce, G: the sky, both under white light), the sculpted heights and the
 # game's own (for its snow rule), the vegetation mask, the frame's carving, every piece kind as a game-sized GLB and
-# where each stands, the rivers, lakes and road courses (engine/sandtable.js).
+# where each stands, the rivers, lakes and road courses (engine/renderer/strategy/sandtable.js).
 import hashlib, json, math, os, subprocess, sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))

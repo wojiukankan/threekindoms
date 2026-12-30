@@ -1,7 +1,7 @@
 import { controllers } from './mod/ui/controllers.js';
 // 白兵 command console and battle loop. The player commands one side of a core/battle/tactical.js battle:
 // formation, standing orders per troop type (前进/后退/待机/包围), six tactics, pause / speed / auto,
-// full withdrawal, 挑发 answers and the 单挑 menu (played in its own scene, engine/duelview.js). The other side follows the original AI schedule.
+// full withdrawal, 挑发 answers and the 单挑 menu (played in its own scene, engine/renderer/duel/duelview.js). The other side follows the original AI schedule.
 import { PHONE, phoneTouch } from './phone.js';
 import { h, avatar, figure, keyName } from './ui.js';
 import { COMMANDS, TACTICS, FORMATIONS, KINDS } from './core/battle/tactical.js';

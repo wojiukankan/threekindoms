@@ -1,5 +1,5 @@
 #!/bin/zsh
-# City wall set for the 单挑 scene under a besieged city (engine/duelview.js), painted with GPT image through the
+# City wall set for the 单挑 scene under a besieged city (engine/renderer/duel/duelview.js), painted with GPT image through the
 # Codex CLI's imagegen (ChatGPT login, no API key). Front elevations on a flat magenta key, cut out and
 # reduced by tools/build_citygate.py:
 #   gate         the gate tower over its gateway, with a stretch of wall to both edges

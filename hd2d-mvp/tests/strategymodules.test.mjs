@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 test('the strategy modules and their local dependencies have no import cycles', () => {
-  const root = fileURLToPath(new URL('../engine/', import.meta.url));
+  const root = fileURLToPath(new URL('../engine/renderer/strategy/', import.meta.url));
   const names = ['strategy', 'strategyroads', 'strategycities', 'strategysky', 'strategymarks', 'strategywar', 'strategyflat', 'strategyshell'];
   const pending = new Set(), done = new Set();
   const visit = (path, chain) => {
@@ -33,7 +33,7 @@ test('each extracted module selects the same affected tests as strategy.js', { s
     chmodSync(git, 0o755);
     const script = fileURLToPath(new URL('../tools/affected_tests.mjs', import.meta.url));
     const selection = (name) => {
-      const env = { ...process.env, PATH: `${dir}${delimiter}${process.env.PATH}`, STRATEGY_TEST_FILE: `hd2d-mvp/engine/${name}.js` };
+      const env = { ...process.env, PATH: `${dir}${delimiter}${process.env.PATH}`, STRATEGY_TEST_FILE: `hd2d-mvp/engine/renderer/strategy/${name}.js` };
       const result = spawnSync(process.execPath, [script, '--cmd'], { env, encoding: 'utf8' });
       assert.equal(result.status, 0, result.stderr); return result.stdout;
     };

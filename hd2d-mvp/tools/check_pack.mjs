@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withBaseMap, mergePack, PACK_FILES, PACK_LOCALES, HEROINE_LOOKS, weaponClassOf } from '../engine/core/entity/pack.js';
 import { setExtra, nameOf, setLocale, t, tn } from '../engine/core/i18n.js';
-import { regionHeights, gridHeightAt } from '../engine/regionseam.js';
+import { regionHeights, gridHeightAt } from '../engine/renderer/strategy/regionseam.js';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url)), MODS = path.join(MVP, 'mods');
 const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -21,9 +21,9 @@ const REGIONS_DIR = path.join(MVP, 'assets/ai/sandtable/regions');
 const regionIndex = fs.existsSync(path.join(REGIONS_DIR, 'index.json')) ? json(path.join(REGIONS_DIR, 'index.json')) : {};
 // A town's half footprint by tier (tools/blender_sandtable.py SIZE): its whole model must stand on land.
 const HALF = { capital: 0.58, major: 0.45, county: 0.34, pass: 0.43 };
-const toX = (lon) => (lon - 111.5) * 0.9, toZ = (lat) => -(lat - 31.5); // engine/worldmap.js
+const toX = (lon) => (lon - 111.5) * 0.9, toZ = (lat) => -(lat - 31.5); // engine/renderer/strategy/worldmap.js
 
-// A baked board's ground height (engine/sandtable.js heightAt), from its board.json and height.bin.
+// A baked board's ground height (engine/renderer/strategy/sandtable.js heightAt), from its board.json and height.bin.
 function readBoard(dir) {
   const meta = json(path.join(dir, 'board.json')), raw = fs.readFileSync(path.join(dir, 'height.bin'));
   return { meta, height: new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2) };
@@ -31,7 +31,7 @@ function readBoard(dir) {
 const shape = ({ meta }, heightAt) => { const [X0, X1, Z0, Z1] = meta.box; return { meta, inside: (x, z) => x >= X0 && x <= X1 && z >= Z0 && z <= Z1, heightAt, sea: meta.sea }; };
 const baseBoard = (() => { const b = readBoard(path.join(MVP, 'assets/ai/sandtable/board')); return shape(b, gridHeightAt(b.meta, Float32Array.from(b.height, (v) => b.meta.h[0] + v / 65535 * (b.meta.h[1] - b.meta.h[0])))); })();
 // The boards a pack stands on (its data.pack.boards) with the original, each region's heights eased into the boards it lies flush
-// against as both maps stand them (engine/regionseam.js): land the easing sinks under the sea there is sea to the check too.
+// against as both maps stand them (engine/renderer/strategy/regionseam.js): land the easing sinks under the sea there is sea to the check too.
 const boardSets = new Map();
 export function boardsFor(names) {
   const key = names.join(',');
@@ -90,7 +90,7 @@ export function checkPack(dir) {
       else if (wet) errors.push(cityAt(c, t('pack.wet', { r, n: wet })));
       const rivers = (b.meta.water ?? []).filter((w) => w.kind !== 'sea');
       for (const w of rivers) for (let k = 0; k < w.v.length; k += 3) if (Math.hypot(w.v[k] - x, w.v[k + 2] - z) < r) { errors.push(cityAt(c, t(w.kind === 'lake' ? 'pack.on_lake' : 'pack.on_river'))); k = w.v.length; }
-      // The sand table lifts the trees and hamlets under a new town, but its long ranges and massifs stay (engine/sandtable.js STAY):
+      // The sand table lifts the trees and hamlets under a new town, but its long ranges and massifs stay (engine/renderer/strategy/sandtable.js STAY):
       // a town standing in one shows its walls through the mountain.
       const hills = new Set();
       for (const kind of ['range-a', 'range-b', 'massif', 'ridge']) {

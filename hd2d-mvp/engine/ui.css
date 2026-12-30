@@ -442,7 +442,7 @@ body.phone .modal > .help-version { top: 14px; right: 14px; }
 .cities { display: flex; gap: 6px; flex-wrap: wrap; }
 .cities .btn.on { border-color: #ffd890; color: #fff4d8; }
 .msg { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); width: min(820px, 94vw); display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 14px 18px; z-index: 30; cursor: pointer; animation: rise .25s ease; }
-/* A 计略 cast several times in a row (engine/war/play.js playRun): a line a time, two columns past six */
+/* A 计略 cast several times in a row (engine/renderer/war/play.js playRun): a line a time, two columns past six */
 .msg .runrows { display: block; } .msg .runrows > span { display: block; break-inside: avoid; } .msg .runrows.many { columns: 2; column-gap: 28px; }
 .msg .runstop { display: block; }
 .msg.noimg { grid-template-columns: 1fr; }
@@ -586,7 +586,7 @@ body.cine .warmini, body.cine .waredges, body.cine .warroster, body.scenic .warm
 .warroster .wr-tr { background: linear-gradient(90deg, var(--atk) var(--w, 0%), rgba(0, 0, 0, .55) var(--w, 0%)); }
 .warroster .wr-hp { background: linear-gradient(90deg, #e8a040 var(--w, 0%), rgba(0, 0, 0, .55) var(--w, 0%)); }
 .warroster .wr-row.low .wr-hp { background: linear-gradient(90deg, #e05a4c var(--w, 0%), rgba(0, 0, 0, .55) var(--w, 0%)); }
-/* What the hovered route costs, over the cell it ends on (engine/war/overlay.js). */
+/* What the hovered route costs, over the cell it ends on (engine/renderer/war/overlay.js). */
 .route-cost { padding: 0 7px 1px; border: 1px solid #c8a45a; border-radius: 3px; background: rgba(24, 16, 8, .88); color: #ffd75a; font: 15px/1.3 "Noto Serif SC", serif; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 2px #000; }
 .route-cost b { font-weight: 700; }
 .tag.defender { box-shadow: 0 0 0 1px rgb(var(--def-rgb) / 0.55); }
@@ -597,13 +597,13 @@ body.cine .warmini, body.cine .waredges, body.cine .warroster, body.scenic .warm
 .tag em.qimen { color: #d9a8ff; }
 .tag em.hold { color: #ffc870; }
 .lossnum { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-size: 20px; font-weight: bold; line-height: 1.1; color: #ff6a5a; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 8px #6a1810; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; animation: lossrise .9s ease-out forwards; }
-.lossnum.gain { color: #ffd860; font-size: 18px; letter-spacing: .04em; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 10px #a86a10; } /* 升级: the new level rising in gold (engine/warview.js tellLevelUps) */
+.lossnum.gain { color: #ffd860; font-size: 18px; letter-spacing: .04em; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 10px #a86a10; } /* 升级: the new level rising in gold (engine/renderer/war/warview.js tellLevelUps) */
 @keyframes lossrise { from { margin-top: 22px; opacity: 1; } 55% { opacity: 1; } to { margin-top: 2px; opacity: 0; } }
 .tag u { display: none; background: linear-gradient(90deg, #f6a03c var(--w), rgba(0,0,0,.6) var(--w)); }
 .tag span { display: none; font-size: calc(13px * var(--label-k, 1)); opacity: .9; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .alt-held .tag span, .tag.full u, .alt-held .tag u { display: block; } /* the floating tag of the selected or hovered general keeps its name and bars; the numbers are on his card (Alt shows them) */ .tag.full { position: relative; z-index: 1; padding: 1px 6px 3px; background: #120c08e0; }
 .tag.full b { font-size: calc(14px * var(--label-k, 1)); } .tag.full i, .tag.full u { height: 4px; margin-top: 2px; }
-/* Crowded tags (engine/warview.js declutter): one that stepped aside has a 1px leader in its side's colour running back to the
+/* Crowded tags (engine/renderer/war/warview.js declutter): one that stepped aside has a 1px leader in its side's colour running back to the
    general's head; a crowd with no room left folds the others into a dot at the head, which unfolds when hovered (.full).
    The folded tag keeps its box (so its size is known to unfold into), draws only the dot, and still carries a loss number. */
 .tag s { display: none; position: absolute; left: calc(50% - .5px); top: 100%; width: 1px; transform-origin: 50% 0; background: var(--atk); box-shadow: 0 0 0 1px #000c; pointer-events: none; }
@@ -613,9 +613,9 @@ body.cine .warmini, body.cine .waredges, body.cine .warroster, body.scenic .warm
 .tag.dot > :not(.lossnum) { visibility: hidden; }
 .tag.dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--atk); box-shadow: 0 0 0 1px #000c; }
 .tag.dot.defender::after { background: var(--def); }
-/* The ground view (T, engine/warview.js setTerrainView): a small plaque on each cell a general stands on and the two behind it, edged in the terrain's colour. */
+/* The ground view (T, engine/renderer/war/warview.js setTerrainView): a small plaque on each cell a general stands on and the two behind it, edged in the terrain's colour. */
 .gtag { padding: 1px 7px 2px; font-size: calc(13px * var(--label-k, 1)); font-weight: 600; letter-spacing: 1px; color: #f8eed6; text-shadow: 0 1px 2px #000; background: #0c0905d6; border: 2px solid #c4a060; border-radius: 3px; white-space: nowrap; pointer-events: none; }
-.gcost { padding: 0 5px 1px; font-size: calc(12px * var(--label-k, 1)); font-weight: 600; color: #f8eed6; text-shadow: 0 1px 2px #000; background: #0c0905c8; border: 1px solid #c4a060; border-radius: 3px; opacity: .92; } /* what stepping onto a cell of the reach costs (T, engine/war/pick.js) */
+.gcost { padding: 0 5px 1px; font-size: calc(12px * var(--label-k, 1)); font-weight: 600; color: #f8eed6; text-shadow: 0 1px 2px #000; background: #0c0905c8; border: 1px solid #c4a060; border-radius: 3px; opacity: .92; } /* what stepping onto a cell of the reach costs (T, engine/renderer/war/pick.js) */
 .wardock .threatbtn { padding: 5px 9px; font-weight: 700; } .wardock .threatbtn[aria-pressed="true"] { color: #ffb0a0; border-color: #ff6a4c; }
 .gtag[data-terrain="forest"] { border-color: #5fae4a; } .gtag[data-terrain="sand_ground"] { border-color: #d8b46a; } .gtag[data-terrain="plain_ground"] { border-color: #b8d878; }
 .gtag[data-terrain="river"] { border-color: #5aa8e8; } .gtag[data-terrain="mountain"] { border-color: #b08860; } .gtag[data-terrain="castle"] { border-color: #b8b0c0; }
@@ -1185,17 +1185,17 @@ body.h-dialog .vig.aiwin { visibility: hidden; } /* 人物志 or another window 
 #tip .eqi { width: 22px; height: 22px; vertical-align: -6px; object-fit: contain; }
 .shop-row .up { color: var(--good, #7fd07f); } .shop-row .down { color: var(--bad); } .shop-row small { color: var(--dim); }
 
-/* Lighter picture preset offer (engine/quality.js): a corner notice above 结束本月行动, never a blocking dialog. */
+/* Lighter picture preset offer (engine/renderer/quality.js): a corner notice above 结束本月行动, never a blocking dialog. */
 .qnotice { position: fixed; right: 12px; bottom: 64px; width: min(300px, calc(100vw - 24px)); padding: 12px 14px; z-index: 24; font-size: 15px; line-height: 1.5; animation: qrise .25s ease; }
 @keyframes qrise { from { transform: translateY(12px); opacity: 0; } }
 .qnotice p { margin: 0; }
 .qnotice .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 
-/* The flat painted war map (engine/warmap2d.js, ?flat): the map never moves, so the HUD keeps to a strip above it
+/* The flat painted war map (engine/renderer/war/warmap2d.js, ?flat): the map never moves, so the HUD keeps to a strip above it
    (FLAT_INSET.top) and a strip below it (FLAT_INSET.bottom) and never covers a cell. */
 .flatwar { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 body:not(.flat2d) .flatwar { display: none; }
-/* The flat 战略地图 (engine/strategyflat.js): input goes through to the WebGL canvas underneath; only its tags take the pointer. */
+/* The flat 战略地图 (engine/renderer/strategy/strategyflat.js): input goes through to the WebGL canvas underneath; only its tags take the pointer. */
 .flatstrategy { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .flatstrategy canvas { display: block; }
 body:not(.flatmap) .flatstrategy { display: none; }

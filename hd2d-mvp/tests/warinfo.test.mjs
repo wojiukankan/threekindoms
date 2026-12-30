@@ -50,7 +50,7 @@ test('the threat forecast is what the enemy can strike when the turn passes, on 
 
 async function openWar(view) {
   game ??= await startGame(); const p = await game.open();
-  await p.evaluate(async (view) => { (await import('./engine/quality.js')).warView.set(view); (await import('./engine/pace.js')).setPace(4); }, view);
+  await p.evaluate(async (view) => { (await import('./engine/renderer/quality.js')).warView.set(view); (await import('./engine/pace.js')).setPace(4); }, view);
   await newCampaign(p);
   await p.evaluate(() => {
     const { g, G, debug } = window.__game, home = g.factions[g.player].city;

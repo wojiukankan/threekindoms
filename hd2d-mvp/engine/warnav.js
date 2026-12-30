@@ -5,7 +5,7 @@
 import { W, H, FOREST, SAND, PLAIN, RIVER, MOUNT, CASTLE } from './core/battle/field.js';
 import { name } from './core/game/game.js';
 import { t } from './core/i18n.js';
-import { nameMark } from './war/shared.js';
+import { nameMark } from './renderer/war/shared.js';
 
 const CELL = 6, MINI_KEY = 'hd2d-minimap', EDGE_KEY = 'hd2d-edgescroll';
 const GROUND = { [FOREST]: '#3c6434', [SAND]: '#b9a26c', [PLAIN]: '#76924a', [RIVER]: '#3b6ca3', [MOUNT]: '#6b6658', [CASTLE]: '#d9a24c' };

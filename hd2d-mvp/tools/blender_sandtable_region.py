@@ -144,7 +144,7 @@ def ranges():
 
 
 def seed_dest():
-    """A region draws with the original board's piece models (engine/sandtable.js loads them from board/models), so its bake
+    """A region draws with the original board's piece models (engine/renderer/strategy/sandtable.js loads them from board/models), so its bake
     keeps them (--keep-models): copied here for the bake's checks, with the range pair recorded as current for its layout
     (the original's per-piece budget, sandtable_ranges.model_budgets, is no larger than the region's)."""
     import shutil

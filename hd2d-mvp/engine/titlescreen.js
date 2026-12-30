@@ -5,8 +5,8 @@
 // The lettering, Ⅱ and arrow are pixel art drawn into a low-res framebuffer and scaled up crisp; the
 // flash, shake, glow, dust and the HD-2D band (assets/ai/title-band.webp) are drawn at full resolution.
 import { h } from './ui.js';
-import { pacer } from './framecap.js';
-import { shakeLevel } from './fx.js';
+import { pacer } from './renderer/framecap.js';
+import { shakeLevel } from './renderer/effects/fx.js';
 import { t as tr } from './core/i18n.js'; // t is the title's clock below
 
 // The lettering is the game's logo, painted (assets/ai/title-logo.webp) or brushed in Ma Shan Zheng where that is missing: the
@@ -256,7 +256,7 @@ export function createTitle({ audio, menu, footnote, sys, intro = true }) {
   function frame(now) {
     if (!wrap.isConnected) { removeListeners(); removeEventListener('resize', onResize); sizes.disconnect(); return; }
     raf = requestAnimationFrame(frame);
-    if (!due(now)) return; // 系统 → 帧率 (engine/framecap.js)
+    if (!due(now)) return; // 系统 → 帧率 (engine/renderer/framecap.js)
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!started) {
       // Hold on the stone until the music is actually running, so the whoosh and the strike are heard.

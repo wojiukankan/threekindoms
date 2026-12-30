@@ -45,7 +45,7 @@ test('the data, the map, the shipped packs\' data files and the overseas regions
     for (const [at, s] of strings(data)) if (CJK.test(s)) hits.push(`${f}${at}: ${s.slice(0, 40)}`);
   }
   // The regions' modules, generated from the specs (tools/region_geo.py): their data and the spec's note in their header.
-  for (const r of REGIONS) if (CJK.test(readFileSync(join(MVP, `engine/regions/${r}.js`), 'utf8'))) hits.push(`engine/regions/${r}.js`);
+  for (const r of REGIONS) if (CJK.test(readFileSync(join(MVP, `engine/renderer/strategy/regions/${r}.js`), 'utf8'))) hits.push(`engine/renderer/strategy/regions/${r}.js`);
   assert.deepEqual(hits, []);
 });
 
@@ -203,7 +203,7 @@ test('every symbol the data uses has a zh-Hans and an English name', () => {
 
 test('the overseas regions: every river, lake and range has a key, and the generated module is its spec\'s', async () => {
   for (const r of REGIONS) {
-    const spec = json(`tools/regions/${r}.json`), geo = (await import(`../engine/regions/${r}.js`)).default;
+    const spec = json(`tools/regions/${r}.json`), geo = (await import(`../engine/renderer/strategy/regions/${r}.js`)).default;
     assert.equal(geo.name, spec.name);
     assert.ok(!('title' in spec) && !('title' in geo), `${r}: the title is region.${r} in locales/, not in the data`);
     for (const k of ['rivers', 'lakes', 'ranges']) {

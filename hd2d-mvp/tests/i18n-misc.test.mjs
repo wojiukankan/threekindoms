@@ -10,12 +10,12 @@ const { RECORD_ACTIONS } = await import('../engine/padrecords.js');
 const { UI_SIZES } = await import('../engine/uiscale.js');
 const { LABEL_SIZES, labelSizeText } = await import('../engine/labelsize.js');
 const { PACES, paceLabel } = await import('../engine/pace.js');
-const { PRESETS, WAR_VIEWS } = await import('../engine/quality.js');
-const { frameCap } = await import('../engine/framecap.js');
+const { PRESETS, WAR_VIEWS } = await import('../engine/renderer/quality.js');
+const { frameCap } = await import('../engine/renderer/framecap.js');
 const { ART_SETS } = await import('../engine/artset.js');
 const { glyphOf } = await import('../engine/pad.js');
 const { Audio } = await import('../engine/audio.js');
-const { RIVERS, placeCities } = await import('../engine/china.js');
+const { RIVERS, placeCities } = await import('../engine/renderer/strategy/china.js');
 after(() => setLocale('zh-Hans'));
 
 const texts = () => ({

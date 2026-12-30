@@ -1,7 +1,7 @@
 // 白兵 under a pale veil in a squarish window (D218, 万鹏程@devblog: 三星折叠屏，布阵清楚，开战后整个画面像蒙了一层白雾). The field's fog
 // stood at a fixed 26–70 from the lens, while the camera backs off to fit the board above the console: at 829×690 (about a
 // foldable's inner screen) it went from 28 to 36 as the fight's HUD came up and the far row took 31% fog, at 720×640 41%. The fog
-// now backs off with the camera (engine/tacticalview.js update()), so the board stays as clear as in the 1280×800 framing.
+// now backs off with the camera (engine/renderer/tactical/tacticalview.js update()), so the board stays as clear as in the 1280×800 framing.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, skipIntro } from './game.mjs';

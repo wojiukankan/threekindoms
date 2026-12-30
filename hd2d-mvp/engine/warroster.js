@@ -7,10 +7,10 @@
 import { CASTLE, ATTACK_COST, STRATS } from './core/battle/field.js';
 import { name, maxHp as maxHpOf, villageName } from './core/game/game.js';
 import { t, tn } from './core/i18n.js';
-import { holdName, villageMark, SHOP_KINDS } from './war/shared.js';
+import { holdName, villageMark, SHOP_KINDS } from './renderer/war/shared.js';
 import { readFlag, writeFlag, PREF } from './prefs.js';
 import { PHONE } from './phone.js';
-import { FLAT_INSET } from './warmap2d.js';
+import { FLAT_INSET } from './renderer/war/warmap2d.js';
 
 const ROSTER_W = 168; // desktop panel width (px); left 12 + 168 + 8 gap = 188 px leftClear on 2D
 const ROSTER_CLEAR = 12 + ROSTER_W + 8;

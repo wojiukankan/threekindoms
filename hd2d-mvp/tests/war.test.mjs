@@ -127,7 +127,7 @@ test('at 4× the whole 计略 takes a quarter as long', async () => {
 // the war view's STRAT_FX recipe names.
 test('every 计略 has a picture and a board effect of its own, and all of them play', async () => {
   const r = await page.evaluate(async () => {
-    const P = await import('./engine/pace.js'), W = await import('./engine/warview.js'), F = await import('./engine/core/battle/field.js'); P.setPace(4);
+    const P = await import('./engine/pace.js'), W = await import('./engine/renderer/war/warview.js'), F = await import('./engine/core/battle/field.js'); P.setPace(4);
     const w = window.__game.war, f = w.field;
     const foe = f.alive.find((u) => u.side !== f.human), me = f.alive.find((u) => u.side === f.human);
     const index = await fetch('assets/ai/vignettes/index.json').then((x) => x.json());
@@ -165,7 +165,7 @@ for (const v of VIEWS) test(`with mobility for one 计略, a second cannot be ca
       }
       if (!ok) { [e.x, e.y] = home; return null; }
     }
-    f.pool[f.human] = 7; w.clickCell(me.x, me.y); // 7, not 6: at 0 the turn would pass by itself (engine/war/play.js check())
+    f.pool[f.human] = 7; w.clickCell(me.x, me.y); // 7, not 6: at 0 the turn would pass by itself (engine/renderer/war/play.js check())
     window.__t01 = { me, e };
     return { menu: [...document.querySelectorAll('.unitpanel:not(.compare) .acts button')].map((b) => b.textContent) };
   });
@@ -565,7 +565,7 @@ for (const v of VIEWS) for (const [W, H] of [[1920, 1080], [1440, 900], [1366, 7
       await new Promise((r) => setTimeout(r, 400));
     });
     const r = await page.evaluate(async () => {
-      const { FLAT_INSET } = await import('./engine/warmap2d.js');
+      const { FLAT_INSET } = await import('./engine/renderer/war/warmap2d.js');
       const box = (s) => { const e = document.querySelector(s), b = e && e.getClientRects().length ? e.getBoundingClientRect() : null; return b && { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
       return { own: box('.unitpanel:not(.compare)'), foe: box('.unitpanel.compare'), dock: box('.wardock'), log: box('.logbox'), bar: box('.warbar'), sys: box('.sysbtns'), W: innerWidth, H: innerHeight, strip: innerHeight - FLAT_INSET.bottom };
     });
@@ -865,14 +865,14 @@ test('each field shop kind builds its own building', async () => {
     const s1 = await sm(); await p.waitForTimeout(700); const s2 = await sm();
     assert.ok(s1.length >= 4 && s1.some((a, i) => Math.abs(a[0] - s2[i][0]) > 1e-3 || Math.abs(a[1] - s2[i][1]) > 1e-3), 'smoke sprites move between frames');
     const plain = await p.evaluate(async () => {
-      const S = await import('./engine/structures.js'), sc = new (window.__game.war.scene.constructor)();
+      const S = await import('./engine/renderer/structures.js'), sc = new (window.__game.war.scene.constructor)();
       const a = S.buildVillage(sc, { x: 0, z: 0, h: 0 }, 5), g = sc.children[0], names = []; g.traverse((n) => n.name && names.push(n.name));
       return { shop: g.userData.shop ?? null, lm: g.userData.landmark, names, tick: !!a.tick, y: a.y, meshes: g.children.length };
     });
     assert.equal(plain.shop, null); assert.equal(plain.lm, 'village'); assert.deepEqual(plain.names, []); assert.ok(!plain.tick); assert.ok(plain.meshes >= 6, 'the farmhouse pair is built');
     // every building keeps its eaves inside its cell, on either side of the courtyard wall
     const fit = await p.evaluate(async () => {
-      const S = await import('./engine/structures.js'), T = window.__game.war.scene.constructor, out = [];
+      const S = await import('./engine/renderer/structures.js'), T = window.__game.war.scene.constructor, out = [];
       for (const kind of ['weapon_shop', 'rice_shop', 'hospital']) for (const side of [-1, 1]) for (let seed = 1; seed < 6; seed++) {
         const sc = new T(); S.buildVillage(sc, { x: 0, z: 0, h: 0 }, seed, kind); const g = sc.children[0]; g.rotation.y = 0; g.updateMatrixWorld(true);
         const w = g.getObjectByName('courtyardWall'); w.scale.x = side; g.updateMatrixWorld(true);
@@ -1413,7 +1413,7 @@ test('a general one step behind another shows through him as a ghost in his side
     // nothing in front of him: no ghost, however his tier is edged
     const lone = await ghostOf(p, spot.foe[1] ?? spot.foe[0], null, { x, y }); assert.ok(lone.n < 12, `nothing in front: ${lone.n} pixels`);
     const cliff = await ghostOf(p, spot.foe[1] ?? spot.foe[0], null, { x: spot.peak[0], y: spot.peak[1] }); assert.ok(cliff.n < 12, `a general on a cliff top, hidden by nothing but his own tier: ${cliff.n} pixels`);
-    // Behind a mesa he stands clear: the mesas are low enough (engine/war/heights.js, tests/warocclusion.test.mjs) that the line over
+    // Behind a mesa he stands clear: the mesas are low enough (engine/renderer/war/heights.js, tests/warocclusion.test.mjs) that the line over
     // one lands past his feet, so nothing hides him and no ghost is drawn. (The ground would still count if it did stand between him
     // and the eye; the castle does not: it is dressing, cut away over him, not ghosted. The ghost itself is the general's, above.)
     const mesa = await p.evaluate(({ x, y, fx, fy }) => { const w = window.__game.war, f = w.field; for (let k = 1; k <= 3; k++) { const bx = x - fx * k, by = y - fy * k; if (f.inside(bx, by) && ![3, 4, 5].includes(f.map[by][bx])) return [bx, by]; } return null; }, { x: spot.peak[0], y: spot.peak[1], fx: spot.fx, fy: spot.fy });
@@ -1483,7 +1483,7 @@ test('a tag that was bumped aside or up goes back to its own place over the head
 });
 
 // war-3d Task 8: the board in tiers. Plain 0.3, a hill a low mesa: its rim 0.65 and its core 0.9 (flat tops, vertical faces between;
-// engine/war/heights.js, low so a general behind one is not hidden: tests/warocclusion.test.mjs), the castle on a 0.5 plinth at 0.8, the
+// engine/renderer/war/heights.js, low so a general behind one is not hidden: tests/warocclusion.test.mjs), the castle on a 0.5 plinth at 0.8, the
 // river bed below the plain. Terrain codes: 0 forest, 1 sand, 2 plain, 3 river, 4 hill, 5 castle.
 test('the board stands in tiers: plain 0.3, hill rim 0.65, hill core 0.9, castle 0.8, river below the plain', async () => {
   const p = await threeD();
@@ -1549,7 +1549,7 @@ for (const step of ['whole', 'far']) test(`a click on a cliff face picks the cel
 test('a tree crown never reaches north past half the next cell (a mesa there would pierce it)', async () => {
   const p = await threeD();
   const r = await p.evaluate(async () => {
-    const { woodsOf } = await import('./engine/warview.js');
+    const { woodsOf } = await import('./engine/renderer/war/warview.js');
     let seed = 7; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
     const cells = Array.from({ length: 60 }, (_, i) => ({ x: i, z: i * 0.37, h: 0.3, shade: 0.5 }));
     const out = woodsOf({ forests: cells, plains: cells, wildForests: cells, castle: null }, rnd);
@@ -1565,7 +1565,7 @@ test('a tree crown never reaches north past half the next cell (a mesa there wou
 test('the lens: PROFILES.war and one tilt-shift per zoom step, none looking straight down', async () => {
   const p = await threeD();
   const r = await p.evaluate(async () => {
-    const { PROFILES } = await import('./engine/post.js'), w = window.__game.war, out = { war: PROFILES.war, steps: {} };
+    const { PROFILES } = await import('./engine/renderer/effects/post.js'), w = window.__game.war, out = { war: PROFILES.war, steps: {} };
     w.overview(); await new Promise((r) => setTimeout(r, 600)); out.steps[w.viewState().zoom] = w.dof();
     for (let i = 0; i < 3; i++) { w.zoom(-150); await new Promise((r) => setTimeout(r, 1300)); out.steps[w.viewState().zoom] = w.dof(); }
     return out;
@@ -1584,7 +1584,7 @@ test('the lens: PROFILES.war and one tilt-shift per zoom step, none looking stra
 test('the key light: a pale warm sun about 30° up on clear days, the month\'s own grey in a rainy, stormy or snowing one', async () => {
   const p = await threeD();
   const r = await p.evaluate(async () => {
-    const { keySun, GREY_LIGHTS } = await import('./engine/warview.js'), { MONTHS, lookOf } = await import('./engine/seasons.js'), w = window.__game.war, lights = [];
+    const { keySun, GREY_LIGHTS } = await import('./engine/renderer/war/warview.js'), { MONTHS, lookOf } = await import('./engine/renderer/environment/seasons.js'), w = window.__game.war, lights = [];
     w.scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow) lights.push({ pos: o.position.toArray(), c: o.color.getHexString(), i: o.intensity }); });
     const hsl = {}, months = MONTHS.map((m, i) => { const k = keySun(i), l = lookOf(i); k.color.getHSL(hsl); return { id: m.light, grey: GREY_LIGHTS.includes(m.light), c: k.color.getHexString(), i: k.intensity, preset: l.sun.getHexString(), presetI: l.si, r: k.color.r, g: k.color.g, b: k.color.b, h: hsl.h * 360 }; });
     return { lights, months, ids: [...new Set(MONTHS.map((m) => m.light))], grey: GREY_LIGHTS, now: keySun(w.field.g.month).color.getHexString(), month: w.field.g.month };

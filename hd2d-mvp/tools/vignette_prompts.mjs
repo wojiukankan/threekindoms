@@ -198,7 +198,7 @@ Reference image 1 is an approved sprite of a different subject: match ONLY its p
     },
   },
 
-  // ---------- 计略演出 (war-map strategies; engine/warview.js STRAT_SCENE plays one per 计略, each its own) ----------
+  // ---------- 计略演出 (war-map strategies; engine/renderer/war/warview.js STRAT_SCENE plays one per 计略, each its own) ----------
   // 火计: a soldier hurls a torch into the enemy's dry camp (code-side flames on top).
   'st-fire': { loop: loop([0.4, 0.28]), layers: {
     bg: plate('a fire attack (火計) on the enemy', 'Dry autumn grassland at dusk below a pine-wooded slope; an enemy field camp of canvas tents and a wooden palisade fills the right half, war banners hanging limp; tall dry reeds and straw bundles in the foreground; a hazy orange evening sky.', OPEN),

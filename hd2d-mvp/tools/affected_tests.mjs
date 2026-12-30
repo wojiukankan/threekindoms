@@ -27,8 +27,8 @@ const ALL = readdirSync(new URL('../tests', import.meta.url)).filter((f) => f.en
 // The 战场武器店 test walks deploy → 布阵完成 → select → unit buttons → shop modal → 确定, so it also runs when a
 // change touches anything that can sit over or swallow those clicks (an overlay, pointer-events, z-index).
 const CLICKPATH = /shop|武器|equip|weapon|armou?r|unitacts|clickCell|deploy|布阵|modal|shade|pointer-events|z-index|warcards|\.gear|chest\(|军资金/i;
-// Every test file that opens the war map or reads the war view's sources: a change to the 3D view (engine/warview.js and its
-// modules under engine/war/) or to what it draws with can show in any of them, not only in war.test.
+// Every test file that opens the war map or reads the war view's sources: a change to the 3D view (engine/renderer/war/warview.js and its
+// modules under engine/renderer/war/) or to what it draws with can show in any of them, not only in war.test.
 const WARSET = ['warsplit', 'actpanel', 'strike', 'seethrough', 'suspend', 'strategyflat', 'casttarget', 'gamepad', 'levelup', 'repeat', 'quick-save-war', 'gpu',
   'retreatcount', 'moods', 'sysmenu', 'war', 'sfx', 'unitacts', 'titlelayout', 'warshop', 'warreport-ui', 'warreport', 'warcardfit', 'succession', 'strategy'];
 // Each area of engine/app.js and engine/ui.js: the tests that cover it, and the identifiers (function, constant, element, API names)
@@ -94,14 +94,14 @@ const RULES = [
   { path: /^hd2d-mvp\/engine\/core\/battle\/(tactical|warcore)\.js$/, tests: ['tactical', 'skirmish', 'qimen', 'war'] },
   { path: /^hd2d-mvp\/engine\/core\/turn\/ai\.js$/, tests: ['search', 'strategy'] },
   { path: /^hd2d-mvp\/engine\/core\/game\/game\.js$/, tests: ['search', 'qimen', 'tactical', 'strategy', 'command'], when: { warshop: CLICKPATH } },
-  { path: /^hd2d-mvp\/engine\/strategy(?:roads|cities|sky|marks|war)?\.js$/, tests: ALL }, // the split has the same coverage as the original strategy.js
-  { path: /^hd2d-mvp\/engine\/war\//, tests: WARSET },
-  { path: /^hd2d-mvp\/engine\/(warview|warmap2d|seethrough|post|quality|warplate)\.js$/, tests: WARSET, when: { warshop: CLICKPATH } },
-  { path: /^hd2d-mvp\/engine\/(warview|seethrough|warplate)\.js$/, tests: ['seethrough'] },
-  { path: /^hd2d-mvp\/engine\/skyfx2d\.js$/, tests: ['war', 'strategyflat'] },
+  { path: /^hd2d-mvp\/engine\/renderer\/strategy\/strategy(?:roads|cities|sky|marks|war)?\.js$/, tests: ALL }, // the split has the same coverage as the original strategy.js
+  { path: /^hd2d-mvp\/engine\/renderer\/war\/(?!warview\.js|warmap2d\.js|warplate\.js)/, tests: WARSET },
+  { path: /^hd2d-mvp\/engine\/(?:renderer\/war\/(?:warview|warmap2d|warplate)|renderer\/effects\/(?:seethrough|post)|renderer\/quality)\.js$/, tests: WARSET, when: { warshop: CLICKPATH } },
+  { path: /^hd2d-mvp\/engine\/(?:renderer\/war\/(?:warview|warplate)|renderer\/effects\/seethrough)\.js$/, tests: ['seethrough'] },
+  { path: /^hd2d-mvp\/engine\/renderer\/environment\/skyfx2d\.js$/, tests: ['war', 'strategyflat'] },
   { path: /^hd2d-mvp\/engine\/warcard\.js$/, tests: ['war', 'warshop'] },
   { path: /^hd2d-mvp\/engine\/pace\.js$/, tests: ['pace', 'war'] },
-  { path: /^hd2d-mvp\/engine\/(skirmish|duel)\w*\.js$/, tests: ['skirmish'] },
+  { path: /^hd2d-mvp\/engine\/renderer\/duel\/(skirmish|duel)\w*\.js$/, tests: ['skirmish'] },
   { path: /^hd2d-mvp\/engine\/ui\.css$/, tests: ['war', 'strategy', 'command', ...CSS_TESTS], when: { warshop: CLICKPATH } },
   { path: /^hd2d-mvp\/engine\/(app|ui)\.js$/, tests: ['war', 'strategy', 'command'], ctx: true, when: { warshop: CLICKPATH, ...areaWhen(APP_AREAS) } },
   { path: /^hd2d-mvp\/engine\/assets\.js$/, tests: ['war', 'strategy'], when: { warshop: /equip/i } },

@@ -11,7 +11,7 @@ import { genericOf, GENERIC_WEAPON } from './duel_frame_prompts.mjs';
 import { dirname, join } from 'node:path';
 
 const DATA = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../data/game-data.json'), 'utf8'));
-// Same rule as the game (engine/tacticalview.js): any of 武力/智力/人德 at 90 or above.
+// Same rule as the game (engine/renderer/tactical/tacticalview.js): any of 武力/智力/人德 at 90 or above.
 export const hasSprite = (o) => Math.max(o.war, o.int, o.virtue) >= 90;
 
 // Famous mounts and the one officer who never rides into battle.

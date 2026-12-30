@@ -1,6 +1,6 @@
 {
   "name": "japan",
-  "note": "The east of the table to 46°N (the Japan-block plan of 2026-11-17): lon 125–146, lat 20–46, used instead of east when a pack names japan; the north board covers the original's longitudes from 43 to 46. Coast and rivers from Natural Earth 10m (public domain), which has only the Ishikari, Tone and Mogami among Japan's rivers; lakes are ellipses as in engine/china.js; ranges are ridge lines through the named peaks. The Yalu is left out as on east.",
+  "note": "The east of the table to 46°N (the Japan-block plan of 2026-11-17): lon 125–146, lat 20–46, used instead of east when a pack names japan; the north board covers the original's longitudes from 43 to 46. Coast and rivers from Natural Earth 10m (public domain), which has only the Ishikari, Tone and Mogami among Japan's rivers; lakes are ellipses as in engine/renderer/strategy/china.js; ranges are ridge lines through the named peaks. The Yalu is left out as on east.",
   "box": [
     125.0,
     146.0,

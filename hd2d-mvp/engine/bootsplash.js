@@ -13,7 +13,7 @@
 // also lets the title's music play at once. Once running, a click or key skips it.
 
 import { PHONE } from './phone.js';
-import { pacer } from './framecap.js';
+import { pacer } from './renderer/framecap.js';
 import { t as tr } from './core/i18n.js'; // t is this splash's clock below
 
 const CUE = 0.8;                  // splash seconds at which the chime is heard

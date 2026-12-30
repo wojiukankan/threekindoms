@@ -8,7 +8,7 @@
 // back to the plain result toast. Click / Enter / Space skips. Presentation only: the command has already been applied
 // by the caller.
 import { h } from './ui.js';
-import { pacer } from './framecap.js';
+import { pacer } from './renderer/framecap.js';
 import { keyTaken, paced, paceSpeed, ORIGINAL } from './pace.js';
 import { t, tn } from './core/i18n.js';
 

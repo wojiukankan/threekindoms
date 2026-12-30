@@ -1,4 +1,4 @@
-// Prompt source for 单挑 action sheets, sliced by slice_duel_frames.py into the frames engine/duelview.js plays.
+// Prompt source for 单挑 action sheets, sliced by slice_duel_frames.py into the frames engine/renderer/duel/duelview.js plays.
 // Sheet A (4×4): idle, gallop, wind-up, strike, follow-through, hurt, taunt, fall, dodge, and the unhorsed
 // rider and riderless horse that let a death part rider from mount.
 // Sheet B (4×4, --b): the in-betweens — a walk cycle for slow moves and reining back, the swing's middle

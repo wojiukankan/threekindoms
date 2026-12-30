@@ -5,7 +5,7 @@ import { h } from './ui.js';
 import { maxHp as maxHpOf, armyName, equipName } from './core/game/game.js';
 import { STRATS } from './core/battle/field.js';
 import { t, tn } from './core/i18n.js';
-import { holdName } from './war/shared.js';
+import { holdName } from './renderer/war/shared.js';
 
 const TROOPS_FULL = 1000; // 分兵 caps a unit at 1000 (core/game/game.js), so a full bar is a full unit
 

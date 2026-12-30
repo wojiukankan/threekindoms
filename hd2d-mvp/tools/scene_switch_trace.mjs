@@ -4,7 +4,7 @@
 // attacker and as defender.
 //
 // Muted headless Chrome (tools/headless.mjs, ?mute). Per transition it records Long Animation Frames (and longtasks),
-// the game's phase measures (performance.measure 'war:*', 'tac:*', 'duel:*' in engine/warview.js, tacticalview.js,
+// the game's phase measures (performance.measure 'war:*', 'tac:*', 'duel:*' in engine/renderer/war/warview.js, tacticalview.js,
 // warplate.js, duelview.js), every post.render() call with the shader programs it added, and a CDP CPU profile; the
 // profile's samples are put on the page clock so each long frame gets its phases, cost categories (shader compile,
 // texture / buffer upload, 2D canvas, GC, JS) and hottest functions with file and line.

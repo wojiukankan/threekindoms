@@ -24,7 +24,7 @@ export const TOUCH = PHONE || (q.has('touch') ? q.get('touch') !== '0' : touchSe
 // which covers what it taps. A phone driven by its own pad (a handheld, the AYN Odin 2; engine/pad.js) has a cursor or a focus that
 // already shows those, and A acts at once as on a desktop. Asked at the moment of the tap: the input may change at any time.
 export const phoneTouch = () => PHONE && globalThis.document?.body?.dataset.input !== 'pad';
-// The flat maps' canvas pixels per CSS px (engine/warmap2d.js, engine/strategyflat.js). 2 on a touch screen: a 3× phone at 3 cost frames
+// The flat maps' canvas pixels per CSS px (engine/renderer/war/warmap2d.js, engine/renderer/strategy/strategyflat.js). 2 on a touch screen: a 3× phone at 3 cost frames
 // for nothing seen at arm's length. 3 on a desktop, where 系统 → 界面大小 zooms a 3840x2160 window to 2.5 (desktop/uiscale.js)
 // and 2 drew the maps soft.
 export const FLAT_DPR = TOUCH ? 2 : 3;

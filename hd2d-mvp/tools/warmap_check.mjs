@@ -2,7 +2,7 @@
 // board frame the war view lays the cells over. Exit 1 lists what is missing.
 //   node --import ./hd2d-mvp/tools/node_imports.mjs hd2d-mvp/tools/warmap_check.mjs
 import { existsSync, readFileSync } from 'node:fs';
-import { seasonsOf } from '../engine/warseason.js';
+import { seasonsOf } from '../engine/renderer/environment/warseason.js';
 
 const DIR = new URL('../assets/ai/warground/maps/', import.meta.url).pathname;
 const BOARD = { x: 60, y: 110, w: 1654, h: 707 };

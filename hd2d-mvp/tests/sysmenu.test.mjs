@@ -138,7 +138,7 @@ test('phone high quality draws the 3D map at a fixed 30 without HD-2D, even with
     assert.equal(await p.locator('.sysmenu-list button').filter({ hasText: /^(HD-2D|帧率)/ }).count(), 0);
     assert.ok(await p.locator('.sysmenu-list button').filter({ hasText: /^画质.*高/ }).count());
     const actual = await p.evaluate(async () => {
-      const { frameCap, pacer } = await import('./engine/framecap.js');
+      const { frameCap, pacer } = await import('./engine/renderer/framecap.js');
       const due = pacer();
       frameCap.toggle();
       const { strategy, debug } = window.__game;

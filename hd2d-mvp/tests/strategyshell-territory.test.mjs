@@ -1,7 +1,7 @@
 // Exercise the session-only toggle and quality switches without starting the game or a browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createStrategyShell } from '../engine/strategyshell.js';
+import { createStrategyShell } from '../engine/renderer/strategy/strategyshell.js';
 
 function map() {
   let territoryOn = false, roadsOn = false, game = null; const paints = [];

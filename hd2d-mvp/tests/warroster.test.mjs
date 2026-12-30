@@ -13,7 +13,7 @@ async function openBattle({ width, height, query = '', side = 'att', count = 10 
   game = await startGame({ width, height });
   const p = await game.open(query);
   await p.evaluate(async (isFlat) => {
-    const { warView } = await import('./engine/quality.js');
+    const { warView } = await import('./engine/renderer/quality.js');
     if (!isFlat) warView.set('3d');
     (await import('./engine/pace.js')).setPace(4);
     (await import('./engine/vignette.js')).setVignettes(false);

@@ -8,28 +8,28 @@ import { viewport } from './viewport.js';
 import { syncHas } from './hasstate.js'; // the state classes phone.css and ui.css select in place of :has() (old Android WebViews)
 import * as THREE from 'three';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { terrainTextures } from './pixel.js';
-import { createPost } from './post.js';
-import { createQuality, savedQuality, warView } from './quality.js';
-import { frameCap, pacer } from './framecap.js';
+import { terrainTextures } from './renderer/pixel.js';
+import { createPost } from './renderer/effects/post.js';
+import { createQuality, savedQuality, warView } from './renderer/quality.js';
+import { frameCap, pacer } from './renderer/framecap.js';
 import { loadManifest, loadPixelTexture, equipIcon } from './assets.js';
 import { Audio } from './audio.js';
 import { playVignette, sceneFor, cueFor, sceneFrame, vignettesOn, setVignettes, recordText, warWindow } from './vignette.js';
 import { playUnification, playFall } from './ending.js';
-import { createStrategy, colorOf } from './strategy.js';
-import { createStrategyFlat } from './strategyflat.js';
-import { createStrategyShell } from './strategyshell.js';
-import { loadSandtable } from './sandtable.js';
+import { createStrategy, colorOf } from './renderer/strategy/strategy.js';
+import { createStrategyFlat } from './renderer/strategy/strategyflat.js';
+import { createStrategyShell } from './renderer/strategy/strategyshell.js';
+import { loadSandtable } from './renderer/strategy/sandtable.js';
 import { createTitle } from './titlescreen.js';
 import { bootSplash } from './bootsplash.js';
-import { createTacticalView } from './tacticalview.js';
-import { createDuelView } from './duelview.js';
+import { createTacticalView } from './renderer/tactical/tacticalview.js';
+import { createDuelView } from './renderer/duel/duelview.js';
 import { runTactical, resetFormations } from './tacticalhud.js';
-import { createWarView } from './warview.js';
+import { createWarView } from './renderer/war/warview.js';
 import { createWarNav } from './warnav.js';
 import { createWarRoster } from './warroster.js';
-import { loadWarGround } from './warplate.js';
-import { FLAT_INSET } from './warmap2d.js';
+import { loadWarGround } from './renderer/war/warplate.js';
+import { FLAT_INSET } from './renderer/war/warmap2d.js';
 import { PHONE, TOUCH, layoutStale, phoneTouch, cityFold, hint } from './phone.js';
 import { unitCard } from './warcard.js';
 import * as G from './core/game/game.js';
@@ -42,9 +42,9 @@ import { setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOpti
 import { Field, STRAT_INFO } from './core/battle/field.js';
 import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui.js';
 import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './artset.js';
-import { MONTH_NAMES, SEASON_OF, WEATHER_OF } from './seasons.js';
+import { MONTH_NAMES, SEASON_OF, WEATHER_OF } from './renderer/environment/seasons.js';
 import { ORIGINAL, PACES, paceSpeed, paceLabel, setPace, paced, hold } from './pace.js';
-import { shakeLevel, setShakeLevel, onShake } from './fx.js';
+import { shakeLevel, setShakeLevel, onShake } from './renderer/effects/fx.js';
 import { labelSizeText, cycleLabelSize } from './labelsize.js';
 import { uiSizeOn, uiSizeLabel, uiSizeNote, onUiZoom, cycleUiSize } from './uiscale.js';
 import { RECORD_ACTIONS, recordAction, recordKey, configureRecordButton, resetRecordButtons } from './padrecords.js';
@@ -415,7 +415,7 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 // The pointer leaving the map (onto the HUD or out of the window) takes the war map's hovered cell with it, so
-// a general thinned out over that cell (engine/warview.js, engine/warmap2d.js, F04) comes back and no route preview is left behind.
+// a general thinned out over that cell (engine/renderer/war/warview.js, engine/renderer/war/warmap2d.js, F04) comes back and no route preview is left behind.
 canvas.addEventListener('pointerleave', (e) => { if (mode === war && !drag && e.pointerType !== 'touch') { hoverAt = null; war.hoverCell(null); $('#tip').hidden = true; } });
 // Hover picks once a frame with the latest position: a mouse reports moves faster than the display refreshes,
 // and each pick casts a ray and may rebuild a route preview. A press in between drops the pending hover.
@@ -1006,7 +1006,7 @@ function logBook() {
 }
 
 // ---------- Frame loop ----------
-// Drawn at the cap chosen in 系统 → 帧率 (engine/framecap.js). The desktop shell keeps timers running
+// Drawn at the cap chosen in 系统 → 帧率 (engine/renderer/framecap.js). The desktop shell keeps timers running
 // behind other windows (backgroundThrottling off), so a hidden window still moves the game on, 30 times a second, but draws nothing.
 // The title screen (.tt) is opaque over the whole window: the map under it goes on turning but is drawn only once for each scene,
 // window size and 画质, so its shaders, render targets and shadow maps are ready the moment the title goes (as strategyflat.js, which
@@ -1042,7 +1042,7 @@ renderer.setAnimationLoop((t) => {
   if (mode === war && !war.flat) for (let i = 0; i < unitActsEls.length; i++) unitActsEls[i].place?.(false); // the 3D camera moves: the commands follow their general
   if (mode === strategy && document.body.dataset.screen === 'title') strategy.orbit(-dt * 18, 0);
   if (scenic && !scenicStillFits()) setScenic(false);
-  if (mode.flat || document.hidden) return; // the flat war map draws itself on its own canvas (engine/warmap2d.js): no 3D frame at all
+  if (mode.flat || document.hidden) return; // the flat war map draws itself on its own canvas (engine/renderer/war/warmap2d.js): no 3D frame at all
   if (warming) return; // a scene's shaders compiling (prewarm): a frame now would wait for them on the main thread
   if (!document.querySelector('.tt')) warmedUnder = '';
   else if (!coveredFrameDue()) return;
@@ -3432,7 +3432,7 @@ async function fieldWar(w, humanSide, { after = { kind: humanSide === 'att' ? 'a
   strategy.setSeason(g.month, true); // the shared season uniforms on this month before the battle scenes read them
   const ui = warUi(field);
   await loadOfficerMarch(field.units.map((u) => u.id));
-  await loadWarGround(g.month, w.city).catch((e) => console.warn('war ground', e)); // painted materials (engine/warplate.js)
+  await loadWarGround(g.month, w.city).catch((e) => console.warn('war ground', e)); // painted materials (engine/renderer/war/warplate.js)
   warFlat = nextWarFlat();
   war = createWarView({ T, audio, ui, sprites, flat: warFlat, yaw, onSkirmish: (a, d, res, terrain) => cutIn(field, a, d, res, terrain) }, field);
   warNav?.dispose(); warNav = war.flat ? null : createWarNav(war, document.body); // on <body>: a HUD redraw clears #ui
@@ -3574,7 +3574,7 @@ function warUi(field) {
     stratBanner: (n) => banner(n, '#c070ff', paced(ORIGINAL.strategyCast)),
     // the original's 95-frame window after a 计略: what it did, closing by itself (Enter / a click sooner)
     // who / mood: the face the original's window wears (war-view playStrategy); also the 十面埋伏 report.
-    // extra: ms at 1× added for a run of several casts told in one window, a line each (engine/war/play.js playRun)
+    // extra: ms at 1× added for a run of several casts told in one window, a line each (engine/renderer/war/play.js playRun)
     stratResult: (n, text, who = null, mood = 'calm', { extra = 0 } = {}) => message(n, text, who, mood, { auto: paced(ORIGINAL.strategyResult + extra) }),
     // 升级 and the 计略 it opens (messages 4A/4D and 4B, bank13 $C74F): windows the player closes, as the original's wait for a button.
     levelUp: ({ id, to, warFrom, war }) => message(t('warui.levelup_title'), `${t('warui.levelup', { who: name(id), lv: to })}${war > warFrom ? t('warui.levelup_war', { up: war - warFrom, from: warFrom, to: war }) : ''}`, id, 'joy'),
@@ -3594,7 +3594,7 @@ function warUi(field) {
       // His commands stand in his card, the same place whoever he is and wherever he stands, flat or 3D (D32: they used to stand
       // beside him and dock into the card when no spot was clear). While the field plays a move, attack or 计略 out they stay in
       // place but greyed, so the card does not reflow on every action and a list cannot open on a pool that is about to change.
-      // Phone: a move waits for its second tap (engine/war/interact.js): his card offers the same answer as buttons.
+      // Phone: a move waits for its second tap (engine/renderer/war/interact.js): his card offers the same answer as buttons.
       const ask = PHONE && stage === 'cmds' && ours && !asking && !busy ? war.st.moveAsk : null;
       let acts = ask ? [
         h('button', { class: 'btn primary movego', onclick: () => { moveTapped = true; war.clickCell(ask.x, ask.y); } }, t('warui.move_ok'), h('small', {}, t('warui.move_cost', { n: ask.spent }))),
@@ -4024,7 +4024,7 @@ async function cutIn(field, a, d, res, terrain) {
     await sleep(600);
     await Promise.all([loadOfficerSprites([battle.side.a.id, battle.side.d.id]), loadTroopLooks(looks, troopLooks)]);
     const where = { month: g.month, city: field.war.city }; tview.setPlace(where); // same season and place as the war map
-    await tview.ready(); // its painted ground (engine/tacticalground.js)
+    await tview.ready(); // its painted ground (engine/renderer/tactical/tacticalground.js)
     // Under the walls when either general is within two cells of the castle: the 单挑 is fought before the gate.
     const [cx, cy] = field.castle(), near = (u) => Math.max(Math.abs(u.x - cx), Math.abs(u.y - cy)) <= 2;
     dview.setPlace({ ...where, siege: near(a) || near(d) ? { color: G.factionColor(field.faction('def')) ?? '#5a5a66', look: look({ side: 'def' }) } : null });
@@ -4239,7 +4239,7 @@ const io = {
 // Not while a command is still running (a city being picked on the map, its dialogs): the AI turn would
 // start under it and the command would then finish in someone else's turn.
 const commandOpen = () => busy || !!mapPick || blocking();
-// A slow 战略地图 or war map offers a lighter picture preset once (engine/quality.js), only while nothing is open on it
+// A slow 战略地图 or war map offers a lighter picture preset once (engine/renderer/quality.js), only while nothing is open on it
 // (on the war map: the player's own turn, no dialog, nothing animating).
 // The war branch must not read `busy`: runCommand holds it through a war the player starts (attack), and only the war's own busy flag says it is animating.
 const qualityIdle = () => !!g && ((mode === strategy && document.body.dataset.screen === 'strategy' && !commandOpen()) || (!!war && mode === war && !!war.myTurn && !war.st.busy && !mapPick && !blocking()));

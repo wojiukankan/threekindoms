@@ -49,7 +49,7 @@ LAYOUT = {
     'drought': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.6, 0.45], 'anchor': [104, 204], 'height': 112, 'holes': True, 'rescale': {'actor-1': 0.92}}, 'fx': [{'type': 'glow', 'at': [255, 12], 'r': 46, 'color': '255,236,190'}]},
     'flood': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.5, 0.4], 'anchor': [196, 172], 'height': 92, 'align': 'base'},
               'fx': [{'type': 'wade', 'at': [196, 172, 48]}, {'type': 'ripple', 'at': [[196, 173]]}, {'type': 'rain'}]},
-    # 计略演出 (war-map strategies, engine/warview.js STRAT_SCENE).
+    # 计略演出 (war-map strategies, engine/renderer/war/warview.js STRAT_SCENE).
     'st-fire': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.4, 0.28], 'anchor': [70, 204], 'height': 118},
                 'fx': [{'type': 'flames', 'at': [[214, 104], [246, 98], [280, 106], [300, 96]], 'grow': 1.4}]},
     'st-water': {'actor': {'frames': ['actor-0', 'actor-1'], 'hold': [0.45, 0.32], 'anchor': [150, 206], 'height': 116},

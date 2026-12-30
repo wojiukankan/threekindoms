@@ -68,7 +68,7 @@ const OFFICER_EDIT = new Set(['officer', 'city', 'troops', ...Object.keys(OFFICE
 const FACTION_ADD = new Set(['key', 'ruler', 'like', 'colors', 'troops', 'succession', 'join', 'prefer', 'note']);
 const META = new Set(['id', 'version', 'author', 'game', 'regions', 'note']);
 
-// The longitude and latitude a seat may take: the original board (engine/worldmap.js LON0…LAT1), or a declared region's box.
+// The longitude and latitude a seat may take: the original board (engine/renderer/strategy/worldmap.js LON0…LAT1), or a declared region's box.
 export const BASE_BOX = { lon: [97.5, 125], lat: [20, 43] };
 
 // The boards the regions a pack names stand on, [[board, { lon, lat }]] in the order named; a board inside another's box (east

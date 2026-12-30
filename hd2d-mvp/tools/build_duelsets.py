@@ -5,7 +5,7 @@
 
 Input:  assets/ai/duelsets/source/<key>[-snow].png   full-size GPT output on a flat magenta key, a tileable strip
 Output: assets/ai/duelsets/<key>.webp         keyed cut-out, box-reduced to HEIGHT[key] world units at UNIT px each
-        assets/ai/duelsets/index.json         { key: { size: [w, h], unit, seam, filler? } } for engine/duelview.js
+        assets/ai/duelsets/index.json         { key: { size: [w, h], unit, seam, filler? } } for engine/renderer/duel/duelview.js
 
 The strip keeps its full width (it tiles left to right); only the empty key above it and any key strip under
 its ground line are cropped. seam: 'mirror' when the two edges' silhouettes do not meet, so the view lays every

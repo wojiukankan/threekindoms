@@ -1,4 +1,4 @@
-// The war map's 3D view (engine/warview.js) split into modules under engine/war/, each made from the shared object wv
+// The war map's 3D view (engine/renderer/war/warview.js) split into modules under engine/renderer/war/, each made from the shared object wv
 // (docs/战场3D拆分实施计划_2026-11-13.md). First a static check, no browser: every module is there and called from the entry,
 // none shadows wv, none imports another, and the rules core imports none of them. Then the plan's browser cases.
 import { test, after } from 'node:test';
@@ -11,16 +11,16 @@ const cap = (m) => m[0].toUpperCase() + m.slice(1);
 
 test('the war view is split into its modules', () => {
   for (const m of MODULES) {
-    assert.ok(existsSync(new URL(`../engine/war/${m}.js`, import.meta.url)), `engine/war/${m}.js`);
-    assert.match(src(`war/${m}.js`), new RegExp(`export function make${cap(m)}\\(wv\\)`), m);
-    assert.match(src('warview.js'), new RegExp(`make${cap(m)}\\(wv\\)`), `warview.js calls make${cap(m)}`);
-    assert.doesNotMatch(src(`war/${m}.js`), /\bconst \{[^}]*\bwv\b[^}]*\} = |\b(const|let) wv\b/, `${m}: nothing shadows wv`);
+    assert.ok(existsSync(new URL(`../engine/renderer/war/${m}.js`, import.meta.url)), `engine/renderer/war/${m}.js`);
+    assert.match(src(`renderer/war/${m}.js`), new RegExp(`export function make${cap(m)}\\(wv\\)`), m);
+    assert.match(src('renderer/war/warview.js'), new RegExp(`make${cap(m)}\\(wv\\)`), `warview.js calls make${cap(m)}`);
+    assert.doesNotMatch(src(`renderer/war/${m}.js`), /\bconst \{[^}]*\bwv\b[^}]*\} = |\b(const|let) wv\b/, `${m}: nothing shadows wv`);
   }
-  assert.ok(src('warview.js').split('\n').length <= 300, 'warview.js is the entry only');
+  assert.ok(src('renderer/war/warview.js').split('\n').length <= 300, 'warview.js is the entry only');
 });
 test('a war module imports no other war module, and the rules import none of them', () => {
-  for (const m of MODULES) assert.doesNotMatch(src(`war/${m}.js`), /from '\.\/(board|units|overlay|camera|pick|interact|play|probe)\.js'/, m);
-  for (const f of readdirSync(new URL('../engine/core/', import.meta.url), { recursive:true }).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(src(`core/${f}`), /from '\.\.\/(war\/|warview)/, f);
+  for (const m of MODULES) assert.doesNotMatch(src(`renderer/war/${m}.js`), /from '\.\/(board|units|overlay|camera|pick|interact|play|probe)\.js'/, m);
+  for (const f of readdirSync(new URL('../engine/core/', import.meta.url), { recursive:true }).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(src(`core/${f}`), /from '(?:\.\.\/)+renderer\/war\//, f);
 });
 
 // --- Browser cases: each one presses on a seam the split could break unseen (a reassigned name copied into a module). ---
