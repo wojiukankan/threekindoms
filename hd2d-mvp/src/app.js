@@ -2281,7 +2281,7 @@ function talentNote(cid) {
     } else parts.push(t('game.talent_none'));
   } else parts.push(!tal.head ? t('game.talent_none') : tal.head.ready ? t('game.talent_hint') : t('game.talent_not_now'));
   if (tal.head?.ready && tal.full) parts.push(`<span class="bad">${t('game.talent_full')}</span>`);
-  else if (tal.head?.ready && g.sangu) parts.push(t('game.talent_visits', { n: g.visits?.[tal.head.id] || 0, max: G.SANGU_VISITS }));
+  else if (tal.head?.ready) mods.emit('talent.hint', g, { city:c, head:tal.head, parts });
   if (tal.ronin.length) parts.push(t('game.talent_ronin', { names: tal.ronin.slice(0, 3).map(name).join(t('game.list_sep')), more: tal.ronin.length > 3 ? t('game.talent_ronin_more', { n: tal.ronin.length }) : '' }));
   return h('p', { class: 'hint talentnote', title: t('game.talent_tip'), ...pressable(() => roster({ city: cid })) },
     h('span', { class: 'k' }, t('game.talent_label')), h('span', { class: 'parts' }, ...parts.map((x) => h('span', { html: x }))), h('span', { class: 'go' }, t('game.talent_go')));

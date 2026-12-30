@@ -732,21 +732,16 @@ export function buyEquip(g, cid, id, eq) {
 }
 
 // 搜索 (5.7): matrix row by roster/int/virtue band; candidates from the city's table, else ronin nearby.
-// 三顾模式 (g.sangu, an option off by default and absent from older records; the player's 搜索 only, the AI's
-// is in ai.js): each search in a city with room while its queue head is ready counts one visit for him
-// (g.visits, by officer, kept in the record), whatever it turns up; the third brings him in, whoever he favours.
 const band = (v) => (v <= 40 ? 40 : v <= 80 ? 80 : 99);
-export const SANGU_VISITS = 3;
 export function search(g, cid, executor) {
   const c = g.cities[cid], o = g.officers[executor], r = rng(g);
   const n = Math.min(10, c.officers.length);
   const row = D.search_outcomes[`${Math.max(1, n)},${band(o.int)},${band(o.virtue)}`];
   const full = c.officers.length >= 10;
-  const head = g.sangu && !full ? queueHead(g, searchQueue(cid)) : null;
-  if (head?.ready) {
-    const v = g.visits ||= {};
-    v[head.id] = (v[head.id] || 0) + 1;
-    if (v[head.id] >= SANGU_VISITS) { join(g, cid, head.id); return { ok: true, msg: t('rules.sangu_join', { who: name(head.id) }), joined: head.id }; }
+  const recruit = full ? null : mods.rule('talent.search', g, null, { city:c, executor });
+  if (recruit) {
+    join(g, cid, recruit.id);
+    return { ok:true, msg:recruit.msg, joined:recruit.id };
   }
   let res = row[r(8)];
   let cand = null;
@@ -786,7 +781,7 @@ export function hire(g, cid, id, price) {
 }
 function join(g, cid, id) {
   const c = g.cities[cid], o = g.officers[id];
-  if (g.visits) delete g.visits[id];
+  mods.emit('talent.join', g, { city:c, id });
   if (o.status === RONIN) o.loyalty = recruitLoyalty(g.officers[g.factions[c.faction].ruler].virtue, o.loyalty);
   o.status = SERVING; c.officers.push(id);
   mods.emit('officer.recruited', g, { officer:g.officers[id], city:c });
