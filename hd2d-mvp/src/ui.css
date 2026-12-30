@@ -1627,3 +1627,13 @@ body[data-input=pad][data-screen=strategy][data-pad-record-keys~="view"] .roadsb
 :lang(en) body:not(.phone) .tq-duel-mid { min-width: min(980px, calc(100vw - 32px)); }
 :lang(en) body:not(.phone) .tq-btn.dcmd { min-width: 0; padding: 6px 8px 5px; }
 :lang(en) body:not(.phone) .tq-btn.dcmd small { font-size: 13px; }
+
+.mod-list { overflow-y: auto; max-height: 56vh; width: min(540px, 75vw); }
+.mod-list section { padding: 10px 4px; border-bottom: 1px solid #d8a65066; }
+.mod-row { display: flex; align-items: center; gap: 6px; }
+.mod-row > :first-child { flex: 1; text-align: left; }
+.mod-row [aria-pressed=true] { color: var(--gold); border-color: currentColor; }
+.mod-list p { margin: 6px 0; color: var(--dim); font-size: .9em; }
+.mod-list label { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+.mod-list input { width: 5em; background: #21170e; color: inherit; border: 1px solid #d8a65088; padding: 4px; }
+body.phone .tt-menu:has([data-mod-manager]) { overflow-x: auto; justify-content: safe center; }

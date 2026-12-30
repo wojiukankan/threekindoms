@@ -53,6 +53,12 @@ import { createPad, sendKey, walk, focusFirst, firstIn, focusables, isControl, s
 import { fresh as freshInput, padPressed, GUARD } from './commitguard.js';
 import { PREF, readFlag, writeFlag, readPref, writePref } from './prefs.js';
 
+import { mods } from './mod/runtime.js';
+import { discover, loadPlugins } from './mod/loader.js';
+import { preferences } from './mod/storage.js';
+import { manage, managerTitle } from './mod/ui/manager.js';
+import { secretButtons, secretRows, secretNames } from './mod/ui/setup.js';
+
 const { name, cityName, NONE } = G;
 const factionName = (f) => G.factionName(g, f);
 // Everything the title waits for is asked for at once; each optional list fails on its own (an empty list), as when they were
@@ -64,12 +70,15 @@ const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 // The data pack in play (core/pack.js, ?pack= or the title screen's choice): { pack, errors }, errors when it would not load.
 let packLoad = null;
 // Officers' pictures (src/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
-const [D, files, , titleArt, officerList, duelList, marchList, troopList] = await Promise.all([
+const [D, files, , titleArt, officerList, duelList, marchList, troopList, catalog] = await Promise.all([
   G.loadWithPack().then((r) => { packLoad = r; return G.data(); }), loadManifest(), loadArt({ desk: !!window.desktop || nativeApp() }),
   fetch('assets/ai/title.webp', { method: 'HEAD' }).then((r) => r.ok, () => false),
   optional(json('assets/ai/sprites/officers/index.json')), optional(json('assets/ai/sprites/duel/index.json')),
-  optional(json('assets/ai/sprites/march/index.json')), optional(json('assets/ai/sprites/troops/index.json')),
+  optional(json('assets/ai/sprites/march/index.json')), optional(json('assets/ai/sprites/troops/index.json')), discover(),
 ]);
+const pluginPrefs = preferences();
+mods.services.rng = G.rng;
+await loadPlugins(catalog, pluginPrefs);
 if (titleArt) files.titleArt = 'assets/ai/title.webp';
 const T = terrainTextures();
 const audio = new Audio(files.audio, files.music);
@@ -1520,6 +1529,7 @@ function sysButtons() {
       t('title.no_study_title', { study: actName('school') })) : '',
     g ? item(() => ruleText('title.free_save_row', g.freeSave, 'title.free_save_on'), (b) => { g.freeSave = !g.freeSave; b.textContent = ruleText('title.free_save_row', g.freeSave, 'title.free_save_on'); markFreeSave(); },
       t('title.free_save_title')) : '',
+    ...(g ? secretRows(g, item) : []),
     ), group('records',
     g ? recordItem('save',
       t('title.save_title', { save: actName('save') })) : '',
@@ -1587,7 +1597,7 @@ const recordLine = (s) => tn('records.line', G.citiesOf(s, s.player).length, { y
 const recordName = (n) => n === 'quick' || n == null ? t('records.quick_save') : t('records.slot', { no: slotNo(n) });
 // A record's rule switches, then when it was written: 武将不老 · 免费记录 · 11月2日 20:15.
 const RECORD_FLAGS = [['ageless', 'records.flag_ageless'], ['noWarDeath', 'records.flag_no_war_death'], ['sangu', 'records.flag_sangu'], ['warlike', 'records.flag_warlike'], ['noStudy', 'records.flag_no_study'], ['freeSave', 'records.flag_free_save']];
-const recordFlags = (s) => [...RECORD_FLAGS.filter(([k]) => s[k]).map(([, key]) => t(key)), stamp(s.savedAt)].join(' · ');
+const recordFlags = (s) => [...RECORD_FLAGS.filter(([k]) => s[k]).map(([, key]) => t(key)), ...secretNames(s), stamp(s.savedAt)].join(' · ');
 const recordAt = (n) => n === 'quick' ? G.loadQuick() : G.load(n);
 // 'load' picks a filled slot to resume; 'save' picks any slot to write, and asks before overwriting another record.
 function pickSlot(mode, list, current = null) {
@@ -1781,6 +1791,7 @@ function packNotice(wrap) {
 
 let titleSeen = (() => { try { const v = sessionStorage.getItem('hd2d-title-seen') === '1'; sessionStorage.removeItem('hd2d-title-seen'); return v; } catch { return false; } })(); // back from 记录编辑
 async function title() {
+  mods.exit();
   sessionId++;
   document.body.dataset.screen = 'title'; g = null; sel = null; desk?.setUnsaved(false);
   const demo = G.newGame(4, 1, 7); strategy.refresh(demo); strategy.select(null);
@@ -1807,6 +1818,7 @@ async function title() {
       } }, t('setup.load')) : null,
       h('button', { class: 'btn', onclick: () => { audio.unlock(); setup(); } }, t('setup.new_game')),
       // 数据包 is still exploration (not in 0.3.7's notes): the button shows only with ?packs, or while a pack is on so it can be turned off.
+      h('button', { class:'btn', 'data-mod-manager':'1', onclick:() => manage(catalog) }, managerTitle),
       packMenu() ? h('button', { class: 'btn', onclick: () => { audio.unlock(); pickPack(); } }, t('system.packs'), h('small', {}, G.data().pack ? `${G.packName()} · ${G.data().pack.version}` : t('system.pack_base'))) : null,
       shellQuit() ? h('button', { class: 'btn', onclick: () => quitGame() }, t('records.quit')) : null],
     // The notice is in three pieces, each kept whole on a line (ui.css .tt-foot .free span).
@@ -1825,7 +1837,8 @@ async function setup() {
   const opts = (() => { try { const o = JSON.parse(readPref(PREF.setup)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } })();
   let level = 1, ruler = null, cheat = false;
   let { ageless = false, noWarDeath = false, sangu = false, freeSave = false, warlike = false, noStudy = false } = Object.fromEntries(Object.entries(opts).map(([k, v]) => [k, v === true]));
-  const keepOpts = () => writePref(PREF.setup, JSON.stringify({ ageless, noWarDeath, sangu, freeSave, warlike, noStudy }));
+  const modSecrets = opts.modSecrets ?? {};
+  const keepOpts = () => writePref(PREF.setup, JSON.stringify({ ageless, noWarDeath, sangu, freeSave, warlike, noStudy, modSecrets }));
   const pressed = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); keepOpts(); };
   const levels = h('div', { class: 'levels' });
   const keep = (box, draw) => { const i = [...box.children].indexOf(document.activeElement); draw(); if (i >= 0) box.children[i]?.focus(); };
@@ -1871,9 +1884,10 @@ async function setup() {
   for (const [b, on] of [[agelessBtn, ageless], [noDeathBtn, noWarDeath], [sanguBtn, sangu], [warlikeBtn, warlike], [noStudyBtn, noStudy], [freeSaveBtn, freeSave]]) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
   // Phone: a switch's full explanation is its tooltip on a desktop; here a tap on it shows the same text for a while.
   // It drops down from under the row of switches (over the heading and the top of the rulers), so the switches stay in sight.
+  const extraOpts = secretButtons(modSecrets, pressed);
   const optNote = PHONE ? h('div', { class: 'setup-note', 'aria-live': 'polite' }) : null;
   let optNoteT = 0;
-  if (PHONE) for (const b of [cheatBtn, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, freeSaveBtn]) b.addEventListener('click', () => {
+  if (PHONE) for (const b of [cheatBtn, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, freeSaveBtn, ...extraOpts]) b.addEventListener('click', () => {
     optNote.replaceChildren(h('p', { onclick: () => optNote.replaceChildren() }, h('b', {}, t(b.classList.contains('on') ? 'setup.opt_on' : 'setup.opt_off')), b.title));
     clearTimeout(optNoteT); optNoteT = setTimeout(() => optNote.replaceChildren(), 6000);
   });
@@ -1886,7 +1900,7 @@ async function setup() {
   };
   addEventListener('keydown', onCode);
   const rulers = h('div', { class: 'rulers' });
-  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level); if (cheat && level === 0) G.maxRulerCity(ng); if (ageless) ng.ageless = true; if (noWarDeath) ng.noWarDeath = true; if (sangu) ng.sangu = true; if (freeSave) ng.freeSave = true; if (warlike) ng.warlike = true; if (noStudy) ng.noStudy = true; begin(ng, false); } }, t('setup.start'));
+  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level); if (cheat && level === 0) G.maxRulerCity(ng); if (ageless) ng.ageless = true; if (noWarDeath) ng.noWarDeath = true; if (sangu) ng.sangu = true; if (freeSave) ng.freeSave = true; if (warlike) ng.warlike = true; if (noStudy) ng.noStudy = true; begin(ng, false, null, { modSecrets }); } }, t('setup.start'));
   // The original's order, then a pack's houses (7, the unowned, is never one).
   const houses = [4, 2, 3, 1, 6, 5, 0, ...D.factions.slice(8).map((f) => f.id)];
   if (houses.length > 7) rulers.style.setProperty('--n', houses.length <= 10 ? houses.length : Math.ceil(houses.length / 2));
@@ -1902,19 +1916,20 @@ async function setup() {
         h('small', {}, `${tn('setup.n_cities', cs.length)} · ${tn('setup.n_officers', offs)}`), h('small', { class: 'towns' }, cs.map((c) => cityName(c.id)).join(' · '))));
   }));
   drawRulers();
-  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? cheatBtn : null, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, freeSaveBtn), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
+  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? cheatBtn : null, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, freeSaveBtn, ...extraOpts), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
     h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), start)));
 }
 
 // ---------- Game ----------
 // resume: a suspended war (src/core/suspend.js) to take up first; its game keeps its seed, as it never stopped.
-async function begin(state, loaded, resume = null, { keepSuspend = false, notice = null, pendingRaw = null, expectedHeld = null, source = state.slot } = {}) {
+async function begin(state, loaded, resume = null, { keepSuspend = false, notice = null, pendingRaw = null, expectedHeld = null, source = state.slot, modSecrets } = {}) {
   if (!resume && !keepSuspend && !(await leaveSuspend())) return title();
   G.dropAuto(); delete state.auto; // 自动续玩 is taken by whatever starts: it never becomes a second record
   quickCostExplained = false;
   try {
     sessionId++;
     g = loaded && !resume && !new URLSearchParams(location.search).has('fixedseed') ? G.reseed(state) : state;  // ?fixedseed: replay a record exactly
+    mods.start(g, loaded || !!resume, pluginPrefs, modSecrets);
     desk?.setUnsaved(true); // closing the window now asks first
     await fade(true);
     document.body.dataset.screen = 'strategy';
@@ -1954,6 +1969,7 @@ async function begin(state, loaded, resume = null, { keepSuspend = false, notice
     if (notices.length) toast(`<em>${notices.join(t('game.notice_sep'))}</em>`, 6000);
     await fade(false); // a resumed war fades in on its own field (fieldWar)
   }
+  mods.notify('ready', g);
   if (!loaded) await message(t('game.intro_title'), t('game.intro', { y: g.year, ruler: name(g.factions[g.player].ruler), city: cityName(g.factions[g.player].city), cost: t(g.freeSave ? 'game.intro_free' : 'game.intro_cost') }), g.factions[g.player].ruler);
   if (loaded) g.endTurn = false;
   try { if (resume) await resumeWar(resume); await G.run(g, io); } catch (e) { console.error(e); await message(t('game.error'), String(e.stack || e)); }

@@ -37,3 +37,16 @@ test('independent campaign state survives all record paths, disable and migratio
   assert.deepEqual(fresh.mods.test.data, {});
   mods.dispose();
 });
+
+test('setup selections are per campaign and survive a change to defaults', async () => {
+  await mods.install({ id:'demo', version:'1' }, { register(m) {
+    m.secrets.register({ id:'rule', default:false });
+  } });
+  const a = {}, b = {};
+  mods.start(a, false, {}, { demo:{ rule:true } });
+  mods.start(b, false);
+  mods.start(a, true);
+  assert.equal(a.mods.demo.secrets.rule, true);
+  assert.equal(b.mods.demo.secrets.rule, false);
+  mods.dispose();
+});

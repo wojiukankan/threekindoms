@@ -27,6 +27,7 @@ export class Runtime {
 
   api(plugin, register) {
     return {
+      secrets: { register: spec => register('secret', spec) },
       on: (name, fn) => register('on:' + name, fn),
       modify: (name, fn) => register('modify:' + name, fn),
     };
