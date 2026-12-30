@@ -6,5 +6,6 @@ export {
   spared, preferLost, preferOf, naturalDeaths, kill, heirCandidates, autoHeir, crown, toRonin, destroyFaction,
   recruitLoyalty, capturedLoyalty, addExp, takeLevelUps
 } from './officers.js';
+export * from './turn.js';
 export * from './commands.js';
 export * from './diplomacy.js';
