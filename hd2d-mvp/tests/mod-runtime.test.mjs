@@ -35,3 +35,14 @@ test('dependencies precede priority, async handlers run in order, modifiers comp
   r.emit('done', {});
   assert.deepEqual(log, ['a','b','!a','!b']);
 });
+
+test('nested official paths preserve catalog order and short preference keys', async () => {
+  const r = new Runtime();
+  const list = await discover(r, async url => {
+    if (url.pathname.endsWith('plugins.json')) return ['official/example','regular'];
+    if (url.pathname.includes('/official/')) await new Promise(resolve => setTimeout(resolve, 5));
+    return { entry:'main.js' };
+  });
+  assert.deepEqual(list.map(m => [m.id,m.official]), [['example',true],['regular',false]]);
+  assert.match(list[0].base.pathname, /mods\/official\/example\/$/);
+});

@@ -7,19 +7,21 @@ const read = async url => (await fetch(url, { cache: 'no-store' })).json();
 export async function discover(runtime = mods, json = read) {
   const catalog = [];
   try {
-    for (const id of await json(new URL('plugins.json', root))) {
+    const paths = await json(new URL('plugins.json', root));
+    await Promise.all(paths.map(async (path, index) => {
+      const id = path.split('/').at(-1);
       try {
-        const base = new URL(id + '/', root);
+        const base = new URL(path + '/', root);
         const meta = await json(new URL('mod.json', base));
         const tables = meta.labels ? await json(new URL(meta.labels, base)) : {};
         const labels = tables[locale()] ?? tables['zh-Hans'] ?? {};
         const local = key => labels[key] ?? key;
         for (const spec of Object.values(meta.settings ?? {})) spec.name = local(spec.name);
-        catalog.push({ ...meta, id, base, labels, name:local(meta.name), description:local(meta.description), author:local(meta.author) });
+        catalog[index] = { ...meta, id, base, official:path.startsWith('official/'), labels, name:local(meta.name), description:local(meta.description), author:local(meta.author) };
       } catch (error) { runtime.report(id, error); }
-    }
+    }));
   } catch (error) { runtime.report('plugins.json', error); }
-  return catalog;
+  return catalog.filter(Boolean);
 }
 
 // Only the bundled catalog supplies code paths. Saves and preferences contain IDs.
