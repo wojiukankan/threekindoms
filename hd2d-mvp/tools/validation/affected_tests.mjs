@@ -85,6 +85,7 @@ const areaWhen = (areas) => {
 const CSS_TESTS = ['csscompat', 'hudlayout', 'warcardfit', 'seasonui', 'sysmenu', 'titlelayout', 'strategyhud', 'phonecitypanel', 'phonetopbar',
   'phonehelpbar', 'phonetactical', 'phone-input', 'shortwindowtactical'];
 const RULES = [
+  { path: /^hd2d-mvp\/.+\/locales\//, tests: ALL },
   { path: /^hd2d-mvp\/tools\/editor\/save-editor\.html$/, tests: ['editorentry', 'quick-save', 'zhhant', 'parse'] },
   { path: /^hd2d-mvp\/tools\/preview\/vignettes\.html$/, tests: ['parse', 'i18n'] },
   { path: /^hd2d-mvp\/(tests\/shared\/(?:game|pad)\.mjs|tools\/(shared\/headless\.mjs|dev\/serve\.py))$/, tests: ALL },
@@ -110,7 +111,6 @@ const RULES = [
   { path: /^hd2d-mvp\/engine\/assets\/assets\.js$/, tests: ['war', 'strategy'], when: { warshop: /equip/i } },
   { path: /^hd2d-mvp\/assets\/ui\/icon\/equip\//, tests: ['warshop'] },
   // The display tables are read by every screen, as the data are; their tools and the overseas regions' specs by the i18n test.
-  { path: /^hd2d-mvp\/locales\//, tests: ALL },
   { path: /^hd2d-mvp\/tools\/i18n\/(i18n_build|i18n_lint)\.mjs$/, tests: ['i18n'] },
   { path: /^hd2d-mvp\/tools\/(regions\/|assets\/maps\/region_geo\.py$)/, tests: ['i18n', 'region-geo'] },
   { path: /^hd2d-mvp\/tools\/validation\/static_check\.mjs$/, tests: ['staticcheck'] },

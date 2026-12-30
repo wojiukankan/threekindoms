@@ -10,7 +10,7 @@ import { warFate } from '../../engine/ui/panels/warreport.js';
 G.setData((await readOpening()).data);
 
 const NS = ['tactical', 'duel', 'vignette', 'ending', 'warreport'];
-const table = (loc, ns) => JSON.parse(readFileSync(new URL(`../../locales/${loc}/${ns}.json`, import.meta.url)));
+const table = (loc, ns) => JSON.parse(readFileSync(new URL(`../../mods/vanilla/locales/${loc}/${ns}.json`, import.meta.url)));
 
 test('every tactical, duel, vignette, ending and war-report message has its English, with no Chinese in it', () => {
   for (const ns of NS) {

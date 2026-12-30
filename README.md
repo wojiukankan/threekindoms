@@ -21,7 +21,6 @@ hd2d-mvp/
     input/            操作说明、手柄和记录快捷键
     assets/           素材加载、立绘包和解压
     i18n/             显示文字、语言选择、繁体转换和生成的语言表
-  locales/            显示文字：zh-Hans（简体，参照）、en（英文）、ja（日文武将名）各一组 <命名空间>.json
   mods/               玩法模组和 JSON 数据包，见 mods/README.md
     vanilla/          原版基础规则（开局、内政、外交、回合、AI、战斗）
     official/         原版秘策和隐藏秘技
@@ -98,12 +97,13 @@ node --test --test-concurrency=1 'hd2d-mvp/tests/**/*.test.mjs'     # 全部测�
 游戏有简体、繁體、English 三种文字，在「☰ 系统 → 文字」里选；网址加 `?lang=en`（或 `?lang=hant`）直接用那种文字打开，方便测试和截图。
 
 - **数据只写符号。** `database/`、`scenarios/` 和数据包里没有中文：武将、城、势力、装备都用 `key` 指称（`cao_cao`、`luo_yang`），枚举也写成英文（兵种 `plain` / `mountain` / `water`，村落 `rice_shop` / `weapon_shop` / `hospital`，地形、治所、河流同样）。代码显示名字一律经过 `engine/i18n/i18n.js` 的 `nameOf(命名空间, key)` 或 `engine/core/game/game.js` 的 `name(id)`、`cityName(cid)` 等，不从数据里读名字。
-- **显示文字在 `hd2d-mvp/locales/<语言>/<命名空间>.json`**，每个文件是扁平的 `{ "命名空间.符号": "文字" }`：数据的名字（`officer.cao_cao`、`city.luo_yang`、`geo.mount_fuji`……）和界面文字（`t('命名空间.消息', { 占位符 })`，`{name}` 由调用处填入）都在这里。`zh-Hans` 是参照，每一条都要有英文；`ja` 目前只有原版的日文武将名，搜索时也能用。繁體没有自己的表：简体文字在显示时由 `engine/i18n/lang.js` 按 `engine/i18n/zhtable.js` 转换（`tools/i18n/zh_hant_table.mjs` 从这些文字生成转换表）。
+- 通用文字在 `engine/i18n/`，武将与城市名在 `database/`，势力名在 `scenarios/vanilla-189/`。原版玩法、各项秘策、桌面端、编辑器和预览页各自维护语言文件。
+- **显示文字在 `<模块>/locales/<语言>/<命名空间>.json`**，每个文件是扁平的 `{ "命名空间.符号": "文字" }`：数据的名字（`officer.cao_cao`、`city.luo_yang`、`geo.mount_fuji`……）和界面文字（`t('命名空间.消息', { 占位符 })`，`{name}` 由调用处填入）都在这里。`zh-Hans` 是参照，每一条都要有英文；`ja` 目前只有原版的日文武将名，搜索时也能用。繁體没有自己的表：简体文字在显示时由 `engine/i18n/lang.js` 按 `engine/i18n/zhtable.js` 转换（`tools/i18n/zh_hant_table.mjs` 从这些文字生成转换表）。
 - **改了 JSON 之后跑** `node hd2d-mvp/tools/i18n/i18n_build.mjs`，把各语言打包成 `engine/i18n/locales/<语言>.js`（生成的文件，不要手改）；`--check` 检查打包是否最新、每条是否在自己的命名空间里、英文是否齐全、译文的占位符是否都是简体里有的。
 - `node hd2d-mvp/tools/i18n/i18n_lint.mjs [文件或目录…]` 列出注释以外仍写着中文的字符串、页面文字和 CSS，不带参数时查整个仓库应查的部分。`tests/i18n/i18n.test.mjs` 跑这两个工具，并检查数据里用到的每个符号都有简体和英文名字。
-- **这些文件缺一不可**（导出开源镜像时都要带上）：`hd2d-mvp/locales/`（全部源表和 `GLOSSARY.md` 术语表）、`hd2d-mvp/engine/i18n/i18n.js`、`hd2d-mvp/engine/i18n/locales/`、`hd2d-mvp/tools/i18n/i18n_build.mjs`、`hd2d-mvp/tools/i18n/i18n_lint.mjs`。在导出的目录里跑一次 `node hd2d-mvp/tools/i18n/i18n_build.mjs --check`，通过就说明源表和打包一致。
+- **这些文件缺一不可**（导出开源镜像时都要带上）：各模块的 `locales/` 和 `engine/i18n/GLOSSARY.md`、`hd2d-mvp/engine/i18n/i18n.js`、`hd2d-mvp/engine/i18n/locales/`、`hd2d-mvp/tools/i18n/i18n_build.mjs`、`hd2d-mvp/tools/i18n/i18n_lint.mjs`。在导出的目录里跑一次 `node hd2d-mvp/tools/i18n/i18n_build.mjs --check`，通过就说明源表和打包一致。
 
-English: the game shows Simplified Chinese, Traditional Chinese or English (System → Text; `?lang=en` opens it in English). Data and rules hold only symbols — officer, city, house and equipment keys such as `cao_cao`, and English enum values such as `army: "mountain"` — and the text shown for them is looked up in the display tables, `hd2d-mvp/locales/<locale>/<namespace>.json` (flat `{ "namespace.symbol": "text" }`, zh-Hans being the reference and every entry needing an English text), through `nameOf()` / `t()` in `engine/i18n/i18n.js`. After editing the tables run `node hd2d-mvp/tools/i18n/i18n_build.mjs` to rebuild the generated bundles in `engine/i18n/locales/` (`--check` validates them); `node hd2d-mvp/tools/i18n/i18n_lint.mjs` lists any Chinese left outside the tables, and `tests/i18n/i18n.test.mjs` runs both.
+English: the game shows Simplified Chinese, Traditional Chinese or English (System → Text; `?lang=en` opens it in English). Data and rules hold only symbols — officer, city, house and equipment keys such as `cao_cao`, and English enum values such as `army: "mountain"` — and the text shown for them is looked up in the display tables, `<module>/locales/<locale>/<namespace>.json` (flat `{ "namespace.symbol": "text" }`, zh-Hans being the reference and every entry needing an English text), through `nameOf()` / `t()` in `engine/i18n/i18n.js`. After editing the tables run `node hd2d-mvp/tools/i18n/i18n_build.mjs` to rebuild the generated bundles in `engine/i18n/locales/` (`--check` validates them); `node hd2d-mvp/tools/i18n/i18n_lint.mjs` lists any Chinese left outside the tables, and `tests/i18n/i18n.test.mjs` runs both.
 
 ## 打包安卓版
 

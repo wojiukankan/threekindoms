@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { startGame, newCampaign, cmd } from '../shared/game.mjs';
 
-const PROFILES = JSON.parse(readFileSync(new URL('../../locales/zh-Hans/officer_profile.json', import.meta.url), 'utf8'));
+const PROFILES = JSON.parse(readFileSync(new URL('../../database/locales/zh-Hans/officer_profile.json', import.meta.url), 'utf8'));
 
 let game, page;
 before(async () => { game = await startGame({ width: 1440, height: 900 }); page = await game.open(); await newCampaign(page, '孙策'); }, { timeout: 180000 });

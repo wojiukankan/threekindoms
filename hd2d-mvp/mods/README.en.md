@@ -60,7 +60,7 @@ The names go in `locales/<locale>.json`, for `zh-Hans`, `en` and `ja`:
 
 ## References: a key or a number
 
-Wherever a city, an officer or a house is meant, write its key (`"luo_yang"`, `"guan_yu"`, `"liu_bei"`) or its number. The original game's keys are in `hd2d-mvp/locales/en/` (`city.json`, `officer.json`, `faction.json`: the entry `city.luo_yang` is the key `luo_yang`). The original houses are keyed by their opening ruler: `dong_zhuo` 0, `yuan_shao` 1, `cao_cao` 2, `sun_ce` 3, `liu_bei` 4, `liu_zhang` 5, `ma_teng` 6.
+Wherever a city, an officer or a house is meant, write its key (`"luo_yang"`, `"guan_yu"`, `"liu_bei"`) or its number. The original game's keys are in `hd2d-mvp/database/locales/en/` (`city.json`, `officer.json`, `hd2d-mvp/scenarios/vanilla-189/locales/en/faction.json`: the entry `city.luo_yang` is the key `luo_yang`). The original houses are keyed by their opening ruler: `dong_zhuo` 0, `yuan_shao` 1, `cao_cao` 2, `sun_ce` 3, `liu_bei` 4, `liu_zhang` 5, `ma_teng` 6.
 
 New cities, officers and houses are numbered in the order they appear: cities from 30, officers from 237, houses from 8 (7 is "no ruler" and stays empty).
 

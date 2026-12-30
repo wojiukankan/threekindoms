@@ -1,0 +1,4 @@
+{
+ "setup.no_study": "No study",
+ "setup.no_study_tip": "Original: officers with Int below 80 can study at a school, and the AI has its officers study too. No study: no officer on either side can study to raise Int; the city menu's \"School\" is grayed out. Can also be switched under \"☰ System\" in a game."
+}

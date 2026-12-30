@@ -44,7 +44,7 @@ const mods = join(here, 'node_modules');
 
 // Generator inputs and editor-only material that the game never loads, the dropped generated score (新编, assets/audio/bgm-*), the
 // retired waist-up set (assets/characters/halfbody/, engine/ui/components/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
-const SKIP = [/(^|\/)source(\/|$)/, /^assets\/ui\/title-source/, /^assets\/characters\/halfbody\//, /^assets\/characters\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
+const SKIP = [/\/locales\/[^/]+\/[^/]+\.json$/, /^engine\/i18n\/GLOSSARY\.md$/, /(^|\/)source(\/|$)/, /^assets\/ui\/title-source/, /^assets\/characters\/halfbody\//, /^assets\/characters\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
 const KEEP = [/^index\.html$/, /^tools\/editor\/save-editor\.html$/, /^engine\//, /^database\//, /^scenarios\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/entity/pack.js)
 // An extension region of the 战略地图 ships only once it is open to packs (listed in its regions/index.json): until then no pack can
 // declare it, and its pictures would only weigh the package (docs/战略地图数据包_交接_2026-11-17.md).
@@ -99,7 +99,7 @@ if (existsSync(sumsFile)) {
   }
 }
 
-// The display tables: engine/i18n/locales/<locale>.js (tools/i18n/i18n_build.mjs bundles them from locales/, which is never read at
+// The display tables: engine/i18n/locales/<locale>.js (tools/i18n/i18n_build.mjs bundles them from module locales/, which is never read at
 // run time and does not ship), read by the page and by this shell's own words (platforms/desktop/main.js imports app/engine/i18n/i18n.js).
 // Copied with engine/ above; a bundle older than its locales/ JSON stops the build.
 try { execFileSync(process.execPath, [join(game, 'tools/i18n/i18n_build.mjs'), '--check'], { stdio: 'pipe' }); }

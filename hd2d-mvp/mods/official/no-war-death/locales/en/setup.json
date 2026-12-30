@@ -1,0 +1,4 @@
+{
+ "setup.no_war_death": "No war deaths",
+ "setup.no_war_death_tip": "Original: an officer whose HP reaches 0 dies. No war deaths: in melee, duels, stratagems and wars between AI houses, an officer at 0 HP is captured by the other side instead, with HP back to 30. Rulers can be captured too and go to their captor; once a ruler is captured or his house falls, talents who favored that house no longer do, and whoever finds them can recruit them. Handy for collecting officers; can also be switched under \"☰ System\" in a game."
+}

@@ -11,7 +11,7 @@ import { homedir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeConverter } from '../../engine/i18n/zh.js';
-import { readTables } from './i18n_build.mjs';
+import { readTables, sources } from './i18n_build.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 export const MVP = resolve(HERE, '../..');
@@ -34,7 +34,7 @@ export function shippedText() {
   const files = [
     ...walk(join(MVP, 'engine')).filter((f) => /\.(js|css)$/.test(f) && !f.endsWith(`${sep}zhtable.js`)),
     join(MVP, 'index.html'), join(MVP, 'tools/editor/save-editor.html'),
-    ...walk(join(MVP, 'locales', 'zh-Hans')).filter((f) => f.endsWith('.json')),
+    ...sources.map(dir => join(dir, 'zh-Hans')).filter(existsSync).flatMap(walk).filter((f) => f.endsWith('.json')),
     join(MVP, 'tools/legacy', 'game-data.json'), join(MVP, 'database/maps', 'base-map.json'),
     ...walk(join(MVP, 'mods')).filter((f) => f.endsWith('.json')),
   ];

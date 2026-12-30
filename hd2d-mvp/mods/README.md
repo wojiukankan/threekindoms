@@ -75,7 +75,7 @@ node hd2d-mvp/tools/mods/check_pack.mjs --all --index
 
 ## 引用：写 key 或编号
 
-凡是指向一座城、一名武将、一个势力的地方，写它的 key（`"luo_yang"`、`"guan_yu"`、`"liu_bei"`）或编号都行。原版的 key 见 `hd2d-mvp/locales/zh-Hans/` 的 `city.json`、`officer.json`、`faction.json`（文件里的 `city.luo_yang` 就是 key `luo_yang`）。原版势力的 key 是开局君主的名字：`dong_zhuo` 0、`yuan_shao` 1、`cao_cao` 2、`sun_ce` 3、`liu_bei` 4、`liu_zhang` 5、`ma_teng` 6。
+凡是指向一座城、一名武将、一个势力的地方，写它的 key（`"luo_yang"`、`"guan_yu"`、`"liu_bei"`）或编号都行。原版的 key 见 `hd2d-mvp/database/locales/zh-Hans/` 的 `city.json`、`officer.json` 和 `hd2d-mvp/scenarios/vanilla-189/locales/zh-Hans/faction.json`（文件里的 `city.luo_yang` 就是 key `luo_yang`）。原版势力的 key 是开局君主的名字：`dong_zhuo` 0、`yuan_shao` 1、`cao_cao` 2、`sun_ce` 3、`liu_bei` 4、`liu_zhang` 5、`ma_teng` 6。
 
 新城、新武将、新势力按出现的先后编号：城从 30 起，武将从 237 起，势力从 8 起（7 是"无主"，留空）。
 

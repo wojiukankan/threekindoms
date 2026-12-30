@@ -15,7 +15,6 @@ export const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-
 
 // path (relative to hd2d-mvp/) → why Chinese is allowed there. A directory entry ends in /.
 export const ALLOW = {
-  'locales/': 'the display tables themselves',
   'engine/i18n/locales/': 'the display tables, bundled (tools/i18n/i18n_build.mjs)',
   'engine/i18n/zhtable.js': '简体 → 繁體 conversion table (generated, display)',
   'tools/i18n/zh_hant_overrides.json': 'conversion table overrides (display)',
@@ -161,7 +160,7 @@ export function lintFile(file) {
 export function files() {
   const out = [];
   const walk = (d) => { for (const e of readdirSync(d)) { if (SKIP_DIR.has(e)) continue; const p = join(d, e), st = statSync(p); if (st.isDirectory()) walk(p); else if (/\.(m?js|cjs|css|html|json)$/.test(e)) out.push(p); } };
-  for (const d of ['engine', 'platforms/desktop', 'tools/legacy', 'database', 'scenarios', 'mods', 'locales']) walk(join(MVP, d));
+  for (const d of ['engine', 'platforms/desktop', 'tools/legacy', 'database', 'scenarios', 'mods']) walk(join(MVP, d));
   // The art's lists (assets/**/*.json: indexes, sprite metadata) are configuration too.
   // source/ holds generator inputs that never ship (platforms/desktop/build-app.mjs SKIP); some are only on the machine that bakes (gitignored).
   const walkJson = (d) => { for (const e of readdirSync(d)) { if (e === 'source') continue; const p = join(d, e), st = statSync(p); if (st.isDirectory()) walkJson(p); else if (e.endsWith('.json')) out.push(p); } };

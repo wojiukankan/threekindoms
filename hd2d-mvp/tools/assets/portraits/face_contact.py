@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 MVP = Path(__file__).resolve().parents[3]
 D = json.load(open(MVP / 'tools/legacy/game-data.json'))
-ZH = json.load(open(MVP / 'locales/zh-Hans/officer.json', encoding='utf-8'))  # the data names officers by key
+ZH = json.load(open(MVP / 'database/locales/zh-Hans/officer.json', encoding='utf-8'))  # the data names officers by key
 MOODS = ['calm', 'angry', 'joy', 'grief']
 CW, CH, PER = 120, 160, 12
 font = ImageFont.truetype('/System/Library/Fonts/Hiragino Sans GB.ttc', 18)

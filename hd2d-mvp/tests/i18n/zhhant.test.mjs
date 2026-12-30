@@ -4,7 +4,7 @@
 // (last test) reads the English table.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readTables } from '../../tools/i18n/i18n_build.mjs';
 import TABLE from '../../engine/i18n/zhtable.js';
 import { makeConverter, makeReverse } from '../../engine/i18n/zh.js';
 import { startGame, skipIntro, closeMessages } from '../shared/game.mjs';
@@ -159,7 +159,7 @@ test('English: title, 选择君主, the 战略地图 HUD and 人物志, and the 
   await skipIntro(p);
   assert.equal(await p.evaluate(() => document.documentElement.lang), 'en');
   // Every namespace of the tables: a message id of any of them on the page is an entry missing in English.
-  const NS = readdirSync(new URL('../../locales/en/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+  const NS = [...new Set(Object.keys(readTables().tables.en).map(key => key.split('.')[0]))];
   const ids = () => p.evaluate((ns) => {
     const id = new RegExp(`\\b(?:${ns.join('|')})\\.[a-z0-9_]+\\b`), out = [];
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
