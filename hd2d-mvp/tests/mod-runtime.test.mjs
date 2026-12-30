@@ -17,3 +17,21 @@ test('load only enabled modules, dispose on reload and avoid duplicate registrat
   assert.deepEqual(log, ['a','-a','a','b']);
   assert.equal(r.entries('example').length, 2);
 });
+
+import { plan } from '../src/mod/order.js';
+test('dependencies precede priority, async handlers run in order, modifiers compose', async () => {
+  const r = new Runtime(), log = [];
+  const { ordered, unresolved } = plan([
+    { id:'b', dependencies:['a'], priority:1 }, { id:'a' }, { id:'c', dependencies:['c'] },
+  ].map(p => ({ ...p, enabledByDefault:true })), {});
+  assert.equal(unresolved[0].id, 'c');
+  for (const p of ordered) await r.install(p, { register(m) {
+    m.modify('x', v => m.id === 'a' ? v + 1 : v * 2);
+    m.on('tick', async () => { await Promise.resolve(); log.push(m.id); });
+    m.on('done', () => log.push('!' + m.id));
+  } });
+  assert.equal(r.modify('x', {}, 2), 6);
+  await r.sequence('tick', {});
+  r.emit('done', {});
+  assert.deepEqual(log, ['a','b','!a','!b']);
+});

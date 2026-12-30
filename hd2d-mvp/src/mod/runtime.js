@@ -24,7 +24,41 @@ export class Runtime {
       plugin.entries.filter(e => e.type === type).map(({ value }) => ({ plugin, value })));
   }
 
-  context(plugin, game) { return { game, ...this.services }; }
+  api(plugin, register) {
+    return {
+      on: (name, fn) => register('on:' + name, fn),
+      modify: (name, fn) => register('modify:' + name, fn),
+    };
+  }
+
+  context(plugin, game) {
+    return { game, ...this.services, random: n => this.services.rng(game)(n) };
+  }
+
+  emit(name, game, detail = {}) {
+    for (const { plugin, value } of this.entries('on:' + name)) {
+      try { value({ ...this.context(plugin, game), ...detail }); }
+      catch (error) { this.report(plugin.id, error); }
+    }
+  }
+
+  async sequence(name, game, detail = {}) {
+    for (const { plugin, value } of this.entries('on:' + name)) {
+      try { await value({ ...this.context(plugin, game), ...detail }); }
+      catch (error) { this.report(plugin.id, error); }
+    }
+  }
+
+  modify(name, game, initial, detail = {}) {
+    let result = initial;
+    for (const { plugin, value } of this.entries('modify:' + name)) {
+      try {
+        const next = value(result, { ...this.context(plugin, game), ...detail });
+        if (Number.isFinite(next)) result = next;
+      } catch (error) { this.report(plugin.id, error); }
+    }
+    return result;
+  }
 
   notify(name, game) {
     for (const p of this.plugins.values()) {
