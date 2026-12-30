@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startGame, skipIntro, closeMessages } from './game.mjs';
+import { startGame, skipIntro, closeMessages, openCmds } from './game.mjs';
 
 test('enable growth in manager, reload, pick secret and play with a data pack', async () => {
   const server = await startGame();
@@ -18,7 +18,7 @@ test('enable growth in manager, reload, pick secret and play with a data pack', 
     await page.waitForFunction(() => document.body.dataset.screen === 'strategy');
     const stop = closeMessages(page, { aiTurns:true });
     try {
-      await page.waitForFunction(() => window.__game.g.current === window.__game.g.player);
+      await page.waitForSelector('.dock');
       assert.deepEqual(await page.evaluate(() => {
         const {g,G} = window.__game;
         G.save(g, 1);
@@ -26,6 +26,24 @@ test('enable growth in manager, reload, pick secret and play with a data pack', 
         return [save.cities.length, save.mods['growth-stats'].secrets.growth];
       }), [32,true]);
     } finally { stop(); }
+    await page.evaluate(async () => {
+      const {mods} = await import('./src/mod/runtime.js');
+      await mods.install({ id:'fixture' }, { register(m) {
+        m.ui.menu('faction', { id:'info', label:'测试面板', onClick:ctx => ctx.ui.dialog({
+          title:'扩展', text:'选择', choices:['完成'],
+        }) });
+        m.commands.register({ id:'farm', name:'测试内政', execute:({city}) => {
+          city.gold += 1; return { ok:true, msg:'完成' };
+        } });
+      } });
+      window.__game.debug.hud();
+    });
+    await page.locator('[data-plugin-action="fixture/info"]').click();
+    await page.getByRole('button', { name:'完成' }).click();
+    const books = await page.evaluate(() => window.__game.g.books);
+    await openCmds(page, '城');
+    await page.locator('[data-plugin-action="fixture/farm"]').click();
+    await page.waitForFunction(n => window.__game.g.books === n - 1, books);
     assert.deepEqual(page.errors, []);
   } finally { await server.close(); }
 });

@@ -53,6 +53,7 @@ import { createPad, sendKey, walk, focusFirst, firstIn, focusables, isControl, s
 import { fresh as freshInput, padPressed, GUARD } from './commitguard.js';
 import { PREF, readFlag, writeFlag, readPref, writePref } from './prefs.js';
 
+import { ui as modUI, buttons as modButtons } from './mod/ui/components.js';
 import { actions } from './mod/actions.js';
 import { mods } from './mod/runtime.js';
 import { discover, loadPlugins } from './mod/loader.js';
@@ -78,6 +79,7 @@ const [D, files, , titleArt, officerList, duelList, marchList, troopList, catalo
   optional(json('assets/ai/sprites/march/index.json')), optional(json('assets/ai/sprites/troops/index.json')), discover(),
 ]);
 const pluginPrefs = preferences();
+mods.services.ui = modUI;
 mods.services.rng = G.rng;
 mods.services.actions = game => actions(G, game);
 await loadPlugins(catalog, pluginPrefs);
@@ -1821,6 +1823,7 @@ async function title() {
       h('button', { class: 'btn', onclick: () => { audio.unlock(); setup(); } }, t('setup.new_game')),
       // 数据包 is still exploration (not in 0.3.7's notes): the button shows only with ?packs, or while a pack is on so it can be turned off.
       h('button', { class:'btn', 'data-mod-manager':'1', onclick:() => manage(catalog) }, managerTitle),
+      ...modButtons('title', null),
       packMenu() ? h('button', { class: 'btn', onclick: () => { audio.unlock(); pickPack(); } }, t('system.packs'), h('small', {}, G.data().pack ? `${G.packName()} · ${G.data().pack.version}` : t('system.pack_base'))) : null,
       shellQuit() ? h('button', { class: 'btn', onclick: () => quitGame() }, t('records.quit')) : null],
     // The notice is in three pieces, each kept whole on a line (ui.css .tt-foot .free span).
@@ -1918,7 +1921,7 @@ async function setup() {
         h('small', {}, `${tn('setup.n_cities', cs.length)} · ${tn('setup.n_officers', offs)}`), h('small', { class: 'towns' }, cs.map((c) => cityName(c.id)).join(' · '))));
   }));
   drawRulers();
-  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? cheatBtn : null, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, freeSaveBtn, ...extraOpts), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
+  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? cheatBtn : null, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, freeSaveBtn, ...extraOpts, ...modButtons('setup', null)), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
     h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), start)));
 }
 
@@ -2013,7 +2016,7 @@ function hud() {
       // data-k: which number it is (showDeltas badges it), not text
       h('span', { class: 'res' }, h('span', { class: 'resg' }, h('span', {}, `${t('game.res_cities')} `, h('b', {}, mine.length)), h('span', {}, `${t('game.res_officers')} `, h('b', {}, mine.reduce((a, c) => a + c.officers.length, 0))),
         h('span', { 'data-k': 'troops' }, `${t('game.res_troops')} `, h('b', {}, troops))), h('span', { class: 'resg' }, h('span', { 'data-k': 'gold' }, `${t('game.res_gold')} `, h('b', {}, sum('gold'))), h('span', { 'data-k': 'rice' }, `${t('game.res_rice')} `, h('b', {}, sum('rice'))))),
-      h('span', { class: 'tbtns' }, h('button', { class: `btn roadsbtn ${strategy.roadsOn ? 'on' : ''}`, 'aria-pressed': String(strategy.roadsOn), title: t('game.roads_tip'), 'data-pad': 'view', onclick: toggleRoads }, t('game.roads'), h('kbd', { class: 'pad-only' })),
+      h('span', { class: 'tbtns' }, ...modButtons('faction', g, { faction:pf }), h('button', { class: `btn roadsbtn ${strategy.roadsOn ? 'on' : ''}`, 'aria-pressed': String(strategy.roadsOn), title: t('game.roads_tip'), 'data-pad': 'view', onclick: toggleRoads }, t('game.roads'), h('kbd', { class: 'pad-only' })),
       h('button', { class: `btn terrbtn ${strategy.territoryOn && strategy.territoryOnly == null ? 'on' : ''}`, 'aria-pressed': String(strategy.territoryOn && strategy.territoryOnly == null), title: t('game.territory_tip'), onclick: toggleTerritory }, t('game.territory')),
       h('button', { class: 'btn wikibtn', title: t('game.roster_tip'), 'data-pad': 'x', onclick: () => roster() }, t('game.roster'), h('kbd', { class: 'pad-only' }))),
     ),
@@ -2502,6 +2505,7 @@ function officerSheet(id, { live = null, history = null } = {}) {
         live?.side ? h('span', { class: `tagc ocard-side ${live.mine ? 'me' : 'foe'}` }, t(`game.side_${live.mine ? 'ours' : 'theirs'}_${live.side === 'a' ? 'attack' : 'defend'}`)) : null,
         o.status === G.SERVING ? h('span', { class: 'owner', style: { background: colorOf(f) } }, factionName(f)) : h('span', { class: 'owner' }, { [G.RONIN]: t('game.state_ronin'), [G.UNAPPEARED]: t('game.state_unseen'), [G.DEAD]: t('game.state_dead') }[o.status]),
         G.isRuler(g, id) ? h('span', { class: 'tagc' }, t('game.ruler')) : null, h('span', { class: 'tagc' }, t('game.army_tag', { army: G.armyName(o.army) })), h('span', { class: 'tagc' }, t('game.level_tag', { n: o.level }))),
+      ...modButtons('officer', g, { officer:o, live }),
       live ? meters : h('div', { class: 'ocard-ability' }, officerRadar(id), h('div', { class: 'ocard-meters' }, ...meters)),
       h('div', { class: 'stats ocard-gear' },
         h('div', {}, h('span', {}, t('game.troops')), h('b', {}, soldiers)), h('div', {}, h('span', {}, t('game.exp')), h('b', {}, expText(o))),
@@ -2676,7 +2680,11 @@ function commandDock(cid) {
       return h('button', { class: 'cmd', role: 'menuitem', 'data-act': a, disabled: !!why, title: rowTitle(a, why), onclick: () => runCommand(cid, a),
         onmouseenter: () => show(a), onmouseleave: hide, onfocus: () => show(a), onblur: hide },
         h('b', {}, actName(a)), h('small', {}, why ?? noteOf(a)), freeAct(a) ? freeMark() : null);
-    }), preview);
+    }), ...(tabOpen ? modButtons(tab, g, { city:g.cities[cid], cityId:cid }, (fn, spec) =>
+      runCommand(cid, null, async () => {
+        const result = await fn();
+        if (spec.execute && result) await spend({ plain:true, ...result }, cid);
+      })) : []), preview);
     acts.hidden = !tabOpen; acts.dataset.group = tab; acts.setAttribute('aria-label', groupName(tab));
     hide(); unwatch(); if (tabOpen) addEventListener('pointerdown', outside, true);
     if (tabOpen) fitCommandList(acts);
@@ -3034,13 +3042,13 @@ function showDeltas(cid, before) {
 // command (分兵 is free) can open while the turn is being passed to the AI. A command that ends the game
 // (the last city lost in our own war, or the thirtieth taken) releases the turn whatever books are left, so
 // run() reaches ending().
-async function runCommand(cid, act) {
+async function runCommand(cid, act, extension = null) {
   if (busy || !endPlayer || g.over || g.current !== g.player) return;
   busy = true;
   try {
     const before = snapshot(cid);
     curAct = act;
-    try { await command(cid, act); } finally { curAct = null; }
+    try { if (extension) await extension(); else await command(cid, act); } finally { curAct = null; }
     if (g.over || G.citiesOf(g, g.player).length === 30) { const f = endPlayer; endPlayer = null; f?.(); return; }
     if (g.cities[cid]) showDeltas(cid, before);
     if (g.books <= 0 && endPlayer) {
@@ -3601,6 +3609,7 @@ function warUi(field) {
       $('.wardock')?.remove();
       const act = s.myTurn && !s.deploying;
       root().append(h('div', { class: 'panel wardock' },
+        ...modButtons('war', g, { field, active:act }),
         h('button', { class: 'btn', disabled: !act || !s.canUndo, title: t('warui.undo_tip'), 'data-pad': 'x', onclick: () => war?.undo() }, t('warui.undo'), h('kbd', {}, 'Z')),
         // Turning the 3D board (Q / E, or a right drag): a pair riding over the dock's right end, so the dock keeps its width beside the foe's card.
         h('div', { class: 'panel turnpair' },

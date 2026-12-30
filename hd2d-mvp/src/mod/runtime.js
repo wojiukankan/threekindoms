@@ -28,6 +28,8 @@ export class Runtime {
 
   api(plugin, register) {
     return {
+      commands: { register: spec => register('menu:' + (spec.category ?? 'city'), spec) },
+      ui: { menu: (slot, spec) => register('menu:' + slot, spec) },
       secrets: { register: spec => register('secret', spec) },
       on: (name, fn) => register('on:' + name, fn),
       modify: (name, fn) => register('modify:' + name, fn),
