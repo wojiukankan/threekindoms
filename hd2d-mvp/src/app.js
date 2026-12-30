@@ -53,6 +53,7 @@ import { createPad, sendKey, walk, focusFirst, firstIn, focusables, isControl, s
 import { fresh as freshInput, padPressed, GUARD } from './commitguard.js';
 import { PREF, readFlag, writeFlag, readPref, writePref } from './prefs.js';
 
+import { actions } from './mod/actions.js';
 import { mods } from './mod/runtime.js';
 import { discover, loadPlugins } from './mod/loader.js';
 import { preferences } from './mod/storage.js';
@@ -78,6 +79,7 @@ const [D, files, , titleArt, officerList, duelList, marchList, troopList, catalo
 ]);
 const pluginPrefs = preferences();
 mods.services.rng = G.rng;
+mods.services.actions = game => actions(G, game);
 await loadPlugins(catalog, pluginPrefs);
 if (titleArt) files.titleArt = 'assets/ai/title.webp';
 const T = terrainTextures();

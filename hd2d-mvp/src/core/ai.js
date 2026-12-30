@@ -1,7 +1,8 @@
+import { mods } from '../mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
 // branches), then attack/vacant expansion, inner moves + BD7A reinforcement, diplomacy, or domestic work.
-import { data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, recruitLoyalty, books, isRuler, officerCity, searchQueue, maxHp, preferLost } from './game.js';
+import { changeLoyalty, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, recruitLoyalty, books, isRuler, officerCity, searchQueue, maxHp, preferLost } from './game.js';
 import { tier, warlikePrelude, searchOdds, sourceExtra, giveDrop, keepDrop, extraPoints, devK, aiRecruitLoyalty, rewardThreshold, pickDomestic, adjustWeights, pickTarget, strongEnough } from './warlike.js';
 import { setupWar, occupyEmpty, autoBattle } from './warcore.js';
 import { phantomWar } from './ahuinan.js';
@@ -115,14 +116,14 @@ export function housekeeping(g, f, r, spend) {
         const o = g.officers[id];
         if (D.officers[id].year > g.year) break;
         if (o.status !== UNAPPEARED) continue;
-        if (r(100) < (aff.includes(id) ? 90 : odds.miss)) { o.status = SERVING; c.officers.push(id); break; }
+        if (r(100) < (aff.includes(id) ? 90 : odds.miss)) { o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); break; }
       }
     }
     if (r(100) < odds.ronin && c.officers.length < 10) {
       // C6CC (好战 odds.ronin/roninMiss): every ronin spends its affinity draw (C66F 10/90) before the here-or-adjacent check.
       const near = [c.id, ...roads(c.id)];
       const o = g.officers.find((x) => x.status === RONIN && r(100) < (aff.includes(x.id) ? 90 : odds.roninMiss) && near.includes(x.loc));
-      if (o) { o.status = SERVING; o.loyalty = aiRecruitLoyalty(g, recruitLoyalty(g.officers[ruler].virtue, o.loyalty)); c.officers.push(o.id); }
+      if (o) { o.status = SERVING; o.loyalty = aiRecruitLoyalty(g, recruitLoyalty(g.officers[ruler].virtue, o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); }
     }
   }
   medical(g, f, r, spend);
@@ -408,6 +409,9 @@ function reinforce(g, f, spend) {
 // development, 99 for charity). Exported for tests; the warlike path (pickDomestic) calls the same bodies.
 const devGain = (g, cost) => Math.floor((cost * devK(g, data().rules.ai_domestic.development_multiplier_tenths[g.level])) / 10);
 // x < 40: land or industry, the field chosen by month (3–7 land) in the original draw; gov +2 on a gain of 31 or more.
+function developed(g, city, action, cost, before, rice = 0) {
+  mods.emit('city.developed', g, { city, action, cost, rice, gain:city[action] - before, executor:city.officers[0], source:'ai' });
+}
 function develop(field) {
   return (g, c, r) => {
     const cost = 10 + r(14);
@@ -415,7 +419,9 @@ function develop(field) {
     const gain = devGain(g, cost);
     c.gold -= cost;
     c.gov = Math.min(100, c.gov + (gain >= 31 ? 2 : 1));
+    const before = c[field];
     c[field] = Math.min(999, c[field] + gain);
+    developed(g, c, field, cost, before);
     return true;
   };
 }
@@ -429,25 +435,31 @@ export const DO = {
   industry: develop('industry'),
   // 40 ≤ x < 70: population, half the gain, gov +1.
   pop(g, c, r) {
+    const before = c.pop;
     const cost = 10 + r(14);
     if (c.gold < cost) return false;
     const gain = devGain(g, cost);
     c.gold -= cost;
     c.gov = Math.min(100, c.gov + 1); c.pop = Math.min(9999, c.pop + Math.floor(gain / 2));
+    developed(g, c, 'pop', cost, before);
     return true;
   },
   // 70 ≤ x < 90: flood control.
   flood(g, c, r) {
+    const before = c.disaster;
     const cost = 10 + r(10);
     if (c.gold < cost) return false;
     c.gold -= cost; c.disaster = Math.min(99, c.disaster + Math.floor((cost * data().rules.ai_domestic.disaster_multiplier_tenths[g.level]) / 10));
+    developed(g, c, 'disaster', cost, before);
     return true;
   },
   // x ≥ 90: charity.
   charity(g, c, r) {
+    const before = c.gov;
     const gc = 30 + r(30); if (c.gold < gc) return false; c.gold -= gc;
     const rc = 30 + r(30); if (c.rice < rc) return false; c.rice -= rc; // gold already spent is not refunded
     c.gov = Math.min(99, c.gov + Math.floor((gc + rc) / [25, 20, 15][g.level]));
+    developed(g, c, 'gov', gc, before, rc);
     return true;
   },
   // Past the threshold, r(100) < 30: reward (the original falls back to equip with no one below 70; domestic does that).
@@ -457,7 +469,7 @@ export const DO = {
     const cost = 20 + r(10); if (c.gold < cost) return false;
     c.gold -= cost;
     const cap = tier(g)?.surplusRewardBelow ?? 100;
-    g.officers[id].loyalty = Math.min(cap, g.officers[id].loyalty + data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5));
+    changeLoyalty(g, id, data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5), cap);
     return true;
   },
   // Otherwise study. 武将不能读书 (g.noStudy, game.js study): the draw finds no one to study, the same as no officer at 50–79.
@@ -465,7 +477,9 @@ export const DO = {
     const id = g.noStudy ? null : [...c.officers].sort((a, b) => g.officers[a].int - g.officers[b].int).find((x) => g.officers[x].int >= 50 && g.officers[x].int < 80);
     if (id == null) return false;
     const cost = 20 + r(10); if (c.gold < cost) return false;
-    c.gold -= cost; g.officers[id].int += data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5);
+    const gain = data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5);
+    c.gold -= cost; g.officers[id].int += gain;
+    mods.emit('officer.studySuccess', g, { officer:g.officers[id], city:c, source:'ai', result:{ ok:true, gain, cost } });
     return true;
   },
 };
@@ -542,7 +556,7 @@ async function incite(g, f, r, io) {
   const th = Math.max(0, g.officers[actor].int - g.officers[id].int) + [16, 32, 48][g.level];
   if (r(100) >= th) return;
   const loss = Math.floor(g.officers[actor].int / 20) + r(7) + 1;
-  g.officers[id].loyalty = Math.max(0, g.officers[id].loyalty - loss);
+  changeLoyalty(g, id, -loss);
   await io.event({ type: 'aiIncite', faction: f, actor, id, loss, reporter: informant(g, city.faction) });
 }
 async function recruit(g, f, r, io) {

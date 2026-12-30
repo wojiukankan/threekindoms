@@ -187,7 +187,8 @@ export function income(g, kind) {
   for (const c of [...g.cities].reverse()) {
     const Dv = kind === 'gold' ? c.industry : c.land, N = kind === 'gold' ? 80 : 60;
     const q = Math.floor((c.pop * (Math.floor(Dv / A) + B)) / N);
-    const inc = aiIncome(g, c, kind, Math.floor((q * GOV_C(c.gov)) / 100)); // 电脑好战 上级 bonus (off: unchanged)
+    const baseIncome = aiIncome(g, c, kind, Math.floor((q * GOV_C(c.gov)) / 100)); // 电脑好战 上级 bonus (off: unchanged)
+    const inc = Math.floor(mods.modify('city.income', g, baseIncome, { city:c, kind }));
     c[kind] = Math.min(9999, c[kind] + inc);
     out.push([c.id, inc]);
   }
@@ -219,6 +220,7 @@ export function disaster(g, kind) {
     else { c.industry -= qLoss(c.industry, k); c.rice -= hLoss(c.rice, k); }
     hit.push([cid, k]);
   }
+  for (const [id, mitigation] of hit) mods.emit('city.disaster', g, { city:g.cities[id], kind, mitigation });
   return hit;
 }
 export function riots(g) {
@@ -279,6 +281,7 @@ export function autoJoin(g, f) {
   const c = g.cities[g.factions[f].city];
   if (!c || c.faction !== f || c.officers.length >= 10) return null;
   g.officers[id].status = SERVING; c.officers.push(id);
+  mods.emit('officer.recruited', g, { officer:g.officers[id], city:c });
   return { id, city: c.id };
 }
 // A ruler taken prisoner (D49, smdqj@devblog, 2026-11-13). The original gates every capture on loyalty 100, so this
@@ -306,6 +309,7 @@ export function followJoin(g, f) {
   if (c) rulerFirst(g, c);
   if (!head?.ready || !c || c.officers.length >= 10) return null;
   g.officers[head.id].status = SERVING; c.officers.push(head.id);
+  mods.emit('officer.recruited', g, { officer:g.officers[head.id], city:c });
   return { id: head.id, city: c.id, faction: c.faction, lord };
 }
 
@@ -345,6 +349,7 @@ export function naturalDeaths(g, f) {
 export function kill(g, id) {
   const o = g.officers[id], c = officerCity(g, id);
   o.status = DEAD; o.hp = 0;
+  mods.emit('officer.death', g, { officer:o, city:c });
   if (c) { c.officers = c.officers.filter((x) => x !== id); if (!c.officers.length) c.faction = NONE; }
 }
 
@@ -398,13 +403,16 @@ export const capturedLoyalty = (old) => Math.max(10, 51 - Math.abs(50 - old));
 const untold = new WeakMap();
 export function addExp(g, id, raw) {
   const o = g.officers[id];
+  raw = mods.modify('officer.expGain', g, raw, { officer:o });
   o.exp = Math.min(49999, o.exp + raw);
   const th = D.rules.level_exp[o.level - 1];
   if (o.level < 8 && o.exp >= th) {
     const q = untold.get(g) ?? new Map(); untold.set(g, q);
     if (!q.has(id)) q.set(id, { level: o.level, war: o.war });
+    const previousStats = { level:o.level, war:o.war };
     o.level++;
     o.war += o.war <= 50 ? 6 : o.war <= 70 ? 5 : o.war <= 80 ? 4 : o.war <= 89 ? 2 : 0;
+    mods.emit('officer.levelUp', g, { officer:o, previousStats, maxHp:maxHp(o) });
     return true;
   }
   return false;
@@ -473,6 +481,7 @@ export async function checkFactions(g, io, adrift = []) {
 }
 
 async function rotate(g, io) {
+  if (g.current != null) await mods.sequence('faction.turnEnd', g, { faction:g.current });
   for (;;) {
     g.turnIdx++;
     if (g.turnIdx >= D.rules.turn_orders[g.order].length) { // 7 houses, or with a pack's after them (core/pack.js)
@@ -493,19 +502,28 @@ async function rotate(g, io) {
     g.turnBooks = g.books = books(g, f);
     if (!g.monthDone) {
       g.monthDone = true;
+      const date = { year:g.year, month:g.month + 1 };
+      if (g.month === 0) await mods.sequence('year.start', g, date);
+      await mods.sequence('month.start', g, date);
       if (g.month === 3) await io.event({ type: 'income', kind: 'gold', list: income(g, 'gold') });
       else if (g.month === 9) await io.event({ type: 'income', kind: 'rice', list: income(g, 'rice') });
       else { const list = riots(g); if (list.length) await io.event({ type: 'riot', list }); }
       if (g.month === 7 || g.month === 8) await io.event({ type: 'disaster', kind: 'drought', list: disaster(g, 'drought') });
       if (g.month === 4 || g.month === 5) await io.event({ type: 'disaster', kind: 'flood', list: disaster(g, 'flood') });
     }
+    await mods.sequence('faction.turnStart', g, { faction:f });
     const joined = autoJoin(g, f);
     if (joined) await io.event({ type: 'join', faction: f, ...joined });
     const oldRuler = g.factions[f].ruler;
     const dead = naturalDeaths(g, f);
     if (dead.length) await io.event({ type: 'death', faction: f, list: dead });
     if (g.officers[oldRuler].status === DEAD && !(await succession(g, io, f, oldRuler))) continue;
-    if (g.factions[f].ai) { await io.aiTurn(f); if (g.over) return; g.books = 0; continue; }
+    if (g.factions[f].ai) {
+      await io.aiTurn(f);
+      await mods.sequence('faction.turnEnd', g, { faction:f });
+      if (g.over) return;
+      g.books = 0; continue;
+    }
     return; // player's turn begins
   }
 }
@@ -537,28 +555,40 @@ export const disasterCostRange = (g, executor) => { const b = [10, 13, 16][bandI
 // Where 开发, 防灾 and 赈济 stop (人口 in hundreds). statFull is >=: the 秘技 city's 土地 is 9999 (maxRulerCity).
 const STAT_CAP = { land: 999, industry: 999, pop: 9999, disaster: 99, gov: 100 };
 export const statFull = (c, k) => c[k] >= STAT_CAP[k];
-export function develop(g, cid, executor, field, cost) {
+export function officerStat(g, id, key) {
+  const officer = g.officers[id];
+  return mods.modify('officer.stat', g, officer[key], { officer, key });
+}
+export function changeLoyalty(g, id, delta, cap = 100) {
+  const officer = g.officers[id], before = officer.loyalty;
+  officer.loyalty = Math.min(cap, Math.max(0, before + delta));
+  mods.emit('officer.loyaltyChange', g, { officer, before, gain:officer.loyalty - before });
+  return officer.loyalty;
+}
+export function develop(g, cid, executor, field, cost, source = 'player') {
   const c = g.cities[cid], r = rng(g);
   const cap = STAT_CAP[field];
   if (statFull(c, field)) return { ok: false, code: 'full', msg: t('rules.at_cap') };
   if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
   c.gold -= cost;
-  const q = Math.floor((cost * g.officers[executor].int) / 100);
+  const q = Math.floor((cost * officerStat(g, executor, 'int')) / 100);
   const d = Math.max(1, Math.floor((q * (r(8) + 10)) / 10));
   const want = field === 'pop' ? Math.max(1, Math.floor(d / 2)) : d;
   const before = c[field]; c[field] = Math.min(cap, before + want);
   const a = c[field] - before;
   c.gov = Math.min(100, c.gov + 1 + (a >= 31 ? 1 : 0));
+  mods.emit('city.developed', g, { city:c, executor, action:field, cost, gain:a, source });
   return { ok: true, gain: a, msg: t(`rules.dev_${field}`, { n: field === 'pop' ? a * 100 : a }) };
 }
 export function disasterCost(g, executor) { const r = rng(g); return [10, 13, 16][bandI(g.officers[executor].int)] + r(4); }
-export function prevent(g, cid, executor, cost) {
+export function prevent(g, cid, executor, cost, source = 'player') {
   const c = g.cities[cid], r = rng(g);
   if (statFull(c, 'disaster')) return { ok: false, code: 'full', msg: t('rules.prevent_full') };
   if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
   c.gold -= cost;
-  const q = Math.floor((cost * g.officers[executor].int) / 100), d = Math.max(1, Math.floor((q * (6 + r(5))) / 10));
+  const q = Math.floor((cost * officerStat(g, executor, 'int')) / 100), d = Math.max(1, Math.floor((q * (6 + r(5))) / 10));
   const before = c.disaster; c.disaster = Math.min(99, before + d);
+  mods.emit('city.developed', g, { city:c, executor, action:'disaster', cost, gain:c.disaster - before, source });
   return { ok: true, gain: c.disaster - before, msg: t('rules.prevent_done', { n: c.disaster - before }) };
 }
 export function reward(g, cid, target, gold, treasure = false) {
@@ -568,7 +598,7 @@ export function reward(g, cid, target, gold, treasure = false) {
   let inc;
   if (treasure) { if (c.treasure < 1) return { ok: false, code: 'treasure', msg: t('rules.no_treasure') }; c.treasure--; inc = Math.floor(((Math.floor(V / 10) + 3) * (10 + r(7))) / 10); }
   else { if (gold < 10 || c.gold < gold) return { ok: false, code: 'gold', msg: t('rules.no_gold') }; c.gold -= gold; inc = Math.floor(((Math.floor(V / 10) + Math.floor(gold / 20)) * (7 + r(4))) / 10); }
-  const before = o.loyalty; o.loyalty = Math.min(99, before + inc);
+  const before = o.loyalty; changeLoyalty(g, target, inc, 99);
   return { ok: true, gain: o.loyalty - before, msg: t('rules.reward_done', { who: name(target), n: o.loyalty - before }) };
 }
 export function charity(g, cid, gold, rice) {
@@ -579,6 +609,7 @@ export function charity(g, cid, gold, rice) {
   const Vg = g.officers[c.officers[0]].virtue;
   const q = Math.floor(((gold + rice) * Vg) / 2000), d = Math.floor((q * (10 + r(7))) / 10);
   const before = c.gov; c.gov = Math.min(100, before + d);
+  mods.emit('city.developed', g, { city:c, executor:c.officers[0], action:'gov', cost:gold, rice, gain:c.gov - before, source:'player' });
   return { ok: true, gain: c.gov - before, msg: t('rules.gov_up', { n: c.gov - before }) };
 }
 // 武将不能读书 (g.noStudy, an option off by default and absent from older records; not in the ROM): no officer, the
@@ -595,7 +626,9 @@ export function study(g, cid, id) {
   const [cost, base] = studyFee(o.int);
   if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
   c.gold -= cost; const inc = base + r(5); o.int += inc;
-  return { ok: true, gain: inc, cost, msg: t('rules.study_done', { who: name(id), n: inc, cost }) };
+  const result = { ok: true, gain: inc, cost, msg: t('rules.study_done', { who: name(id), n: inc, cost }) };
+  mods.emit('officer.studySuccess', g, { officer:o, city:c, source:'player', result, name:name(id) });
+  return result;
 }
 export function heal(g, cid, id) {
   const c = g.cities[cid], o = g.officers[id], r = rng(g), max = maxHp(o);
@@ -653,7 +686,9 @@ export function transport(g, from, to, gold, rice, treasure) {
 export function appoint(g, cid, id) {
   const c = g.cities[cid];
   if (c.officers.includes(g.factions[c.faction].ruler)) return { ok: false, msg: t('rules.appoint_ruler') };
+  const previous = c.officers[0];
   c.officers = [id, ...c.officers.filter((x) => x !== id)];
+  if (previous !== id) mods.emit('city.governorChanged', g, { city:c, previous, id });
   return { ok: true, msg: t('rules.appoint_done', { who: name(id), city: cityName(cid) }), noBook: true };
 }
 export function buyRice(g, cid, rice) {
@@ -764,6 +799,7 @@ function join(g, cid, id) {
   if (g.visits) delete g.visits[id];
   if (o.status === RONIN) o.loyalty = recruitLoyalty(g.officers[g.factions[c.faction].ruler].virtue, o.loyalty);
   o.status = SERVING; c.officers.push(id);
+  mods.emit('officer.recruited', g, { officer:g.officers[id], city:c });
 }
 
 // ---------- Save / load (localStorage, numbered slots) ----------

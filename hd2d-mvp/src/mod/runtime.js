@@ -34,7 +34,7 @@ export class Runtime {
   }
 
   context(plugin, game) {
-    return { game, ...this.services, ...stateContext(plugin, game), random: n => this.services.rng(game)(n) };
+    return { game, ...this.services, actions: game && this.services.actions?.(game), ...stateContext(plugin, game), random: n => this.services.rng(game)(n) };
   }
 
   emit(name, game, detail = {}) {

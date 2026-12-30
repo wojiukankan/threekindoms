@@ -1,3 +1,4 @@
+import { mods } from '../mod/runtime.js';
 // War set-up and write-back shared by field battles (player involved) and AI-vs-AI auto battles.
 // 出阵 (5.9 §7), 战后 (6.10 §3–6), AI 自动战 (6.5 第五/六批).
 import { markFought } from './warlike.js';
@@ -27,6 +28,7 @@ export function occupyEmpty(g, { from, to, ids, gold, rice }) {
   if (!src.officers.length) src.faction = NONE;
   dst.officers.push(...ids); dst.gold = Math.min(9999, dst.gold + gold); dst.rice = Math.min(9999, dst.rice + rice); dst.faction = f;
   if (ids.includes(g.factions[f].ruler)) g.factions[f].city = to;
+  mods.emit('city.captured', g, { city:dst, previous:NONE });
 }
 
 // Retreat destination (ABA3): own neighbour with <10 officers (fewest, first on tie), else last neutral neighbour.
@@ -174,6 +176,9 @@ export function resolveWar(g, war, res) {
     // moves his house there; checkFactions then gives the house an heir or lets it fall.
     if (c && c.faction === f) { g.factions[f].city = c.id; c.officers = [ruler, ...c.officers.filter((x) => x !== ruler)]; }
   }
+  if (!res.skipCut) for (const id of res.dead) mods.emit('officer.death', g, { officer:g.officers[id], war });
+  if (res.loser === 'def') mods.emit('city.captured', g, { city, previous:war.defender });
+  for (const id of [...held('att'), ...held('def')]) mods.emit('officer.captured', g, { officer:g.officers[id], war });
   if (g.warlike) markFought(g, war);
   // adrift: rulers this settlement sent 下野 alive; the report and checkFactions(g, io, res.adrift) read it.
   return { winner: winF, loser: loseF, adrift };
