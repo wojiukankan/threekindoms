@@ -31,6 +31,7 @@ hd2d-mvp/
     editor/           存档编辑器 save-editor.html
     preview/          命令演出预览页 vignettes.html 和截图工具
     legacy/           旧工具使用的合并导出 game-data.json
+  platforms/android/  Android 打包工程
   platforms/desktop/  Electron 桌面端与打包脚本
 ```
 
@@ -100,6 +101,17 @@ node --test --test-concurrency=1 'hd2d-mvp/tests/**/*.test.mjs'     # 全部测�
 - **这些文件缺一不可**（导出开源镜像时都要带上）：`hd2d-mvp/locales/`（全部源表和 `GLOSSARY.md` 术语表）、`hd2d-mvp/engine/i18n/i18n.js`、`hd2d-mvp/engine/i18n/locales/`、`hd2d-mvp/tools/i18n/i18n_build.mjs`、`hd2d-mvp/tools/i18n/i18n_lint.mjs`。在导出的目录里跑一次 `node hd2d-mvp/tools/i18n/i18n_build.mjs --check`，通过就说明源表和打包一致。
 
 English: the game shows Simplified Chinese, Traditional Chinese or English (System → Text; `?lang=en` opens it in English). Data and rules hold only symbols — officer, city, house and equipment keys such as `cao_cao`, and English enum values such as `army: "mountain"` — and the text shown for them is looked up in the display tables, `hd2d-mvp/locales/<locale>/<namespace>.json` (flat `{ "namespace.symbol": "text" }`, zh-Hans being the reference and every entry needing an English text), through `nameOf()` / `t()` in `engine/i18n/i18n.js`. After editing the tables run `node hd2d-mvp/tools/i18n/i18n_build.mjs` to rebuild the generated bundles in `engine/i18n/locales/` (`--check` validates them); `node hd2d-mvp/tools/i18n/i18n_lint.mjs` lists any Chinese left outside the tables, and `tests/i18n/i18n.test.mjs` runs both.
+
+## 打包安卓版
+
+安装桌面端的 three.js 和字体依赖后，准备 JDK 17、Gradle、Android SDK 35、Build Tools 35、cwebp、ffmpeg 和带 Brotli 支持的 pyftsubset。设置 `JAVA_HOME` 和 `ANDROID_SDK_ROOT`。如果 pyftsubset 不在 PATH 中，可设置 `PYFTSUBSET` 指向可执行文件。
+
+```bash
+gradle -p hd2d-mvp/platforms/android assembleDebug
+gradle -p hd2d-mvp/platforms/android assembleRelease
+```
+
+Gradle 会先生成移动端资源。APK 在 `hd2d-mvp/platforms/android/app/build/outputs/apk/` 下。发布包从环境变量 `APK_KEYSTORE`（绝对路径）、`APK_STORE_PASSWORD`、`APK_KEY_ALIAS`、`APK_KEY_PASSWORD` 读取原签名配置。用 `APK_VERSION_CODE` 指定新版本编号。覆盖安装时沿用之前的签名和包名，保留应用数据。
 
 ## 打包桌面版
 
