@@ -1586,7 +1586,7 @@ const stamp = (at) => { if (!at) return t('records.old_record'); const d = new D
 const recordLine = (s) => tn('records.line', G.citiesOf(s, s.player).length, { y: s.year, m: s.month + 1, ruler: name(s.factions[s.player].ruler) });
 const recordName = (n) => n === 'quick' || n == null ? t('records.quick_save') : t('records.slot', { no: slotNo(n) });
 // A record's rule switches, then when it was written: 武将不老 · 免费记录 · 11月2日 20:15.
-const RECORD_FLAGS = [['ageless', 'records.flag_ageless'], ['noWarDeath', 'records.flag_no_war_death'], ['sangu', 'records.flag_sangu'], ['warlike', 'records.flag_warlike'], ['noStudy', 'records.flag_no_study'], ['freeSave', 'records.flag_free_save']];
+const RECORD_FLAGS = [['ageless', 'records.flag_ageless'], ['noWarDeath', 'records.flag_no_war_death'], ['sangu', 'records.flag_sangu'], ['warlike', 'records.flag_warlike'], ['noStudy', 'records.flag_no_study'], ['growthStats', 'records.flag_growth_stats'], ['freeSave', 'records.flag_free_save']];
 const recordFlags = (s) => [...RECORD_FLAGS.filter(([k]) => s[k]).map(([, key]) => t(key)), stamp(s.savedAt)].join(' · ');
 const recordAt = (n) => n === 'quick' ? G.loadQuick() : G.load(n);
 // 'load' picks a filled slot to resume; 'save' picks any slot to write, and asks before overwriting another record.
@@ -1824,8 +1824,8 @@ async function setup() {
   // The rule switches start as the player left them last time (src/prefs.js), each shown pressed or not; the 难度 and the 秘技 do not.
   const opts = (() => { try { const o = JSON.parse(readPref(PREF.setup)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } })();
   let level = 1, ruler = null, cheat = false;
-  let { ageless = false, noWarDeath = false, sangu = false, freeSave = false, warlike = false, noStudy = false } = Object.fromEntries(Object.entries(opts).map(([k, v]) => [k, v === true]));
-  const keepOpts = () => writePref(PREF.setup, JSON.stringify({ ageless, noWarDeath, sangu, freeSave, warlike, noStudy }));
+  let { ageless = false, noWarDeath = false, sangu = false, freeSave = false, warlike = false, noStudy = false, growthStats = false } = Object.fromEntries(Object.entries(opts).map(([k, v]) => [k, v === true]));
+  const keepOpts = () => writePref(PREF.setup, JSON.stringify({ ageless, noWarDeath, sangu, freeSave, warlike, noStudy, growthStats }));
   const pressed = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); keepOpts(); };
   const levels = h('div', { class: 'levels' });
   const keep = (box, draw) => { const i = [...box.children].indexOf(document.activeElement); draw(); if (i >= 0) box.children[i]?.focus(); };
@@ -1864,16 +1864,18 @@ async function setup() {
     title: t('setup.no_study_tip'),
     onclick: () => { noStudy = !noStudy; pressed(noStudyBtn, noStudy); } },
     h('i', {}), t('setup.no_study'));
+  const growthStatsBtn = h('button', { class: 'cheat opt', 'aria-pressed': 'false', title: t('setup.growth_stats_tip'),
+    onclick: () => { growthStats = !growthStats; pressed(growthStatsBtn, growthStats); } }, h('i', {}), t('setup.growth_stats'));
   const freeSaveBtn = h('button', { class: 'cheat opt', 'aria-pressed': 'false',
     title: t('setup.free_save_tip'),
     onclick: () => { freeSave = !freeSave; pressed(freeSaveBtn, freeSave); } },
     h('i', {}), t('setup.free_save'));
-  for (const [b, on] of [[agelessBtn, ageless], [noDeathBtn, noWarDeath], [sanguBtn, sangu], [warlikeBtn, warlike], [noStudyBtn, noStudy], [freeSaveBtn, freeSave]]) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+  for (const [b, on] of [[agelessBtn, ageless], [noDeathBtn, noWarDeath], [sanguBtn, sangu], [warlikeBtn, warlike], [noStudyBtn, noStudy], [growthStatsBtn, growthStats], [freeSaveBtn, freeSave]]) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
   // Phone: a switch's full explanation is its tooltip on a desktop; here a tap on it shows the same text for a while.
   // It drops down from under the row of switches (over the heading and the top of the rulers), so the switches stay in sight.
   const optNote = PHONE ? h('div', { class: 'setup-note', 'aria-live': 'polite' }) : null;
   let optNoteT = 0;
-  if (PHONE) for (const b of [cheatBtn, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, freeSaveBtn]) b.addEventListener('click', () => {
+  if (PHONE) for (const b of [cheatBtn, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, growthStatsBtn, freeSaveBtn]) b.addEventListener('click', () => {
     optNote.replaceChildren(h('p', { onclick: () => optNote.replaceChildren() }, h('b', {}, t(b.classList.contains('on') ? 'setup.opt_on' : 'setup.opt_off')), b.title));
     clearTimeout(optNoteT); optNoteT = setTimeout(() => optNote.replaceChildren(), 6000);
   });
@@ -1886,7 +1888,7 @@ async function setup() {
   };
   addEventListener('keydown', onCode);
   const rulers = h('div', { class: 'rulers' });
-  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level); if (cheat && level === 0) G.maxRulerCity(ng); if (ageless) ng.ageless = true; if (noWarDeath) ng.noWarDeath = true; if (sangu) ng.sangu = true; if (freeSave) ng.freeSave = true; if (warlike) ng.warlike = true; if (noStudy) ng.noStudy = true; begin(ng, false); } }, t('setup.start'));
+  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level); if (cheat && level === 0) G.maxRulerCity(ng); if (ageless) ng.ageless = true; if (noWarDeath) ng.noWarDeath = true; if (sangu) ng.sangu = true; if (freeSave) ng.freeSave = true; if (warlike) ng.warlike = true; if (noStudy) ng.noStudy = true; if (growthStats) ng.growthStats = true; begin(ng, false); } }, t('setup.start'));
   // The original's order, then a pack's houses (7, the unowned, is never one).
   const houses = [4, 2, 3, 1, 6, 5, 0, ...D.factions.slice(8).map((f) => f.id)];
   if (houses.length > 7) rulers.style.setProperty('--n', houses.length <= 10 ? houses.length : Math.ceil(houses.length / 2));
@@ -1902,7 +1904,7 @@ async function setup() {
         h('small', {}, `${tn('setup.n_cities', cs.length)} · ${tn('setup.n_officers', offs)}`), h('small', { class: 'towns' }, cs.map((c) => cityName(c.id)).join(' · '))));
   }));
   drawRulers();
-  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? cheatBtn : null, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, freeSaveBtn), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
+  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? cheatBtn : null, agelessBtn, noDeathBtn, sanguBtn, warlikeBtn, noStudyBtn, growthStatsBtn, freeSaveBtn), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
     h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), start)));
 }
 

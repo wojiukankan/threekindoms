@@ -93,6 +93,13 @@ export const fieldArtOf = (cid) => D?.cities[cid]?.like ?? cid;
 // 体力上限: the ROM template's hp, unless the save editor set one on the record (o.maxHp). id for copies of a record.
 export const maxHp = (o, id = o.id) => o.maxHp ?? D.officers[id].hp;
 
+// Optional growth rule selected at game setup. It is deliberately absent from old records, which keeps the original
+// growth rules unchanged unless the player explicitly enables the extension.
+export const growthHpGain = (war) => war <= 50 ? 3 : war <= 70 ? 2 : war <= 80 ? 1 : war <= 89 ? 1 : 0;
+export const growthVirtueGain = (virtue) => virtue < 40 ? 7 : virtue < 55 ? 6 : virtue < 65 ? 4 : virtue < 75 ? 2 : 0;
+export const GROWTH_HP_CAP = 85;
+export const GROWTH_VIRTUE_CAP = 75;
+
 // ---------- RNG ----------
 export function rng(g) {
   // mulberry32 over g.seed; returns 0..n-1
@@ -403,7 +410,12 @@ export function addExp(g, id, raw) {
     const q = untold.get(g) ?? new Map(); untold.set(g, q);
     if (!q.has(id)) q.set(id, { level: o.level, war: o.war });
     o.level++;
-    o.war += o.war <= 50 ? 6 : o.war <= 70 ? 5 : o.war <= 80 ? 4 : o.war <= 89 ? 2 : 0;
+    const warGain = o.war <= 50 ? 6 : o.war <= 70 ? 5 : o.war <= 80 ? 4 : o.war <= 89 ? 2 : 0;
+    o.war += warGain;
+    if (g.growthStats) {
+      const hpGain = Math.min(growthHpGain(o.war - warGain), Math.max(0, GROWTH_HP_CAP - maxHp(o)));
+      if (hpGain) { o.maxHp = maxHp(o) + hpGain; o.hp = Math.min(o.maxHp, o.hp + hpGain); }
+    }
     return true;
   }
   return false;
@@ -594,7 +606,9 @@ export function study(g, cid, id) {
   const [cost, base] = studyFee(o.int);
   if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
   c.gold -= cost; const inc = base + r(5); o.int += inc;
-  return { ok: true, gain: inc, cost, msg: t('rules.study_done', { who: name(id), n: inc, cost }) };
+  const virtueGain = g.growthStats && o.virtue < GROWTH_VIRTUE_CAP ? Math.min(growthVirtueGain(o.virtue), GROWTH_VIRTUE_CAP - o.virtue) : 0;
+  o.virtue += virtueGain;
+  return { ok: true, gain: inc, virtueGain, cost, msg: t(virtueGain ? 'rules.study_done_growth' : 'rules.study_done', { who: name(id), n: inc, v: virtueGain, cost }) };
 }
 export function heal(g, cid, id) {
   const c = g.cities[cid], o = g.officers[id], r = rng(g), max = maxHp(o);

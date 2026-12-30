@@ -48,5 +48,7 @@
  "setup.n_officers.one": "{n} officer",
  "setup.pick_level": "Choose difficulty",
  "setup.pick_ruler": "Choose a ruler",
- "setup.back": "Back"
+ "setup.back": "Back",
+ "setup.growth_stats_tip": "When enabled, level-ups raise the HP cap up to 85 and successful study raises Virtue up to 75. When off, the original growth rules are unchanged.",
+ "setup.growth_stats": "Growth boost · HP by level, Virtue by study"
 }

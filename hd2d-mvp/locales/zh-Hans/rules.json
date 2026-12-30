@@ -75,5 +75,6 @@
  "rules.lure_done": "{who}接受诱纳，加入我军",
  "rules.sow_ruler": "无法离间君主",
  "rules.sow_failed": "离间{who}失败",
- "rules.sow_done": "{who}忠诚 −{n}（现{now}）"
+ "rules.sow_done": "{who}忠诚 −{n}（现{now}）",
+ "rules.study_done_growth": "{who} 智力 +{n}、人德 +{v}（花费{cost}金）"
 }

@@ -77,5 +77,6 @@
  "rules.lure_done": "{who} is enticed and joins us",
  "rules.sow_ruler": "Cannot spread rumors about a ruler",
  "rules.sow_failed": "Rumors about {who} failed",
- "rules.sow_done": "{who}: Loyalty −{n} (now {now})"
+ "rules.sow_done": "{who}: Loyalty −{n} (now {now})",
+ "rules.study_done_growth": "{who}: Int +{n}, Virtue +{v} ({cost} gold)"
 }

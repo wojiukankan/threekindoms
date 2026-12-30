@@ -46,5 +46,7 @@
  "setup.n_officers": "{n}将",
  "setup.pick_level": "选择难度",
  "setup.pick_ruler": "选择君主",
- "setup.back": "返回"
+ "setup.back": "返回",
+ "setup.growth_stats_tip": "开启后：升级增加体力上限（最高85），成功读书增加人德（最高75）。关闭时完全使用原作者成长规则。",
+ "setup.growth_stats": "成长强化 · 体力随等级，人德随读书"
 }
