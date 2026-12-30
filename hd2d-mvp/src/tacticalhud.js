@@ -59,7 +59,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function runTactical({ battle, hs, looks, troopLooks = {}, view, duel: stage, audio, face, name, D, banner, message, profiles = null, warm = null }) {
   const S = battle.side[hs], E = S.foe, es = hs === 'a' ? 'd' : 'a';
   const root = h('div', { class: 'tq', 'data-side': looks[hs] });
-  document.body.append(root); document.body.classList.add('tactical-battle');
+  document.body.append(root);
   // The battle opens paused: orders and tactics (定身 first, say) can be set before anything moves, and
   // nothing advances until the player starts it (开始交战, ▶ 继续 or Space).
   let paused = true, auto = false, manual = false, speed = paceSpeed(), wake = null, queued = null, casting = false; // queued: tactic the loop plays next; casting: ours is playing
@@ -245,9 +245,15 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const u = choices.u;
     return h('div', { class: 'tq-manual' }, h('b', {}, t('tactical.manual_turn', { kind: kindName(u.kind), n: actionCount(u.kind) })), h('button', { type: 'button', class: 'tq-btn', 'data-manual-wait': '1', onclick: () => submitManual({ type: 'wait' }) }, t('tactical.manual_wait')));
   };
+  const switchToOrders = () => {
+    if (pendingManual) submitManual({ type: 'wait' });
+    manual = false; auto = false; battle.controlMode = 'orders';
+    document.body.classList.remove('tactical-manual'); view.clearManualChoices?.(); drawConsole(); resume();
+  };
   const switchToAuto = () => {
     if (pendingManual) submitManual({ type: 'wait' });
-    manual = false; auto = true; battle.controlMode = 'orders'; battle.aiCommands(hs);
+    manual = false; auto = true; battle.controlMode = 'orders';
+    document.body.classList.remove('tactical-manual'); battle.aiCommands(hs);
     view.clearManualChoices?.(); drawConsole(); resume();
   };
 
@@ -306,7 +312,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         h('div', { class: 'tq-manual-tactics' }, tactics),
         h('div', { class: 'tq-ctrl tq-manual-ctrl' },
           h('button', { type: 'button', class: `tq-btn ${paused || holding ? 'on' : ''}`, onclick: (e) => (begun ? setPaused(!(paused || holding)) : begin(e)) }, paused || holding ? t('tactical.resume') : t('tactical.pause')),
-          h('button', { type: 'button', class: 'tq-btn on', disabled: !!pendingManual, onclick: () => { manual = false; battle.controlMode = 'orders'; view.clearManualChoices?.(); drawConsole(); } }, t('tactical.manual')),
+          h('button', { type: 'button', class: 'tq-btn on', disabled: !!pendingManual, onclick: switchToOrders }, t('tactical.orders')),
           h('button', { type: 'button', class: 'tq-btn', disabled: false, onclick: switchToAuto }, t('tactical.auto'))
         )
       );
@@ -319,9 +325,8 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         h('div', { class: 'tq-ctrl' },
           h('button', { class: `tq-btn ${paused || holding ? 'on' : ''}${holding ? ' pending' : ''}`, title: t('tactical.pause_tip'), 'data-pad': 'start', onclick: (e) => (begun ? setPaused(!(paused || holding)) : begin(e)) }, paused || holding ? t('tactical.resume') : t('tactical.pause'), h('kbd', { class: 'pad-only' })),
           h('div', { class: 'tq-speed' }, h('kbd', { class: 'pad-only', 'data-glyph': 'lt' }), ...[0.5, 1, 2, 4].map((v) => h('button', { class: `tq-btn ${speed === v ? 'on' : ''}`, title: v < 1 ? t('tactical.slow_tip') : null, onclick: () => { speed = v; view.setSpeed(rate()); drawConsole(); } }, `${v}×`)), h('kbd', { class: 'pad-only', 'data-glyph': 'rt' })),
-          h('button', { class: `tq-btn ${!manual && !auto ? 'on' : ''}`, title: t('tactical.orders_tip'), disabled: battle.over || pendingManual, onclick: () => { manual = false; auto = false; battle.controlMode = 'orders'; view.clearManualChoices?.(); drawConsole(); } }, t('tactical.orders')),
-          h('button', { class: `tq-btn ${manual ? 'on' : ''}`, title: t('tactical.manual_tip'), 'data-pad': 'x', disabled: battle.over || pendingManual, onclick: () => { manual = true; auto = false; battle.controlMode = MANUAL_CONTROL_MODE; battle.aiCommands(es); drawConsole(); } }, t('tactical.manual'), h('kbd', { class: 'pad-only' })),
-          h('button', { class: `tq-btn ${auto ? 'on' : ''}`, title: t('tactical.auto_tip'), 'data-pad': 'y', disabled: manual || pendingManual, onclick: () => { auto = !auto; if (auto) { manual = false; battle.controlMode = 'orders'; battle.aiCommands(hs); } drawConsole(); } }, t('tactical.auto'), h('kbd', { class: 'pad-only' })),
+          h('button', { class: `tq-btn ${manual ? 'on' : ''}`, title: t('tactical.manual_tip'), 'data-pad': 'x', disabled: battle.over || pendingManual, onclick: () => { manual = true; auto = false; battle.controlMode = MANUAL_CONTROL_MODE; document.body.classList.add('tactical-manual'); battle.aiCommands(es); drawConsole(); } }, t('tactical.manual'), h('kbd', { class: 'pad-only' })),
+          h('button', { class: `tq-btn ${auto ? 'on' : ''}`, title: t('tactical.auto_tip'), 'data-pad': 'y', onclick: () => { auto = !auto; if (auto) { battle.aiCommands(hs); } drawConsole(); } }, t('tactical.auto'), h('kbd', { class: 'pad-only' })),
           h('button', { class: `tq-btn warn${PHONE && armed === 'withdraw' ? ' armed' : ''}`, onclick: () => { if (PHONE && armed !== 'withdraw') { arm('withdraw'); return; } armed = null; battle.withdrawAll(hs); log(t('tactical.log_withdraw_all')); drawConsole(); } }, PHONE && armed === 'withdraw' ? t('tactical.confirm_withdraw') : t('tactical.withdraw_all')))),
       ...(told ? [h('div', { class: 'tq-told' }, told, h('b', {}, t(armed === 'withdraw' ? 'tactical.told_again_withdraw' : 'tactical.told_again')))] : []));
     // the console is drawn anew after each event: the landing follows the general, and goes once 爆炎 cannot be thrown
@@ -674,6 +679,6 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   con.inert = true; con.setAttribute('aria-hidden', 'true'); for (const b of con.querySelectorAll('button')) { b.dataset.oldTab = b.hasAttribute('tabindex') ? String(b.tabIndex) : ''; b.tabIndex = -1; } // The orders fade out under the result and must leave keyboard and pad navigation (including Chromium 101).
   root.append(sum);
   let done; await new Promise((r) => { done = r; setTimeout(r, auto ? 2500 : 60000); });
-  root.remove(); document.body.classList.remove('tactical-battle'); removeEventListener('resize', reframe); view.setInsets?.(0, 0);
+  root.remove(); document.body.classList.remove('tactical-manual'); removeEventListener('resize', reframe); view.setInsets?.(0, 0);
   return res;
 }
