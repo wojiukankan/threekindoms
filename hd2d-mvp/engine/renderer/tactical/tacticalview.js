@@ -1,6 +1,6 @@
 // 白兵 battlefield renderer: a 16×10 HD-2D diorama for core/battle/tactical.js, built from the war map's terrain
 // and set dressing (engine/renderer/diorama.js). A squad is a small formation of men, each playing his own action strip
-// (tools/slice_troop_frames.py; generals ride their 单挑 strips): they march, charge, strike, flinch and
+// (tools/assets/sprites/slice_troop_frames.py; generals ride their 单挑 strips): they march, charge, strike, flinch and
 // fall a beat apart, lag their squad's moves a little, and the fallen stay on the field. Every man casts his
 // shadow from a sun-facing proxy and sits in a soft contact shadow, shaded darker at the feet with a warm rim
 // on the lit edge, so the sprites read as standing in the light rather than pasted over it. The DOM console
@@ -236,7 +236,7 @@ export function createTacticalView(T, sprites) {
   let wear = {};
   function build(b, looks, troops = {}) {
     wear = troops || {};
-    const T0 = performance.now(); // tools/scene_switch_trace.mjs (PERF-05): measures only
+    const T0 = performance.now(); // tools/preview/scene_switch_trace.mjs (PERF-05): measures only
     blast.clear(); aim?.(null);
     if (set && sameField(b, looks)) {
       const gone = set.children.filter((o) => !laid.kids.has(o));

@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { prompt } from '../tools/portrait_prompts.mjs';
-import { halfbodyPrompt } from '../tools/halfbody_prompts.mjs';
+import { prompt } from '../tools/assets/portraits/portrait_prompts.mjs';
+import { halfbodyPrompt } from '../tools/assets/portraits/halfbody_prompts.mjs';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url));
 const A = `${MVP}assets/ai`;

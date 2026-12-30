@@ -1,4 +1,4 @@
-import '../tools/load_official.mjs';
+import '../tools/mods/load_official.mjs';
 // 继位 (user report, 2026-11-03): a faction is called after its ruler, so when an heir takes over, the city tags,
 // the legend and the rest of the screens must carry the heir's name rather than the founder's from the scenario data.
 import { test, before, after } from 'node:test';
@@ -52,11 +52,11 @@ test('an older record, with no note of who a fallen house fell under, still name
 
 test('every caller hands the game over, and none reads the scenario name', () => {
   const strategy = ['strategy', 'strategyroads', 'strategycities', 'strategysky', 'strategymarks', 'strategywar'].map((n) => `engine/renderer/strategy/${n}.js`);
-  for (const file of ['engine/app.js', ...strategy, 'engine/renderer/war/warview.js', ...WAR, 'save-editor.html', 'tools/sim_core.mjs', 'tools/sim_game.mjs']) {
+  for (const file of ['engine/app.js', ...strategy, 'engine/renderer/war/warview.js', ...WAR, 'save-editor.html', 'tools/simulation/sim_core.mjs', 'tools/simulation/sim_game.mjs']) {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(src, /\bG\.factionName\((?![\w.]+, )/, file);
   }
-  for (const file of [...strategy, 'engine/renderer/war/warview.js', ...WAR, 'tools/sim_core.mjs']) {
+  for (const file of [...strategy, 'engine/renderer/war/warview.js', ...WAR, 'tools/simulation/sim_core.mjs']) {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(src, /(?<![.\w])factionName\((?![\w.]+, )/, file);
   }

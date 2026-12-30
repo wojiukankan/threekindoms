@@ -1,5 +1,5 @@
 // The war map's painted look (A2): the ground, cliff faces, water and woods come from materials painted with
-// GPT image against the approved concept (tools/gen_warground_codex.sh, tools/bake_warground.py), not from
+// GPT image against the approved concept (tools/assets/maps/gen_warground_codex.sh, tools/assets/maps/bake_warground.py), not from
 // shader noise. At load each battlefield's ground is baked once onto two canvases (the board and its margin
 // at PX texels a cell, the surrounding country coarser): every material is laid where its terrain lies, its
 // edge broken by noise so terrains meet like paint, the month's grass and snow laid on top and a faint grid
@@ -20,11 +20,11 @@ const MATERIALS = ['dirt', 'sand', 'hilltop', 'forest-floor', 'paving', 'fields'
 let loaded = null;
 // Before the battle scene is built (app.js): the materials for this battle's month and place.
 export async function loadWarGround(month, city) {
-  const T0 = performance.now(); // tools/scene_switch_trace.mjs (PERF-05): measures only
+  const T0 = performance.now(); // tools/preview/scene_switch_trace.mjs (PERF-05): measures only
   const season = groundSeason(month, data()?.cities[city]?.lat ?? 33);
   const names = [...new Set([...MATERIALS, season.grass, season.mix?.[0]].filter(Boolean))];
   const [imgs, atlas, sheet] = await Promise.all([Promise.all(names.map(image)), image(season.trees), rectsOf(season.trees)]);
-  // A painted battlefield (tools/gen_warmap_codex.sh), when one exists for this field: maps/<city>.json lists
+  // A painted battlefield (tools/assets/maps/gen_warmap_codex.sh), when one exists for this field: maps/<city>.json lists
   // the board's rectangle in the picture and a picture per season ('spring', 'summer', 'autumn', 'winter').
   let painted = null;
   try {

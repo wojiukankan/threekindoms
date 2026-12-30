@@ -30,7 +30,7 @@ export async function loadManifest() {
   return found;
 }
 
-// The painted icon of a piece of equipment (tools/gen_equip_icons_codex.sh): 0-23 weapons, 24-31 armour, as D.equipment.
+// The painted icon of a piece of equipment (tools/assets/gen_equip_icons_codex.sh): 0-23 weapons, 24-31 armour, as D.equipment.
 export const equipIcon = (id) => `assets/ai/icon/equip/${id}.webp`;
 
 export function loadPixelTexture(url) {

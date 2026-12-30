@@ -143,7 +143,7 @@ const GROUND = [['forest', '#5fae4a'], ['sand', '#d8b46a'], ['plain', '#b8d878']
 // the camera and the pointer replaced; the 3D scene is not drawn at all.
 export function flatten(war, G, blankScene) {
   const field = war.field;
-  // A painted battlefield (tools/gen_warmap_codex.sh) when there is one for this field and month: one picture with
+  // A painted battlefield (tools/assets/maps/gen_warmap_codex.sh) when there is one for this field and month: one picture with
   // its countryside round the board, cells a little shorter than wide (seen from about 50°). Otherwise the
   // composed map, square cells, nothing round it.
   const mapImg = G.painted ? null : paintFlatMap(G, field);
@@ -613,7 +613,7 @@ export function flatten(war, G, blankScene) {
 
   return Object.assign(Object.create(war), {
     scene: blankScene, flat: true, flatHud: true,
-    composite: () => mapImg ?? paintFlatMap(G, field), // the composed map: the layout guide a painting is made from (tools/flat_shot.mjs --dump)
+    composite: () => mapImg ?? paintFlatMap(G, field), // the composed map: the layout guide a painting is made from (tools/preview/flat_shot.mjs --dump)
     // For the tests: how often the board under the generals was painted (paintBase) against frames drawn, and where the board sits.
     flatDebug: () => ({ plates: plateRects, basePaints, frames, base: [base.width, base.height], canvas: [cv.width, cv.height], country: pic.country, box: { x: box.x, y: box.y, w: box.cw * W, h: box.ch * H } }),
     // Desktop: space kept on the left for the expanded war roster, shifting the board into the right margin without shrinking it.

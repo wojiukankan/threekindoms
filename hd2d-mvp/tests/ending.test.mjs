@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { readThanks } from '../tools/doc_check.mjs';
+import { readThanks } from '../tools/validation/doc_check.mjs';
 import { startGame, newCampaign, saveCampaign } from './game.mjs';
 
 let game;

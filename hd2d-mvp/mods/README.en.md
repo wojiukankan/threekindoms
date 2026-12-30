@@ -24,8 +24,8 @@ The data files hold only **symbols** (keys) and numbers, never names: the names 
 Check the pack, then register it:
 
 ```bash
-node hd2d-mvp/tools/check_pack.mjs hd2d-mvp/mods/<id>
-node hd2d-mvp/tools/check_pack.mjs --all --index
+node hd2d-mvp/tools/mods/check_pack.mjs hd2d-mvp/mods/<id>
+node hd2d-mvp/tools/mods/check_pack.mjs --all --index
 ```
 
 `--index` rewrites `mods/index.json`, the list the title screen's data pack menu reads (with each pack's name in every language it wrote one in). In the browser you can also open `?pack=<id>` directly.
@@ -200,7 +200,7 @@ A format-1 pack writes Simplified Chinese names straight into its data files (`"
 To rewrite one as format 2:
 
 ```bash
-node hd2d-mvp/tools/pack_upgrade.mjs hd2d-mvp/mods/<id>
+node hd2d-mvp/tools/mods/pack_upgrade.mjs hd2d-mvp/mods/<id>
 ```
 
 It rewrites the data files in place and moves the names to `locales/zh-Hans.json`. References to original cities, officers and houses become their keys; new things get keys like `my_pack_c0`, `my_pack_o0`, `my_pack_f0` (the pack id with `-` as `_`; cities, officers and houses each counted from 0; a name that is already one of the game's symbols' names gets that symbol, e.g. the historical name 寿春 becomes `shou_chun`). Rename the keys to something readable if you like (in the data files and the locales alike), and add `locales/en.json`. Cities, officers and houses keep their order, so their numbers do not change.

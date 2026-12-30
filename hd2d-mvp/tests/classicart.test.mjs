@@ -150,7 +150,7 @@ test('the unzipped folder, a pack unzipped in part, and picks that are not a pac
 
 // 在线下载 (artset.js downloadArt): the shell fetches the pack (CNB refuses a fetch from the page), the page imports it as a zip
 // picked by hand. The shells here are stand-ins that hand over this test's zip; the real ones are checked in
-// tools/desktop_window_check.cjs (the desktop window) and on the Android package itself.
+// tools/validation/desktop_window_check.cjs (the desktop window) and on the Android package itself.
 const deskOnline = (ctx, zip, { error = null, slow = false } = {}) => ctx.addInitScript(([bytes, error, slow]) => {
   let stop = null;
   window.desktop = { mac: false, toggleFullscreen() {}, isFullscreen: async () => false, onFullscreen() {}, setUnsaved() {}, quit() {}, setLang() {},

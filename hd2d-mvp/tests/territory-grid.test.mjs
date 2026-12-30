@@ -51,7 +51,7 @@ function territoryCells(t) {
 }
 
 test('full and metadata-only bakes can rebuild the same complete territory grid without a browser', () => {
-  const module = new URL('../tools/bake_strategy_flat.mjs', import.meta.url).href;
+  const module = new URL('../tools/assets/maps/bake_strategy_flat.mjs', import.meta.url).href;
   const script = `import assert from 'node:assert/strict'; import { runInNewContext } from 'node:vm';
     import { buildTintGrid } from ${JSON.stringify(module)};
     const sample = (x, y) => ({ near: x < 4 ? 0 : 1, k: y < 5 ? 1 : 0, land: y < 5 ? 1 : 0 });
@@ -93,7 +93,7 @@ test('the packed territory grid keeps the original land and nearest-city samples
 });
 
 test('the installed flat territory comes from the installed 3D board', async () => {
-  const { buildTintGrid } = await import('../tools/bake_strategy_flat.mjs');
+  const { buildTintGrid } = await import('../tools/assets/maps/bake_strategy_flat.mjs');
   const { sand, height, ground, crop, cropError } = installedProjection(); assert.ok(cropError < .1);
   const tintAt = (px, py) => {
     const q = ground(px - crop[0], py - crop[1]); if (!q) return { near: -1, k: 0, land: 0 };

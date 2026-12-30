@@ -1,4 +1,4 @@
-// 简体 → 繁體（台湾标准）: the converter behind 系统 → 文字 (engine/i18n/lang.js). Pure, no DOM, so tools/zh_hant_table.mjs builds the
+// 简体 → 繁體（台湾标准）: the converter behind 系统 → 文字 (engine/i18n/lang.js). Pure, no DOM, so tools/i18n/zh_hant_table.mjs builds the
 // table with this same function and the game converts exactly as the table was checked.
 // table: { chars: { 简: 繁 }, phrases: { 简词: 繁詞 } } (engine/i18n/zhtable.js). A phrase wins over its characters, the longest
 // phrase at a place wins (forward maximum matching, as OpenCC's segmentation), and a character with no entry stays as it is.

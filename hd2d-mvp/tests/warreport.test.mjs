@@ -1,4 +1,4 @@
-import '../tools/load_official.mjs';
+import '../tools/mods/load_official.mjs';
 // D40: a report must describe settlement, not just survival on the battlefield.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,5 +1,5 @@
 // 战略地图 as the war-room sand table (direction B, docs/review-assets/2026-10-30/strategy-style/B.png), baked in
-// Blender by tools/blender_sandtable.py --bake into assets/ai/sandtable/board/. Plan 1: only the light is baked —
+// Blender by tools/assets/models/blender_sandtable.py --bake into assets/ai/sandtable/board/. Plan 1: only the light is baked —
 // the lamp with every piece's shadow and bounce, and the sky — under white light; the month's lamp and sky colour,
 // its vegetation tint, snow, rain and cloud shadows, and the owners' tint are laid over it here, live. The Tripo
 // set pieces stand as instances where Blender put them, lit by the scene but casting nothing (their shadows are in
@@ -23,7 +23,7 @@ const RANGE_PIECES = new Set(['range-a', 'range-b']); // their painted trees rec
 const RANGE_TILES = 3; // fewer, longer range tiles offset the extra variant's draw calls; tree culling stays at 6×6
 const TIER = { capital: 'city-capital', major: 'city-major', county: 'city-county', pass: 'pass' };
 // A pack town's model in another building style (core/entity/pack.js STYLES, docs/城池风格模型_方案_2026-11-22.md): <tier kind>-<style>,
-// made the size and weight of the Han tier by tools/blender_city_styles.py. Only these are on the server; a style's tier not
+// made the size and weight of the Han tier by tools/assets/models/blender_city_styles.py. Only these are on the server; a style's tier not
 // made yet (the Korean major city: its reference picture is redrawn, its model not yet made) stands as the Han model, as does one that fails to load.
 const STYLED = new Set(['city-capital-japan', 'city-major-japan', 'city-county-japan', 'pass-japan', 'city-capital-korea', 'city-county-korea', 'pass-korea']);
 const styledKind = (tier, style) => (style && style !== 'han' ? `${TIER[tier]}-${style}` : null);
@@ -439,7 +439,7 @@ export function buildSandtable(scene, S, opts = {}) {
   // A tile nearer the camera than LOD_NEAR draws its full meshes, further than LOD_FAR its light ones (the gap stops it flickering).
   const LOD_NEAR = 15, LOD_FAR = 16.5, lods = [], hamletMats = [];
   // A pack's towns: their seats on the board, and the small pieces their walls would stand in lifted (a tree through a
-  // roof). The long ranges and massifs stay; tools/check_pack.mjs warns a pack author off them.
+  // roof). The long ranges and massifs stay; tools/mods/check_pack.mjs warns a pack author off them.
   const extra = (opts.cities ?? []).slice(meta.cities.length).map((c) => {
     if (opts.owns && !opts.owns(c)) { const { x, z } = opts.seat?.(c) ?? { x: toX(c.lon), z: toZ(c.lat) }; return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y: SEA_Y, ms: 1, mod: true, away: true }; }
     const { x, z, y } = townSeat(c, meta.size, heightAt);
@@ -517,7 +517,7 @@ export function buildSandtable(scene, S, opts = {}) {
   let near = null; const gapSea = new Map(); const cityOwner = new Int16Array(cities.length), cityHue = new Array(cities.length);
   return {
     heightAt, surfaceAt, ground, table, cities, roadPath, cityModel, size: meta.size, sea: SEA_Y,
-    // For tools/bake_strategy_flat.mjs --towns --style only: every model of a style, as a pack using all its tiers would fetch.
+    // For tools/assets/maps/bake_strategy_flat.mjs --towns --style only: every model of a style, as a pack using all its tiers would fetch.
     async loadCityStyle(style) {
       const loader = new GLTFLoader();
       await Promise.all([...STYLED].filter((k) => k.endsWith(`-${style}`) && !S.models[k]).map((k) => loader.loadAsync(`${S.dir}/models/${k}.glb`).then((g) => { S.models[k] = g.scene; })));

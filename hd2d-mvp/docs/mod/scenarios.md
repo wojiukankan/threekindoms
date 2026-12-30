@@ -24,9 +24,9 @@
 `data/game-data.json` 和 `data/base-map.json` 仍供旧工具和显式指定旧路径的调用方使用。修改原版资料后，在仓库根目录运行以下命令同步两个导出文件，再核对原版开局、存档和数据包。
 
 ```sh
-node hd2d-mvp/tools/export_scenario.mjs
+node hd2d-mvp/tools/scenarios/export_scenario.mjs
 node --test hd2d-mvp/tests/scenario.test.mjs hd2d-mvp/tests/save.test.mjs
-node hd2d-mvp/tools/check_pack.mjs --all
+node hd2d-mvp/tools/mods/check_pack.mjs --all
 ```
 
 制作扩展数据包仍按 [数据包说明](../../mods/README.md) 操作。

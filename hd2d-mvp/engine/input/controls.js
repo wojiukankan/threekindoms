@@ -2,7 +2,7 @@
 // paragraphs. 键鼠: the painted mouse with its four uses, and the keys as caps beside a few words. 手柄: the painted pad of the
 // family in hand's layout (offset sticks: Xbox, Switch Pro; side by side: PlayStation) with that family's glyphs laid on its
 // buttons and a line from each callout to its button. The pictures are assets/ai/pad/{offset,sym,mouse}.webp
-// (tools/gen_pad_glyphs_codex.sh, tools/slice_pad_glyphs.py --pictures), POS the buttons' places on them.
+// (tools/assets/gen_pad_glyphs_codex.sh, tools/assets/slice_pad_glyphs.py --pictures), POS the buttons' places on them.
 import { h } from '../ui/components/ui.js';
 import { RECORD_ACTIONS, recordAction } from './padrecords.js';
 import { cellOf } from './pad.js';

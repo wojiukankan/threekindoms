@@ -1,4 +1,4 @@
-// tools/doc_check.mjs: the thanks list and the agent docs' file names (both run inside tools/static_check.mjs).
+// tools/validation/doc_check.mjs: the thanks list and the agent docs' file names (both run inside tools/validation/static_check.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDocRefs, checkThanks, credits, hardRuleRefs, ruleCount, thanksFormat, thanksMissing, unresolvedRefs } from '../tools/doc_check.mjs';
+import { checkDocRefs, checkThanks, credits, hardRuleRefs, ruleCount, thanksFormat, thanksMissing, unresolvedRefs } from '../tools/validation/doc_check.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 

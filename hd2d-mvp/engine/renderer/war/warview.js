@@ -130,7 +130,7 @@ export function createWarView(ctx, field) {
     // show: the 3D map's cursor box on the cell (the gamepad's cursor, app.js); the flat map draws its own from st.hoverCell.
     hoverCell(c, show = false) { wv.st.hoverCell = c; wv.st.through = null; wv.syncCompare(); wv.hot(c); wv.cursor.visible = !!c && show && !wv.flat; if (wv.cursor.visible) wv.cursor.position.set(wv.wx(c.x), wv.topY(c.x, c.y) + 0.03, wv.wz(c.y)); const tip = wv.previewAt(c); return c && { ...c, tip }; }, // null clears the route preview too
     refreshTags() { for (const [u, v] of wv.views) if (!u.gone && v.g.parent) wv.tag(u); }, // what the day tick does to every tag (tests)
-    probe: wv.probe, // what tools/war_look_check.mjs measures that the pixels alone do not tell (engine/renderer/war/probe.js)
+    probe: wv.probe, // what tools/validation/war_look_check.mjs measures that the pixels alone do not tell (engine/renderer/war/probe.js)
     focusPair: wv.focusPair,
   };
   wv.api = api;

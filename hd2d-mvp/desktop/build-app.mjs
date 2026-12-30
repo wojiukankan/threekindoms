@@ -9,7 +9,7 @@
 // package offers the same 曲目 choice (Remix / 原版) as local play, and the original-game SFX for
 // every SFX slot (the snapshot's manifest lists them first), re-encodes the 单挑 strips as lossless WebP, then
 // vendors three.js (with only the addons the game imports) and the two web fonts into vendor/, where index.html
-// already loads them from (tools/serve.py serves the same layout in development). Needs cwebp (brew install webp).
+// already loads them from (tools/dev/serve.py serves the same layout in development). Needs cwebp (brew install webp).
 // The game sources are only read, never changed.
 //
 // --mobile (the Android APK, apk/package.json; with --out ../apk/app): the same content, cut to what a phone or tablet
@@ -30,7 +30,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { readThanks } from '../tools/doc_check.mjs';
+import { readThanks } from '../tools/validation/doc_check.mjs';
 import { TROOP_LOOKS, HEROINE_LOOKS } from '../engine/core/entity/pack.js';
 
 const run = promisify(execFile);
@@ -98,11 +98,11 @@ if (existsSync(sumsFile)) {
   }
 }
 
-// The display tables: engine/i18n/locales/<locale>.js (tools/i18n_build.mjs bundles them from locales/, which is never read at
+// The display tables: engine/i18n/locales/<locale>.js (tools/i18n/i18n_build.mjs bundles them from locales/, which is never read at
 // run time and does not ship), read by the page and by this shell's own words (desktop/main.js imports app/engine/i18n/i18n.js).
 // Copied with engine/ above; a bundle older than its locales/ JSON stops the build.
-try { execFileSync(process.execPath, [join(game, 'tools/i18n_build.mjs'), '--check'], { stdio: 'pipe' }); }
-catch (e) { console.error(String(e.stderr || e.message).trim()); console.error('the display tables are stale: run node hd2d-mvp/tools/i18n_build.mjs'); process.exit(1); }
+try { execFileSync(process.execPath, [join(game, 'tools/i18n/i18n_build.mjs'), '--check'], { stdio: 'pipe' }); }
+catch (e) { console.error(String(e.stderr || e.message).trim()); console.error('the display tables are stale: run node hd2d-mvp/tools/i18n/i18n_build.mjs'); process.exit(1); }
 for (const f of ['engine/i18n/i18n.js', 'engine/i18n/locales/zh-Hans.js', 'engine/i18n/locales/en.js', 'engine/i18n/locales/ja.js'])
   if (!existsSync(join(out, f))) throw new Error(`${f} is not in the snapshot: update KEEP in build-app.mjs`);
 

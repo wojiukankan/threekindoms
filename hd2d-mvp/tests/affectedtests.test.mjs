@@ -1,10 +1,10 @@
-// tools/affected_tests.mjs: which tests a changed file and its changed lines select. Pure Node, no browser: selectTests is
+// tools/validation/affected_tests.mjs: which tests a changed file and its changed lines select. Pure Node, no browser: selectTests is
 // fed the lines a `git diff -U0` would give. The browser tests open the whole page and import nothing of engine/app.js, so for
 // app.js, ui.js and ui.css the keyword map (APP_AREAS) is the only link from a change to its tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { selectTests, APP_AREAS } from '../tools/affected_tests.mjs';
+import { selectTests, APP_AREAS } from '../tools/validation/affected_tests.mjs';
 
 const pick = (file, lines = '') => [...selectTests(file, () => lines).keys()].sort();
 const APP = 'hd2d-mvp/engine/app.js';

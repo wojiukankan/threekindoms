@@ -1,4 +1,4 @@
-import '../tools/load_official.mjs';
+import '../tools/mods/load_official.mjs';
 // 白兵 撤退追击 (bank14 $A407–$A4F6; docs/原版白兵撤退追击逻辑与修复交接_2026-11-07.md): a general who leaves over his
 // own edge faces one pursuit draw. U(100) < 32 gets him away untouched (no damage draw); otherwise 5+U(10) off his HP,
 // clamped at 0, and at 0 the 退却 becomes a death (武将不战死: the existing capture policy; a ruler dies all the same).

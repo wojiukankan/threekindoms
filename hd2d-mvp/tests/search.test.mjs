@@ -1,4 +1,4 @@
-import '../tools/load_official.mjs';
+import '../tools/mods/load_official.mjs';
 // An AI faction's 搜索 reads a city's queue as the original's C5D2 does: each entry whose year has come gets its own
 // draw, up to the first whose year has not. With the head alone (F23, 2026-10-31) an entry the ruler does not favour
 // held back those he does (devblog #98/#102, 2026-11-03). The player's 搜索 stays on the head. Rules only, in Node.

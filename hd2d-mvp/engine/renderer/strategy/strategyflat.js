@@ -1,4 +1,4 @@
-// 战略地图 at the low picture quality: a pre-rendered board per season (tools/bake_strategy_flat.mjs) on a 2D canvas, the same
+// 战略地图 at the low picture quality: a pre-rendered board per season (tools/assets/maps/bake_strategy_flat.mjs) on a 2D canvas, the same
 // api as createStrategy, no 3D frame and none of the sand table's downloads. The DOM city tags stay as they are on the 3D map.
 // Input comes through the WebGL canvas underneath (app.js), as for the flat war map: this layer takes no pointer events, only its tags do.
 import { PHONE, FLAT_DPR } from '../../ui/layout/phone.js';
@@ -49,7 +49,7 @@ const closeTowns = (p) => { for (const b of Object.values(p.towns ?? {})) b.clos
 // where the pictures show them: a projective map, within a tenth of a pixel), so a new seat lands where the 3D map stands it. Only a
 // pack's game fetches the sand table's board, heights and the town pictures' metadata.
 // With extension regions (data.pack.boards, design §5.5) each region's board answers its own heights and water, and its pictures
-// (tools/bake_strategy_flat.mjs --region) lie beside the original's where flat.json says; a region that fails to load is left out.
+// (tools/assets/maps/bake_strategy_flat.mjs --region) lie beside the original's where flat.json says; a region that fails to load is left out.
 async function packBoard(board, data) {
   const SAND = 'assets/ai/sandtable/board', json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
   const region = (name) => {
@@ -59,7 +59,7 @@ async function packBoard(board, data) {
       .catch((e) => { console.error(`strategy map: extension region ${name} not loaded`, e); return null; });
   };
   // The town pictures of each building style the pack's towns use (core/entity/pack.js STYLES): towns-<style>.json beside the Han towns.json,
-  // baked by tools/bake_strategy_flat.mjs --towns --style. A style whose pictures fail to load draws its towns in the Han ones, loudly.
+  // baked by tools/assets/maps/bake_strategy_flat.mjs --towns --style. A style whose pictures fail to load draws its towns in the Han ones, loudly.
   const want = [...new Set(data.cities.filter((c) => c.mod && c.style).map((c) => c.style))];
   const [meta, hbuf, towns, ...rs] = await Promise.all([fetch(`${SAND}/board.json`).then((r) => r.json()), fetch(`${SAND}/height.bin`).then((r) => r.arrayBuffer()), fetch(`${DIR}/towns.json`).then((r) => r.json()),
     ...want.map((st) => json(`${DIR}/towns-${st}.json`).catch((e) => { console.error(`strategy map: ${st} town pictures not loaded, Han ones instead`, e); return null; })),

@@ -56,7 +56,7 @@ const LABELS = {
 export const glyphOf = (family, east, k) => { const L = LABELS[family] ?? LABELS.xbox; return { a: east ? L.east : L.south, b: east ? L.south : L.east, x: L.west, y: L.north }[k] ?? L[k]; };
 // Each logical button's glyph as CSS custom properties on <body> (--g-a … --g-r3, a quoted string for content:), and the
 // family and the confirm side as data attributes, for ui.css.
-// With the painted glyphs (assets/ai/pad/<family>/<cell>.webp, tools/slice_pad_glyphs.py; index.json gives each one's
+// With the painted glyphs (assets/ai/pad/<family>/<cell>.webp, tools/assets/slice_pad_glyphs.py; index.json gives each one's
 // width/height) also --gi-<k> (the picture) and --gw-<k> (its width per unit of height), and body[data-glyph-art]: ui.css then
 // shows the picture in place of the text, which stays the fallback while they load or if they are missing.
 const GLYPH_KEYS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 'start', 'l3', 'r3', 'dpad', 'lstick', 'rstick'];

@@ -39,8 +39,8 @@ mods/<包名>/
 写完先校验，再登记：
 
 ```bash
-node hd2d-mvp/tools/check_pack.mjs hd2d-mvp/mods/<包名>
-node hd2d-mvp/tools/check_pack.mjs --all --index
+node hd2d-mvp/tools/mods/check_pack.mjs hd2d-mvp/mods/<包名>
+node hd2d-mvp/tools/mods/check_pack.mjs --all --index
 ```
 
 `--index` 会重写 `mods/index.json`，标题画面的「数据包」列表读的就是它（每个包在各语言里的名字也记在里面）。网页版也可以直接打开 `?pack=<包名>`。
@@ -215,7 +215,7 @@ node hd2d-mvp/tools/check_pack.mjs --all --index
 要改成格式 2，用：
 
 ```bash
-node hd2d-mvp/tools/pack_upgrade.mjs hd2d-mvp/mods/<包名>
+node hd2d-mvp/tools/mods/pack_upgrade.mjs hd2d-mvp/mods/<包名>
 ```
 
 它就地改写数据文件，把名字移到 `locales/zh-Hans.json`。指向原版城、武将、势力的地方换成原版的 key；新东西得到 `my_pack_c0`、`my_pack_o0`、`my_pack_f0` 这样的 key（包名里的 `-` 换成 `_`，城、武将、势力各自从 0 数起；名字恰好是游戏已有符号的名字时用那个符号，比如考据名寿春得到 `shou_chun`）。想要好读的 key 可以自己改（数据文件和 locales 里一起改），再补一份 `locales/en.json`。城、武将、势力的先后顺序不变，编号也不变。

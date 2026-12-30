@@ -4,7 +4,7 @@
 // and the result then waits for A / B). engine/ui/pace.js ORIGINAL holds the lengths. Here the result is typed only after
 // the picture's 255 frames, the caption saying meanwhile what is being done (#593, see playVignette).
 // Here the frame opens large in the middle of the screen. Each scene is one painted shot told in nine frames
-// (tools/storyboard_prompts.mjs → gen_storyboard_api.py → build_storyboards.py). A scene without published art falls
+// (tools/assets/storyboard_prompts.mjs → gen_storyboard_api.py → build_storyboards.py). A scene without published art falls
 // back to the plain result toast. Click / Enter / Space skips. Presentation only: the command has already been applied
 // by the caller.
 import { h } from '../components/ui.js';
@@ -61,7 +61,7 @@ function paint(c, S, t, st) {
   story(c, S, t, span, st.part);
   if (S.text && st.text) write(c, S, t, span, st.text);
 }
-// A storyboard scene: one painted shot told in frames (tools/storyboard_prompts.mjs), spread over the show's
+// A storyboard scene: one painted shot told in frames (tools/assets/storyboard_prompts.mjs), spread over the show's
 // span (seconds) by their holds and resting on the last one, each frame easing in over the one before.
 // part picks the frames: 'attempt' stops on the last one that does not give away the outcome (S.story.attempt), for a
 // 计略 or mission that fails; 'after' plays the rest; a number stops on that frame. The last one shown is held longest.

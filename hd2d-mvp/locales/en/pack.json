@@ -85,7 +85,7 @@
  "pack.id_mismatch": "the id \"{id}\" in pack.json does not match the folder name \"{dir}\"",
  "pack.symlink": "{file} is a symbolic link: a data pack may hold only the JSON files themselves",
  "pack.unread_files": "the game does not read these files: {list}",
- "pack.legacy_format": "this pack is in format 1 (names in Simplified Chinese): still readable, but its names exist only in Simplified Chinese; node hd2d-mvp/tools/pack_upgrade.mjs rewrites it as format 2",
+ "pack.legacy_format": "this pack is in format 1 (names in Simplified Chinese): still readable, but its names exist only in Simplified Chinese; node hd2d-mvp/tools/mods/pack_upgrade.mjs rewrites it as format 2",
  "pack.off_board": "{lon}, {lat} is not on the original sand table",
  "pack.off_board_regions": "{lon}, {lat} is not on the original sand table or a declared region",
  "pack.japan_style": "on the japan region its model is a Han town; for a Japanese or Korean one, write \"style\": \"japan\" or \"korea\"",
@@ -108,5 +108,5 @@
  "pack.cli_ok": "✓ {id}: {cities} cities ({added} new), {factions} houses, {officers} officers",
  "pack.cli_index": "mods/index.json: {n} data packs",
  "pack.cli_index.one": "mods/index.json: 1 data pack",
- "pack.cli_usage": "Usage: node hd2d-mvp/tools/check_pack.mjs hd2d-mvp/mods/<pack>  or  --all [--index]"
+ "pack.cli_usage": "Usage: node hd2d-mvp/tools/mods/check_pack.mjs hd2d-mvp/mods/<pack>  or  --all [--index]"
 }

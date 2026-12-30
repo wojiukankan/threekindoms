@@ -1,4 +1,4 @@
-import '../tools/load_official.mjs';
+import '../tools/mods/load_official.mjs';
 // Original-ROM BEC7/BEE6/C298: enter domestic once, charge successful actions only,
 // and stop on the third city-scan wrap. These tests exercise the public AI turn.
 import { test } from 'node:test';

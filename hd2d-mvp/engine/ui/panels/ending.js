@@ -1,7 +1,7 @@
 // The ending, played full screen once the game has been decided. The 统一度 sets how much of it the player sees, at the
 // original's two bounds (research/endings-two-player-evidence.md §3): under 40 the hall alone, from 40 the dawn before it,
 // from 70 the dusk and the roll of officers too. The thanks close every unification, whatever the score: they are owed
-// to those people, not earned by the player. Paintings: tools/gen_ending_codex.sh → build_ending.py.
+// to those people, not earned by the player. Paintings: tools/assets/gen_ending_codex.sh → build_ending.py.
 // A click or key finishes what is being written, or moves on; nothing here can skip the result by accident, since the
 // hall waits for its own click and the input is ignored for a moment after each screen opens.
 import { name, equipName } from '../../core/game/game.js';

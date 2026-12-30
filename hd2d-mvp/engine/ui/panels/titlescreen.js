@@ -94,7 +94,7 @@ function buildLogo(text, size) {
   return { w, h: hh, looks, body, hit: { x: right - Math.round(hh * 0.36), y: Math.round(hh * 0.4) }, top: 0, lh: hh, twoX: w - 8 };
 }
 
-// The painted lettering (tools/gen_title_logo_codex.sh → build_title_logo.py): gold as painted, and the stone, ash and
+// The painted lettering (tools/assets/gen_title_logo_codex.sh → build_title_logo.py): gold as painted, and the stone, ash and
 // white looks of the opening re-lit from its own shading, green plate pixels into the mossy greys. A one-pixel line
 // rings it. Resolves null when it is not there, and the brush-font lettering above stands in.
 async function paintedLogo() {
@@ -273,7 +273,7 @@ export function createTitle({ audio, menu, footnote, sys, intro = true }) {
         } else if (st === 'blocked' && !clicked) { held = true; press.classList.add('on'); }
       }
     } else if (t < END) t = Math.max(t, clock());
-    if (typeof window.__titleAt === 'number') { t = window.__titleAt; started = true; held = false; }  // tools/title_capture.mjs
+    if (typeof window.__titleAt === 'number') { t = window.__titleAt; started = true; held = false; }  // tools/preview/title_capture.mjs
     if (!fired.whoosh && t >= WHOOSH && t < HIT) { fired.whoosh = true; audio.sfx('sfx-arrow'); }
     if (!fired.hit && t >= HIT && t < HIT + 0.3) { fired.hit = true; audio.sfx('sfx-arrow-hit'); strike(); }
     if (t >= HIT) { fired.whoosh = fired.hit = true; }

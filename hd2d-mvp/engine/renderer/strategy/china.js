@@ -2,7 +2,7 @@
 // Pure data and lookups (no three.js), so tools/ can check it in node.
 
 // The city seats and the bank each riverside seat stands on are data: the original 30 in database/maps/base-map.json (checked by
-// tools/check_geo.mjs), a pack's own in its cities.json (core/entity/pack.js). Each is { lon, lat, seat, tier, bank? }, a bank
+// tools/validation/check_geo.mjs), a pack's own in its cities.json (core/entity/pack.js). Each is { lon, lat, seat, tier, bank? }, a bank
 // being [river key, 'left' | 'right'] looking downstream: the map nudges a city off the water onto that bank.
 // Rivers, lakes and ranges are named by key (a river's is its locales river.* symbol, as in a bank); the map never shows
 // their names, so lakes and ranges have no display table: the Chinese name stands beside each in a comment.
@@ -98,7 +98,7 @@ export function nearest(pts, x, y) {
 }
 const ridge = (pts, x, y) => nearest(pts, x, y).d;
 
-// The sand table's town models by tier (tools/blender_sandtable.py SIZE): 都城 2.2, 州治大城 1.7, 关隘 1.6, 郡城 1.3
+// The sand table's town models by tier (tools/assets/models/blender_sandtable.py SIZE): 都城 2.2, 州治大城 1.7, 关隘 1.6, 郡城 1.3
 // board units (x 0.9 per degree of longitude, z 1 per degree of latitude).
 const FOOT = { capital: 2.2, major: 1.7, pass: 1.6, county: 1.3 };
 // Spreading: towns closer than half their two models plus `gap` push apart, none further than `reach` from its seat.

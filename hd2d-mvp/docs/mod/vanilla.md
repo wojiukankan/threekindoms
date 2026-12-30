@@ -36,7 +36,7 @@
 从仓库根目录运行以下命令，检查旧入口、秘策开关、存档和十年模拟。
 
 ```sh
-node hd2d-mvp/tools/static_check.mjs
+node hd2d-mvp/tools/validation/static_check.mjs
 node --test hd2d-mvp/tests/vanilla.test.mjs hd2d-mvp/tests/official.test.mjs hd2d-mvp/tests/save.test.mjs hd2d-mvp/tests/mod-baseline.test.mjs
 ```
 
@@ -45,5 +45,5 @@ node --test hd2d-mvp/tests/vanilla.test.mjs hd2d-mvp/tests/official.test.mjs hd2
 ```sh
 before=$(mktemp -d)
 git archive 1ce0f2a hd2d-mvp/engine hd2d-mvp/data hd2d-mvp/mods | tar -x -C "$before"
-node hd2d-mvp/tools/pack_parity.mjs --before "$before/hd2d-mvp"
+node hd2d-mvp/tools/simulation/pack_parity.mjs --before "$before/hd2d-mvp"
 ```

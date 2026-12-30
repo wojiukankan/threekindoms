@@ -257,6 +257,6 @@ export function makeOverlay(wv) {
   // The layer and the route are taken off nothing: the walk over the scene in dispose() frees their geometries and materials.
   // What it does not reach: the cells' data texture (a uniform's value is found, a detached label's element is not).
   const disposeOverlay = () => { cellTex.dispose(); costEl.remove(); };
-  // markCol: each kind's colour as drawn (tools/war_look_check.mjs: reach is warm gold, a castle reads apart from it). rangeCells: how many cells the layer shows.
+  // markCol: each kind's colour as drawn (tools/validation/war_look_check.mjs: reach is warm gold, a castle reads apart from it). rangeCells: how many cells the layer shows.
   return { cells, marks, mark, clearMarks, clearPreview, previewAt, cursor, selRing, overlayTick, markCol: MARK, rangeCells: () => inRange, routeFrom: () => routeStart, setThreat, threatCells: () => threat, disposeOverlay };
 }

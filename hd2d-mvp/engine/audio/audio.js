@@ -57,7 +57,7 @@ export class Audio {
     this.lastPlayed = new Map();
     this.sceneGen = 0;
     this.noiseBuf = null;
-    // Loop points per file from tools/bgm_loops.py: the songs fade out and the NSF renders stop mid-phrase.
+    // Loop points per file from tools/assets/audio/bgm_loops.py: the songs fade out and the NSF renders stop mid-phrase.
     // Never let this metadata hold the music back: a track that is ready before it plays whole-file looped.
     this.loopData = null;
     this.loops = fetch('assets/audio/loops.json').then((r) => r.json()).catch(() => ({})).then((d) => (this.loopData = d));

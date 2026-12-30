@@ -1,4 +1,4 @@
-import '../tools/load_official.mjs';
+import '../tools/mods/load_official.mjs';
 // D49 (smdqj@devblog, 2026-11-13): a ruler whose loyalty was edited below 100 can be taken prisoner. His house then
 // crowns an heir at once and its 自动出仕 queue goes on in the heir's city; with no city left the house falls, and
 // the queue follows the old ruler into the city he now serves in. Rule layer only: constructed settlements.

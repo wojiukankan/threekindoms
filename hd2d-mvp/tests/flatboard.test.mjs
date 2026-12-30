@@ -1,4 +1,4 @@
-// The pre-rendered 战略地图 (tools/bake_strategy_flat.mjs): the four season pictures and the coordinates the 2D map
+// The pre-rendered 战略地图 (tools/assets/maps/bake_strategy_flat.mjs): the four season pictures and the coordinates the 2D map
 // draws by, read from disk with no browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';

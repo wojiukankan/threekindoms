@@ -1,6 +1,6 @@
 // 爆炎 in the 白兵 (S12 blast; the user's ask of 2026-11-07: a bomb thrown, then a real explosion): a painted 火药罐
 // arcs from the general's hand with its fuse burning and its shadow growing under it, then a white flash, a painted
-// eight-frame explosion over the 3×3 it strikes (assets/ai/tactical/blast-*.webp, tools/build_blast_fx.py), a
+// eight-frame explosion over the 3×3 it strikes (assets/ai/tactical/blast-*.webp, tools/assets/build_blast_fx.py), a
 // shockwave, flying clods and fire, embers, and a scorch mark that fades after.
 //
 // One rig per view, made once. Its pieces stay in the scene, parked far under the field where no camera looks, so

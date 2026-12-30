@@ -108,8 +108,8 @@ export function bootSplash({ audio }) {
       W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     }
     if (state === 'run') t = Math.max(t, clock());
-    window.__bootSplash = { t, state, cue: CUE, onset: FILE_ONSET, heard: state === 'run' && src ? heard() : null };  // tools/boot_capture.mjs
-    if (typeof window.__splashAt === 'number') t = window.__splashAt;  // tools/boot_capture.mjs pins the clock
+    window.__bootSplash = { t, state, cue: CUE, onset: FILE_ONSET, heard: state === 'run' && src ? heard() : null };  // tools/preview/boot_capture.mjs
+    if (typeof window.__splashAt === 'number') t = window.__splashAt;  // tools/preview/boot_capture.mjs pins the clock
     if (synth && t >= CUE) { synth = false; audio.sfx('sfx-chime'); }
     let alpha = clamp01(t / 0.25) * (1 - clamp01((t - FADE_OUT) / (END - FADE_OUT)));
     if (skipAt != null) alpha *= 1 - clamp01((t - skipAt) / 0.25);

@@ -5,13 +5,13 @@
 - 保留原版顶层字段作为唯一存档来源。缺字段等于关闭。关闭插件时保留旧记录，再次加载插件可继续。普通插件仍用 mods 下的独立存档。
 - 原版开局偏好沿用 hd2d-setup-options。隐藏秘技只在开局执行一次，不记住按键或选中状态。
 - 规则替换按依赖和管理界面顺序执行。回调接收上一个结果，返回 undefined 表示沿用。查询规则不额外抽随机数。
-- 回归基准取自 fe5ae54。用 node tools/sim_warlike.mjs stats 1 与 tests/official-ai-baseline.txt 对比，覆盖三个难度、七位君主、进攻和防守、好战开关。另跑 tests/mod-baseline.test.mjs 对照普通十年模拟。
+- 回归基准取自 fe5ae54。用 node tools/simulation/sim_warlike.mjs stats 1 与 tests/official-ai-baseline.txt 对比，覆盖三个难度、七位君主、进攻和防守、好战开关。另跑 tests/mod-baseline.test.mjs 对照普通十年模拟。
 
 ## 运行方式
 
 浏览器使用 mods/plugins.json 的相对路径加载可选插件。偏好按目录短名保存，移动目录时保留短名。
-单独用 Node 执行原版规则模拟时，在入口导入 tools/load_official.mjs。只导入 engine/core 时只运行基础规则。
-例如在 tests/ 下的脚本中使用 `import '../tools/load_official.mjs'`。
+单独用 Node 执行原版规则模拟时，在入口导入 tools/mods/load_official.mjs。只导入 engine/core 时只运行基础规则。
+例如在 tests/ 下的脚本中使用 `import '../tools/mods/load_official.mjs'`。
 
 | 模组 | 旧存档字段 | 主要接口 |
 |---|---|---|

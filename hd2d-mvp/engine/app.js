@@ -89,16 +89,16 @@ const audio = new Audio(files.audio, files.music);
 // ?mute: silent page for development and automated tests (AGENTS.md).
 if (new URLSearchParams(location.search).has('mute')) audio.setMuted(true, { keep: false });
 const sprites = {};
-// Star officers' own battle sprites (tools/gen_sprites_codex.sh); loaded when they take the field.
+// Star officers' own battle sprites (tools/assets/sprites/gen_sprites_codex.sh); loaded when they take the field.
 const officerSprites = Array.isArray(officerList) ? officerList : [];
-// 单挑 action strips (tools/slice_duel_frames.py): star officers' own, plus the two generic generals'.
+// 单挑 action strips (tools/assets/sprites/slice_duel_frames.py): star officers' own, plus the two generic generals'.
 const duelStrips = Array.isArray(duelList) ? duelList : [];
 async function loadDuelStrip(key) {
   if (!duelStrips.includes(String(key)) || sprites[`duel-${key}`]) return;
   const strip = async (k) => ({ meta: await (await fetch(`assets/ai/sprites/duel/${k}.json`)).json(), tex: await loadPixelTexture(`assets/ai/sprites/duel/${k}.png`) });
   // The 白兵 board also turns him to face along a column with his front / back strip (<key>-turn); in a 单挑 his
   // horse wheels round through that strip and the three-quarter views between it and his side (<key>-wheel).
-  // The third sheet (<key>-c: 舍身 run, crushing hit, defeat and triumph; tools/slice_duel_extra.py) only for the riders
+  // The third sheet (<key>-c: 舍身 run, crushing hit, defeat and triumph; tools/assets/sprites/slice_duel_extra.py) only for the riders
   // listed in extra.json, so the others ask for no file they do not have.
   extraStrips ||= json('assets/ai/sprites/duel/extra.json').catch(() => []);
   spinStrips ||= json('assets/ai/sprites/duel/spin.json').catch(() => []);
@@ -110,8 +110,8 @@ async function loadDuelStrip(key) {
 }
 let extraStrips = null, spinStrips = null, leapStrips = null;
 // War-map march strips: each side's general from the side, three-quarter front and three-quarter back,
-// standing and walking (tools/slice_march_frames.py); star officers ride in their own, built from their
-// 单挑 strips (tools/build_officer_march.py) and loaded when they take the field.
+// standing and walking (tools/assets/sprites/slice_march_frames.py); star officers ride in their own, built from their
+// 单挑 strips (tools/assets/sprites/build_officer_march.py) and loaded when they take the field.
 const loadMarch = async (key) => {
   try { sprites[`march-${key}`] = { meta: await (await fetch(`assets/ai/sprites/march/${key}.json`, { cache: 'no-store' })).json(), tex: await loadPixelTexture(`assets/ai/sprites/march/${key}.png`) }; } catch {}
 };
@@ -124,7 +124,7 @@ const GENERIC_ARMED = ['attacker', 'defender'].flatMap((s) => [0, 16].map((w) =>
 const loadOfficerMarch = async (ids) => Promise.all([...(await Promise.all(ids.map(async (id) => [id, await battleArt(id)]))).filter(([, a]) => marchStrips.includes(String(a)))
   .map(async ([id, a]) => { if (!sprites[`march-${a}`]) await loadMarch(a); if (id !== a && sprites[`march-${a}`]) sprites[`march-${id}`] = sprites[`march-${a}`]; }),
   ...GENERIC_ARMED.filter((k) => marchStrips.includes(k) && !sprites[`march-${k}`]).map(loadMarch)]);
-// 白兵 troop action strips (tools/slice_troop_frames.py): <side>-<soldier|archer|cavalry>[-v2], each with its -turn strip.
+// 白兵 troop action strips (tools/assets/sprites/slice_troop_frames.py): <side>-<soldier|archer|cavalry>[-v2], each with its -turn strip.
 const loadTroops = async () => {
   try {
     const strip = async (k) => ({ meta: await (await fetch(`assets/ai/sprites/troops/${k}.json`)).json(), tex: await loadPixelTexture(`assets/ai/sprites/troops/${k}.png`) });
@@ -1741,7 +1741,7 @@ async function pendingLoad() {
   return { state, keepSuspend: true, pendingRaw: raw, expectedHeld: pending.held, source: pending.kind };
 }
 
-// 数据包 (docs/战略地图数据包扩展设计_2026-11-17.md): the title's choice, from the packs mods/index.json lists (tools/check_pack.mjs
+// 数据包 (docs/战略地图数据包扩展设计_2026-11-17.md): the title's choice, from the packs mods/index.json lists (tools/mods/check_pack.mjs
 // --index); it holds for this browser until changed and takes a fresh page, as the boards and rules are built from it at boot.
 // ?pack=<id> on the address wins over it, so the choice drops that parameter.
 const packMenu = () => !!G.data().pack || new URLSearchParams(location.search).has('packs');

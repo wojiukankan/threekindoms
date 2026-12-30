@@ -1,8 +1,8 @@
 // Where an extension board lies flush against another (docs/战略地图右侧扩展_方案_2026-11-17.md, docs/战略地图日本地块_方案_2026-11-17.md):
 // its heights ease in from the neighbour's edge, so the coast and hills run on across the seam instead of stepping there. A board
 // meets its neighbours on its west side (the original's east edge, or the north strip's) and on its south side (the original's
-// north edge). The 3D board (sandtable.js opts.seams), the 2D map (strategyflat.js) and the pack check (tools/check_pack.mjs) all
-// read the eased heights, so a town the check lets stand on land stands on land on both maps. No imports: tools/check_pack.mjs
+// north edge). The 3D board (sandtable.js opts.seams), the 2D map (strategyflat.js) and the pack check (tools/mods/check_pack.mjs) all
+// read the eased heights, so a town the check lets stand on land stands on land on both maps. No imports: tools/mods/check_pack.mjs
 // runs it under node.
 
 // Over a stretch whose width wavers along the seam: where the region's land meets the original's open sea (黄海道 reaches lon 125,

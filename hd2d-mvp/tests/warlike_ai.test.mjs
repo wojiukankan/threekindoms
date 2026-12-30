@@ -1,4 +1,4 @@
-import '../tools/load_official.mjs';
+import '../tools/mods/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TIERS, tier, searchOdds, extraPoints, sourceExtra, giveDrop, keepDrop, devK, aiRecruitLoyalty } from '../mods/official/warlike-ai/policy.js';

@@ -1,6 +1,6 @@
 // electron-builder afterPack. The Windows zip is cross-built on macOS with exe editing off
 // (signAndEditExecutable: false, so no wine), which leaves Three Kingdoms HD-2D.exe with Electron's icon;
-// put the game's icon (build/icon.ico, made by tools/make_icons.py) into the exe's resources here,
+// put the game's icon (build/icon.ico, made by tools/build/make_icons.py) into the exe's resources here,
 // in plain JS (resedit), replacing the existing icon group so Explorer and the taskbar show it.
 const { readFileSync, writeFileSync } = require('node:fs');
 const path = require('node:path');

@@ -5,7 +5,7 @@
 // heightfield: rock cells rise as rounded knolls whose steep flanks show the painted cliff band, water cells
 // sink into pools under a painted water plane, the country climbs gently away behind the board and stays low
 // in front of it (N09: nothing between the camera and the front row). 城战's towers are raised stone decks rimmed
-// by a painted crenellated wall (tools/gen_tactical_codex.sh) over a paved yard; woods are painted crowns on quads.
+// by a painted crenellated wall (tools/assets/gen_tactical_codex.sh) over a paved yard; woods are painted crowns on quads.
 import * as THREE from 'three';
 import { data } from '../../core/game/game.js';
 import { plateKey } from '../environment/seasonenv.js';
@@ -376,7 +376,7 @@ export function waterMesh(G, F, wx0, wz0) {
 }
 
 // 城战's towers (towersOf): the rim's wall cells and the deck as solid stone raised over the yard, the stairs as
-// steps, every open side faced with the painted wall (tools/gen_tactical_codex.sh). The rim's outer faces (but the
+// steps, every open side faced with the painted wall (tools/assets/gen_tactical_codex.sh). The rim's outer faces (but the
 // north ones, which face away from the camera) rise past the walk into the painted merlons (their gaps cut out), so
 // the deck's archers stand behind a parapet; the faces toward the deck and the stairs stop at the walk. The face's painted cap
 // course lies at the rim's walk wherever the face runs, so blocks of every height continue one wall.

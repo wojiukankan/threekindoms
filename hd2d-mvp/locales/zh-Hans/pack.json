@@ -85,7 +85,7 @@
  "pack.id_mismatch": "pack.json 的 id「{id}」与文件夹名「{dir}」不一致",
  "pack.symlink": "{file} 是符号链接：数据包里只能放 JSON 文件本身",
  "pack.unread_files": "游戏不会读这些文件：{list}",
- "pack.legacy_format": "这是格式 1（简体名字）的包：仍可读，名字只有简体；node hd2d-mvp/tools/pack_upgrade.mjs 可改写成格式 2",
+ "pack.legacy_format": "这是格式 1（简体名字）的包：仍可读，名字只有简体；node hd2d-mvp/tools/mods/pack_upgrade.mjs 可改写成格式 2",
  "pack.off_board": "{lon}, {lat} 不在原版沙盘上",
  "pack.off_board_regions": "{lon}, {lat} 不在原版沙盘或所声明的地块上",
  "pack.japan_style": "在 japan 地块上，模型是汉式城池；要日式或朝鲜式的，写 \"style\": \"japan\" 或 \"korea\"",
@@ -106,5 +106,5 @@
  "pack.cli_failed": "✗ {id}：{n} 处问题",
  "pack.cli_ok": "✓ {id}：{cities} 城（新 {added}），{factions} 个势力，{officers} 名武将",
  "pack.cli_index": "mods/index.json：{n} 个数据包",
- "pack.cli_usage": "用法：node hd2d-mvp/tools/check_pack.mjs hd2d-mvp/mods/<包名>  或  --all [--index]"
+ "pack.cli_usage": "用法：node hd2d-mvp/tools/mods/check_pack.mjs hd2d-mvp/mods/<包名>  或  --all [--index]"
 }

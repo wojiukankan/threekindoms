@@ -1,15 +1,15 @@
-// The data are symbols, the display tables name them (locales/<locale>/<namespace>.json, bundled by tools/i18n_build.mjs into
+// The data are symbols, the display tables name them (locales/<locale>/<namespace>.json, bundled by tools/i18n/i18n_build.mjs into
 // engine/i18n/locales/): the data, the map, the shipped packs' data files and the overseas regions' specs hold no Chinese; every symbol
 // they use has a zh-Hans and an English name; the tables build, and the other languages name only what zh-Hans names, with the same
-// {placeholders}; and no user-visible Chinese is left outside the tables (tools/i18n_lint.mjs).
+// {placeholders}; and no user-visible Chinese is left outside the tables (tools/i18n/i18n_lint.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { readTables } from '../tools/i18n_build.mjs';
-import { CJK } from '../tools/i18n_lint.mjs';
+import { readTables } from '../tools/i18n/i18n_build.mjs';
+import { CJK } from '../tools/i18n/i18n_lint.mjs';
 import { setData, name, nameMatches } from '../engine/core/game/game.js';
 import { fromLegacy } from '../engine/core/entity/pack.js';
 import { setLocale, nameOf } from '../engine/i18n/i18n.js';
@@ -44,7 +44,7 @@ test('the data, the map, the shipped packs\' data files and the overseas regions
     if (f.endsWith('/pack.json')) delete data.author; // the author's own name is metadata, not a game symbol
     for (const [at, s] of strings(data)) if (CJK.test(s)) hits.push(`${f}${at}: ${s.slice(0, 40)}`);
   }
-  // The regions' modules, generated from the specs (tools/region_geo.py): their data and the spec's note in their header.
+  // The regions' modules, generated from the specs (tools/assets/maps/region_geo.py): their data and the spec's note in their header.
   for (const r of REGIONS) if (CJK.test(readFileSync(join(MVP, `engine/renderer/strategy/regions/${r}.js`), 'utf8'))) hits.push(`engine/renderer/strategy/regions/${r}.js`);
   assert.deepEqual(hits, []);
 });
@@ -227,8 +227,8 @@ test('the shipped packs are format 2 and name what they add in zh-Hans and Engli
   }
 });
 
-test('tools/i18n_build.mjs --check: the tables keep their rules and the bundles are current', () => {
-  const r = node('tools/i18n_build.mjs', '--check');
+test('tools/i18n/i18n_build.mjs --check: the tables keep their rules and the bundles are current', () => {
+  const r = node('tools/i18n/i18n_build.mjs', '--check');
   assert.equal(r.status, 0, r.stderr || r.stdout);
 });
 
@@ -253,7 +253,7 @@ test('the English tables hold no Chinese: no CJK character, no full-width punctu
   assert.deepEqual(bad, []);
 });
 
-test('tools/i18n_lint.mjs: no user-visible Chinese outside the display tables', () => {
-  const r = node('tools/i18n_lint.mjs');
+test('tools/i18n/i18n_lint.mjs: no user-visible Chinese outside the display tables', () => {
+  const r = node('tools/i18n/i18n_lint.mjs');
   assert.equal(r.status, 0, `${r.stderr.trim()}\n${r.stdout.split('\n').slice(0, 5).join('\n')}`);
 });

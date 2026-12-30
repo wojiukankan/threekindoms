@@ -5,7 +5,7 @@ import * as rules from '../engine/core/rules.js';
 import * as G from '../engine/core/game/game.js';
 import { mods } from '../engine/mod/runtime.js';
 import { discover, loadPlugins } from '../engine/mod/loader.js';
-import { readBase } from '../tools/read_base.mjs';
+import { readBase } from '../tools/database/read_base.mjs';
 
 const read = url => JSON.parse(readFileSync(url));
 

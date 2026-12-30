@@ -43,7 +43,7 @@ export function createStrategyRoads({ scene, data, sand, world, cityPos, groundY
     const g = ribbon(pathOf(c.id, n), 0.03, 0.02, (atSea, run, end) => [atSea ? lane : dirt, atSea ? (dash(run) ? 0.75 : 0) : end ? 0.4 : 0.8]);
     const road = new THREE.Mesh(g, roadMat); road.receiveShadow = true; road.renderOrder = 2; scene.add(road);
   }
-  // On the sand table no road is drawn until asked for (2026-11-21): its ground carries none (tools/sandtable_deroad.py took the
+  // On the sand table no road is drawn until asked for (2026-11-21): its ground carries none (tools/assets/models/sandtable_deroad.py took the
   // baked roads out of the pictures), so a pack may lay towns and roads anywhere without a second network beside the old one. The
   // 道路 overview below and the selected city's beads (strategymarks.js) are the roads. No bridge either, the board's own (sandtable.js
   // UNSEEN) or one for a pack's road. A pack road's course still takes the bow that crosses the least fresh water.

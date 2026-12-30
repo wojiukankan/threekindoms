@@ -1,5 +1,5 @@
 // 电脑好战 2.0 (g.warlike: an option, off by default, absent from older records; not in the ROM). Off, no line here
-// runs and the AI is the original's (tools/sim_warlike.mjs digest). On, per difficulty (TIERS; g.level 0/1/2 =
+// runs and the AI is the original's (tools/simulation/sim_warlike.mjs digest). On, per difficulty (TIERS; g.level 0/1/2 =
 // 初级/中级/上级): more searching and ronin recruiting, monthly conscription and refilling, domestic work picked by
 // need (pickDomestic, no draw), the march on an enemy city with its own thresholds, target choice and strength
 // check, and for 上级 extra resources (command points, free refill after battle, development multiplier, gold and

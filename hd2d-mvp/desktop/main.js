@@ -132,13 +132,13 @@ const SHELL_API = 1;
 // has none of its own (tools/opensource/public.json empties this), so a build from it never updates.
 const UPDATES_REPO = '';
 const UPDATE_MANIFEST = `${UPDATES_REPO}/-/git/raw/main/desktop-latest.json`, DOWNLOAD_PAGE = `${UPDATES_REPO}/-/releases`;
-// A check of this shell (tools/desktop_window_check.cjs) turns them on in an unpackaged run with its own server and keys; a
+// A check of this shell (tools/validation/desktop_window_check.cjs) turns them on in an unpackaged run with its own server and keys; a
 // package ignores this.
 const updateTest = (() => { if (app.isPackaged || !process.env.HD2D_UPDATES_TEST) return null; try { return JSON.parse(process.env.HD2D_UPDATES_TEST); } catch { return null; } })();
 // 旧版立绘包 在线下载 (engine/assets/artset.js downloadArt): fetched here, not by the page, because CNB refuses any request that carries an
 // Origin, which every fetch from a page does. Only files of the updates repository's Releases, of the size and SHA-256 the page
 // names; the bytes reach the page only once both match. Off where the repository is (the open-source build). A check of this shell
-// (tools/desktop_window_check.cjs) gives its own server's address in an unpackaged run; a package ignores it.
+// (tools/validation/desktop_window_check.cjs) gives its own server's address in an unpackaged run; a package ignores it.
 const DOWNLOAD_FROM = (!app.isPackaged && process.env.HD2D_DOWNLOAD_TEST) || (UPDATES_REPO ? `${UPDATES_REPO}/-/releases/download/` : '');
 const updatesOn = !smokeDir && (baseBuild.updates === 'official' || !!updateTest) && (!!UPDATES_REPO || !!updateTest);
 let updater = null;
@@ -257,7 +257,7 @@ function watchPage(win, { onUp = () => {} } = {}) {
     if (tell) fail(what, detail); else log(`${what}${detail ? `: ${detail}` : ''}`);
   };
   // Same URLs, other contents: a plain load in this renderer ran the old engine/app.js from its memory cache (seen in
-  // tools/desktop_window_check.cjs), so the caches are cleared and the page reloaded bypassing them, as Shift+reload does.
+  // tools/validation/desktop_window_check.cjs), so the caches are cleared and the page reloaded bypassing them, as Shift+reload does.
   const reload = () => {
     clearInterval(timer); up = false; fresh = false;
     Promise.all([session.defaultSession.clearCodeCaches({}), session.defaultSession.clearCache()]).catch(() => {}).then(() => {

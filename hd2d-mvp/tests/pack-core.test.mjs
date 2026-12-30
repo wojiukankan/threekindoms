@@ -1,5 +1,5 @@
 // Data packs in the rules core (core/entity/pack.js, docs/战略地图数据包扩展设计_2026-11-17.md): the merge, its errors, and whole
-// AI campaigns on a pack's map. Node only, no browser. The no-pack side (every record unchanged) is tools/pack_parity.mjs.
+// AI campaigns on a pack's map. Node only, no browser. The no-pack side (every record unchanged) is tools/simulation/pack_parity.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -191,12 +191,12 @@ test('a format-1 pack still loads: the same data as its format-2 rewrite, its �
   assert.ok(merge(mixed).errors.some((e) => e.includes('没有名字')), merge(mixed).errors.join(' | '));
 });
 
-// tools/pack_upgrade.mjs rewrites a format-1 pack as format 2: the rewrite merges to the very data the game makes of the original.
+// tools/mods/pack_upgrade.mjs rewrites a format-1 pack as format 2: the rewrite merges to the very data the game makes of the original.
 test('pack_upgrade rewrites a format-1 pack into one that merges to the same data', async () => {
   const os = await import('node:os'), path = await import('node:path'), { execFileSync } = await import('node:child_process');
   const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pack-')), 'test-legacy');
   fs.cpSync(MVP + 'tools/fixtures/packs/test-legacy', dir, { recursive: true });
-  execFileSync(process.execPath, [MVP + 'tools/pack_upgrade.mjs', dir]);
+  execFileSync(process.execPath, [MVP + 'tools/mods/pack_upgrade.mjs', dir]);
   const rd = (f) => (fs.existsSync(path.join(dir, f)) ? JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) : undefined);
   const up = { meta: rd('pack.json'), cities: rd('cities.json'), roads: rd('roads.json'), factions: rd('factions.json'), officers: rd('officers.json'), locales: { 'zh-Hans': rd('locales/zh-Hans.json') } };
   assert.equal(up.meta.game, 2); assert.equal(up.meta.name, undefined);
@@ -210,14 +210,14 @@ test('pack_upgrade rewrites a format-1 pack into one that merges to the same dat
 });
 
 // Format 1's optional `seat` (0–200 characters): an empty one is no seat at all (the city's name stands for it), and a long one
-// loads, read directly and after tools/pack_upgrade.mjs alike. Format 2 takes a seat of up to 200 for that reason.
+// loads, read directly and after tools/mods/pack_upgrade.mjs alike. Format 2 takes a seat of up to 200 for that reason.
 test('a format-1 seat: empty is none, up to 200 loads, directly and through pack_upgrade', async () => {
   const os = await import('node:os'), path = await import('node:path'), { execFileSync } = await import('node:child_process');
   const upgraded = (pack) => {
     const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pack-')), pack.meta.id);
     fs.mkdirSync(dir);
     for (const [f, v] of [['pack', pack.meta], ['cities', pack.cities], ['roads', pack.roads], ['factions', pack.factions], ['officers', pack.officers]]) if (v !== undefined) fs.writeFileSync(path.join(dir, `${f}.json`), JSON.stringify(v));
-    execFileSync(process.execPath, [MVP + 'tools/pack_upgrade.mjs', dir]);
+    execFileSync(process.execPath, [MVP + 'tools/mods/pack_upgrade.mjs', dir]);
     const rd = (f) => (fs.existsSync(path.join(dir, f)) ? JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) : undefined);
     return { meta: rd('pack.json'), cities: rd('cities.json'), roads: rd('roads.json'), factions: rd('factions.json'), officers: rd('officers.json'), locales: { 'zh-Hans': rd('locales/zh-Hans.json') } };
   };
@@ -265,7 +265,7 @@ test('a new city\'s building style is looks only: kept on the record when not ha
 });
 
 test("a new officer's woman-general look is a look only: kept on his record, every number and picture else from like", () => {
-  // tools/heroine_prompts.mjs: the 白兵 sprite, 单挑 and march strips app.js battleArt loads; portraits and rules stay like's.
+  // tools/assets/portraits/heroine_prompts.mjs: the 白兵 sprite, 单挑 and march strips app.js battleArt loads; portraits and rules stay like's.
   const plain = merge(FIX).data, n = BASE.officers.length;
   const dressed = edit((p) => { p.officers.add[0].look = 'f-spear'; });
   assert.deepEqual(dressed.errors, []);
@@ -386,7 +386,7 @@ test('a realm past 30 cities keeps the last command-book entry', () => {
 });
 
 test('the author\'s checker: the shipped packs pass, a seat in the sea or on a river does not', async () => {
-  const { checkPack } = await import('../tools/check_pack.mjs');
+  const { checkPack } = await import('../tools/mods/check_pack.mjs');
   const os = await import('node:os'), path = await import('node:path');
   assert.deepEqual(checkPack(MVP + 'mods/sample-cities').errors, []);
   assert.deepEqual(checkPack(MVP + 'tools/fixtures/packs/test-faction').errors, []);

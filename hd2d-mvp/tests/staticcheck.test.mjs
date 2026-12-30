@@ -1,4 +1,4 @@
-// tools/static_check.mjs: passes on the current tree and catches a cycle, a core -> rendering import, a stale
+// tools/validation/static_check.mjs: passes on the current tree and catches a cycle, a core -> rendering import, a stale
 // allowlist entry, and a dead desktop build hook. Pure Node, no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { brokenImports, checkImports, checkTemplateHp, checkWebp, readModules } from '../tools/static_check.mjs';
+import { brokenImports, checkImports, checkTemplateHp, checkWebp, readModules } from '../tools/validation/static_check.mjs';
 
 const MVP = fileURLToPath(new URL('..', import.meta.url));
 const tree = (spec) => {
@@ -18,7 +18,7 @@ const tree = (spec) => {
 const modules = (spec) => { const dir = tree(spec); try { return readModules(dir); } finally { rmSync(dir, { recursive: true, force: true }); } };
 
 test('the current tree passes with exit 0', () => {
-  const r = spawnSync(process.execPath, [join(MVP, 'tools/static_check.mjs')], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [join(MVP, 'tools/validation/static_check.mjs')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
 });
 

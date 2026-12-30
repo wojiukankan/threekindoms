@@ -64,7 +64,7 @@ export function makeUnits(wv) {
     unions.set(img, box); return box;
   }
   wv.tacticalOn = false; // the overview is up (a unit added now gets his roundel at once)
-  // With a march strip (tools/slice_march_frames.py) the general turns: side, three-quarter front or back by
+  // With a march strip (tools/assets/sprites/slice_march_frames.py) the general turns: side, three-quarter front or back by
   // his heading relative to the camera, mirrored for leftward headings, walking frames stepped by distance.
   // Without one he is the single side sprite, flipped left or right.
   function addUnit(u) {

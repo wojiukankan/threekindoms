@@ -2,7 +2,7 @@
 // battle city's latitude. set({ month, city }) relights the scene from the month's light preset (sun, sky
 // fill, fog, sky gradient), starts its weather, and returns the place that seasons.js seasonalize() needs
 // to recolour ground, trees and sprites and lay snow where the snow line has passed. Beyond the board a
-// painted horizon ring (GPT-image panoramas, tools/gen_backdrops_codex.sh) shows the same season.
+// painted horizon ring (GPT-image panoramas, tools/assets/gen_backdrops_codex.sh) shows the same season.
 import * as THREE from 'three';
 import { canvasTex } from '../pixel.js';
 import { data } from '../../core/game/game.js';

@@ -134,14 +134,14 @@ test('the sand table shows no road until asked: none in its ground, none drawn, 
   const r = await page.evaluate(async () => {
     const s = window.__game.strategy, flat = (o) => o.isMesh && o.material?.isMeshBasicMaterial && o.material.vertexColors && o.visible && o.parent.visible;
     const ribbons = () => { let n = 0; s.scene.traverse((o) => { if (flat(o)) n++; }); return n; };
-    // The bake marks its painted roads in mask.png's alpha (128 on a road); tools/sandtable_deroad.py takes the roads out and the mark with them.
+    // The bake marks its painted roads in mask.png's alpha (128 on a road); tools/assets/models/sandtable_deroad.py takes the roads out and the mark with them.
     const img = new Image(); img.src = 'assets/ai/sandtable/board/mask.png'; await img.decode();
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height).data; let marked = 0; for (let i = 3; i < d.length; i += 4) marked += Number(d[i] < 250);
     s.roads(false); const off = ribbons(); s.roads(true); const on = ribbons(); s.roads(false); const back = ribbons();
     return { marked, off, on, back, roads: new Set(window.__game.G.data().cities.flatMap((c, i) => c.roads.map((n) => `${Math.min(i, n)}-${Math.max(i, n)}`))).size };
   });
-  assert.equal(r.marked, 0, 'a rebaked board still has its roads painted in: run tools/sandtable_deroad.py');
+  assert.equal(r.marked, 0, 'a rebaked board still has its roads painted in: run tools/assets/models/sandtable_deroad.py');
   assert.equal(r.off, 0, 'no road ribbon by default');
   assert.equal(r.on, r.roads * 2, 'the overview: an edge and a line for every road');
   assert.equal(r.back, 0);
@@ -411,7 +411,7 @@ test('an AI war skipped at 出阵 leaves no badge on either city', async () => {
   });
   assert.equal(r.up, 2, 'both cities marked in the first beat'); assert.equal(r.left, 0, 'none left after the skip');
 });
-// The board as baked (tools/blender_sandtable.py): the sea shows nowhere but the sea, and no river stops short of it.
+// The board as baked (tools/assets/models/blender_sandtable.py): the sea shows nowhere but the sea, and no river stops short of it.
 test('no ground sinks under the sea plane away from the sea, and 交州\'s river reaches the sea', () => {
   const dir = new URL('../assets/ai/sandtable/board/', import.meta.url), meta = JSON.parse(readFileSync(new URL('board.json', dir))), bin = readFileSync(new URL('height.bin', dir));
   const [W, H] = meta.grid, h = new Uint16Array(bin.buffer, bin.byteOffset, W * H), at = (k, j) => meta.h[0] + h[j * W + k] / 65535 * (meta.h[1] - meta.h[0]);

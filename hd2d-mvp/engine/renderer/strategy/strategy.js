@@ -1,5 +1,5 @@
 // 战略地图 diorama in the war map's HD-2D style: the landscape (engine/renderer/strategy/worldmap.js) with the 30 ROM cities on their
-// real Eastern Han seats (engine/renderer/strategy/china.js, checked by tools/check_geo.mjs) and the 64 roads, coloured from the live
+// real Eastern Han seats (engine/renderer/strategy/china.js, checked by tools/validation/check_geo.mjs) and the 64 roads, coloured from the live
 // game state.
 import { viewport } from '../../ui/layout/viewport.js';
 import * as THREE from 'three';
@@ -289,7 +289,7 @@ export function createStrategy(ctx) {
       const t = (c.y - o.y) / d.y; goal.target.x += c.x - (o.x + d.x * t); goal.target.z += c.z - (o.z + d.z * t); onBoard(goal.target);
     },
     rotate(dir) { goal.yaw += dir * Math.PI / 8; },
-    // For tools/bake_strategy_flat.mjs only, on a page it then throws away, with the frame loop stopped (one update() would undo this):
+    // For tools/assets/maps/bake_strategy_flat.mjs only, on a page it then throws away, with the frame loop stopped (one update() would undo this):
     // the bare board in a month's settled light from the fixed view, and where everything lands in a picture of size [w, h] of that view.
     // Weather, drifting cloud shade and wet ground are off and the clock fixed, so the four pictures differ by season alone and cross-fade cleanly.
     bakeView({ month, size: [W, H] }) {
@@ -356,7 +356,7 @@ export function createStrategy(ctx) {
       };
       return { project, cities, roads, tintAt };
     },
-    // For tools/bake_strategy_flat.mjs --towns only, after bakeView: the board and everything on it hidden, a pack town of each
+    // For tools/assets/maps/bake_strategy_flat.mjs --towns only, after bakeView: the board and everything on it hidden, a pack town of each
     // spot's tier standing there alone (as strategycities builds one: the model, its ground shadow), for the 2D map's town pictures.
     // Returns each spot with `top`, how far over its seat the town's tag stands (strategycities: the town's top, or its pole's).
     // Call it after every bakeView (which shows the board's pieces again); the towns are made on the first call.

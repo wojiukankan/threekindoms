@@ -15,8 +15,8 @@ export const toX = (lon) => (lon - 111.5) * 0.9, toZ = (lat) => -(lat - 31.5);
 export const fromX = (x) => x / 0.9 + 111.5, fromZ = (z) => 31.5 - z;
 export const SEA_Y = 0.14;
 const STEP = 0.1;
-// The board's extent and geography: the original's, or an overseas region's (engine/regions/<name>.js, made by tools/region_geo.py),
-// built only to be exported for its sand-table bake (tools/export_region_board.mjs). Same grain, same world mapping (toX/toZ).
+// The board's extent and geography: the original's, or an overseas region's (engine/regions/<name>.js, made by tools/assets/maps/region_geo.py),
+// built only to be exported for its sand-table bake (tools/assets/maps/export_region_board.mjs). Same grain, same world mapping (toX/toZ).
 function geography(geo) {
   const [lon0, lon1, lat0, lat1] = geo ? geo.box : [LON0, LON1, LAT0, LAT1];
   return {

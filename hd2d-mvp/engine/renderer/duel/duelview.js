@@ -2,14 +2,14 @@
 // ranks and cheer while the two generals ride in and trade blows in a steady side-on wide shot that keeps
 // both ranks and the place in view; a heavy blow or a death cuts in close for a moment. Under a besieged
 // city (setPlace({ siege })) the duel is fought before its gate: a painted wall and gate tower
-// (tools/gen_citygate_codex.sh → build_citygate.py) with archers on the wall and the holder's banners.
-// Riders are frame-by-frame action strips (tools/gen_duel_frames_codex.sh → slice_duel_frames.py):
+// (tools/assets/gen_citygate_codex.sh → build_citygate.py) with archers on the wall and the holder's banners.
+// Riders are frame-by-frame action strips (tools/assets/sprites/gen_duel_frames_codex.sh → slice_duel_frames.py):
 // idle breath, gallop strides that carry every move, wind-up / strike / follow-through per weapon class,
 // hurt, dodge, taunt and a fall that parts the rider from his horse. Contact drives the hit: hit-stop,
 // sparks at the weapon tip, sound, damage number and the HUD's HP bar all fire from one event.
 // The generals fight at close quarters: a blow is a short drive in from the mark and a rein back to it, facing
 // the foe throughout. A horse turns only to leave (退却, a parley that ends the duel, a riderless bolt): he wheels
-// round through side, three-quarter and head-on views (tools/duel_frame_prompts.mjs --wheel) and rides off.
+// round through side, three-quarter and head-on views (tools/assets/sprites/duel_frame_prompts.mjs --wheel) and rides off.
 // Every animation runs on this view's own presentation clock, so the hit-stop freezes motion, timing
 // is the same at any frame rate, and leaving the scene cancels whatever is still playing.
 // Presentation only: core/battle/skirmish.js Duel decides every action; tacticalhud.js drives the turns.
@@ -79,7 +79,7 @@ const LEAN = { windup: -0.07, strike: 0.1, follow: 0.04, hurt: -0.12, dodge: -0.
 const ALIAS = { walk_1: 'gallop_2', walk_2: 'idle_a', walk_3: 'gallop_3', walk_4: 'idle_b', swing_mid: 'windup', swing_late: 'strike',
   recover: 'follow', feint_ready: 'idle_b', feint_jab: 'strike', feint_back: 'follow', allin_windup: 'windup', allin_strike: 'strike',
   off_balance: 'hurt', hit_light: 'hurt', recoil_step: 'gallop_2',
-  // The third sheet (<key>-c: 舍身 run, crushing hit, defeat, triumph; tools/slice_duel_extra.py), for riders who do not
+  // The third sheet (<key>-c: 舍身 run, crushing hit, defeat, triumph; tools/assets/sprites/slice_duel_extra.py), for riders who do not
   // have it yet: each falls back to the nearest pose of the first two sheets (and from there as above). The man, horse
   // and weapon alone (man_*, horse_rear, weapon) have no stand-in on a mounted strip; callers check hasPose() first.
   allin_charge_1: 'gallop_1', allin_charge_2: 'gallop_3', allin_leap: 'allin_windup', allin_smear: 'swing_mid', allin_impact: 'allin_strike',
@@ -439,7 +439,7 @@ export function createDuelView(T, sprites = {}, audio) {
   }
 
   // ---------- The far side of the field (open ground) ----------
-  // A painted strip for the terrain (tools/gen_duelsets_codex.sh → build_duelsets.py): the hamlet and poplars of
+  // A painted strip for the terrain (tools/assets/sprites/gen_duelsets_codex.sh → build_duelsets.py): the hamlet and poplars of
   // a plain, a forest's edge, a river's far bank, a pass's cliffs, a loess wasteland. Tiled along the back of
   // the stage from a random start, every other tile mirrored where its edges do not loop. Its greens take the
   // month's colours from seasons.js, as the grass in front of it does; where snow lies it is the painted winter
@@ -1407,7 +1407,7 @@ export function createDuelView(T, sprites = {}, audio) {
     // warm: run once the set and riders are made, before the camera moves (app.js compiles their shaders then).
     async enter(battle, looks, warm = null) {
       abort(); aborted = false; lastNow = 0; cheering = 0;
-      const T0 = performance.now(); // tools/scene_switch_trace.mjs (PERF-05): measures only
+      const T0 = performance.now(); // tools/preview/scene_switch_trace.mjs (PERF-05): measures only
       const gone = [set, ...cast, ...riders.map((R) => R.g)];
       for (const m of cast) scene.remove(m);
       for (const R of riders) scene.remove(R.g);

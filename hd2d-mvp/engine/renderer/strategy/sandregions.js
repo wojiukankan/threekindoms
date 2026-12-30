@@ -64,7 +64,7 @@ export function jointOutline(boxes) {
 }
 
 // The band of the original's light and ground pictures along its north edge, scaled row by row (gains per channel, row 0 north;
-// tools/region_seam_blend.py measures them against the rows past the band). Once per loaded picture.
+// tools/assets/maps/region_seam_blend.py measures them against the rows past the band). Once per loaded picture.
 function liftEdge(S, edge) {
   for (const [key, gains] of Object.entries(edge)) {
     const t = S[key]; if (!t?.image || t.userData.lifted) continue;
@@ -135,7 +135,7 @@ export function buildBoards(scene, S, opts = {}) {
     const topMat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.45, metalness: 0.35 });
     const box = new THREE.Mesh(new THREE.BoxGeometry(len, top - BOT, FW), [lacquer, lacquer, topMat, lacquer, lacquer, lacquer]);
     box.position.set(x, (top + BOT) / 2, z); box.rotation.y = ry; scene.add(box);
-    // A run along the original board's own edge, where its frame stood: the 2D map keeps the original's picture there (tools/bake_strategy_flat.mjs --region).
+    // A run along the original board's own edge, where its frame stood: the 2D map keeps the original's picture there (tools/assets/maps/bake_strategy_flat.mjs --region).
     const [X0, X1, Z0, Z1] = S.meta.box, along = r.h ? (r.at === Z0 || r.at === Z1) && r.from < X1 && r.to > X0 : (r.at === X0 || r.at === X1) && r.from < Z1 && r.to > Z0;
     box.userData.mainFrame = along;
   }

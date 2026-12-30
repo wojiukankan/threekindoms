@@ -1,5 +1,5 @@
 // What the war map shows of itself, read-only (split out of engine/renderer/war/warview.js, docs/战场3D拆分实施计划_2026-11-13.md): probe(), the
-// measures tools/war_look_check.mjs and the tests take, and flatState(), what the flat painted map draws each frame. lastFigs (reassigned
+// measures tools/validation/war_look_check.mjs and the tests take, and flatState(), what the flat painted map draws each frame. lastFigs (reassigned
 // by units.js's declutter), cells and fx2d are read as wv.lastFigs, wv.cells and wv.fx2d at the moment they are asked for.
 import { cutEllipse, CUT_CORE } from '../effects/seethrough.js';
 import { W, H } from '../../core/battle/field.js';
@@ -24,7 +24,7 @@ export function makeProbe(wv) {
     sel: st.sel && !st.sel.gone ? st.sel : null, hover: st.hoverCell,
     fx: wv.fx2d, weather: where.weather, month: field.g.month, villages: field.villages.map((v) => ({ x: v.x, y: v.y, icon: villageMark(v.kind) })),
   });
-  // What tools/war_look_check.mjs measures that the pixels alone do not tell (read-only).
+  // What tools/validation/war_look_check.mjs measures that the pixels alone do not tell (read-only).
   const probe = () => ({
     figure: FIGURE, view: { over: (() => { const f = footprint(view.yaw, view.pitch, view.dist); return f ? Math.max(...f.map(([x, z]) => Math.max(Math.abs(x + view.target.x) - W / 2, Math.abs(z + view.target.z) - H / 2))) : null; })(), atFit: !!view.atFit, moved: !!view.moved, dist: view.dist, yaw: view.yaw, yawGoal: view.yawGoal, pitch: view.pitch, zoom: view.zoom, tactical: !!view.tactical, yaws: YAWS, target: view.targetGoal.toArray(), now: view.target.toArray() },
     units: [...views].map(([u, v]) => ({ id: u.id, ...v.size })),

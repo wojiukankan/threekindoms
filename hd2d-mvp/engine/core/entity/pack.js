@@ -1,7 +1,7 @@
 // 数据包 (docs/战略地图数据包扩展设计_2026-11-17.md): a mod is a folder of JSON under mods/<id>/ that adds cities, roads,
 // factions and officers to the game's data, or changes the opening state of the original ones. It is merged here into
 // one object of the same shape as data/game-data.json before setData; the rules read only the merged object.
-// Pure data (no DOM, no three.js), so tools/check_pack.mjs runs the very same merge and checks in node.
+// Pure data (no DOM, no three.js), so tools/mods/check_pack.mjs runs the very same merge and checks in node.
 //
 // With no pack the merge never runs: the data is the assembled scenario with database/maps/base-map.json,
 // and every rule, draw and record stays as before (AGENTS.md rule 4).
@@ -24,7 +24,7 @@ export const STYLES = ['han', 'japan', 'korea'];
 // (desktop/build-app.mjs): without them a squad wears its original kind's look.
 export const TROOP_LOOKS = { soldier: ['hillman', 'ashigaru'], cavalry: ['elephant', 'steppe'] };
 // The women generals' battle looks a new officer may wear in place of his `like` officer's 白兵 sprite, 单挑 strips and war-map
-// march strip (tools/heroine_prompts.mjs, one per weapon class): looks only, no rule reads them and they are not in the save
+// march strip (tools/assets/portraits/heroine_prompts.mjs, one per weapon class): looks only, no rule reads them and they are not in the save
 // format; the portrait, faces and every number still come from `like`. The pictures (assets/ai/sprites/{officers,duel,march}/
 // <look>*, listed in sprites/heroines.json) ship with the open-source repository, not in the release packages
 // (desktop/build-app.mjs): without them the officer fights in his `like` officer's look.

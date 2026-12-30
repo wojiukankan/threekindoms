@@ -31,7 +31,7 @@ test('each extracted module selects the same affected tests as strategy.js', { s
     const git = resolve(dir, 'git');
     writeFileSync(git, '#!/bin/sh\nif [ "$1" = diff ] && [ "$2" = --name-only ]; then printf "%s\\n" "$STRATEGY_TEST_FILE"; fi\n');
     chmodSync(git, 0o755);
-    const script = fileURLToPath(new URL('../tools/affected_tests.mjs', import.meta.url));
+    const script = fileURLToPath(new URL('../tools/validation/affected_tests.mjs', import.meta.url));
     const selection = (name) => {
       const env = { ...process.env, PATH: `${dir}${delimiter}${process.env.PATH}`, STRATEGY_TEST_FILE: `hd2d-mvp/engine/renderer/strategy/${name}.js` };
       const result = spawnSync(process.execPath, [script, '--cmd'], { env, encoding: 'utf8' });

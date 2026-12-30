@@ -11,7 +11,7 @@ import { toX, toZ } from './worldmap.js';
 import { buildFortress, buildTown, buildPass, roofTex, M, MAT } from '../structures.js';
 
 // A pack's town has no shadow in the board's baked light: a soft one on the ground, toward the bake's lamp side. The 2D map's
-// town pictures (tools/bake_strategy_flat.mjs --towns) are photographed with the same one.
+// town pictures (tools/assets/maps/bake_strategy_flat.mjs --towns) are photographed with the same one.
 let shadowGeo, shadowMat, padMat;
 const softDisc = (stops) => { const t = canvasTex(64, 64, (c) => { const r = c.createRadialGradient(32, 32, 2, 32, 32, 32); for (const [k, v] of stops) r.addColorStop(k, v); c.fillStyle = r; c.fillRect(0, 0, 64, 64); }); t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.NoColorSpace; return t; };
 // Also the packed-earth ground the bake paints round each of its towns (the albedo's pale disc), so a new town does not stand on bare grass.
