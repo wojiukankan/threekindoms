@@ -109,7 +109,7 @@
  "tactical.resume": "▶ Resume",
  "tactical.pause": "❚❚ Pause",
  "tactical.slow_tip": "Slow: animation and pace at half speed",
- "tactical.auto_tip": "The computer commands our side by the original's rules",
+ "tactical.auto_tip": "The computer controls your units; you still use tactics",
  "tactical.auto": "Auto",
  "tactical.log_withdraw_all": "<em>Retreat all!</em>",
  "tactical.confirm_withdraw": "Confirm",
@@ -163,5 +163,6 @@
  "tactical.manual_attack_target": "Attack {who}{ranged}",
  "tactical.manual_ranged": " (ranged)",
  "tactical.manual_wait": "Hold",
- "tactical.manual_waiting": "Waiting for one of your units"
+ "tactical.manual_waiting": "Waiting for one of your units",
+ "tactical.orders_tip": "Give troop orders for automatic execution; you use tactics"
 }

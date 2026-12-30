@@ -1636,3 +1636,7 @@ body[data-input=pad][data-screen=strategy][data-pad-record-keys~="view"] .roadsb
 .tq-manual { position: relative; z-index: 2; pointer-events: auto; }
 .tq-manual .tq-btn, .tq-manual-ctrl .tq-btn { pointer-events: auto; touch-action: manipulation; }
 .tq-manual-ctrl { position: relative; z-index: 2; pointer-events: auto; justify-content: center; }
+
+/* Tactical announcements stay below the officer cards and clear of the board center. */
+body.tactical-battle > .banner { top: 18%; z-index: 13; }
+body.tactical-battle > .banner span { font-size: clamp(18px, 3.2vw, 30px); padding: 7px clamp(20px, 4vw, 42px); }

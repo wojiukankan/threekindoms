@@ -104,7 +104,7 @@
  "tactical.resume": "▶ 继续",
  "tactical.pause": "❚❚ 暂停",
  "tactical.slow_tip": "慢速：动画与节奏放慢一半",
- "tactical.auto_tip": "由电脑按原版规则为我军下令",
+ "tactical.auto_tip": "由电脑自动控制我方单位，战法仍由你使用",
  "tactical.auto": "自动",
  "tactical.log_withdraw_all": "<em>全军撤退！</em>",
  "tactical.confirm_withdraw": "确认撤退",
@@ -158,5 +158,6 @@
  "tactical.manual_attack_target": "攻击 {who}{ranged}",
  "tactical.manual_ranged": "（远射）",
  "tactical.manual_wait": "待机",
- "tactical.manual_waiting": "等待我方单位行动"
+ "tactical.manual_waiting": "等待我方单位行动",
+ "tactical.orders_tip": "按兵种下令，单位自动执行，战法由你使用"
 }
