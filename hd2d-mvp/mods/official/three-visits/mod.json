@@ -1,0 +1,12 @@
+{
+  "id": "three-visits",
+  "name": "setup.sangu",
+  "description": "setup.sangu_tip",
+  "author": "tianlin",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "enabledByDefault": true,
+  "storage": "record",
+  "gameLabels": true
+}

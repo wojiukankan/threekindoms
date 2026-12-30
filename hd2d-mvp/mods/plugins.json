@@ -1,1 +1,10 @@
-["growth-stats", "manual-tactical"]
+[
+  "official/ageless",
+  "official/no-war-death",
+  "official/three-visits",
+  "official/warlike-ai",
+  "official/no-study",
+  "official/free-save",
+  "growth-stats",
+  "manual-tactical"
+]

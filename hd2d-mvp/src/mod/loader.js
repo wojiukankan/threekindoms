@@ -17,7 +17,7 @@ export async function discover(runtime = mods, json = read) {
         const labels = tables[locale()] ?? tables['zh-Hans'] ?? {};
         const local = key => labels[key] ?? key;
         for (const spec of Object.values(meta.settings ?? {})) spec.name = local(spec.name);
-        catalog[index] = { ...meta, id, base, official:path.startsWith('official/'), labels, name:local(meta.name), description:local(meta.description), author:local(meta.author) };
+        catalog[index] = { ...meta, id, base, official:path.startsWith('official/'), labels, name:meta.gameLabels ? t(meta.name) : local(meta.name), description:meta.gameLabels ? t(meta.description) : local(meta.description), author:local(meta.author) };
       } catch (error) { runtime.report(id, error); }
     }));
   } catch (error) { runtime.report('plugins.json', error); }

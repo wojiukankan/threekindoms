@@ -1,0 +1,12 @@
+{
+  "id": "no-study",
+  "name": "setup.no_study",
+  "description": "setup.no_study_tip",
+  "author": "tianlin",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "enabledByDefault": true,
+  "storage": "record",
+  "gameLabels": true
+}

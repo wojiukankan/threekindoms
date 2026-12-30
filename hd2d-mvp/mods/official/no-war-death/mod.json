@@ -1,0 +1,12 @@
+{
+  "id": "no-war-death",
+  "name": "setup.no_war_death",
+  "description": "setup.no_war_death_tip",
+  "author": "tianlin",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "enabledByDefault": true,
+  "storage": "record",
+  "gameLabels": true
+}

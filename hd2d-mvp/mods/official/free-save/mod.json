@@ -1,0 +1,12 @@
+{
+  "id": "free-save",
+  "name": "setup.free_save",
+  "description": "setup.free_save_tip",
+  "author": "tianlin",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "enabledByDefault": true,
+  "storage": "record",
+  "gameLabels": true
+}
