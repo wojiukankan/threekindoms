@@ -8,9 +8,9 @@ import * as G from '../engine/core/game/game.js';
 const fixtures = JSON.parse(fs.readFileSync(process.argv[2]));
 const original = JSON.parse(fs.readFileSync(new URL('../data/game-data.json', import.meta.url)));
 let draw;
-const source = new vm.SourceTextModule(fs.readFileSync(new URL('../engine/core/turn/ai.js', import.meta.url), 'utf8'));
+const source = new vm.SourceTextModule(fs.readFileSync(new URL('../mods/vanilla/turn/ai.js', import.meta.url), 'utf8'));
 await source.link(async (specifier) => {
-  const values = specifier === '../game/game.js' ? { ...G, rng: () => draw } : await import(new URL(specifier, new URL('../engine/core/turn/ai.js', import.meta.url)));
+  const values = specifier === '../../../engine/core/game/context.js' ? { ...G, rng: () => draw } : await import(new URL(specifier, new URL('../mods/vanilla/turn/ai.js', import.meta.url)));
   return new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); });
 });
 await source.evaluate();
