@@ -129,14 +129,14 @@ export function housekeeping(g, f, r, spend) {
         const o = g.officers[id];
         if (D.officers[id].year > g.year) break;
         if (o.status !== UNAPPEARED) continue;
-        if (r(100) < (aff.includes(id) ? 90 : odds.miss)) { o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); break; }
+        if (r(100) < (aff.includes(id) ? 90 : odds.miss)) { o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
       }
     }
     if (r(100) < odds.ronin && c.officers.length < 10) {
       // C6CC (好战 odds.ronin/roninMiss): every ronin spends its affinity draw (C66F 10/90) before the here-or-adjacent check.
       const near = [c.id, ...roads(c.id)];
       const o = g.officers.find((x) => x.status === RONIN && r(100) < (aff.includes(x.id) ? 90 : odds.roninMiss) && near.includes(x.loc));
-      if (o) { o.status = SERVING; o.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(g.officers[ruler].virtue, o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); }
+      if (o) { o.status = SERVING; o.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(g.officers[ruler].virtue, o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); }
     }
   }
   medical(g, f, r, spend);
@@ -569,7 +569,9 @@ async function incite(g, f, r, io) {
   const th = Math.max(0, g.officers[actor].int - g.officers[id].int) + [16, 32, 48][g.level];
   if (r(100) >= th) return;
   const loss = Math.floor(g.officers[actor].int / 20) + r(7) + 1;
+  const before = g.officers[id].loyalty;
   changeLoyalty(g, id, -loss);
+  if (g.officers[id].loyalty < before) mods.emit('mission.success', g, { executor:actor, action:'sow', source:'ai' });
   await io.event({ type: 'aiIncite', faction: f, actor, id, loss, reporter: informant(g, city.faction) });
 }
 async function recruit(g, f, r, io) {
@@ -586,6 +588,7 @@ async function recruit(g, f, r, io) {
   from.officers = from.officers.filter((x) => x !== target); if (!from.officers.length) from.faction = NONE;
   dest.officers.push(target); t.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(g.officers[g.factions[f].ruler].virtue, t.loyalty));
   mods.emit('officer.recruited', g, { officer:t, city:dest });
+  mods.emit('mission.success', g, { executor:dest.officers[0], action:'lure', source:'ai' });
   await io.event({ type: 'aiLure', faction: f, id: target, from: lostF, city: dest.id, reporter: informant(g, lostF) });
 }
 async function ally(g, f, r, io) {
@@ -606,5 +609,6 @@ async function ally(g, f, r, io) {
   const paid = amount & 255; // only the low byte is transferred (原版缺陷)
   home[kind] -= paid; const dst = officerCity(g, g.factions[target].ruler); if (dst) dst[kind] = Math.min(9999, dst[kind] + paid);
   fac.alliance[target] = 10; g.factions[target].alliance[f] = 10;
+  mods.emit('mission.success', g, { executor:fac.ruler, action:'ally', source:'ai' });
   await io.event({ type: 'aiAlliance', faction: f, target });
 }

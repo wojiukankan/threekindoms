@@ -60,7 +60,7 @@ export function reward(g, cid, target, gold, treasure = false) {
   const before = o.loyalty; changeLoyalty(g, target, inc, 99);
   return { ok: true, gain: o.loyalty - before, msg: t('rules.reward_done', { who: name(target), n: o.loyalty - before }) };
 }
-export function charity(g, cid, gold, rice) {
+export function charity(g, cid, gold, rice, source = 'player') {
   const c = g.cities[cid], r = rng(g);
   if (statFull(c, 'gov')) return { ok: false, code: 'full', msg: t('rules.gov_full') };
   if ((!gold && !rice) || c.gold < gold || c.rice < rice) return { ok: false, code: 'gold', msg: t('rules.no_gold_rice') };
@@ -68,7 +68,7 @@ export function charity(g, cid, gold, rice) {
   const Vg = g.officers[c.officers[0]].virtue;
   const q = Math.floor(((gold + rice) * Vg) / 2000), d = Math.floor((q * (10 + r(7))) / 10);
   const before = c.gov; c.gov = Math.min(100, before + d);
-  mods.emit('city.developed', g, { city:c, executor:c.officers[0], action:'gov', cost:gold, rice, gain:c.gov - before, source:'player' });
+  mods.emit('city.developed', g, { city:c, executor:c.officers[0], action:'gov', cost:gold, rice, gain:c.gov - before, source });
   return { ok: true, gain: c.gov - before, msg: t('rules.gov_up', { n: c.gov - before }) };
 }
 // 武将不能读书 (officer.study): no officer, the
@@ -78,7 +78,7 @@ export function charity(g, cid, gold, rice) {
 // 书馆's fee and the least it raises 智力 (+0–4 on top), by the 智力 before (`0x386AD`: 80, then 30 / 60).
 export const studyAllowed = g => mods.rule('officer.study', g, true);
 export const studyFee = (int) => (int <= 30 ? [30, 5] : int <= 60 ? [20, 8] : [10, 6]);
-export function study(g, cid, id) {
+export function study(g, cid, id, source = 'player') {
   const c = g.cities[cid], o = g.officers[id], r = rng(g);
   if (!studyAllowed(g)) return { ok: false, code: 'off', msg: t('rules.no_study') };
   if (!D.cities[cid].facilities.school) return { ok: false, code: 'facility', msg: t('rules.no_school') };
@@ -87,7 +87,7 @@ export function study(g, cid, id) {
   if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
   c.gold -= cost; const inc = base + r(5); o.int += inc;
   const result = { ok: true, gain: inc, cost, msg: t('rules.study_done', { who: name(id), n: inc, cost }) };
-  mods.emit('officer.studySuccess', g, { officer:o, city:c, source:'player', result, name:name(id) });
+  mods.emit('officer.studySuccess', g, { officer:o, city:c, source, result, name:name(id) });
   return result;
 }
 export function heal(g, cid, id) {
@@ -203,7 +203,15 @@ export function buyEquip(g, cid, id, eq) {
 
 // 搜索 (5.7): matrix row by roster/int/virtue band; candidates from the city's table, else ronin nearby.
 const band = (v) => (v <= 40 ? 40 : v <= 80 ? 80 : 99);
-export function search(g, cid, executor) {
+export function search(g, cid, executor, source = 'player') {
+  const city = g.cities[cid], total = () => city.gold + city.rice + city.treasure;
+  const before = total(), result = searchOnce(g, cid, executor);
+  if (result.joined != null || total() > before) mods.emit('mission.success', g, {
+    executor, city, action:result.joined != null ? 'hire' : 'supplies', source,
+  });
+  return result;
+}
+function searchOnce(g, cid, executor) {
   const c = g.cities[cid], o = g.officers[executor], r = rng(g);
   const n = Math.min(10, c.officers.length);
   const row = D.search_outcomes[`${Math.max(1, n)},${band(o.int)},${band(o.virtue)}`];
@@ -243,10 +251,11 @@ function searchCandidate(g, cid) {
   const near = [cid, ...roads(cid)];
   return g.officers.find((o) => o.status === RONIN && near.includes(o.loc))?.id ?? null;
 }
-export function hire(g, cid, id, price) {
+export function hire(g, cid, id, price, executor, source = 'player') {
   const c = g.cities[cid];
   if (c.gold < price) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
   c.gold -= price; join(g, cid, id);
+  mods.emit('mission.success', g, { executor, city:c, action:'hire', source });
   return { ok: true, msg: t('rules.hired', { who: name(id) }), joined: id };
 }
 function join(g, cid, id) {

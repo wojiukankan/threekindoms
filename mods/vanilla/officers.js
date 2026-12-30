@@ -160,14 +160,16 @@ export const capturedLoyalty = (old) => Math.max(10, 51 - Math.abs(50 - old));
 // before the fight (bank13 $C716 / $DEE9, research/experience-evidence.md §5), so two levels in one 白兵 make one
 // message with the whole gain.
 const untold = new WeakMap();
-export function addExp(g, id, raw) {
+export function addExp(g, id, raw, queueNotice = true) {
   const o = g.officers[id];
   raw = mods.modify('officer.expGain', g, raw, { officer:o });
   o.exp = Math.min(49999, o.exp + raw);
   const th = D.rules.level_exp[o.level - 1];
   if (o.level < 8 && o.exp >= th) {
-    const q = untold.get(g) ?? new Map(); untold.set(g, q);
-    if (!q.has(id)) q.set(id, { level: o.level, war: o.war });
+    if (queueNotice) {
+      const q = untold.get(g) ?? new Map(); untold.set(g, q);
+      if (!q.has(id)) q.set(id, { level: o.level, war: o.war });
+    }
     const previousStats = { level:o.level, war:o.war };
     o.level++;
     o.war += o.war <= 50 ? 6 : o.war <= 70 ? 5 : o.war <= 80 ? 4 : o.war <= 89 ? 2 : 0;

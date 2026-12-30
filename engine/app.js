@@ -83,6 +83,8 @@ const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundle
 ]);
 const catalog = overlay(bundled, installed.filter(p => !p.pack));
 const pluginPrefs = preferences();
+mods.services.G = G;
+mods.services.log = addLog;
 mods.services.ui = modUI;
 mods.services.rng = G.rng;
 mods.services.actions = game => actions(G, game);
@@ -3065,7 +3067,7 @@ async function command(cid, act) {
         if (before) addLog(t('act.search_visitor_log', { city: cityName(cid), before, who: name(res.offer) }));
         await message(actName(act), t('act.search_offer', { before, who: name(res.offer) }), id, 'joy');
         const ok = await confirmBox(t('act.offer_title'), t('act.offer_confirm', { who: name(res.offer), price: res.price }));
-        const r2 = ok ? G.hire(g, cid, res.offer, res.price) : null;
+        const r2 = ok ? G.hire(g, cid, res.offer, res.price, id) : null;
         noteSearch(cid, { kind: r2?.ok ? 'joined' : 'left', who: res.offer });
         if (ok) { await spend({ ...r2, noBook: true }, cid); if (r2.ok) await message(t('act.joined_title'), t('act.joined_text', { who: name(res.offer) }), res.offer, 'joy'); }
         else await spend({ ok: true, msg: t('act.offer_left', { who: name(res.offer) }), noBook: true }, cid);
@@ -3242,7 +3244,7 @@ async function command(cid, act) {
       await spend({ ...res, part: 'attempt' }, cid, undefined, res.quote != null ? null : { title: actName(act), text: t('diplomacy.refused', { house: factionName(target) }), who: id, mood: 'grief' });
       if (res.quote != null) {
         const pay = await confirmBox(actName(act), t(res.kind === 'gold' ? 'diplomacy.terms_gold' : 'diplomacy.terms_rice', { house: factionName(target), n: res.quote, have: res.kind === 'gold' ? c.gold : c.rice }));
-        if (pay) { const done = G.payAlliance(g, cid, target, res.kind, res.quote); if (done.ok) await playVignette({ scene: 'ally', caption: t('diplomacy.sealing', { house: factionName(target) }), audio, part: 'after' }); await spend(done, cid, undefined, done.ok ? { title: actName(act), text: t('diplomacy.sealed', { house: factionName(target) }), who: id, mood: 'joy' } : null); } // the picture only names the pact; the window after it tells that it stands (#593)
+        if (pay) { const done = G.payAlliance(g, cid, target, res.kind, res.quote, id); if (done.ok) await playVignette({ scene: 'ally', caption: t('diplomacy.sealing', { house: factionName(target) }), audio, part: 'after' }); await spend(done, cid, undefined, done.ok ? { title: actName(act), text: t('diplomacy.sealed', { house: factionName(target) }), who: id, mood: 'joy' } : null); } // the picture only names the pact; the window after it tells that it stands (#593)
       }
       return;
     }

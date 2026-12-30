@@ -17,13 +17,14 @@ export function allianceOffer(g, cid, actor, target) {
   const c = g.cities[cid], thr = c.gold > c.rice ? 3 : c.gold === c.rice ? 5 : 7;
   return { ok: true, quote: 4 * (100 - p), kind: r(10) < thr ? 'gold' : 'rice', target, msg: t('rules.ally_willing', { house: factionName(g, target) }) };
 }
-export function payAlliance(g, cid, target, kind, amount) {
+export function payAlliance(g, cid, target, kind, amount, executor) {
   const c = g.cities[cid], me = c.faction;
   if (c[kind] < amount) return { ok: false, code: kind, msg: t(kind === 'gold' ? 'rules.ally_no_gold' : 'rules.ally_no_rice'), noBook: true };
   c[kind] -= amount;
   const dst = officerCity(g, g.factions[target].ruler);
   if (dst) dst[kind] = Math.min(9999, dst[kind] + amount);
   g.factions[me].alliance[target] = 12; g.factions[target].alliance[me] = 12;
+  mods.emit('mission.success', g, { executor, city:c, action:'ally', source:'player' });
   return { ok: true, msg: t('rules.ally_made', { house: factionName(g, target) }), noBook: true };
 }
 // 废除同盟 (bank 28 $CD0A→$CEAD→$CEC7): an ally chosen under 同盟 skips the envoy and asks only for the book;
@@ -45,6 +46,7 @@ export function lure(g, cid, actor, id) {
   from.officers = from.officers.filter((x) => x !== id); if (!from.officers.length) from.faction = NONE;
   c.officers.push(id); o.loyalty = recruitLoyalty(g.officers[g.factions[c.faction].ruler].virtue, o.loyalty);
   mods.emit('officer.recruited', g, { officer:o, city:c, from });
+  mods.emit('mission.success', g, { executor:actor, city:c, action:'lure', source:'player' });
   return { ok: true, msg: t('rules.lure_done', { who: name(id) }), joined: id };
 }
 export function sow(g, actor, id) {
@@ -54,6 +56,8 @@ export function sow(g, actor, id) {
   if (roll100(r) >= p) return { ok: true, msg: t('rules.sow_failed', { who: name(id) }), failed: true };
   const loss = Math.floor(a.int / 20) + (r(256) & 3);
   if (!loss) return { ok: true, msg: t('rules.sow_failed', { who: name(id) }), failed: true };
+  const before = o.loyalty;
   changeLoyalty(g, id, -loss);
+  if (o.loyalty < before) mods.emit('mission.success', g, { executor:actor, action:'sow', source:'player' });
   return { ok: true, gain: loss, msg: t('rules.sow_done', { who: name(id), n: loss, now: o.loyalty }) };
 }
