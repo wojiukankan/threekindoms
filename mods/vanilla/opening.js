@@ -1,4 +1,5 @@
 import { D, rng, citiesOf, SERVING, UNAPPEARED } from '../../engine/core/game/context.js';
+import { mods } from '../../engine/mod/runtime.js';
 import { SAVE_VERSION } from '../../engine/core/save/version.js';
 
 // ---------- New game ----------
@@ -22,7 +23,10 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
 }
 
 // The table ends at 30 cities (13 books); a pack's realm past that keeps the last entry.
-export const books = (g, f) => D.rules.books[Math.min(citiesOf(g, f).length, D.rules.books.length - 1)];
+export const books = (g, f) => {
+  const count = mods.modify('faction.directCities', g, citiesOf(g, f).length, { faction:f });
+  return D.rules.books[Math.min(count, D.rules.books.length - 1)];
+};
 // The allowance handed out at this turn's start. g.books falls as commands are spent; this stays fixed
 // so a city changing hands mid-turn does not change the HUD's denominator. Old records first receive
 // the best fallback available (their remaining books and the current city allowance) in upgrade().

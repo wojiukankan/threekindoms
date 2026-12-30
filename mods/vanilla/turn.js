@@ -61,7 +61,10 @@ export async function checkFactions(g, io, adrift = []) {
 }
 
 async function rotate(g, io) {
-  if (g.current != null) await mods.sequence('faction.turnEnd', g, { faction:g.current });
+  if (g.current != null) {
+    await mods.sequence('faction.turnEnd', g, { faction:g.current, io });
+    if (g.over || citiesOf(g, g.player).length === g.cities.length) return;
+  }
   for (;;) {
     g.turnIdx++;
     if (g.turnIdx >= D.rules.turn_orders[g.order].length) { // 7 houses, or with a pack's after them (core/entity/pack.js)

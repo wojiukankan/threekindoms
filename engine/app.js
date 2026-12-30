@@ -38,7 +38,7 @@ import * as B from './core/game/batch.js';
 import { aiTurn, aiDomestic } from './core/turn/ai.js';
 import { suspend, peekSuspend, takeSuspend, dropSuspend, withSuspendLock } from './core/save/suspend.js';
 import { warFate } from './ui/panels/warreport.js';
-import { setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
+import { autoBattle, setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
 import { Field, STRAT_INFO } from './core/battle/field.js';
 import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui/components/ui.js';
 import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './assets/artset.js';
@@ -84,6 +84,25 @@ const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundle
 const catalog = overlay(bundled, installed.filter(p => !p.pack));
 const pluginPrefs = preferences();
 mods.services.G = G;
+mods.services.battle = { setupWar, occupyEmpty, autoBattle, command:w => fieldWar(w, 'att') };
+mods.services.selectDistrict = async (title, ids, end, describe, color, toggle) => {
+  const paint = () => {
+    for (const id of ids) {
+      const tag = strategy.tagOf?.(id), btn = mapPick?.panel.querySelector('[data-cid="' + id + '"]');
+      if (tag) tag.style.outline = '3px solid ' + color(id);
+      if (btn) { btn.style.color = color(id); btn.querySelector('small').textContent = describe(id); }
+    }
+  };
+  try {
+    const picking = pickOnMap(title, ids, describe, { note:'', session:{ end,
+      pick(id) { toggle(id); paint(); },
+    } });
+    paint();
+    await picking;
+  } finally {
+    for (const id of ids) strategy.tagOf?.(id)?.style.removeProperty('outline');
+  }
+};
 mods.services.log = addLog;
 mods.services.ui = modUI;
 mods.services.rng = G.rng;
@@ -1526,7 +1545,7 @@ function sysButtons() {
     group('rules',
     g ? item(() => t('title.talent_row', { mode: TALENT_MODES[talentMode] }), (b) => { const ks = Object.keys(TALENT_MODES); setTalentMode(ks[(ks.indexOf(talentMode) + 1) % ks.length]); b.textContent = t('title.talent_row', { mode: TALENT_MODES[talentMode] }); },
       t('title.talent_title')) : '',
-    ...(g ? secretRows(g, item, { talent:refreshTalentNote, school:markNoStudy, save:markFreeSave }) : []),
+    ...(g ? secretRows(g, item, { talent:refreshTalentNote, school:markNoStudy, save:markFreeSave, hud:() => hud() }) : []),
     ), group('records',
     g ? recordItem('save',
       t('title.save_title', { save: actName('save') })) : '',

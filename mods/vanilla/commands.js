@@ -33,7 +33,7 @@ export function develop(g, cid, executor, field, cost, source = 'player') {
   const q = Math.floor((cost * officerStat(g, executor, 'int')) / 100);
   const d = Math.max(1, Math.floor((q * (r(8) + 10)) / 10));
   const want = field === 'pop' ? Math.max(1, Math.floor(d / 2)) : d;
-  const before = c[field]; c[field] = Math.min(cap, before + want);
+  const before = c[field]; c[field] = Math.min(cap, before + mods.modify('city.developmentGain', g, want, { city:c, source, action:field }));
   const a = c[field] - before;
   c.gov = Math.min(100, c.gov + 1 + (a >= 31 ? 1 : 0));
   mods.emit('city.developed', g, { city:c, executor, action:field, cost, gain:a, source });
@@ -46,7 +46,7 @@ export function prevent(g, cid, executor, cost, source = 'player') {
   if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
   c.gold -= cost;
   const q = Math.floor((cost * officerStat(g, executor, 'int')) / 100), d = Math.max(1, Math.floor((q * (6 + r(5))) / 10));
-  const before = c.disaster; c.disaster = Math.min(99, before + d);
+  const before = c.disaster; c.disaster = Math.min(99, before + mods.modify('city.developmentGain', g, d, { city:c, source, action:'disaster' }));
   mods.emit('city.developed', g, { city:c, executor, action:'disaster', cost, gain:c.disaster - before, source });
   return { ok: true, gain: c.disaster - before, msg: t('rules.prevent_done', { n: c.disaster - before }) };
 }
@@ -67,7 +67,7 @@ export function charity(g, cid, gold, rice, source = 'player') {
   c.gold -= gold; c.rice -= rice;
   const Vg = g.officers[c.officers[0]].virtue;
   const q = Math.floor(((gold + rice) * Vg) / 2000), d = Math.floor((q * (10 + r(7))) / 10);
-  const before = c.gov; c.gov = Math.min(100, before + d);
+  const before = c.gov; c.gov = Math.min(100, before + mods.modify('city.developmentGain', g, d, { city:c, source, action:'gov' }));
   mods.emit('city.developed', g, { city:c, executor:c.officers[0], action:'gov', cost:gold, rice, gain:c.gov - before, source });
   return { ok: true, gain: c.gov - before, msg: t('rules.gov_up', { n: c.gov - before }) };
 }

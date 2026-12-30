@@ -16,7 +16,7 @@ export const ui = {
 };
 
 export function buttons(slot, game, detail = {}, run = fn => fn()) {
-  return mods.entries('menu:' + slot).map(({ plugin, value }) => {
+  return mods.entries('menu:' + slot).filter(({plugin,value}) => !value.visible || value.visible(mods.context(plugin,game))).map(({ plugin, value }) => {
     const ctx = { ...mods.context(plugin, game), ...detail };
     const command = !!value.execute;
     const id = plugin.id + '/' + value.id;
