@@ -31,7 +31,7 @@ hd2d-mvp/
     vanilla/          原版基础规则（开局、内政、外交、回合、AI、战斗）
     official/         原版秘策和隐藏秘技
   assets/             美术、3D 模型与音效（素材包，见下文）；manifest.json 列出可选资源
-  tests/              测试（*.test.mjs），公共辅助函数在 game.mjs
+  tests/              测试（*.test.mjs），公共辅助函数在 shared/
   tools/              开发服务器、无头浏览器、截图与检查、模拟，以及美术切图与烘焙脚本
   desktop/            Electron 打包脚本
 ```
@@ -52,7 +52,7 @@ shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'    # 没有输出就说明素�
 
 素材文件已经写进 `.gitignore`，解压后不会出现在 `git status` 里。根目录的 `ASSETS.sha256` 列出了每个素材文件和它的哈希：
 - 解压后如果 git 显示 `ASSETS.sha256` 被修改，说明素材包和代码版本不一致，请换用对应版本的素材包。
-- 缺少素材时，开发服务器、`tests/lfs-pointer.test.mjs` 和桌面版打包都会提示你先解压素材包。
+- 缺少素材时，开发服务器、`tests/tools/lfs-pointer.test.mjs` 和桌面版打包都会提示你先解压素材包。
 
 ### 背景音乐（单独下载）
 
@@ -83,8 +83,8 @@ python3 hd2d-mvp/tools/dev/serve.py 8677      # 启动开发服务器
 浏览器测试用 Playwright 驱动本机 Chrome 的无头模式，需要先装 Playwright（`npm i -g playwright`）和 Google Chrome。
 
 ```bash
-node --test hd2d-mvp/tests/artcoverage.test.mjs                  # 单个测试文件
-node --test --test-concurrency=1 'hd2d-mvp/tests/*.test.mjs'     # 全部测试（较慢，war.test 约 10 分钟）
+node --test hd2d-mvp/tests/tools/artcoverage.test.mjs                  # 单个测试文件
+node --test --test-concurrency=1 'hd2d-mvp/tests/**/*.test.mjs'     # 全部测试（较慢，war.test 约 10 分钟）
 ```
 
 ## 语言与本地化（Languages / i18n）
@@ -94,10 +94,10 @@ node --test --test-concurrency=1 'hd2d-mvp/tests/*.test.mjs'     # 全部测试�
 - **数据只写符号。** `database/`、`scenarios/` 和数据包里没有中文：武将、城、势力、装备都用 `key` 指称（`cao_cao`、`luo_yang`），枚举也写成英文（兵种 `plain` / `mountain` / `water`，村落 `rice_shop` / `weapon_shop` / `hospital`，地形、治所、河流同样）。代码显示名字一律经过 `engine/i18n/i18n.js` 的 `nameOf(命名空间, key)` 或 `engine/core/game/game.js` 的 `name(id)`、`cityName(cid)` 等，不从数据里读名字。
 - **显示文字在 `hd2d-mvp/locales/<语言>/<命名空间>.json`**，每个文件是扁平的 `{ "命名空间.符号": "文字" }`：数据的名字（`officer.cao_cao`、`city.luo_yang`、`geo.mount_fuji`……）和界面文字（`t('命名空间.消息', { 占位符 })`，`{name}` 由调用处填入）都在这里。`zh-Hans` 是参照，每一条都要有英文；`ja` 目前只有原版的日文武将名，搜索时也能用。繁體没有自己的表：简体文字在显示时由 `engine/i18n/lang.js` 按 `engine/i18n/zhtable.js` 转换（`tools/i18n/zh_hant_table.mjs` 从这些文字生成转换表）。
 - **改了 JSON 之后跑** `node hd2d-mvp/tools/i18n/i18n_build.mjs`，把各语言打包成 `engine/i18n/locales/<语言>.js`（生成的文件，不要手改）；`--check` 检查打包是否最新、每条是否在自己的命名空间里、英文是否齐全、译文的占位符是否都是简体里有的。
-- `node hd2d-mvp/tools/i18n/i18n_lint.mjs [文件或目录…]` 列出注释以外仍写着中文的字符串、页面文字和 CSS，不带参数时查整个仓库应查的部分。`tests/i18n.test.mjs` 跑这两个工具，并检查数据里用到的每个符号都有简体和英文名字。
+- `node hd2d-mvp/tools/i18n/i18n_lint.mjs [文件或目录…]` 列出注释以外仍写着中文的字符串、页面文字和 CSS，不带参数时查整个仓库应查的部分。`tests/i18n/i18n.test.mjs` 跑这两个工具，并检查数据里用到的每个符号都有简体和英文名字。
 - **这些文件缺一不可**（导出开源镜像时都要带上）：`hd2d-mvp/locales/`（全部源表和 `GLOSSARY.md` 术语表）、`hd2d-mvp/engine/i18n/i18n.js`、`hd2d-mvp/engine/i18n/locales/`、`hd2d-mvp/tools/i18n/i18n_build.mjs`、`hd2d-mvp/tools/i18n/i18n_lint.mjs`。在导出的目录里跑一次 `node hd2d-mvp/tools/i18n/i18n_build.mjs --check`，通过就说明源表和打包一致。
 
-English: the game shows Simplified Chinese, Traditional Chinese or English (System → Text; `?lang=en` opens it in English). Data and rules hold only symbols — officer, city, house and equipment keys such as `cao_cao`, and English enum values such as `army: "mountain"` — and the text shown for them is looked up in the display tables, `hd2d-mvp/locales/<locale>/<namespace>.json` (flat `{ "namespace.symbol": "text" }`, zh-Hans being the reference and every entry needing an English text), through `nameOf()` / `t()` in `engine/i18n/i18n.js`. After editing the tables run `node hd2d-mvp/tools/i18n/i18n_build.mjs` to rebuild the generated bundles in `engine/i18n/locales/` (`--check` validates them); `node hd2d-mvp/tools/i18n/i18n_lint.mjs` lists any Chinese left outside the tables, and `tests/i18n.test.mjs` runs both.
+English: the game shows Simplified Chinese, Traditional Chinese or English (System → Text; `?lang=en` opens it in English). Data and rules hold only symbols — officer, city, house and equipment keys such as `cao_cao`, and English enum values such as `army: "mountain"` — and the text shown for them is looked up in the display tables, `hd2d-mvp/locales/<locale>/<namespace>.json` (flat `{ "namespace.symbol": "text" }`, zh-Hans being the reference and every entry needing an English text), through `nameOf()` / `t()` in `engine/i18n/i18n.js`. After editing the tables run `node hd2d-mvp/tools/i18n/i18n_build.mjs` to rebuild the generated bundles in `engine/i18n/locales/` (`--check` validates them); `node hd2d-mvp/tools/i18n/i18n_lint.mjs` lists any Chinese left outside the tables, and `tests/i18n/i18n.test.mjs` runs both.
 
 ## 打包桌面版
 

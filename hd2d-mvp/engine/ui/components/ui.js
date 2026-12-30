@@ -42,7 +42,7 @@ export const blocking = () => layer().childElementCount > 0;
 let portraitFiles = {};
 export const setPortraits = (p) => (portraitFiles = p);
 // Painted art is indexed by officer id; an 阿会喃 copy (原版漏洞, core/turn/ahuinan.js) wears 阿会喃's.
-// Every officer has a painted portrait and four expressions (tests/artcoverage.test.mjs);
+// Every officer has a painted portrait and four expressions (tests/tools/artcoverage.test.mjs);
 // 阿会喃's portrait is only a last resort, never the original pixel art.
 // Which set they come from (the shipped 铁线工笔 one or the player's 旧版立绘包) is engine/assets/artset.js's to say.
 const art = artOf; // a pack's officer, or an 阿会喃 copy, shows the officer whose pictures he borrows

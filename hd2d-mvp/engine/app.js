@@ -597,7 +597,7 @@ function padBound(zone, k) {
 }
 const confirmText = () => t(pad.confirm === 'east' ? 'shell.pad_confirm_east' : 'shell.pad_confirm_south', { key: padKey('a') });
 // 面键 (an Android pad without the standard mapping, engine/input/pad.js: the AYN Odin 2's own): where the A printed on it is. It shares
-// 确定键's row, as the 系统 menu's left column has no room for one more (tests/desktopwindow.test.mjs; only a phone has such a pad).
+// 确定键's row, as the 系统 menu's left column has no room for one more (tests/platform/desktopwindow.test.mjs; only a phone has such a pad).
 const faceText = () => t(pad.face === 'east' ? 'shell.pad_face_east' : 'shell.pad_face_south');
 // A button's label on the pad in hand (Xbox A, PlayStation ✕, Nintendo B…), for text that names it.
 const padKey = (k) => glyphOf(pad.family, pad.confirm === 'east', k);
@@ -1070,7 +1070,7 @@ function help() {
   return modal(t('shell.help'), (close) => [version, h('div', { class: 'help' },
     h('h4', {}, t('shell.help_h_controls')), controls({ input: pad.active ? 'pad' : PHONE ? 'touch' : 'keys', touch: PHONE, family: pad.family, east: pad.confirm === 'east', label: padKey }),
     h('h4', {}, t('shell.help_h_strategy')), h('p', {}, t('shell.help_strategy', { prevent: actName('prevent') })),
-    // 不战死 takes rulers too (since 2026-11-26; tests/capturedruler.test.mjs): the help once said they still fell (helpversion.test.mjs).
+    // 不战死 takes rulers too (since 2026-11-26; tests/rules/capturedruler.test.mjs): the help once said they still fell (helpversion.test.mjs).
     h('p', {}, t('shell.help_options', { search: actName('search'), study: actName('school'), save: actName('save'), saveRow: RECORD_ACTIONS.save, loadRow: RECORD_ACTIONS.load, suspend: t('title.suspend_war') })),
     h('p', {}, t('shell.help_quick', { key: quickSaveKey })),
     h('p', {}, t('shell.help_recovery', { hospital: actName('hospital'), reward: actName('reward'), draft: actName('conscript'), split: actName('troops') })),
@@ -1093,7 +1093,7 @@ const placeModeText = () => t(G.placeNames() ? 'shell.placenames_historical' : '
 const placeNamesText = () => t('shell.placenames_row', { mode: placeModeText() });
 const placePairsText = () => G.placeNamePairs().map(([a, b]) => `${a}→${b}`).join(t('shell.list_sep'));
 const placeNamesTitle = () => t('shell.placenames_title', { n: G.placeNamePairs().length, pairs: placePairsText(), note: PLACE_NOTE(), mode: placeModeText() });
-// Not every name is where its city stands, and the text says so (the three are database/maps/base-map.json's, checked in tests/placenames.test.mjs).
+// Not every name is where its city stands, and the text says so (the three are database/maps/base-map.json's, checked in tests/rules/placenames.test.mjs).
 const PLACE_NOTE = () => t('shell.place_note', { a: t('city.bei_ping'), b: t('city.chen_liu'), c: t('city.xu_chang') });
 const placeNamesHelp = () => (G.placeNames()
   ? t('shell.placenames_help_historical', { n: G.placeNamePairs().length, pairs: placePairsText(), note: PLACE_NOTE(), panel: PHONE ? '' : t('shell.placenames_panel_note') })
@@ -1465,7 +1465,7 @@ function sysButtons() {
     // The 3D war map's minimap, put away or brought back (M; its own button is the mouse's). A pad has no button left on the war map
     // for it, so the row is here, and only once a pad has been used: the list is at its height at 1024x600 without it.
     warNav && pad.seen && mode === war ? item(() => t(warNav.open ? 'title.minimap_on' : 'title.minimap_off'), (b) => { warNav.toggleMini(); b.textContent = t(warNav.open ? 'title.minimap_on' : 'title.minimap_off'); }, t('title.minimap_title')) : '',
-    // 立绘 (the desktop window's) shares HD-2D's row: the left column is at its height in a 1024x600 window (tests/desktopwindow.test.mjs).
+    // 立绘 (the desktop window's) shares HD-2D's row: the left column is at its height in a 1024x600 window (tests/platform/desktopwindow.test.mjs).
     displayEffectsRow(),
     rowOf('quality', item(qualityText, (b) => {
       const was = [mapLabel(), nextWarLabel()]; quality.cycle(); syncQualityRows();
@@ -1492,7 +1492,7 @@ function sysButtons() {
           t('title.ui_size_title'));
         b.classList.add('uisize-row'); return b;
       })() : '') : '',
-    // 地图标签 shares 帧率's row: a row of its own ran the column 9px past a 1024x600 window in a war (tests/desktopwindow.test.mjs).
+    // 地图标签 shares 帧率's row: a row of its own ran the column 9px past a 1024x600 window in a war (tests/platform/desktopwindow.test.mjs).
     h('div', { class: 'sysmenu-pair' },
       item(() => t('title.label_size_row', { size: labelSizeText() }), (b) => { cycleLabelSize(); b.textContent = t('title.label_size_row', { size: labelSizeText() }); },
         t('title.label_size_title')),
@@ -1502,7 +1502,7 @@ function sysButtons() {
     pad.seen ? confirmRow() : '',
     ), group('sound',
     // 曲目 shares 声音's row when both music sets are here (the shipped build): with a pad used in a war (小地图 and 确定键 on
-    // the left) the column ran 9px past a 1024x600 window (tests/desktopwindow.test.mjs).
+    // the left) the column ran 9px past a 1024x600 window (tests/platform/desktopwindow.test.mjs).
     audio.sets.length > 1 ? h('div', { class: 'sysmenu-pair' }, soundRow(), trackRow()) : soundRow(),
     h('label', { class: 'btn sysrange', title: t('title.music_volume_title') }, h('span', {}, t('title.music')),
       h('input', { type: 'range', min: 0, max: 100, step: 5, value: Math.round(audio.volume * 100), 'aria-label': t('title.music_volume'), oninput: (e) => { audio.unlock(); audio.setVolume(e.target.value / 100); e.target.nextSibling.textContent = `${e.target.value}%`; } }),
@@ -1532,14 +1532,14 @@ function sysButtons() {
         t('title.quick_save_title', { key: quickSaveKey })) : '',
       recordItem('quickLoad', t('title.quick_load_title'))) : '',
     // 退出游戏 shares 回到标题's row in a game, 检查更新's on the title (an update is applied there only, so that is where it is
-    // looked for): the right column is at its height in a 1024x600 window (tests/sysmenu.test.mjs).
+    // looked for): the right column is at its height in a 1024x600 window (tests/ui/sysmenu.test.mjs).
     g || shellQuit() ? h('div', { class: 'sysmenu-pair' },
       g ? item(() => t('title.back_to_title'), () => { close(); backToTitle(); }, t('title.back_to_title_title'), 'other') : '',
       !g && updater ? item(() => t('update.check'), () => { close(); updateDialog({ check: true }); }, t('update.check_title'), 'other') : '',
       shellQuit() ? item(() => t('title.quit'), () => { close(); quitGame(); }, t(g ? 'title.quit_title_game' : 'title.quit_title', { keys: quitKeys() }), 'other') : '') : '',
     ), group('other',
     // 地名 shares a row (with 欣赏模式 in a game, 记录编辑 on the title): the right column is at its height in a war in a 1024x600
-    // window (tests/sysmenu.test.mjs).
+    // window (tests/ui/sysmenu.test.mjs).
     h('div', { class: 'sysmenu-pair' },
       item(placeNamesText, () => {
         // The menu closes on this one: every name on the map and in the panels behind it has just changed, and that is the answer.
@@ -1557,7 +1557,7 @@ function sysButtons() {
       !g ? item(() => t('title.save_editor'), () => { close(); try { sessionStorage.setItem('hd2d-title-seen', '1'); } catch {} location.replace(`save-editor.html${location.search}`); },
       t('title.save_editor_title', { ahuinan: t('officer.ahuinan'), load: RECORD_ACTIONS.load }), 'common') : ''),
     PHONE && g ? item(() => t('shell.war_log'), () => { close(); logBook(); }, t('title.war_log_title')) : '',
-    // 文字 shares 说明's row: the right column is at its height in a 1024x600 window (tests/sysmenu.test.mjs).
+    // 文字 shares 说明's row: the right column is at its height in a 1024x600 window (tests/ui/sysmenu.test.mjs).
     h('div', { class: 'sysmenu-pair' }, item(langText, (b) => switchLang(b), langTitle()), item(() => t('shell.help'), () => { close(); help(); }))))), tabs());
   list.refreshPages = fill;
   const wrap = h('div', { class: 'sysbtns' },
@@ -4278,7 +4278,7 @@ async function ending() {
   if (stage) { await fade(true); stage.close(); title(); await fade(false); } else title();
 }
 
-// ---------- 折叠屏 (tests/relayout.test.mjs) ----------
+// ---------- 折叠屏 (tests/platform/relayout.test.mjs) ----------
 // Folded or opened with the game running, the screen asks for the other layout (phone.js layoutStale): a bar offers to load the page
 // again. Only the player starts it, and it shows only while the game can be put down whole, where 自动续玩 (autoPut) would put it: the
 // title, the player's own turn on the 战略地图, his idle turn on the war map. After a 白兵 or the enemy's turn it comes up then.

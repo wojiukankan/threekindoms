@@ -19,7 +19,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { launchChrome } from '../shared/headless.mjs';
-import { newCampaign, closeMessages } from '../../tests/game.mjs';
+import { newCampaign, closeMessages } from '../../tests/shared/game.mjs';
 
 const argv = process.argv.slice(2), out = argv[0];
 if (!out || out.startsWith('--')) { console.error('usage: scene_switch_trace.mjs <outdir> --url <game url with ?mute> [--quality high|medium|low] [--size WxH] [--dpr N] [--interval µs] [--only war,tac,def,season]'); process.exit(2); }

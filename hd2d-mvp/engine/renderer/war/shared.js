@@ -75,7 +75,7 @@ export function keySun(month) {
 export const phase = (name, t0) => { performance.measure(name, { start: t0 }); return performance.now(); };
 
 // 计略演出: each 计略 has its own framed picture (tools/assets/vignette_prompts.mjs st-*) and its own effect on the
-// board (engine/renderer/effects/fx.js STRATEGY_FX), by 计略 id (core/battle/field.js STRATS). Also read by tests/war.test.mjs.
+// board (engine/renderer/effects/fx.js STRATEGY_FX), by 计略 id (core/battle/field.js STRATS). Also read by tests/battle/war.test.mjs.
 export const STRAT_SCENE = ['st-fire', 'st-trap', 'st-ruse', 'st-ambush', 'st-rapids', 'st-firearrow', 'st-feint', 'st-strife',
   'st-lure', 'st-rock', 'st-chain', 'st-encircle', 'st-water', 'st-bow', 'st-firestorm', 'st-magic'];
 // The cast phrase by 计略 id: the original's four (bank26 \$D751 by animation number, research/music-cues-evidence.md

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The full suite before a release, in lanes: one test file is one node --test process with its own dev server and
-// Chrome (tests/game.mjs), so the browser files run LANES at a time, the longest first. Files that measure time or
+// Chrome (tests/shared/game.mjs), so the browser files run LANES at a time, the longest first. Files that measure time or
 // frame-to-frame movement (SERIAL) run afterwards with the machine to themselves, and a file that failed in a lane
 // is run once more on its own: a pass there is reported as "passed on retry", never folded into a plain pass.
 //   node hd2d-mvp/tools/validation/run_all_tests.mjs [--lanes 3] [--out <dir>]
@@ -8,8 +8,9 @@
 // (the complete output); <dir> defaults to a new folder under the system's temp directory, printed at the start.
 // Exit code 0 only when every file passed, first time or on its retry. Measured 2026-11-21 (111 files, 987 tests):
 // about 60 min one file at a time, 37 min with 3 lanes and strategyflat and war still serial; with war in a lane too it took longer, not shorter.
+import { testFiles } from './test_files.mjs';
 import { spawn, spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, writeFileSync, appendFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,8 +28,8 @@ const SERIAL = ['pace', 'command', 'gamepad', 'pack-region', 'war'];
 const LONGEST = ['strategyflat', 'skirmish', 'warshop', 'actpanel', 'pack-map', 'succession', 'ending', 'pad-records', 'strike', 'quick-save', 'warsplit'];
 
 mkdirSync(join(OUT, 'logs'), { recursive: true });
-const all = readdirSync(TESTS).filter((f) => f.endsWith('.test.mjs')).map((f) => f.replace('.test.mjs', ''));
-const browser = all.filter((n) => readFileSync(join(TESTS, `${n}.test.mjs`), 'utf8').includes('startGame'));
+const all = [...testFiles.keys()];
+const browser = all.filter((n) => readFileSync(join(TESTS, testFiles.get(n)), 'utf8').includes('startGame'));
 const pure = all.filter((n) => !browser.includes(n)), serial = SERIAL.filter((n) => browser.includes(n));
 const rank = (n) => { const i = LONGEST.indexOf(n); return i < 0 ? LONGEST.length : i; };
 const lanes = browser.filter((n) => !SERIAL.includes(n)).sort((a, b) => rank(a) - rank(b));
@@ -41,7 +42,7 @@ const save = () => writeFileSync(join(OUT, 'result.json'), JSON.stringify(result
 function run(names, phase, tag = names[0]) {
   return new Promise((resolve) => {
     const t = Date.now();
-    const child = spawn(process.execPath, ['--test', '--test-concurrency=1', ...names.map((n) => `hd2d-mvp/tests/${n}.test.mjs`)], { cwd: ROOT, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, ['--test', '--test-concurrency=1', ...names.map((n) => `hd2d-mvp/tests/${testFiles.get(n)}`)], { cwd: ROOT, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     live.add(child);
     let out = '', timedOut = false;
     child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { out += d; });

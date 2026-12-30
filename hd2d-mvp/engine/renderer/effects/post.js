@@ -212,7 +212,7 @@ export function createPost(renderer, scene, camera, { direct = false } = {}) {
   normalMat.uniforms.tDepth.value = render.target.depthTexture;
   const aoMats = [gtao.gtaoMaterial, gtao.pdMaterial], stock = aoMats.map((m) => m.fragmentShader);
   let cached = false;
-  // on: read the cached normals; off: three's own rebuild in each pass (tests/post.test.mjs compares the two).
+  // on: read the cached normals; off: three's own rebuild in each pass (tests/renderer/post.test.mjs compares the two).
   const useNormalCache = (on) => {
     cached = on && stock.every((s) => s.includes(NORMAL_READ) && s.includes(NORMAL_FN));
     aoMats.forEach((m, i) => {

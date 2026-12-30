@@ -4,7 +4,7 @@
 //   node hd2d-mvp/tools/assets/maps/export_region_board.mjs <name> [out_dir] [--shot <png>]
 // out_dir defaults to the main checkout's ignored assets/ai/sandtable/source/regions/<name>/board (never the original's board).
 // --shot also saves a top-down picture of the procedural board, for the first look at the region's geography.
-import { startGame } from '../../../tests/game.mjs';
+import { startGame } from '../../../tests/shared/game.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';

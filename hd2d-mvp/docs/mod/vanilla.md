@@ -37,7 +37,7 @@
 
 ```sh
 node hd2d-mvp/tools/validation/static_check.mjs
-node --test hd2d-mvp/tests/vanilla.test.mjs hd2d-mvp/tests/official.test.mjs hd2d-mvp/tests/save.test.mjs hd2d-mvp/tests/mod-baseline.test.mjs
+node --test hd2d-mvp/tests/mods/vanilla.test.mjs hd2d-mvp/tests/mods/official.test.mjs hd2d-mvp/tests/save/save.test.mjs hd2d-mvp/tests/mods/mod-baseline.test.mjs
 ```
 
 要和 R21 逐回合比较，可以将当时的文件导到临时目录，不用切换当前分支。

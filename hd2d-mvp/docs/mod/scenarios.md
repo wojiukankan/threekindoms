@@ -25,7 +25,7 @@
 
 ```sh
 node hd2d-mvp/tools/scenarios/export_scenario.mjs
-node --test hd2d-mvp/tests/scenario.test.mjs hd2d-mvp/tests/save.test.mjs
+node --test hd2d-mvp/tests/rules/scenario.test.mjs hd2d-mvp/tests/save/save.test.mjs
 node hd2d-mvp/tools/mods/check_pack.mjs --all
 ```
 

@@ -1,7 +1,7 @@
 // State classes in place of CSS :has() and container queries, which an Android WebView older than Chromium 105 does not know: a
 // rule with :has() is dropped whole there (with every selector listed beside it), and the AOSP WebView of an Android handheld
 // (Odin 2 Portal: 101, 2026-11-28) cannot be updated. Each class below stands for one condition the stylesheets used to ask of
-// the DOM; ui.css and phone.css select the class instead (tests/csscompat.test.mjs keeps :has() and @container out of them).
+// the DOM; ui.css and phone.css select the class instead (tests/ui/csscompat.test.mjs keeps :has() and @container out of them).
 //
 // One MutationObserver on <body> re-runs the checks after every change to the tree, a class, `hidden` or `open`. Its callback is
 // a microtask, so the classes are in place before the frame is drawn, as :has() was; a class changed here wakes it once more and

@@ -14,7 +14,7 @@
 //   6. README.md credits is well formed and holds every ID credited in a commit subject; every file name the agent docs
 //      (AGENTS.md, docs/dev/) write in backticks is tracked (tools/validation/doc_check.mjs, which lists the allowed exceptions).
 //   7. Command completeness and the old-WebView floor (no color-mix(), :has(), @container or cq* units for Chromium 101) are
-//      guarded by tests/dockcommands.test.mjs (needs the browser, so not re-checked here) and tests/csscompat.test.mjs (pure
+//      guarded by tests/ui/dockcommands.test.mjs (needs the browser, so not re-checked here) and tests/ui/csscompat.test.mjs (pure
 //      Node, run it with the changes that touch *.css or a selector in *.js).
 // Known violations that predate this gate are in ALLOW_* below, each with its reason; only a new one fails, and an
 // entry that no longer matches anything fails too, so the list shrinks as the code is fixed.
@@ -189,5 +189,5 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
   if (process.argv.includes('--dynamic')) console.log(`dynamic imports (not edges):\n  ${dynamics.join('\n  ')}`);
   if (errors.length) { console.error(`static_check: ${errors.length} violation(s)\n${errors.map((e) => `  ✗ ${e}`).join('\n')}`); process.exit(1); }
   console.log(`static_check ok: ${modules} modules, ${dynamics.length} dynamic imports, build hooks hit${mirrorTools ? ', mirror hooks hit' : ''}, no template 体力 read.`);
-  console.log('Not re-checked here: dock command completeness (tests/dockcommands.test.mjs, browser) and the Chromium 101 floor: color-mix(), :has(), @container (tests/csscompat.test.mjs, pure Node: run it when touching *.css or selectors).');
+  console.log('Not re-checked here: dock command completeness (tests/ui/dockcommands.test.mjs, browser) and the Chromium 101 floor: color-mix(), :has(), @container (tests/ui/csscompat.test.mjs, pure Node: run it when touching *.css or selectors).');
 }

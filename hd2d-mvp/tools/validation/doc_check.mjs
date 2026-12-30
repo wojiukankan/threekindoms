@@ -1,4 +1,4 @@
-// Checks that used to be prose in AGENTS.md and docs/dev/: run as part of tools/validation/static_check.mjs, tested by tests/doccheck.test.mjs.
+// Checks that used to be prose in AGENTS.md and docs/dev/: run as part of tools/validation/static_check.mjs, tested by tests/tools/doccheck.test.mjs.
 //   checkThanks: the README credits block is one `ID@平台` per line (no blank line, no comment, no exact duplicate), and every commit
 //     whose subject ends in a credit `（ID@平台、…）` and that changes something outside hd2d-mvp/docs/ has each credited ID
 //     as a whole line in README.md (docs/dev/feedback.md §4). History part skipped outside the private repository (mirror, unpacked build) or in a shallow clone.

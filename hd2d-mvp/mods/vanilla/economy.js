@@ -38,7 +38,7 @@ export function disaster(g, kind) {
     const c = g.cities[cid];
     if (c.faction === NONE) continue;
     const k = disasterK(c, r);
-    // 防灾 99 holds: no loss, and the event says so with k = 10 (0 is 防灾 0, the worst loss; tests/disaster.test.mjs).
+    // 防灾 99 holds: no loss, and the event says so with k = 10 (0 is 防灾 0, the worst loss; tests/rules/disaster.test.mjs).
     if (k === 10) { hit.push([cid, 10]); continue; }
     c.pop -= qLoss(c.pop, k);
     if (kind === 'drought') { c.land -= qLoss(c.land, k); for (const id of c.officers) g.officers[id].soldiers -= qLoss(g.officers[id].soldiers, k); }

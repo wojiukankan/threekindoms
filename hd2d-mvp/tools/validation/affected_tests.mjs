@@ -16,13 +16,14 @@
 // lean on the keywords above or on the last-rule catch-all.
 // hd2d-mvp/desktop/: main.js, preload.js and uiscale.js select uiscale and desktopwindow; build-app.mjs selects staticcheck (it guards
 // the WEBP hook) and opensource-export; every other file under desktop/ selects nothing. tools/validation/desktop_window_check.cjs is not run here.
-// The matching is selectTests(file, changedLines), exported for tests/affectedtests.test.mjs; the command line is unchanged.
+// The matching is selectTests(file, changedLines), exported for tests/tools/affectedtests.test.mjs; the command line is unchanged.
+import { testFiles } from './test_files.mjs';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-const ALL = readdirSync(new URL('../../tests', import.meta.url)).filter((f) => f.endsWith('.test.mjs')).map((f) => f.replace('.test.mjs', ''));
+const ALL = [...testFiles.keys()];
 
 // The 战场武器店 test walks deploy → 布阵完成 → select → unit buttons → shop modal → 确定, so it also runs when a
 // change touches anything that can sit over or swallow those clicks (an overlay, pointer-events, z-index).
@@ -84,12 +85,12 @@ const areaWhen = (areas) => {
 const CSS_TESTS = ['csscompat', 'hudlayout', 'warcardfit', 'seasonui', 'sysmenu', 'titlelayout', 'strategyhud', 'phonecitypanel', 'phonetopbar',
   'phonehelpbar', 'phonetactical', 'phone-input', 'shortwindowtactical'];
 const RULES = [
-  { path: /^hd2d-mvp\/(tests\/game\.mjs|tools\/(shared\/headless\.mjs|dev\/serve\.py))$/, tests: ALL },
+  { path: /^hd2d-mvp\/(tests\/shared\/(?:game|pad)\.mjs|tools\/(shared\/headless\.mjs|dev\/serve\.py))$/, tests: ALL },
   { path: /^README\.md$/, tests: ['ending', 'doccheck', 'staticcheck'] }, // read by the credits and tools/validation/doc_check.mjs only
   { path: /^hd2d-mvp\/(data|database|scenarios|mods\/vanilla)\//, tests: ALL },
   { path: /^hd2d-mvp\/(mods\/(official\/|plugins\.json)|tools\/mods\/load_official\.mjs)/,
     tests: ['official', 'official-ui', 'mod-ui', 'setupcheat', 'prefs', 'freesave', 'quick-save', 'nostudy', 'capturedruler', 'succession', 'search', 'tactical', 'warreport', 'skirmish-retreat', 'killexp', 'ai', 'warlike', 'warlike_ai'] },
-  { path: /^hd2d-mvp\/tests\/([\w-]+)\.test\.mjs$/, self: true },
+  { path: /^hd2d-mvp\/tests\/(?:[\w-]+\/)*([\w-]+)\.test\.mjs$/, self: true },
   { path: /^hd2d-mvp\/engine\/core\/battle\/field\.js$/, tests: ['qimen', 'tactical', 'war'], when: { warshop: CLICKPATH } },
   { path: /^hd2d-mvp\/engine\/core\/battle\/(tactical|warcore)\.js$/, tests: ['tactical', 'skirmish', 'qimen', 'war'] },
   { path: /^hd2d-mvp\/engine\/core\/turn\/ai\.js$/, tests: ['search', 'strategy'] },
@@ -151,7 +152,7 @@ function main() {
     for (const [t, r] of selectTests(f, diffLines)) why.set(t, [...(why.get(t) ?? []), ...r]);
   }
   const tests = ALL.filter((t) => why.has(t));
-  if (args.includes('--cmd')) console.log(tests.length ? `node --test --test-concurrency=1 ${tests.map((t) => `hd2d-mvp/tests/${t}.test.mjs`).join(' ')}` : '');
+  if (args.includes('--cmd')) console.log(tests.length ? `node --test --test-concurrency=1 ${tests.map((t) => `hd2d-mvp/tests/${testFiles.get(t)}`).join(' ')}` : '');
   else if (!tests.length) console.log('no tests affected');
   else {
     for (const t of tests) console.log(`${t}.test.mjs  ← ${[...new Set(why.get(t))].join(', ')}`);

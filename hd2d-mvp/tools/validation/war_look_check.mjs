@@ -10,7 +10,7 @@
 // before the rework: tools/fixtures/war_look_base.json, recorded with --write-base against a server on HEAD
 // 0eacef4 (e.g. --url http://localhost:8680/hd2d-mvp/ --measure --write-base).
 import { launchChrome } from '../shared/headless.mjs';
-import { newCampaign, warRest } from '../../tests/game.mjs';
+import { newCampaign, warRest } from '../../tests/shared/game.mjs';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 

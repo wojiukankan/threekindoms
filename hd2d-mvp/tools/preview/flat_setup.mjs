@@ -14,7 +14,7 @@ export async function openWar(browser, { url, city = 4, month = 3, size = [1440,
   await page.locator('.ruler', { hasText: '曹操' }).click(); await page.locator('.ruler', { hasText: '曹操' }).click();
   await page.waitForFunction(() => document.body.dataset.screen === 'strategy'); await page.waitForTimeout(800);
   // The factions before the player's take their turns first, at the original's pace (engine/ui/pace.js); the war is
-  // set up on the player's own turn, or that turn would open over it (tests/game.mjs newCampaign does the same).
+  // set up on the player's own turn, or that turn would open over it (tests/shared/game.mjs newCampaign does the same).
   const close = setInterval(() => page.evaluate(() => document.querySelector('.panel.msg')?.click()).catch(() => {}), 250);
   try { await page.waitForFunction(() => { const g = window.__game.g; return g.current === g.player && !document.querySelector('.aiturn, .panel.msg'); }, null, { timeout: 120000 }); }
   finally { clearInterval(close); }

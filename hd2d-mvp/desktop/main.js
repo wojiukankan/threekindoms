@@ -371,7 +371,7 @@ function watchFullscreen(win) {
 // made larger than that has its title bar and ✕ off the top and the game's bottom row under the taskbar. A place that
 // is on no screen any more (an unplugged monitor) is moved onto the nearest one.
 const STATE_FILE = path.join(app.getPath('userData'), 'window-state.json');
-const SIZE = [1600, 900], MIN = [1024, 600]; // MIN: the smallest window the game's layout is checked at (tests/sysmenu.test.mjs)
+const SIZE = [1600, 900], MIN = [1024, 600]; // MIN: the smallest window the game's layout is checked at (tests/ui/sysmenu.test.mjs)
 function windowPlace() {
   let saved = null;
   try { saved = JSON.parse(readFileSync(STATE_FILE, 'utf8')); } catch { /* the first run, or a file that cannot be read */ }

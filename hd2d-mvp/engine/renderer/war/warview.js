@@ -16,7 +16,7 @@ import { makePlay } from './play.js';
 import { makeProbe } from './probe.js';
 
 // 计略演出: each 计略's framed picture and its effect on the board, by 计略 id (engine/renderer/war/shared.js, played by engine/renderer/war/play.js).
-// Also read by tests/war.test.mjs.
+// Also read by tests/battle/war.test.mjs.
 export { STRAT_SCENE, STRAT_FX } from './shared.js';
 
 // The module-level constants and helpers the war modules share (engine/renderer/war/shared.js); the ones this file has always exported
@@ -119,7 +119,7 @@ export function createWarView(ctx, field) {
     undo: wv.undo, endTurn: wv.endTurn, retreat: wv.retreat, hold: wv.hold, service: wv.service, shop: wv.shop, clickCell: wv.clickCell, chooseStrategy: wv.chooseStrategy,
     openStrategies: wv.openStrategies, commitCast: wv.commitCast, runCount: wv.runCount, openAttacks: wv.openAttacks, commitAttack: wv.commitAttack, attack: wv.commitAttack, locate: wv.locate,
     keepInView: wv.keepInView, seenClearAt: wv.seenClearAt, recast: wv.recast, finishDeploy: wv.finishDeploy, cancel: wv.cancel, st: wv.st,
-    playStrategy: wv.playStrategy, playAttack: wv.playAttack, // also driven by tests/war.test.mjs and tests/levelup.test.mjs
+    playStrategy: wv.playStrategy, playAttack: wv.playAttack, // also driven by tests/battle/war.test.mjs and tests/rules/levelup.test.mjs
     faceToward: (u, x, z) => wv.faceToward(wv.views.get(u), new THREE.Vector3(x, 0, z)), // review captures and tests: turn a figure as if he marched that way
     facing: (u) => { const v = wv.views.get(u); return { row: v.frames?.[v.frame] ?? null, flip: v.flip }; },
     get myTurn() { return field.turn === wv.human && !field.over; }, // the frame-rate watch (engine/app.js) judges only the player's own idle turn

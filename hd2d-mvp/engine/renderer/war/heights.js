@@ -1,5 +1,5 @@
 // How high each cell of the 3D war board stands (docs/战场3D矮台地修改计划_2026-11-21.md). Kept apart, with no imports, so the
-// board (engine/renderer/war/board.js) and the occlusion test (tests/warocclusion.test.mjs) read the one set of numbers. The rules never
+// board (engine/renderer/war/board.js) and the occlusion test (tests/battle/warocclusion.test.mjs) read the one set of numbers. The rules never
 // read these heights.
 //
 // Plain, sand, wood and village ground at PLAIN_Y; a hill is a low flat mesa: HILL_RIM above the plain where any of its four
