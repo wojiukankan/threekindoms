@@ -1,14 +1,25 @@
 {
-  "id": "growth-stats",
-  "name": { "zh-Hans": "成长强化", "en": "Officer growth" },
-  "description": { "zh-Hans": "升级增加体力，读书增加人德。上限设置用于新游戏。", "en": "Gain HP on level-up and Virtue through study. Caps apply to new games." },
-  "author": "我就看看",
-  "version": "1.0.0",
-  "apiVersion": 1,
-  "entry": "main.js",
-  "enabledByDefault": false,
-  "settings": {
-    "hpCap": { "name": { "zh-Hans": "体力上限", "en": "HP cap" }, "default": 85, "min": 1, "max": 100 },
-    "virtueCap": { "name": { "zh-Hans": "人德上限", "en": "Virtue cap" }, "default": 75, "min": 1, "max": 75 }
+ "id": "growth-stats",
+ "name": "name",
+ "description": "description",
+ "author": "author",
+ "version": "1.0.0",
+ "apiVersion": 1,
+ "entry": "main.js",
+ "enabledByDefault": false,
+ "settings": {
+  "hpCap": {
+   "name": "hpCap",
+   "default": 85,
+   "min": 1,
+   "max": 100
+  },
+  "virtueCap": {
+   "name": "virtueCap",
+   "default": 75,
+   "min": 1,
+   "max": 75
   }
+ },
+ "labels": "locales/strings.json"
 }

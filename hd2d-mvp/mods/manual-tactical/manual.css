@@ -1,0 +1,33 @@
+.tactical-manual .tq-controller-panel {
+  display: flex; align-items: center; justify-content: center; gap: .8em;
+  pointer-events: auto; min-height: 36px; color: #ffefcd;
+}
+.tactical-manual .tq-controller-panel .move { color: #f4d35e; }
+.tactical-manual .tq-controller-panel .attack { color: #ff857c; }
+.tactical-manual .tq-ctrl { justify-content: center; }
+.tactical-manual .tq-btn { touch-action: manipulation; }
+body.phone.tactical-manual .tq-controller-panel {
+  position: fixed; left: var(--g); bottom: var(--gb); min-height: 40px;
+  padding: 3px 9px; background: #1c130dd9; border-radius: 8px; font-size: 12px; white-space: nowrap;
+}
+body.phone.tactical-manual .tq-controller-panel:empty { display: none; }
+body.tactical-manual > .banner {
+  top: 17%; left: 50%; right: auto; width: 72px; height: 72px; margin-left: -36px; z-index: 13;
+}
+body.tactical-manual > .banner span {
+  width: 72px; height: 72px; display: grid; place-items: center;
+  max-width: none; overflow: hidden; white-space: normal; line-height: 1.2;
+  text-align: center; font-size: clamp(11px, 1.7vw, 15px); letter-spacing: 0;
+  padding: 6px; border-radius: 10px; background: #120d0ad1;
+}
+/* Leave the first rank selectable on short landscape screens. */
+body.phone.tactical-manual .tq-card { pointer-events: none; max-width: 180px; }
+body.phone.tactical-manual .tq-face { pointer-events: auto; }
+body.phone.tactical-manual .tq-card .tq-fx { position: absolute; top: 100%; }
+@media (max-width: 640px) {
+  body.phone.tactical-manual .tq-controller-panel span { display: none; }
+  body.phone.tactical-manual .tq-controller-panel { font-size: 11px; gap: 3px; padding: 2px; }
+}
+.tactical-manual .tk.controlled-unit .sb {
+  outline: 2px solid #fff3b0; box-shadow: 0 0 10px 3px #edac23;
+}

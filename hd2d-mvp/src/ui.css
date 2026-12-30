@@ -1636,4 +1636,3 @@ body[data-input=pad][data-screen=strategy][data-pad-record-keys~="view"] .roadsb
 .mod-list p { margin: 6px 0; color: var(--dim); font-size: .9em; }
 .mod-list label { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
 .mod-list input { width: 5em; background: #21170e; color: inherit; border: 1px solid #d8a65088; padding: 4px; }
-body.phone .tt-menu:has([data-mod-manager]) { overflow-x: auto; justify-content: safe center; }

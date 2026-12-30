@@ -9,6 +9,8 @@ test('enable growth in manager, reload, pick secret and play with a data pack', 
     await skipIntro(page);
     await page.locator('[data-mod-manager]').click();
     await page.locator('[data-mod="growth-stats"]').click();
+    await page.locator('[data-mod="manual-tactical"]').click();
+    await page.locator('.mod-list input').first().fill('83');
     await Promise.all([page.waitForEvent('load'), page.getByText('应用并重新加载').click()]);
     await page.waitForFunction(() => window.__game?.debug);
     await skipIntro(page);
@@ -21,10 +23,14 @@ test('enable growth in manager, reload, pick secret and play with a data pack', 
       await page.waitForSelector('.dock');
       assert.deepEqual(await page.evaluate(() => {
         const {g,G} = window.__game;
+        const o = g.officers[0];
+        o.war = 50; o.hp = 70; o.maxHp = 82; o.level = 1; o.exp = G.data().rules.level_exp[0];
+        G.addExp(g, 0, 0);
         G.save(g, 1);
         const save = G.load(1);
-        return [save.cities.length, save.mods['growth-stats'].secrets.growth];
-      }), [32,true]);
+        return [save.cities.length, save.mods['growth-stats'].secrets.growth,
+          save.mods['manual-tactical'].version, save.officers[0].maxHp, save.officers[0].hp];
+      }), [32,true,'1.0.0',83,71]);
     } finally { stop(); }
     await page.evaluate(async () => {
       const {mods} = await import('./src/mod/runtime.js');

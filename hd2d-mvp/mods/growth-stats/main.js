@@ -3,8 +3,7 @@ import { growthHpGain, growthVirtueGain } from './rules.js';
 export function register(mod) {
   mod.secrets.register({
     id:'growth', default:false,
-    name:{ 'zh-Hans':'成长强化', en:'Officer growth' },
-    description:{ 'zh-Hans':'升级增加体力，读书增加人德', en:'Gain HP on level-up and Virtue through study' },
+    name:mod.t('name'), description:mod.t('description'),
   });
   mod.lifecycle({
     load({game, secrets}) {
@@ -25,8 +24,6 @@ export function register(mod) {
     const gain = Math.max(0, Math.min(growthVirtueGain(officer.virtue), settings.virtueCap - officer.virtue));
     officer.virtue += gain;
     result.virtueGain = gain;
-    if (gain && name) result.msg = mod.locale() === 'en'
-      ? `${name} Int +${result.gain}, Virtue +${gain} (${result.cost} gold)`
-      : `${name} 智力 +${result.gain}、人德 +${gain}（花费${result.cost}金）`;
+    if (gain && name) result.msg = mod.t('study', { name, n:result.gain, v:gain, cost:result.cost });
   });
 }

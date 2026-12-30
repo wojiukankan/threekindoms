@@ -577,9 +577,22 @@ export function createTacticalView(T, sprites) {
   const aimMat = new THREE.MeshBasicMaterial({ color: '#ff7a30', transparent: true, opacity: 0.38, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const aimTiles = Array.from({ length: 9 }, () => { const m = new THREE.Mesh(blobGeo, aimMat); m.scale.setScalar(0.92); m.visible = false; m.renderOrder = 5; m.userData.noSeason = true; scene.add(m); return m; });
   const choiceGeo = new THREE.PlaneGeometry(0.88, 0.88);
-  const choiceMats = { move: new THREE.MeshBasicMaterial({ color: '#f4d35e', transparent: true, opacity: 0.42, depthWrite: false, fog: false }), attack: new THREE.MeshBasicMaterial({ color: '#ff6b5e', transparent: true, opacity: 0.55, depthWrite: false, fog: false }) };
+  // An opaque edge stays legible over both pale sand and dark terrain.
+  const choiceMaterial = color => new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, depthTest:false, uniforms:{ tint:{ value:new THREE.Color(color) } },
+    vertexShader:`varying vec2 cell;
+      void main() { cell = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader:`varying vec2 cell;
+      uniform vec3 tint;
+      void main() {
+        vec2 d = abs(cell - 0.5);
+        gl_FragColor = vec4(tint, mix(0.38, 1.0, smoothstep(0.39, 0.43, max(d.x,d.y))));
+        #include <colorspace_fragment>
+      }`,
+  });
+  const choiceMats = { move:choiceMaterial('#ffe066'), attack:choiceMaterial('#ff5140') };
   const choiceTiles = [];
-  let choiceClick = null;
+  let choiceClick = null, selectedLabel = null;
   function choiceCell(x, y, kind, i) {
     if (!choiceTiles[i]) {
       const tile = new THREE.Mesh(choiceGeo, choiceMats[kind]);
@@ -592,7 +605,11 @@ export function createTacticalView(T, sprites) {
     m.userData.choice = { x, y };
   }
   function setActionChoices(choices, onCell) {
-    choiceClick = onCell; choiceTiles.forEach((m) => { m.visible = false; m.userData.choice = null; });
+    selectedLabel?.classList.remove('controlled-unit');
+    selectedLabel = choices && units.get(choices.unit)?.el;
+    selectedLabel?.classList.add('controlled-unit');
+    choiceClick = onCell;
+    choiceTiles.forEach((m) => { m.visible = false; m.userData.choice = null; });
     if (!choices) return;
     choices.moves.forEach(([x, y], i) => choiceCell(x, y, 'move', i));
     choices.attacks.forEach(({ unit }, i) => choiceCell(unit.x, unit.y, 'attack', choices.moves.length + i));

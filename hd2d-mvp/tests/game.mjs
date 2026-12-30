@@ -37,8 +37,8 @@ export async function startGame({ width = 1280, height = 800 } = {}) {
   process.once('SIGTERM', onTerm); process.once('SIGINT', onInt);
   return {
     url,
-    async open(query = '', { save, setup, clock = false } = {}) {
-      const ctx = await browser.newContext({ viewport: { width, height } }); contexts.push(ctx);
+    async open(query = '', { save, setup, clock = false, hasTouch = false } = {}) {
+      const ctx = await browser.newContext({ viewport: { width, height }, hasTouch }); contexts.push(ctx);
       if (clock) await ctx.addInitScript(fastClock);
       await setup?.(ctx);
       if (save) await ctx.addInitScript((s) => localStorage.setItem('haou-hd2d-save:1', s), save);

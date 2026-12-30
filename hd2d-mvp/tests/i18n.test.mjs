@@ -23,7 +23,7 @@ const { tables } = readTables();
 const ZH = tables['zh-Hans'], EN = tables.en;
 const D = json('data/game-data.json'), B = json('data/base-map.json');
 const REGIONS = readdirSync(join(MVP, 'tools/regions')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
-const PACKS = readdirSync(join(MVP, 'mods'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+const PACKS = readdirSync(join(MVP, 'mods'), { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(MVP, 'mods', e.name, 'pack.json'))).map((e) => e.name).sort();
 const node = (...args) => spawnSync(process.execPath, args, { cwd: MVP, encoding: 'utf8' });
 
 // Every key and every string of a parsed JSON value (so a \u escape counts too), with where it stands.

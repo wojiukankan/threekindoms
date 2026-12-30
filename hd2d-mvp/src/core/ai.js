@@ -1,4 +1,4 @@
-import { mods } from '../mod/runtime.js';
+import { mods } from './mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
 // branches), then attack/vacant expansion, inner moves + BD7A reinforcement, diplomacy, or domestic work.
@@ -134,6 +134,7 @@ export function housekeeping(g, f, r, spend) {
     let gov = c.officers.findIndex((id) => g.officers[id].loyalty === 100);
     if (gov < 0) c.officers.forEach((id, i) => { if (gov < 0 || g.officers[id].loyalty + g.officers[id].virtue >= g.officers[c.officers[gov]].loyalty + g.officers[c.officers[gov]].virtue) gov = i; });
     [c.officers[0], c.officers[gov]] = [c.officers[gov], c.officers[0]];
+    if (gov > 0) mods.emit('city.governorChanged', g, { city:c, previous:c.officers[gov], id:c.officers[0] });
   }
   for (const c of citiesOf(g, f)) {
     if (c.gold < 50 && D.cities[c.id].facilities.market) {
@@ -572,6 +573,7 @@ async function recruit(g, f, r, io) {
   const from = officerCity(g, target), lostF = from.faction;
   from.officers = from.officers.filter((x) => x !== target); if (!from.officers.length) from.faction = NONE;
   dest.officers.push(target); t.loyalty = aiRecruitLoyalty(g, recruitLoyalty(g.officers[g.factions[f].ruler].virtue, t.loyalty));
+  mods.emit('officer.recruited', g, { officer:t, city:dest });
   await io.event({ type: 'aiLure', faction: f, id: target, from: lostF, city: dest.id, reporter: informant(g, lostF) });
 }
 async function ally(g, f, r, io) {

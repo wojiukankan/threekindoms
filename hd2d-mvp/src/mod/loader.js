@@ -1,3 +1,4 @@
+import { locale, t } from '../core/i18n.js';
 import { plan } from './order.js';
 import { mods } from './runtime.js';
 
@@ -10,7 +11,11 @@ export async function discover(runtime = mods, json = read) {
       try {
         const base = new URL(id + '/', root);
         const meta = await json(new URL('mod.json', base));
-        catalog.push({ ...meta, id, base });
+        const tables = meta.labels ? await json(new URL(meta.labels, base)) : {};
+        const labels = tables[locale()] ?? tables['zh-Hans'] ?? {};
+        const local = key => labels[key] ?? key;
+        for (const spec of Object.values(meta.settings ?? {})) spec.name = local(spec.name);
+        catalog.push({ ...meta, id, base, labels, name:local(meta.name), description:local(meta.description), author:local(meta.author) });
       } catch (error) { runtime.report(id, error); }
     }
   } catch (error) { runtime.report('plugins.json', error); }
@@ -21,10 +26,10 @@ export async function discover(runtime = mods, json = read) {
 export async function loadPlugins(catalog, prefs = {}, runtime = mods, load = url => import(url.href)) {
   runtime.dispose();
   const { ordered, unresolved } = plan(catalog, prefs);
-  for (const p of unresolved) runtime.report(p.id, '依赖未启用或存在循环依赖');
+  for (const p of unresolved) runtime.report(p.id, t('plugins.cycle'));
   for (const meta of ordered) {
     const missing = meta.dependencies?.find(id => !runtime.plugins.has(id));
-    if (missing) { runtime.report(meta.id, '依赖加载失败 ' + missing); continue; }
+    if (missing) { runtime.report(meta.id, t('plugins.missing') + missing); continue; }
     try {
       await runtime.install(meta, await load(new URL(meta.entry, meta.base)));
     } catch (error) { runtime.report(meta.id, error); }

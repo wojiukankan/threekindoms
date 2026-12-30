@@ -61,3 +61,15 @@ test('bound general cannot move; selecting enemy general starts a duel', () => {
   assert.deepEqual(t.getAvailableMoves(t.gen('a')), []);
   assert.equal(t.perform({ type:'attack',target:t.gen('d') }).type,'duel');
 });
+
+test('formation previews do not emit extra live round events', async () => {
+  const t = board(), rounds = [];
+  await mods.install({id:'rounds'}, { register(m) {
+    m.on('battle.roundStart', ({round}) => rounds.push(round));
+  } });
+  t.buildQueue(); t.buildQueue();
+  assert.deepEqual(rounds, []);
+  t.step(true); t.perform({ type:'wait' }); t.step(true);
+  assert.deepEqual(rounds, [1]);
+  mods.dispose();
+});

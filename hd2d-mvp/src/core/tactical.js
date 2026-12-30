@@ -1,4 +1,4 @@
-import { mods } from '../mod/runtime.js';
+import { mods } from './mod/runtime.js';
 // 白兵 tactical battle on the original 16×10 grids (6.4, S01–S21). Ported: per-terrain grid maps and
 // army passability (山军 class 2, 水军 class 3/4, arrows over 4/5), four formations plus the two castle
 // tables, squad split and type cut-points, F factor, troop/HP ladder B, cavalry and general damage
@@ -110,7 +110,6 @@ export class Tactical {
     this.queue = [];
     for (const kind of KINDS) for (const s of ['a', 'd']) for (const u of this.units.filter((x) => x.side === s && x.kind === kind).sort((a, b) => a.idx - b.idx))
       for (let k = 0, n = this.actionCount(u); k < n; k++) this.queue.push(u);
-    mods.emit('battle.roundStart', this.g, { battle:this, round:this.round });
   }
   // AI command schedule (2.8): rounds 1–4 [gen wait, cav rnd, arc rnd, inf advance], then [rnd, adv, adv, adv].
   aiCommands(s) {
@@ -132,6 +131,11 @@ export class Tactical {
   // One event per call; null when the battle is over.
   step(controlled = false) {
     if (this.over) return null;
+    // Formation previews redeploy repeatedly. Only the live loop starts a round.
+    if (this.startedRound !== this.round) {
+      this.startedRound = this.round;
+      mods.emit('battle.roundStart', this.g, { battle:this, round:this.round });
+    }
     if (this.duel) return null; // UI resolves it, then calls resolveDuel()
     // Queued events go out first: an AI 挑发 arrives as its {ask} event, which the UI answers once via
     // answerTaunt(); only if nobody consumed it does the battle block on the pending challenge.

@@ -64,3 +64,15 @@ test('computer study also grows Virtue only when the setup rule is enabled', () 
   for (const c of g.cities.filter((c) => c.officers.length && D.cities[c.id].facilities.school)) DO.study(g, c, G.rng(g));
   assert.ok(g.officers.some((o, i) => o.virtue > before[i]), 'enabled AI study should grow at least one Virtue value');
 });
+
+test('an old main campaign imports its growth switch once and leaves original caps intact', () => {
+  const game = G.newGame(4,1,12);
+  game.growthStats = true;
+  mods.start(game, true);
+  const slot = game.mods['growth-stats'];
+  assert.equal(slot.secrets.growth, true);
+  assert.deepEqual(slot.settings, { hpCap:85, virtueCap:75 });
+  slot.secrets.growth = false;
+  mods.start(game, true);
+  assert.equal(slot.secrets.growth, false);
+});

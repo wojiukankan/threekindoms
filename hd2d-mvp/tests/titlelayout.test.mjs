@@ -34,8 +34,8 @@ for (const count of [0, 1, 2]) for (const held of [false, true]) test(`${count} 
     await skipIntro(page);
     await page.waitForFunction(() => !!document.querySelector('.tt-menu')?.style.top);
     await page.evaluate(() => document.fonts.ready);
-    // 新的征程 always (数据包 only with ?packs); 继续, 读取 and 继续战斗 as the records allow.
-    assert.equal(await page.locator('.tt-menu > button').count(), 1 + (count > 0 ? 1 : 0) + (count > 1 ? 1 : 0) + (held ? 1 : 0));
+    // 新的征程 and 模组管理 always (数据包 only with ?packs); 继续, 读取 and 继续战斗 as the records allow.
+    assert.equal(await page.locator('.tt-menu > button').count(), 2 + (count > 0 ? 1 : 0) + (count > 1 ? 1 : 0) + (held ? 1 : 0));
     const issues = [], check = (ok, message) => { if (!ok) issues.push(message); };
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });

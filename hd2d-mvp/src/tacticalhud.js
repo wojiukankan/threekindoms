@@ -319,7 +319,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       const low = con.querySelector('.tq-ctrl') ?? con;
       const left = Math.max(0, ...[...con.querySelectorAll('.tq-orders .tq-row:not(.open):not(.none)')].map((e) => e.getBoundingClientRect().right));
       const fold = con.querySelector('.tq-tacfold')?.getBoundingClientRect();
-      return view.setInsets?.(30, Math.max(0, innerHeight - low.getBoundingClientRect().top + 2), left && left + 4, fold?.width ? innerWidth - fold.left + 4 : 0);
+      return view.setInsets?.(control.active ? top.getBoundingClientRect().bottom + 4 : 30, Math.max(0, innerHeight - low.getBoundingClientRect().top + 2), left && left + 4, fold?.width ? innerWidth - fold.left + 4 : 0);
     }
     view.setInsets?.(top.getBoundingClientRect().bottom + 8, Math.max(0, innerHeight - con.getBoundingClientRect().top + 20)); }; // 20: the last row's tags hang some 12 px below its ground
   // Closed up (.tight, src/ui.css) whenever the full console and cards leave less than the board fills at this width (about half of it):

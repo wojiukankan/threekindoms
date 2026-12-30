@@ -1,0 +1,18 @@
+{
+ "zh-Hans": {
+  "name": "成长强化",
+  "description": "升级增加体力，读书增加人德。上限设置用于新游戏。",
+  "author": "我就看看",
+  "hpCap": "体力上限",
+  "virtueCap": "人德上限",
+  "study": "{name} 智力 +{n}、人德 +{v}（花费{cost}金）"
+ },
+ "en": {
+  "name": "Officer growth",
+  "description": "Gain HP on level-up and Virtue through study. Caps apply to new games.",
+  "author": "我就看看",
+  "hpCap": "HP cap",
+  "virtueCap": "Virtue cap",
+  "study": "{name} Int +{n}, Virtue +{v} ({cost} gold)"
+ }
+}

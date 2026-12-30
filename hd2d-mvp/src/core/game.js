@@ -1,4 +1,4 @@
-import { mods } from '../mod/runtime.js';
+import { mods } from './mod/runtime.js';
 // Strategic rules core: game state, the monthly faction rotation and every player command.
 // Formulas follow 霸王的大陆_HD-2D重制参考.md (chapters 5.2–5.9, 6.6, 6.9). The original draws from a
 // fixed 256-byte permutation with per-system cursors; here one seeded generator stands in for all
@@ -1029,6 +1029,7 @@ export function lure(g, cid, actor, id) {
   const from = officerCity(g, id);
   from.officers = from.officers.filter((x) => x !== id); if (!from.officers.length) from.faction = NONE;
   c.officers.push(id); o.loyalty = recruitLoyalty(g.officers[g.factions[c.faction].ruler].virtue, o.loyalty);
+  mods.emit('officer.recruited', g, { officer:o, city:c, from });
   return { ok: true, msg: t('rules.lure_done', { who: name(id) }), joined: id };
 }
 export function sow(g, actor, id) {
@@ -1038,6 +1039,6 @@ export function sow(g, actor, id) {
   if (roll100(r) >= p) return { ok: true, msg: t('rules.sow_failed', { who: name(id) }), failed: true };
   const loss = Math.floor(a.int / 20) + (r(256) & 3);
   if (!loss) return { ok: true, msg: t('rules.sow_failed', { who: name(id) }), failed: true };
-  o.loyalty = Math.max(0, o.loyalty - loss);
+  changeLoyalty(g, id, -loss);
   return { ok: true, gain: loss, msg: t('rules.sow_done', { who: name(id), n: loss, now: o.loyalty }) };
 }

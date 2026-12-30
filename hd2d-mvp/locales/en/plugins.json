@@ -1,0 +1,11 @@
+{
+ "plugins.title": "Mods",
+ "plugins.requires": "Requires ",
+ "plugins.order": "Load order ",
+ "plugins.check": " · Check dependencies",
+ "plugins.apply": "Apply and reload",
+ "plugins.back": "Back",
+ "plugins.failed": "Could not save preferences",
+ "plugins.cycle": "Missing or cyclic dependency",
+ "plugins.missing": "Dependency failed to load "
+}
