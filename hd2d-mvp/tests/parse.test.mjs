@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 const MVP = fileURLToPath(new URL('..', import.meta.url));
 const walk = (d) => readdirSync(d).flatMap((e) => { const p = join(d, e); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
-test('every module under engine/ and desktop/, and each page\'s inline module, parses', () => {
-  const files = [...walk(join(MVP, 'engine')), ...walk(join(MVP, 'desktop')).filter((f) => !/node_modules|[\\/](app|release)[\\/]/.test(f))]
+test('every module under engine/, mods/vanilla and desktop/, and each page\'s inline module, parses', () => {
+  const files = [...walk(join(MVP, 'engine')), ...walk(join(MVP, 'mods/vanilla')), ...walk(join(MVP, 'desktop')).filter((f) => !/node_modules|[\\/](app|release)[\\/]/.test(f))]
     .filter((f) => /\.(m?js|cjs)$/.test(f));
   const bad = [];
   // engine/ is ES modules in files with no "type" to say so: `node --check file.js` would read them as CommonJS, fall back to a

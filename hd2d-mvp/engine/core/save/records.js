@@ -1,8 +1,8 @@
 import { mods } from '../../mod/runtime.js';
 import { t } from '../../i18n/i18n.js';
 import { NONE, D } from '../game/context.js';
-import { books } from '../game/opening.js';
 import { SAVE_VERSION } from './version.js';
+import { books } from '../../../mods/vanilla/main.js';
 
 // ---------- Save / load (localStorage, numbered slots) ----------
 // The original kept a single record; here slots 1–SLOTS each hold a whole game. A record from before slots

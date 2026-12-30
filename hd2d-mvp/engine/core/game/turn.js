@@ -1,8 +1,8 @@
 import { mods } from '../../mod/runtime.js';
 import { DEAD, D, officerCity, citiesOf, alive, RONIN } from './context.js';
-import { books } from './opening.js';
-import { income, disaster, riots } from './economy.js';
-import { autoJoin, rulerTaken, rulerFirst, followJoin, naturalDeaths, heirCandidates, autoHeir, crown, destroyFaction } from './officers.js';
+import { books } from '../../../mods/vanilla/opening.js';
+import { income, disaster, riots } from '../../../mods/vanilla/economy.js';
+import { autoJoin, rulerTaken, rulerFirst, followJoin, naturalDeaths, heirCandidates, autoHeir, crown, destroyFaction } from '../../../mods/vanilla/officers.js';
 
 // ---------- Talent / unification checks (6.9) ----------
 export function talentCount(g) {

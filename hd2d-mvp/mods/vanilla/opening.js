@@ -1,5 +1,5 @@
-import { D, rng, citiesOf, SERVING, UNAPPEARED } from './context.js';
-import { SAVE_VERSION } from '../save/version.js';
+import { D, rng, citiesOf, SERVING, UNAPPEARED } from '../../engine/core/game/context.js';
+import { SAVE_VERSION } from '../../engine/core/save/version.js';
 
 // ---------- New game ----------
 export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0) {

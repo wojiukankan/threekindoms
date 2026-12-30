@@ -1,7 +1,7 @@
 import { mods } from '../../mod/runtime.js';
 import { t, tn } from '../../i18n/i18n.js';
 import { NONE, D, maxHp, rng, roads, name, cityName, equipName, SERVING, UNAPPEARED, RONIN } from './context.js';
-import { searchQueue, queueHead, preferOf, recruitLoyalty } from './officers.js';
+import { searchQueue, queueHead, preferOf, recruitLoyalty } from '../../../mods/vanilla/officers.js';
 
 // ---------- Player commands (5.3, 5.7, 5.9) ----------
 // Each returns { ok, msg, ... }; the caller spends one command book on success unless noBook.

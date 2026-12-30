@@ -2,7 +2,7 @@
 // Exit 0 when everything holds, otherwise one line per violation and exit 1.
 //   1. engine/**/*.js: the static import graph (import … from, import '…', export … from) has no cycle. Dynamic import()
 //      is listed separately and never counts as an edge.
-//   2. engine/core and the pure MOD runtime import only rule-layer modules (no three, no bare package, nothing outside core/).
+//   2. engine/core, mods/vanilla and the pure MOD runtime import only rule-layer modules (no three, no bare package, nothing outside the rule layer).
 //   3. The build and mirror hooks still hit: every WEBP entry of desktop/build-app.mjs (its `in` file exists and holds
 //      ref[0]) and, in the private repository, every public.json rule of tools/opensource works in export order.
 //      Every relative specifier (static or dynamic) must resolve: to a .js under engine/, or, for a target outside engine/ or not
@@ -54,7 +54,7 @@ export function readModules(srcDir) {
 }
 
 // A relative specifier resolved to a path relative to engine/ ('core/game/context.js'); null for a bare package specifier.
-const resolveSpec = (from, spec) => (spec.startsWith('.') ? relative('.', join(dirname(from), spec)).split(sep).join('/') : null);
+const resolveSpec = (from, spec) => (spec.startsWith('.') ? relative('engine', join('engine', dirname(from), spec)).split(sep).join('/') : null);
 
 // Strongly connected components with more than one member (or a self import), as sorted member lists.
 export function findCycles(files) {
@@ -76,7 +76,7 @@ export function findCycles(files) {
 }
 
 // Check the runtime itself too: it cannot pull in the plugin loader, preferences or UI.
-const isRuleModule = f => f.startsWith('core/') || f === 'mod/runtime.js' || f === 'mod/state.js'
+const isRuleModule = f => f.startsWith('core/') || f.startsWith('../mods/vanilla/') || f === 'mod/runtime.js' || f === 'mod/state.js'
   || f === 'i18n/i18n.js' || f.startsWith('i18n/locales/');
 export function coreViolations(files) {
   const bad = [];
@@ -168,10 +168,13 @@ export function checkTemplateHp(srcDir, allow = ALLOW_TEMPLATE_HP) {
 export function runAll(mvp = MVP) {
   const src = join(mvp, 'engine'), root = resolve(mvp, '..');
   const files = readModules(src);
+  const vanilla = join(mvp, 'mods/vanilla');
+  for (const [path, imports] of readModules(vanilla)) files.set('../mods/vanilla/' + path, imports);
   const dyn = [...files].flatMap(([f, m]) => m.dynamics.map((d) => `${f} -> ${d}`));
   const errors = [
     ...checkImports(files, ALLOW_CYCLES, ALLOW_CORE, src),
     ...checkTemplateHp(src),
+    ...checkTemplateHp(vanilla),
     ...checkWebp(mvp),
     ...(mirrorTools ? mirrorTools.checkMirror(mvp) : []),
     ...checkThanks(root),

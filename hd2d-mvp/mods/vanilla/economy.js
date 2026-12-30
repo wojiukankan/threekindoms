@@ -1,5 +1,5 @@
-import { mods } from '../../mod/runtime.js';
-import { NONE, D, rng } from './context.js';
+import { mods } from '../../engine/mod/runtime.js';
+import { NONE, D, rng } from '../../engine/core/game/context.js';
 
 // ---------- Income (5.2): every city, ID 29→0, regardless of owner ----------
 // Empty cities too: the original's loop (bank25 $A429 / $A5EE) has no owner test, so an empty city's gold and rice grow
