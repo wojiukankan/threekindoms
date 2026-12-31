@@ -19,18 +19,28 @@ export const ATTACK_COST = 2, MAX_DAY = 30;
 export const TERRAIN_KEYS = ['forest', 'sand_ground', 'plain_ground', 'river', 'mountain', 'castle'];
 export const terrainName = (t) => nameOf('terrain', TERRAIN_KEYS[t]);
 
-// 16 计略 (6.3): name, player cost, AI cost (AI decides with the player table, then pays its own). The name is looked up when read
-// (locales field.strat_<key>), so STRATS[id].name is in the language shown.
-export const STRAT_KEYS = ['fire', 'trap', 'decoy', 'waylay', 'torrent', 'fire_arrows', 'feint_strike', 'wildfire',
-  'win_over', 'rockfall', 'chain', 'ten_ambush', 'flood', 'repeater', 'inferno', 'qimen'];
-export const STRATS = [
-  [6, 6], [5, 5], [4, 4], [6, 6], [7, 7], [8, 8], [8, 8], [8, 12],
-  [10, 10], [9, 9], [9, 9], [10, 15], [10, 14], [8, 15], [12, 25], [10, 20],
-].map(([cost, ai], id) => ({ id, get name() { return t(`field.strat_${STRAT_KEYS[id]}`); }, cost, ai }));
-// What each 计略 does and where it can be cast (`legal` below, `cast` for the effect), for the 计略 menu's tips
-// (feedback R10, 2026-11-02): `does` is the effect, `where` the condition on the target or on the caster (field.does_<key>,
-// field.where_<key>, looked up when read).
-export const STRAT_INFO = STRAT_KEYS.map((k) => ({ get does() { return t(`field.does_${k}`); }, get where() { return t(`field.where_${k}`); } }));
+import { STRATS, STRAT_INFO, STRAT_KEYS } from '../data/strategies.js';
+export { STRATS, STRAT_INFO, STRAT_KEYS };
+
+export function strategy(id) {
+  if (typeof id==='number') return STRATS[id];
+  const spec=mods.definition('strategies',id);
+  if (typeof spec?.cast!=='function') return;
+  const cost=Number.isFinite(spec.cost) ? Math.max(1,Math.floor(spec.cost)) : 6;
+  return {id,name:spec.name??id,cost,ai:Number.isFinite(spec.aiCost)?Math.max(1,Math.floor(spec.aiCost)):cost};
+}
+export function strategyInfo(id) {
+  const spec=mods.definition('strategies',id);
+  return STRAT_INFO[id]??{does:spec?.does??'',where:spec?.where??''};
+}
+function invoke(spec,method,field,unit,target,extra,fallback) {
+  if (typeof spec[method]!=='function') return spec[method]??fallback;
+  try {
+    return spec[method](mods.payload(mods.plugins.get(spec.owner),field.g,{
+      field,war:field.war,unit,officer:field.O(unit.id),target,id:spec.key,...extra,
+    }));
+  } catch(error) { mods.report(spec.owner,error); return fallback; }
+}
 // The condition on the target alone, for the two whose `where` starts with one on the caster (whyNot names only the target's).
 const TARGET_WHERE = { 9: 'field.target_rockfall', 13: 'field.target_repeater' };
 import { stratCount, specialCount, normalCount, grantedStrategies } from '../skills.js';
@@ -81,11 +91,15 @@ export class Field {
     return Math.max(0,Math.floor(mods.modify(name,this.g,value,{field:this,war:this.war,unit,...detail})));
   }
   strategyCost(u,id,ai=false) {
-    const cost = ai ? STRATS[id].ai : STRATS[id].cost;
+    const s=strategy(id);
+    if (!s) return Infinity;
+    const cost = ai ? s.ai : s.cost;
     return mods.has('war.strategyCost') ? Math.max(1,this.adjust('war.strategyCost',cost,u,{id,ai})) : cost;
   }
   strategyChance(u,id,target) {
-    const raw = id === 8 ? this.lureChance(u,target) : this.hitChance(u,target);
+    const spec=typeof id==='string' && mods.definition('strategies',id);
+    const raw = spec && spec.chance!=null ? invoke(spec,'chance',this,u,target,{},0)
+      : id === 8 ? this.lureChance(u,target) : this.hitChance(u,target);
     return mods.has('war.strategyChance') ? this.adjust('war.strategyChance',raw,u,{id,target}) : raw;
   }
   // 战场中断 (engine/core/save/suspend.js): the whole field as plain data, taken on the player's own idle turn (nothing pending:
@@ -334,13 +348,26 @@ export class Field {
   dist(a, b) { return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); }
   adjacent(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1; }
   enemyNeighbours(t, pred = () => true) { return DIRS.map(([dx, dy]) => this.unitAt(t.x + dx, t.y + dy)).filter((e) => e && e.side === t.side && pred(e)); }
+  knows(u,spec) {
+    return typeof spec?.cast==='function'
+      && (!spec.skill || mods.hasSkill(u.id,mods.skillKey(spec.owner,spec.skill)))
+      && (!spec.when || invoke(spec,'when',this,u,null,{},false));
+  }
   strategies(u) {
     const list = STRATS.slice(0, stratCount(u.id, this.O(u.id),this.g));
     for (const id of grantedStrategies(u.id)) if (STRATS[id] && !list.includes(STRATS[id])) list.push(STRATS[id]);
+    for (const {value} of mods.entries('definition:strategies')) {
+      if (this.knows(u,value)) list.push(strategy(value.key));
+    }
     return mods.has('war.strategyCost') ? list.map(s=>({...s,cost:this.strategyCost(u,s.id)})) : list;
   }
   // Terrain/adjacency gate `$AD80` plus distance <6; target null for 十面埋伏.
   legal(u, id, t) {
+    if (typeof id==='string') {
+      const spec=mods.definition('strategies',id);
+      return !!t && !t.gone && t.side!==u.side && this.knows(u,spec)
+        && this.dist(u,t)<=(spec.range??5) && (!spec.legal || !!invoke(spec,'legal',this,u,t,{},false));
+    }
     const T = (v) => this.terr(v.x, v.y);
     if (id === 11) return T(u) === FOREST && this.O(u.id).soldiers >= 100 && !this.ambush?.[u.side];
     if (!t || t.gone || t.side === u.side || this.dist(u, t) >= 6) return false;
@@ -366,14 +393,14 @@ export class Field {
   // The same as { code, text }, or null: code says which reason it is ('mobility', 'need_forest', 'need_soldiers', 'ambush_set',
   // 'cannot', 'need_mount_castle', 'need_castle', 'no_target'), for a view that words it its own way; text is whyNot's.
   whyNotInfo(u, id) {
-    const S = STRATS[id], T = this.terr(u.x, u.y), o = this.O(u.id);
+    const T = this.terr(u.x, u.y), o = this.O(u.id);
     const why = (code, vars) => ({ code, text: t(`field.why_${code}`, vars) });
     if (this.pool[u.side] < this.strategyCost(u,id)) return why('mobility', { need: this.strategyCost(u,id), left: this.pool[u.side] });
     if (id === 11) return T !== FOREST ? why('need_forest') : o.soldiers < 100 ? why('need_soldiers') : this.ambush?.[u.side] ? why('ambush_set') : this.legal(u, 11) ? null : why('cannot');
     if (id === 9 && T !== MOUNT && T !== CASTLE) return why('need_mount_castle');
     if (id === 13 && T !== CASTLE) return why('need_castle');
     if (this.side(u.side === 'att' ? 'def' : 'att').some((e) => this.legal(u, id, e))) return null;
-    return why('no_target', { cond: TARGET_WHERE[id] ? t(TARGET_WHERE[id]) : STRAT_INFO[id].where });
+    return why('no_target', { cond: TARGET_WHERE[id] ? t(TARGET_WHERE[id]) : strategyInfo(id).where });
   }
   hitChance(u, t) {
     const d = this.dist(u, t); if (d >= 6) return 0;
@@ -406,8 +433,9 @@ export class Field {
       && this.strategies(u).some((s) => s.id === id) && (id === 11 ? this.legal(u, 11) : this.legal(u, id, t));
   }
   cast(u, id, t, ai = false) {
-    const S = STRATS[id], r = this.r, a = this.O(u.id), U = (n) => r(n), lines = [], hits = [];
-    if (!ai && !this.canCast(u, id, t)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < this.strategyCost(u,id) ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
+    const S = strategy(id), r = this.r, a = this.O(u.id), U = (n) => r(n), lines = [], hits = [];
+    if (!S) return {ok:false,hit:false,name:id,lines,hits};
+    if ((!ai || typeof id==='string') && !this.canCast(u, id, t)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < this.strategyCost(u,id) ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
     this.pool[u.side] = Math.max(0, this.pool[u.side] - this.strategyCost(u,id,ai));
     // Each general hurt pays at once: `$B68B` adds his loss to the cast's running total and hands that total to `$D7FB`, which
     // halves it into the caster's experience and checks his level, one level a call. So a cast on several may raise him more than
@@ -433,7 +461,9 @@ export class Field {
     }
     const p = this.strategyChance(u,id,t);
     if (roll100(r) >= p) return { ok: true, hit: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
-    switch (id) {
+    if (typeof id==='string') {
+      invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,loss,hp,effect,lines,hits},null);
+    } else switch (id) {
       case 0: case 6: fire(t); break;
       case 1: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); break;
       case 2: t.stop = effect(t,'stop',u.side === 'def' ? 2 : 3); t.stopBy = 2; lines.push(tr('field.line_decoy', { who: nm(t) })); break;

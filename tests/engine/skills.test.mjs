@@ -79,3 +79,26 @@ test('E12 individual grants do not unlock unrelated skills',async t=>{
   mods.dispose();
   assert.deepEqual(field.strategies(u).map(s=>s.id),before);
 });
+
+test('E13 a registered strategy uses one cost, one roll and one effect',async t=>{
+  t.after(()=>mods.dispose());
+  const {field,casters:[u,v],targets:[target]}=battlefield();
+  field.pool.att=20; target.x=u.x+1; target.y=u.y;
+  let n=0;
+  await mods.install({id:'fire'},{register(m){
+    m.skills.register({id:'heat'});
+    m.skills.assign(G.entityKey('officers',u.id),'heat');
+    m.strategies.register({id:'metadata'});
+    m.strategies.register({id:'burn',skill:'heat',cost:4,chance:100,range:1,
+      legal:({target})=>target.x===u.x+1,cast:({loss,target})=>loss(target,20),
+      modifiers:{'war.strategyEffect':x=>{n++;return x+1;}}});
+  }});
+  const id='fire/burn';
+  assert.equal(field.legal(v,id,target),false);
+  assert.equal(field.legal(u,id,v),false);
+  assert.ok(!field.strategies(u).some(x=>x.id==='fire/metadata'));
+  assert.equal(field.cast(u,id,target).hits[0].soldiers,-21);
+  assert.equal(n,1);
+  assert.equal(field.pool.att,16);
+  assert.deepEqual(mods.errors,[]);
+});

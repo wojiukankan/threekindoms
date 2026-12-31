@@ -7,7 +7,7 @@ import { name, maxHp } from '../../engine/core/game/context.js';
 import { commandCost } from './command-hooks.js';
 import { studyFee, heal, study, reward, charity, search } from './commands.js';
 import { sow, lure } from './diplomacy.js';
-import { STRATS } from './battle/field.js';
+import { strategy } from './battle/field.js';
 import { t, t as tr, tn } from '../../engine/i18n/i18n.js'; // tr: where a target unit is called t
 
 // For each officer in the order given: step(id) once, or (until) again and again till he is full (full(result): the refusal that
@@ -135,7 +135,7 @@ export function searchNoteText(w) {
 export const UNTIL_HIT = [2, 8, 10, 15]; // 虚兵, 笼络, 连环, 奇门遁甲: at most n times, the first that takes ends it
 const LONE_LOSS = [0, 3, 4, 6, 13]; // 损兵 on the target alone: nothing to take once he has no soldiers
 export function castRun(field, u, id, t, n) {
-  const steps = [], S = STRATS[id];
+  const steps = [], S = strategy(id);
   const who = () => (t ? name(t.id) : '');
   let stop = null;
   for (let i = 0; i < n; i++) {

@@ -24,3 +24,19 @@
 ## E12 · 军师档位
 
 [人物分配](../../mods/vanilla/data/officer-skills.js)与[解锁条件](../../mods/vanilla/data/strategist-levels.js)用普通数据模块提供，浏览器和 Node 同步读取。原版档位为 advisor、scholar、expert、master。可用 `mod.skills.assign('guan_yu','vanilla/master')` 按等级学习一组计略，或 `mod.skills.assign('guan_yu','qimen')` 单独授予奇门。单独授予立即生效。原版孔明按原等级表解锁。持有技能和当前等级可以使用的计策分别用 G.hasSkill 和 field.strategies 查询。
+
+## E13 · 自定义计策
+
+```js
+mod.strategies.register({
+  id:'burn', name:'火攻', skill:'heat', cost:6, aiCost:8, range:5,
+  does:'损失 50 兵', where:'五格内有兵的敌军',
+  legal:({field,target})=>field.O(target.id).soldiers>0,
+  chance:({field,unit,target})=>field.hitChance(unit,target),
+  cast:({loss,target})=>loss(target,50),
+});
+```
+
+只注册资料、不提供 cast 的条目不进入菜单。省略 skill 时所有武将可用。when 控制是否学会，legal 进一步限定射程内的敌人，两者可能多次求值，勿修改状态或抽签。默认射程 5、费用 6，aiCost 默认等于 cost。chance 是原版抽签阈值或返回阈值的函数，默认使用普通命中公式。原版用数字编号，扩展用完整键。
+
+回调提供 field、unit、officer、target、id 和通用 MOD 上下文。命中后 cast 可调用 loss(目标,兵损)、hp(目标,体力损失)，引擎处理 H06 修正、兵损经验和战败。自定义数值可调用 effect(目标,字段,数量)，不要再对 loss 或 hp 的输入调用 effect。可用 lines.push 追加战报。
