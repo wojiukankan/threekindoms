@@ -23,9 +23,13 @@ test('a mod can focus a city using the same scouting visibility as the strategy 
     const panel=document.querySelector('.citypanel');
     const hidden=!panel.querySelector('.stats');
     const correct=panel.querySelector('h2').textContent===G.cityName(other.id);
+    const dialog=document.createElement('div');
+    document.querySelector('#ui-top').append(dialog);
+    const whileOpen=focusCity(other.id);
+    dialog.remove();
     const back=focusCity(own);
-    return [focused,correct,hidden,back,cityKnown(own),cityKnown(other.id),g.books===books,mods.errors];
+    return [focused,correct,hidden,whileOpen,back,cityKnown(own),cityKnown(other.id),g.books===books,mods.errors];
   });
-  assert.deepEqual(result,[true,true,true,true,true,false,true,[]]);
+  assert.deepEqual(result,[true,true,true,false,true,true,false,true,[]]);
   assert.deepEqual(page.errors,[]);
 });

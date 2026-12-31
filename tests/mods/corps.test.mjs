@@ -32,6 +32,7 @@ test('corps providers expose current ownership without changing orders or repair
   const before=structuredClone(g.mods);
   const groups=mods.provide('office.corps',g,{}).flat();
   assert.deepEqual(groups,[{id:a.id,ids:[1],leader:g.cities[1].officers[0],policy:'civil'}]);
+  assert.deepEqual(mods.provide('office.corpsLeaders',g,{}).flat(),[]);
   groups[0].ids.push(3);
   assert.deepEqual(g.mods,before);
   ctx.secrets.autonomy=false;

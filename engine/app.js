@@ -119,8 +119,7 @@ mods.services.G = G;
 mods.services.cityKnown = id => !!g?.cities[id] && cityKnown(id);
 mods.services.focusCity = id => {
   if (mode !== strategy || !g?.cities[id] || g.cities[id].placeholder || mapPick) return false;
-  onCity(id);
-  if (sel !== id) return false;
+  if (!onCity(id)) return false;
   strategy.focusCity(id);
   return true;
 };
@@ -2429,6 +2428,7 @@ function onCity(cid) {
   // There it only closes the open command list; another city is still chosen by tapping it.
   if (PHONE && cid == null && sel != null) { commandDock.close?.(); return; }
   sel = cid; strategy.select(cid); hud();
+  return true;
 }
 
 // 搜索 never reveals who is left to find; the city remembers only what the player's own searches turned up,
