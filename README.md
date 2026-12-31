@@ -128,6 +128,8 @@ gradle -p platforms/android assembleRelease
 
 安卓 Debug 包保留 `mods/examples` 示例合集，Release 包排除该目录和清单中的对应条目。
 
+要用已适配手机的本地原版素材打包，可将 `APK_ORIGINAL_ASSETS` 设为素材目录的绝对路径。目录下的 `characters/classic/` 放 `pack.json` 和带索引的 `portraits`、`faces`、`halfbody`，`audio/original/` 放与素材清单同名的原版音乐、短曲和音效。打包时直接复用这些文件，首次启动默认使用旧版立绘，覆盖安装保留玩家已有的立绘选择。未设置时沿用常规打包流程。
+
 Gradle 会先生成移动端资源。APK 在 `platforms/android/app/build/outputs/apk/` 下。发布包从环境变量 `APK_KEYSTORE`（绝对路径）、`APK_STORE_PASSWORD`、`APK_KEY_ALIAS`、`APK_KEY_PASSWORD` 读取原签名配置。用 `APK_VERSION_CODE` 指定新版本编号。覆盖安装时沿用之前的签名和包名，保留应用数据。
 
 ## 打包桌面版
