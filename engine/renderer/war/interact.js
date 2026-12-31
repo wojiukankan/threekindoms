@@ -103,11 +103,11 @@ export function makeInteract(wv) {
   // attacks are for all n. until: 虚兵, 笼络, 连环, 奇门遁甲, whose n is "at most, the first that takes ends it". No count for 十面埋伏.
   function confirmInfo() {
     const c = st.confirm; if (!c) return null;
-    const S = STRATS[c.id], chance = c.t ? field.odds(c.u, c.id, c.t) : null, max = runMax(c.id), n = Math.min(c.n ?? 1, max), left = field.pool[human] - S.cost * n;
-    return { id: c.id, name: S.name, t: c.t, cost: S.cost, pool: field.pool[human], left, attacks: Math.max(0, Math.floor(left / ATTACK_COST)), chance, loyalty: c.t && c.id === 8 ? field.O(c.t.id).loyalty : null,
+    const S = STRATS[c.id], chance = c.t ? field.odds(c.u, c.id, c.t) : null, max = runMax(c.id), n = Math.min(c.n ?? 1, max), left = field.pool[human] - field.strategyCost(c.u,c.id) * n;
+    return { id: c.id, name: S.name, t: c.t, cost: field.strategyCost(c.u,c.id), pool: field.pool[human], left, attacks: Math.max(0, Math.floor(left / ATTACK_COST)), chance, loyalty: c.t && c.id === 8 ? field.O(c.t.id).loyalty : null,
       n, max, until: UNTIL_HIT.includes(c.id) };
   }
-  const runMax = (id) => (id === 11 ? 1 : Math.max(1, Math.floor(field.pool[human] / STRATS[id].cost)));
+  const runMax = (id) => (id === 11 ? 1 : Math.max(1, Math.floor(field.pool[human] / field.strategyCost(st.sel,id))));
   // The count in the confirmation: by d (← →, − ＋, the pad's left and right) or to v (最多); nothing else changes, nothing is spent.
   function runCount(d, v = null) {
     const c = st.confirm; if (!c || st.busy) return false;
@@ -122,7 +122,7 @@ export function makeInteract(wv) {
     if (id == null || !u || u.gone || u.side !== human || field.turn !== human || field.over) return null;
     const rows = field.alive.filter((e) => field.legal(u, id, e)).map((e) => ({ u: e, o: field.O(e.id), chance: field.odds(u, id, e), dist: field.dist(u, e), commander: !!e.commander, last: lastCast.get(u)?.t === e }))
       .sort((a, b) => b.chance - a.chance || a.dist - b.dist);
-    return { id, name: STRATS[id].name, cost: STRATS[id].cost, rows };
+    return { id, name: STRATS[id].name, cost: field.strategyCost(u,id), rows };
   }
   // The target under the pointer or the pad's cursor, lit in the panel's list (app.js warHot).
   const hot = (c) => { const e = c && (st.cast != null || st.atkList || st.strike) && st.sel ? field.unitAt(c.x, c.y) : null; ui.warHot?.(e && (st.cast != null ? field.legal(st.sel, st.cast, e) : attackable(st.sel, e)) ? e.id : null); };
@@ -277,7 +277,7 @@ export function makeInteract(wv) {
   // back to choosing a target for the same 计略 (十面埋伏, which has none, back to the unit's options).
   function refuse(u, id) {
     st.cast = null;
-    ui.log(field.pool[human] < STRATS[id].cost ? t('war.strat_short', { strat: STRATS[id].name, cost: STRATS[id].cost, left: field.pool[human] }) : t('war.strat_cannot', { who: name(u.id), strat: STRATS[id].name }));
+    ui.log(field.pool[human] < field.strategyCost(u,id) ? t('war.strat_short', { strat: STRATS[id].name, cost: field.strategyCost(u,id), left: field.pool[human] }) : t('war.strat_cannot', { who: name(u.id), strat: STRATS[id].name }));
     showOptions();
   }
   // A target picked (t null for 十面埋伏): the action panel states the cast and asks for it (D32 §4–5). Nothing is spent until

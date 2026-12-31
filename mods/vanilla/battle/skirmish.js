@@ -1,3 +1,4 @@
+import { mods } from '../../../engine/mod/runtime.js';
 // 白兵 and 单挑 resolver (6.4). Kept from the original: squad split (k=ceil(N/100), even split,
 // infantry→archers→cavalry by the composition table, castle defenders' infantry become archers),
 // factor F, the troop/HP ladder B, cavalry/general damage reduction, archer 70%, action cadence
@@ -124,7 +125,9 @@ export class Duel {
   // it runs, 20 is added to his hit roll and 3/10 to his damage, for 牵制, 攻击 and 舍身 alike (18,432 probe cases).
   cursed(s) { return this.curse[s] > 0; }
   // What the hit roll of s's blow is held under: 100 / the matrix / 30, less the 20 his own 骂倒 adds to the roll.
-  threshold(s, cmd) { return Math.max(0, (cmd === 'feint' ? 100 : cmd === 'desperate' ? 30 : this.hitChance(s)) - (this.cursed(s) ? 20 : 0)); }
+  threshold(s, cmd) { const base = Math.max(0, (cmd === 'feint' ? 100 : cmd === 'desperate' ? 30 : this.hitChance(s)) - (this.cursed(s) ? 20 : 0));
+    return mods.has('duel.winChance') ? mods.modify('duel.winChance',this.#game,base,{duel:this,side:s,cmd}) : base;
+  }
   // The chance in percent that it lands. The roll is the original's table roll (core/random/origrng.js), which comes under
   // p more often than p in 100: 舍身 lands 36.7% of the time, 14.5% under 骂倒. The menu shows this number.
   odds(s, cmd) { return realChance(this.threshold(s, cmd)); }
@@ -218,6 +221,7 @@ export class Duel {
     if (this.cursed(s)) d += Math.floor((3 * d) / 10);
     let dmg = !hit ? 0 : cmd === 'feint' ? Math.floor(d / 3) : cmd === 'attack' ? d : 2 * d;
     if (cmd === 'desperate' && !hit) { self = 10 + draw(21, 31); me.hp = Math.max(0, me.hp - self); }
+    if (hit && mods.has('duel.damage')) dmg = Math.max(0,Math.floor(mods.modify('duel.damage',this.#game,dmg,{duel:this,side:s,cmd,attacker:me,target:foe})));
     if (dmg >= 128) dmg = 0; // `$B972 BMI`: a damage byte with the sign bit set skips the subtraction (舍身 under 骂倒 can reach it)
     foe.hp = Math.max(0, foe.hp - dmg);
     const a = { by: me.id, cmd, hit, dmg, self }; this.actions.push(a);

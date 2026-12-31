@@ -5,6 +5,9 @@ import { stat, data, rng, NONE, DEAD, SERVING, RONIN, roads, officerCity, cities
 import { deathAllowed, capturedLoyalty, recruitLoyalty, addExp, kill } from '../officers.js';
 
 // Remove the expedition from its source city and empty the target into the defender's war chest.
+export function canMarch(g,args,source) {
+  return !mods.has('war.beforeStart') || mods.rule('war.beforeStart',g,true,{...args,source,city:g.cities[args.from]}) !== false;
+}
 export function setupWar(g, { from, to, ids, commander, gold, rice }) {
   const src = g.cities[from], dst = g.cities[to];
   const attacker = src.faction, defender = dst.faction;
@@ -189,7 +192,8 @@ export function fight(g, war) {
   const q = Math.floor((100 * sa) / Math.max(1, sa + sd));
   const days = 30 - Math.abs(Math.floor(q / 2) - 25);
   const proj = (ids) => Math.floor((Math.floor(ids.reduce((a, id) => a + O(id).soldiers, 0) / 100) * (days * 4)) / 10);
-  const attWins = !war.def.ids.length || war.def.rice < proj(war.def.ids) || r(100) < q;
+  const rolled = !war.def.ids.length || war.def.rice < proj(war.def.ids) || r(100) < q;
+  const attWins = mods.has('war.autoResolve') ? mods.rule('war.autoResolve',g,rolled,{war,chance:q}) : rolled;
   war.day = days;
   // Troop loss by current HP, deaths, experience.
   const loss = { att: 0, def: 0 }, deadN = { att: 0, def: 0 }, dead = [];
@@ -220,7 +224,7 @@ export function fight(g, war) {
   }
   mods.emit('war.casualties', g, { war, dead, captured });
   surv[loseSide] = surv[loseSide].filter((id) => {
-    const l = O(id).loyalty;
+    const l = mods.has('war.captureChance') ? 100-mods.modify('war.captureChance',g,100-O(id).loyalty,{war,officer:O(id)}) : O(id).loyalty;
     if (l === 100) { if (!attWins) r(100); return true; }
     if (r(100) >= l) { (winSide === 'att' ? captured.byAtt : captured.byDef).push(id); return false; }
     return true;

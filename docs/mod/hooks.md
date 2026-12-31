@@ -4,7 +4,7 @@
 
 [优先级和提供者](#h01) · [指令](#h02) · [武将扩展](#h03) · [经济、征兵和运输](#h04) · [势力和外交](#h05)
 
-钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **48 个事件**（4 个按顺序等待、44 个同步通知）、**29 个数值修改点**和 **14 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
+钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **50 个事件**（4 个按顺序等待、46 个同步通知）、**38 个数值修改点**和 **16 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
 
 | 注册方式 | 什么时候用 | 返回值 |
 | --- | --- | --- |
@@ -276,3 +276,12 @@ mod.modify('faction.bookCount', (books, { game, faction }) =>
 mod.modify('alliance.duration', (months, { source }) =>
   source === 'player' ? 18 : months);
 ```
+
+## H06 · 战争地图与单挑
+
+- `war.beforeStart` 规则在玩家、军团或电脑准备出征时收到 from、to、ids、commander、gold、rice 和 source，返回 false 可放弃本次出征。AI 之前的调兵筹粮仍保留。
+- `war.dayStart` 和 `war.dayEnd` 事件提供 field、war、day。第一天部署完触发开始，守方结束行动换日时触发结束。读战场中断档不会重复发。
+- 数值 `war.foodCost` 按 side 调整每日耗粮，`war.moveCost` 按 unit、x、y、terrain 调整移动消耗，`war.attackRange` 调整普通攻击的横纵格数之和。
+- `war.strategyCost` 调整行动力（最低 1，ai=true 为电脑实扣），`war.strategyChance` 改命中门槛，`war.strategyEffect` 改兵力或体力伤害（key 为 soldiers 或 hp）。提供 unit、计策 id，命中和效果另有 target。
+- 自动战斗用 `war.autoResolve` 规则调整攻方是否获胜，默认值为原判定，`war.captureChance` 数值调整败方幸存武将被俘几率。
+- 单挑按每招结算。数值 `duel.winChance` 改逐招命中门槛，`duel.damage` 改命中后的伤害，提供 duel、side、cmd。原版查表抽签的门槛不等于百分比。

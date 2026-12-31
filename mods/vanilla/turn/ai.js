@@ -9,7 +9,7 @@ import { studyAllowed, changeLoyalty } from '../commands.js';
 import { stat, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, isRuler, officerCity, maxHp } from '../../../engine/core/game/context.js';
 import { recruitLoyalty, searchQueue, preferLost } from '../officers.js';
 import { books } from '../opening.js';
-import { setupWar, occupyEmpty, autoBattle } from '../battle/warcore.js';
+import { canMarch, setupWar, occupyEmpty, autoBattle } from '../battle/warcore.js';
 import { phantomWar } from './ahuinan.js';
 import { tableDraws } from '../random.js';
 
@@ -330,6 +330,7 @@ async function attackBranch(g, f, r, io, spend, gate) {
   const rice = n * 120, gold = Math.max(0, n * 100 + (r(256) >= 128 ? 1 : -1) * r(100));
   for (const [k, amt] of [['gold', gold], ['rice', rice]]) { const t = cover(g, f, src, k, amt, spend); if (t !== true) return t === null; }
   if (!early) { ids = marchers(g, src, n); if (!ids.length || ids.length >= src.officers.length) return false; }
+  if (!canMarch(g,{from:source,to:target,ids,commander:ids[0],gold,rice},'ai')) return false;
   const war = setupWar(g, { from: source, to: target, ids, commander: ids[0], gold, rice });
   if (!g.factions[war.defender].ai) { await io.war(war); return 'war'; }
   const res = autoBattle(g, war);

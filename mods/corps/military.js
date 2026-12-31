@@ -32,6 +32,7 @@ export async function campaign(ctx,a,goal) {
     if (!goal && (from.gold < 50 || from.rice < 150)) continue;
     if (strength < ratio * G.troopsOf(g,to) || from.rice < rice+50) continue;
     const args = {from:from.id,to:to.id,ids,commander:ids[0],gold:Math.min(50,Math.floor(from.gold/3)),rice};
+    if (battle.canMarch?.(g,args,'corps') === false) continue;
     const mode = state.get('war');
     const manual = !empty && (mode === 'manual' || mode === 'ask' &&
       await ui.choice(G.cityName(to.id),[t('manual'),t('auto')]) === 0);

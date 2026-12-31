@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readOpening } from '../../tools/database/read_base.mjs';
+import * as G from '../../engine/core/game/game.js';
+import { Field } from '../../engine/core/battle/field.js';
+import { canMarch, setupWar } from '../../engine/core/battle/warcore.js';
+import { mods } from '../../engine/mod/runtime.js';
+
+G.setData((await readOpening()).data);
+async function game(register) {
+  mods.dispose();
+  await mods.install({id:'test'},{register});
+  const g = G.newGame(1,1,42);
+  mods.start(g,false);
+  return g;
+}
+
+test('H06 war days, cost and restore',async()=>{
+  const days=[];
+  const g=await game(m=>{
+    m.on('war.dayStart',ctx=>days.push(ctx.day));
+    m.on('war.dayEnd',ctx=>days.push(-ctx.day));
+    m.modify('war.strategyCost',()=>3);
+    m.modify('war.foodCost',()=>9);
+    m.rules.register('war.beforeStart',ctx=>ctx.source!=='ai');
+  });
+  const [a,b]=g.cities.filter(c=>c.officers.length);
+  const args={from:a.id,to:b.id,ids:[a.officers[0]],commander:a.officers[0],gold:5,rice:200};
+  assert.equal(canMarch(g,args,'ai'),false);
+  const w=setupWar(g,args), f=new Field(g,w,'att');
+  assert.equal(f.strategyCost(f.alive[0],0),3);
+  const restored=Field.restore(g,w,f.snapshot());
+  restored.endTurn(); restored.endTurn();
+  assert.deepEqual(days,[1,-1,2]);
+  assert.equal(w.att.rice,191);
+  assert.deepEqual(mods.errors,[]);
+});

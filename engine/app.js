@@ -38,7 +38,7 @@ import * as B from './core/game/batch.js';
 import { aiTurn, aiDomestic } from './core/turn/ai.js';
 import { suspend, peekSuspend, takeSuspend, dropSuspend, withSuspendLock } from './core/save/suspend.js';
 import { warFate } from './ui/panels/warreport.js';
-import { autoBattle, setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
+import { autoBattle, canMarch, setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
 import { Field, STRAT_INFO } from './core/battle/field.js';
 import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui/components/ui.js';
 import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './assets/artset.js';
@@ -84,7 +84,7 @@ const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundle
 const catalog = overlay(bundled, installed.filter(p => !p.pack));
 const pluginPrefs = preferences();
 mods.services.G = G;
-mods.services.battle = { setupWar, occupyEmpty, autoBattle, command:w => fieldWar(w, 'att') };
+mods.services.battle = { canMarch, setupWar, occupyEmpty, autoBattle, command:w => fieldWar(w, 'att') };
 mods.services.selectDistrict = async (title, ids, end, describe, color, toggle) => {
   const paint = () => {
     for (const id of ids) {
@@ -3374,6 +3374,7 @@ async function expedition(cid) {
   // picture's first frame. The original plays that phrase at the commit (`$B263`), before it tells an empty city from a
   // war, so both get the picture; it shows only the march, never how the war goes. With pictures off the phrase plays at once.
   // No result is typed after it: the commander's window (or 占领's banner) tells where the army goes.
+  if (!canMarch(g,{from:cid,to,ids,commander:cmd,gold:v.gold,rice:v.rice},'player')) return;
   const cue = () => audio.cue('cue-sortie');
   commandDock.hide?.();
   if (!(await cmdVignette(null, cid, undefined, cue))) cue();
