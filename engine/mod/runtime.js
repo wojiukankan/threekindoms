@@ -1,4 +1,5 @@
 import { registerStats, statsFor, recordStats } from './statistics.js';
+import { expireTraits, indexTraits, officerContext } from './traits.js';
 import { instrument } from './diagnostics.js';
 import { definitionAPI } from './definitions.js';
 import { locale } from '../i18n/i18n.js';
@@ -11,6 +12,7 @@ export class Runtime {
   definitions = new Map();
   baseSkills = new Map();
   innate = new Map();
+  innateTraits = new Map();
   grants = new Map();
 
   skillKey(owner,id) {
@@ -78,6 +80,7 @@ export class Runtime {
     for (const list of this.handlers.values()) list.sort((a,b) => a.priority-b.priority);
     for (const {value} of this.entries('statistics')) if (typeof value==='string') this.statKeys.add(value);
     this.trackStats=this.handlers.has('statistics') || this.handlers.has('on:officer.statChanged');
+    this.innateTraits = indexTraits(this);
     for (const {plugin,value} of this.entries('skillGrant')) {
       const key=this.skillKey(plugin.id,value.skill);
       if (!this.definition('skills',key)) continue;
@@ -151,7 +154,7 @@ export class Runtime {
   }
 
   context(plugin, game) {
-    return { game, ...this.services, stats:statsFor(this,game,plugin), actions: game && this.services.actions?.(game), ...stateContext(plugin, game), random: n => this.services.rng(game)(n) };
+    return { game, ...this.services, stats:statsFor(this,game,plugin), actions: game && this.services.actions?.(game), ...stateContext(plugin, game), ...officerContext(this,plugin,game), random: n => this.services.rng(game)(n) };
   }
 
   emit(name, game, detail) {
@@ -166,6 +169,7 @@ export class Runtime {
 
   async sequence(name, game, detail) {
     if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
+    if (name === 'month.start' && this.has('traits')) expireTraits(this,game);
     for (const { plugin, value } of this.entries('on:' + name)) {
       try { await value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
@@ -228,6 +232,7 @@ export class Runtime {
     this.handlers.clear();
     this.definitions.clear();
     this.grants.clear();
+    this.innateTraits.clear();
   }
 }
 export const mods = new Runtime();

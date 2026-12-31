@@ -1,3 +1,4 @@
+import { fullKey, traitActive } from './traits.js';
 // Definition keys belong to the registering plugin. Keep code out of saved games.
 export const collections = ['traits','skills','strategies','items','equipment','troops',
   'buildings','technologies','events','officers','factions','scenarios'];
@@ -6,8 +7,13 @@ export function definitionAPI(runtime,owner,register) {
   return Object.fromEntries(collections.map(kind=>{
     const type='definition:'+kind;
     const isSkill=kind==='skills';
-    const resolve=id=>isSkill ? runtime.skillKey(owner,id) : id.includes('/') ? id : owner+'/'+id;
+    const resolve=id=>isSkill ? runtime.skillKey(owner,id) : fullKey(owner,id);
     return [kind,{
+      ...(kind==='traits' ? {
+        assign:(officer,id,options={})=>register('traitGrant',{
+          officer,key:resolve(id),level:typeof options==='number' ? options : options.level,
+        }),
+      } : {}),
       ...(isSkill ? {
         assign:(officer,skill,options)=>register('skillGrant',{officer,skill},options),
         has:(officer,id)=>runtime.hasSkill(officer,resolve(id)),
@@ -18,6 +24,7 @@ export function definitionAPI(runtime,owner,register) {
         const entry={...spec,owner,key};
         register(type,entry,options);
         const active=ctx=>{
+          if (kind==='traits' && !traitActive(runtime,entry,ctx)) return false;
           if (isSkill && runtime.has('assigned:'+key)) {
             const actor=entry.actor ? entry.actor(ctx) : ctx.unit?.id??ctx.executor??ctx.officerId??ctx.attacker?.id;
             if (!runtime.hasSkill(actor,key)) return false;

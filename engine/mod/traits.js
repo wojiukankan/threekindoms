@@ -1,0 +1,162 @@
+// Definitions and innate grants are rebuilt when plugins load. Only changes to
+// individual officers live in saves, alongside the defining plugin's own data.
+export const fullKey = (owner,key) => key.includes('/') ? key : owner + '/' + key;
+export function officerId(runtime, game, ref) {
+  const id = ref?.id ?? ref;
+  if (Number.isInteger(id)) return id;
+  if (typeof id === 'string') return runtime.services.G?.entityId?.('officers',id)
+    ?? game?.officers?.find(o => o && (o.key ?? runtime.officerKey?.(o.id)) === id)?.id;
+}
+
+export function actorId(runtime, entry, ctx) {
+  const side = ctx.unit?.side ?? ctx.attacker?.side ?? ctx.event?.u?.side;
+  const ref = entry.actor ? entry.actor(ctx) : ctx.officerId ?? ctx.unit?.id ?? ctx.executor
+    ?? ctx.attacker?.id ?? ctx.battle?.side?.[side]?.id;
+  return officerId(runtime,ctx.game,ref);
+}
+
+export const rank = (level, spec) => Math.max(1,Math.min(Number.isFinite(spec.maxLevel) ? Math.floor(spec.maxLevel) : Infinity,
+  Number.isFinite(level) ? Math.floor(level) : 1));
+
+export function indexTraits(runtime) {
+  const grants = new Map();
+  for (const {plugin,value:{officer,key,level}} of runtime.entries('traitGrant')) {
+    const spec = runtime.definition('traits',key);
+    if (!spec) continue;
+    if (!grants.has(key)) grants.set(key,new Map());
+    const group = grants.get(key), ref = officer?.id ?? officer;
+    const n = rank(level,spec);
+    if (!group.has(ref) || group.get(ref).level < n)
+      group.set(ref,{owner:plugin.id, source:'innate', level:n});
+  }
+  return grants;
+}
+
+const month = game => game.year * 12 + game.month;
+const records = (game,spec) => game?.mods?.[spec.owner]?.traits?.[spec.key];
+const strongest = sources => sources.reduce((n,s) => Math.max(n,s.level),0);
+
+function sourcesOf(runtime,game,spec,id,includeExpired=false) {
+  const saved = records(game,spec)?.[id], group = runtime.innateTraits.get(spec.key);
+  const sources = [];
+  if (group && !saved?.suppress) {
+    const innate = group.get(id) ?? group.get(game?.officers?.[id]?.key ?? runtime.officerKey?.(id));
+    if (innate) sources.push(innate);
+  }
+  for (const grant of saved?.grants ?? []) {
+    if (!runtime.plugins.has(grant.owner)) continue;
+    if (includeExpired || grant.until == null || grant.until > month(game)) sources.push(grant);
+  }
+  return sources;
+}
+
+export function traitActive(runtime,spec,ctx) {
+  // Original traits with just a when clause (including city effects) remain global.
+  if (!spec.personal && !spec.actor && !runtime.innateTraits.has(spec.key) && !records(ctx.game,spec)) return true;
+  const id = actorId(runtime,spec,ctx);
+  if (id == null) return false;
+  const level = strongest(sourcesOf(runtime,ctx.game,spec,id));
+  if (!level) return false;
+  ctx.trait = { key:spec.key, officerId:id, level };
+  return true;
+}
+
+function changed(runtime,game,spec,id,before,action,source) {
+  const level = strongest(sourcesOf(runtime,game,spec,id));
+  runtime.emit('officer.traitChanged',game,{officer:game.officers[id],officerId:id,
+    key:spec.key,before,level,action,source});
+  return true;
+}
+
+export function expireTraits(runtime,game) {
+  for (const {value:spec} of runtime.entries('definition:traits')) {
+    const saved = records(game,spec);
+    if (!saved) continue;
+    for (const [index,row] of Object.entries(saved)) {
+      const id = Number(index);
+      for (const grant of row.grants.slice()) {
+        if (grant.until == null || grant.until > month(game)) continue;
+        const before = strongest(sourcesOf(runtime,game,spec,id,true));
+        row.grants = row.grants.filter(g => g !== grant);
+        changed(runtime,game,spec,id,before,'expire',grant.source);
+      }
+    }
+  }
+}
+
+export function traitAPI(runtime,game,owner) {
+  const definition = key => runtime.definition('traits',fullKey(owner,key));
+  const who = ref => officerId(runtime,game,ref);
+  function getLevel(ref,key) {
+    const spec = definition(key), id = who(ref);
+    return spec && id != null ? strongest(sourcesOf(runtime,game,spec,id)) : 0;
+  }
+  function listOf(ref) {
+    const id = who(ref), list = [];
+    if (id == null) return list;
+    for (const {value:spec} of runtime.entries('definition:traits')) {
+      const sources = sourcesOf(runtime,game,spec,id);
+      if (sources.length) list.push({key:spec.key,name:spec.name ?? spec.id,
+        level:strongest(sources),sources:sources.map(s=>({...s}))});
+    }
+    return list;
+  }
+  function add(ref,key,options={}) {
+    const spec = definition(key), id = who(ref), slot = game.mods?.[spec?.owner];
+    if (!spec || !slot || !game.officers?.[id]) return false;
+    const source = String(options.source ?? 'permanent');
+    const saved = (slot.traits ??= {})[spec.key] ??= {};
+    const row = saved[id] ??= {grants:[]};
+    const old = row.grants.find(s => s.owner === owner && s.source === source);
+    const before = getLevel(id,key);
+    const level = rank(typeof options === 'number' ? options : options.level,spec);
+    const until = Number.isSafeInteger(options.months) && options.months > 0 ? month(game)+options.months : null;
+    const temporary = !!options.temporary || until != null;
+    const next = {owner,source,level:Math.max(old?.level ?? 0,level),temporary,until};
+    if (old && old.level === next.level && old.temporary === temporary && old.until === until) return false;
+    if (old) Object.assign(old,next);
+    else row.grants.push(next);
+    return changed(runtime,game,spec,id,before,old ? 'update' : 'add',source);
+  }
+  function remove(ref,key,source) {
+    const spec = definition(key), id = who(ref), slot = game.mods?.[spec?.owner];
+    if (!spec || !slot || !game.officers?.[id]) return false;
+    const before = getLevel(id,key);
+    if (!before) return false;
+    if (source == null) {
+      const saved = (slot.traits ??= {})[spec.key] ??= {};
+      const row = saved[id] ??= {grants:[]};
+      row.grants = [];
+      row.suppress = true;
+    } else {
+      const row = records(game,spec)?.[id];
+      if (!row) return false;
+      const index = row.grants.findIndex(s => s.owner === owner && s.source === source);
+      if (index < 0) return false;
+      row.grants.splice(index,1);
+    }
+    return changed(runtime,game,spec,id,before,'remove',source);
+  }
+  function levelUp(ref,key,amount=1,source='permanent') {
+    const spec = definition(key), id = who(ref);
+    if (!spec || id == null || !Number.isSafeInteger(amount) || amount <= 0) return false;
+    const sources = sourcesOf(runtime,game,spec,id);
+    const own = sources.find(s => s.owner === owner && s.source === source);
+    if (!own && source !== 'permanent') return false;
+    const base = own?.level ?? sources.find(s=>s.source==='innate')?.level ?? 0;
+    if (!base || base >= spec.maxLevel) return false;
+    return add(id,key,{source,level:base+amount,temporary:own?.temporary,
+      months:own?.until == null ? undefined : own.until-month(game)});
+  }
+  return { add, remove, getLevel, levelUp, listOf, has:(ref,key)=>getLevel(ref,key)>0 };
+}
+
+// Keep per-game APIs stable without holding on to discarded saves or plugins.
+const bindings = new WeakMap();
+export function officerContext(runtime,plugin,game) {
+  if (!game) return;
+  if (!bindings.has(game)) bindings.set(game,new WeakMap());
+  const byPlugin = bindings.get(game);
+  if (!byPlugin.has(plugin)) byPlugin.set(plugin,{ traits:traitAPI(runtime,game,plugin.id) });
+  return byPlugin.get(plugin);
+}
