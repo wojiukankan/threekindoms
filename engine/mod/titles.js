@@ -1,5 +1,5 @@
 import { locale, t } from '../i18n/i18n.js';
-import { actorId, fullKey, officerId, rank, traitAPI } from './traits.js';
+import { actorId, fullKey, officerId, rank, membership } from './traits.js';
 
 const levelOf = (game,spec,id) => game?.mods?.[spec.owner]?.titles?.[spec.key]?.[id] ?? 0;
 const nameOf = spec => typeof spec.name === 'string' ? spec.name :
@@ -26,7 +26,7 @@ export function registerTitle(runtime,spec,register,options) {
     if (!Number.isFinite(bonus) || !level) return;
     ctx.title={key:spec.key,officerId:ctx.officerId,level};
     if (!spec.when || spec.when(ctx)) return value + bonus*level;
-  },options);
+  },options,{spec});
   if (spec.condition) {
     for (const name of new Set(spec.events ?? ['officer.statChanged'])) {
       register('on:'+name,ctx=>{
@@ -69,6 +69,7 @@ function change(runtime,game,spec,id,requested,event) {
     const holders = (slot.titles ??= {})[spec.key] ??= {};
     if (level) holders[id] = level;
     else delete holders[id];
+    runtime.memberships.get(game)?.delete(id);
     const action = !level ? 'revoke' : before ? 'upgrade' : 'grant';
     const detail = {officer,officerId:id,key:spec.key,action,before,level};
     for (const [key,prior] of traits) {
@@ -100,7 +101,7 @@ export function titleAPI(runtime,game,owner) {
   }
   function listOf(ref) {
     const id = who(ref), list = [];
-    for (const {value:spec} of runtime.entries('definition:titles')) {
+    for (const spec of membership(runtime,game,id).titles) {
       const level = levelOf(game,spec,id);
       if (level) list.push({key:spec.key,name:nameOf(spec),level,traits:[...spec.traitKeys]});
     }

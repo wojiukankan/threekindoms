@@ -26,6 +26,51 @@ const matches = (row, q, exact = false) =>
 const same = (row, q) => row.id === q.id && row.source === q.source &&
   row.side === q.side && row.kind === q.kind && row.unit === q.unit;
 
+// Keep the public array in application order. Buckets reference the same
+// records, so a refresh or an extra stack is visible immediately. The index
+// is transient and also works after a rule set restores a plain array.
+function link(byId, row) {
+  const group = byId.get(row.id);
+  if (group) group.push(row);
+  else byId.set(row.id,[row]);
+}
+
+function index(rows) {
+  if (rows.byId) return rows.byId;
+  const byId = new Map();
+  for (const row of rows) link(byId,row);
+  Object.defineProperties(rows,{
+    byId:{value:byId},
+    revision:{value:0, writable:true},
+  });
+  return byId;
+}
+
+function group(rows, id) {
+  return rows?.length ? index(rows).get(id) : undefined;
+}
+
+function append(rows, row) {
+  link(index(rows),row);
+  rows.push(row);
+  rows.revision++;
+}
+
+// Remove a whole batch before notifying listeners. Only the changed buckets
+// need rebuilding. Both the list and its index retain application order.
+function detach(rows, removed) {
+  const byId = index(rows), gone = new Set(removed);
+  for (const id of new Set(removed.map(row => row.id))) {
+    const group = byId.get(id).filter(row => !gone.has(row));
+    if (group.length) byId.set(id,group);
+    else byId.delete(id);
+  }
+  let kept = 0;
+  for (const row of rows) if (!gone.has(row)) rows[kept++] = row;
+  rows.length = kept;
+  rows.revision++;
+}
+
 export function addEffect(battle, id, options = {}) {
   const spec = mods.definition('effects', id) ?? (Object.hasOwn(native, id) ? native[id] : null);
   if (!spec) return;
@@ -41,10 +86,10 @@ export function addEffect(battle, id, options = {}) {
   row.source ??= spec.source ?? id;
   row.kind ??= spec.kind;
   row.side ??= spec.side;
-  if (battle.effectCooldowns?.some(c => same(c,row))) return;
+  if (group(battle.effectCooldowns,id)?.some(c => same(c,row))) return;
 
   const rows = battle.modEffects ??= [];
-  const old = stacking !== 'independent' && rows.find(e => same(e,row));
+  const old = stacking !== 'independent' && group(rows,id)?.find(e => same(e,row));
   if (old) {
     if (stacking === 'extend') {
       old.remaining += duration;
@@ -56,9 +101,9 @@ export function addEffect(battle, id, options = {}) {
     } else if (stacking === 'max' && old.strength >= row.strength) {
       if (old.strength === row.strength) old.remaining = Math.max(old.remaining, duration);
     } else Object.assign(old, row);
-  } else rows.push(row);
+  } else append(rows,row);
   const cooldown = Math.floor(options.cooldown ?? spec.cooldown ?? 0);
-  if (cooldown > 0) (battle.effectCooldowns ??= []).push({...row, remaining:cooldown});
+  if (cooldown > 0) append(battle.effectCooldowns ??= [],{...row, remaining:cooldown});
   const applied=old || row;
   effectEvent(battle, applied, 'applied');
   return applied;
@@ -72,21 +117,27 @@ export function effectEvent(battle, row, reason) {
   });
 }
 
-export function tickEffects(battle) {
-  const tick = row => --row.remaining > 0;
-  if (battle.effectCooldowns) battle.effectCooldowns = battle.effectCooldowns.filter(tick);
-  if (!battle.modEffects) return;
-  const rows=battle.modEffects;
-  battle.modEffects=rows.filter(tick);
-  // Detach before publishing: effects granted by expiry callbacks start at full duration.
-  for (const row of rows) if (row.remaining<=0) effectEvent(battle,row,'expired');
+function tick(rows) {
+  if (!rows?.length) return;
+  let expired;
+  for (const row of rows) if (--row.remaining <= 0) (expired ??= []).push(row);
+  if (expired) detach(rows,expired);
+  return expired;
 }
 
-export function effectCooldown(battle, id, target = {}) {
+export function tickEffects(battle) {
+  tick(battle.effectCooldowns);
+  const expired = tick(battle.modEffects);
+  // Effects granted by expiry callbacks start at full duration.
+  if (expired) for (const row of expired) effectEvent(battle,row,'expired');
+}
+
+export function effectCooldown(battle, id, target) {
+  const rows = group(battle.effectCooldowns,id);
+  if (!rows) return 0;
   const q = scope(target);
   let left = 0;
-  for (const row of battle.effectCooldowns ?? [])
-    if (row.id === id && matches(row,q)) left = Math.max(left,row.remaining);
+  for (const row of rows) if (matches(row,q)) left = Math.max(left,row.remaining);
   return left;
 }
 
@@ -100,12 +151,8 @@ function active(battle, id, q, exact = false) {
 
 export function removeEffect(battle, id, target = {}) {
   const q = scope(target);
-  const removed = [];
-  if (battle.modEffects) battle.modEffects = battle.modEffects.filter(row => {
-    if (row.id !== id || !matches(row,q,true)) return true;
-    removed.push(row);
-    return false;
-  });
+  const removed = group(battle.modEffects,id)?.filter(row => matches(row,q,true)) ?? [];
+  if (removed.length) detach(battle.modEffects,removed);
   for (const side of active(battle,id,q,true)) {
     side.fx[id] = 0;
     if (id === 'morale' && side.baseF != null) { side.F = side.baseF; side.baseF = null; }
@@ -115,11 +162,13 @@ export function removeEffect(battle, id, target = {}) {
   return removed.length;
 }
 
-export function effectValue(battle, id, target = {}, field = 'stacks') {
+export function effectValue(battle, id, target, field = 'stacks') {
+  const rows = group(battle.modEffects,id), tactic = Object.hasOwn(native,id);
+  if (!rows && !tactic) return 0;
   const q = scope(target);
   let total = 0;
-  for (const row of battle.modEffects ?? []) if (row.id === id && matches(row,q)) total += row[field];
-  for (const S of active(battle,id,q)) {
+  if (rows) for (const row of rows) if (matches(row,q)) total += row[field];
+  if (tactic) for (const S of active(battle,id,q)) {
     total += field === 'stacks' ? 1 : id === 'morale' ? S.F - (S.baseF ?? S.F) : native[id].strength;
   }
   return total;
@@ -127,10 +176,11 @@ export function effectValue(battle, id, target = {}, field = 'stacks') {
 
 // Hot path for attacks and range previews, with no allocations in the base game.
 export function passiveStrength(battle, id, unit) {
-  if (!battle.modEffects?.length) return 0;
+  const rows = group(battle.modEffects,id);
+  if (!rows) return 0;
   let total = 0;
   const q = scope(unit);
-  for (const row of battle.modEffects) if (row.id === id && matches(row,q)) total += row.strength;
+  for (const row of rows) if (matches(row,q)) total += row.strength;
   return total;
 }
 

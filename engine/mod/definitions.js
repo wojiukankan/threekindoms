@@ -25,6 +25,10 @@ export function definitionAPI(runtime,owner,register) {
         const entry={...spec,owner,key};
         register(type,entry,options);
         if (kind==='titles') registerTitle(runtime,entry,register,options);
+        // Arbitrary actor callbacks can refer to someone other than the
+        // acting officer. Leave those on the general dispatch path.
+        const scope = entry.actor ? null : kind==='effects' ? {effect:key} :
+          kind==='traits' || kind==='titles' ? {spec:entry} : null;
         const active=ctx=>{
           if (kind==='titles' && !titleActive(runtime,entry,ctx)) return false;
           if (kind==='traits' && !traitActive(runtime,entry,ctx)) return false;
@@ -44,10 +48,10 @@ export function definitionAPI(runtime,owner,register) {
           return !entry.when || entry.when(ctx);
         };
         for (const [name,fn] of Object.entries(entry.modifiers ?? {})) {
-          register('modify:'+name,(n,ctx)=>active(ctx) ? fn(n,ctx) : n,options);
+          register('modify:'+name,(n,ctx)=>active(ctx) ? fn(n,ctx) : n,options,scope);
         }
         for (const [name,fn] of Object.entries(entry.on ?? {})) {
-          register('on:'+name,ctx=>{ if (active(ctx)) return fn(ctx); },options);
+          register('on:'+name,ctx=>{ if (active(ctx)) return fn(ctx); },options,scope);
         }
         return key;
       },

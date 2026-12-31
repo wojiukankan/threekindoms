@@ -83,3 +83,20 @@ test('events, sequences, rules and modifiers select the right action and squad',
   assert.equal(battle.actionCount(inf),1);
   assert.equal(battle.attackRange(inf),1);
 });
+
+test('actual development uses develop for command filters and land for the city event',async()=>{
+  const log=[];
+  await add('economy',m=>{
+    m.modify('command.effect',(_,c)=>{
+      log.push([c.action,c.cityId,c.governor,c.officerId,c.officer.id,c.source,c.field]);
+      return 5;
+    },{actions:['develop']});
+    m.on('command.after',c=>log.push([c.action,c.success]),{actions:['develop']});
+    m.on('city.developed',c=>log.push([c.action,c.gain]),{actions:['land']});
+    m.on('command.after',()=>log.push('other'),{actions:['school']});
+  });
+  const g=G.newGame(1,1,13), city=g.cities[1], id=city.officers[0];
+  mods.start(g,false);
+  assert.ok(G.develop(g,city.id,id,'land',20).ok);
+  assert.deepEqual(log,[['develop',1,id,id,id,'player','land'],['land',5],['develop',true]]);
+});

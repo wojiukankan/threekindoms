@@ -237,9 +237,7 @@ mod.modify('city.income', (amount, { kind }) =>
 
 白兵战可以用[原版对照工具](compatibility.md)按相同种子逐场比较战果、武将、随机数和执行时间。下面的工具测量大地图上的电脑回合。
 
-运行时在加载 MOD 时给回调分组、排序。触发时只查对应的组。没有订阅城市月初、月末事件时，游戏会跳过对应的整轮城市遍历。武将属性等高频查询没有监听器时直接返回基础值。同一局的操作接口会复用，读另一局时使用另一份接口。
-
-游戏会在模组加载时整理事件和数值修改器的调用顺序。`officer.stat`、`city.turnStart`、`unit.actionCount`、`unit.attackRange`、`battle.damage` 和 `command.effect` 由调用处直接提供已知的武将或城市信息。参数和优先级沿用原接口。同一事件中每个模组都拿到自己的上下文，数值修改器依次接收上一个修改器的结果。
+游戏会在模组加载时整理事件和数值修改器的调用顺序。`officer.stat`、`city.turnStart`、`unit.actionCount`、`unit.attackRange`、`battle.damage` 和 `command.effect` 由调用处直接提供已知的武将或城市信息。参数和优先级沿用原接口。同一事件中每个模组都拿到自己的上下文，数值修改器依次接收上一个修改器的结果。没有订阅时跳过相应的城市遍历或直接返回原始属性。武将特性和封号的索引见[个人特性](traits.md#多个特性和封号一起使用)。
 
 写 MOD 时尤其要注意 `officer.stat`。只调整一部分属性时使用[精准订阅](hooks.md#只订阅需要的内容)，例如 `{keys:['war']}`。一次 AI 决策可能反复读取同一个属性。可以在月初或任命时算好加成，属性回调只按武将编号查表。涉及读档和中途启用时也要重建缓存。不要在属性查询里遍历所有武将、写存档或抽随机数。
 
@@ -250,15 +248,37 @@ base=$(mktemp -d)
 git archive HEAD engine mods tools/legacy/game-data.json | tar -x -C "$base"
 node tools/mods/bench_hooks.mjs official "$base"
 node tools/mods/bench_hooks.mjs compare
+node tools/mods/bench_hooks.mjs compare-stats
+node tools/mods/bench_hooks.mjs compare-keys
 ```
 
-`compare` 在同一份游戏代码中交替挂载和移除测试 MOD，切换过程不计时。其余模式的参数依次是当前模式、对照目录、对照模式。省略对照模式时两边使用相同模式。省略目录只测当前版本。两份代码要在不同目录，避免共用模块状态。
+`compare`、`compare-stats`、`compare-keys` 在同一份代码中交替挂载和移除测试 MOD，分别测四个空回调、启用武将统计和仅订阅武力。切换过程不计时。其余模式的参数依次是当前模式、对照目录、对照模式。省略对照模式时两边使用相同模式。省略目录只测当前版本。两份代码要在不同目录，避免共用模块状态。
 
 - `empty` 只用原版规则。
 - `official` 加载官方 MOD，保留默认开关。
 - `listening` 在官方 MOD 基础上给 `city.turnStart`、`officer.stat`、`command.effect`、`command.after` 各加一个不改变结果的回调。只有实际触发的回调才计入开销。
 
 每轮用固定种子跑 12 局全电脑对战，交替运行两份代码，预热 45 轮后记录 15 轮。先核对双方回合数，再看每个势力回合耗时和逐轮配对差值的中位数。建议重复启动几次，观察不同进程之间的波动。这里没有渲染、玩家操作或手机 WebView，不能用来推算安卓帧率。
+
+### 对比五种负载
+
+```sh
+base=$(mktemp -d)
+git archive a477887 engine mods tools/legacy/game-data.json | tar -x -C "$base"
+node tools/mods/bench_hooks.mjs matrix "$base"
+```
+
+`matrix` 用相同负载对比优化前的 `a477887` 和当前代码。每组预热 12 轮，计时 11 轮，取中位数。加 `--quick` 可以快速核对结果，样本不足以评估性能。计时前单独核对局面摘要、总回合数和实际武力调用次数。
+
+| 组名 | 测量内容 |
+| --- | --- |
+| `official` | 只加载默认的官方模组 |
+| `listening` | 注册四项空回调。全电脑模拟中只有属性查询和城市月初两项实际触发，两个玩家指令回调需用指令测试单独验证 |
+| `stats` | 在默认模组上增加共享战绩统计，输出各局有战绩的武将人数之和 |
+| `keys` | 两版都只处理武力。旧版在回调里判断属性名，新版先按 `keys:['war']` 选择。输出为武力查询次数与进入回调的总次数 |
+| `traits` | 注册 100 个个人特性，每名武将持有 3 个。逐人验证武力增加 3，再测连续读取 16 遍的耗时，不含首次建立索引的成本 |
+
+查看同一版本挂载 MOD 的额外耗时用 `compare` 系列。查看相同负载优化前后的变化用 `matrix`。两组测试独立预热，机器负载和运行时优化都会带来波动。
 
 ## 改完 MOD 怎么验收
 

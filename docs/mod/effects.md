@@ -87,6 +87,8 @@ battle.getEffectCooldown(focus, {unit, source:'banner'});
 
 移除时只删除与指定条件相符的记录，返回删除条数。例如指定 `unit` 不会清除全军效果，指定 `source` 会删除这个来源在所有匹配对象上的效果。仅传效果键就会移除该键的所有来源，包括同名主动战术。
 
+查询效果时，游戏先按完整键找到对应的记录，再检查来源和作用范围。请用 `battle.addEffect` 和 `battle.removeEffect` 管理效果，直接改 `battle.modEffects` 数组或记录的键会让查询和实际显示不一致。只想判断某个小队是否有该效果，可以调用 `battle.hasEffect(key, unit)`，它也会计入原版主动战术。
+
 ### 计时和叠加
 
 在定义或添加时指定 `duration`、`cooldown` 和 `stacking`，添加时的选项优先。持续时间默认 1 回合，冷却默认 0。两者都从生效当轮开始，在回合结束时减一。冷却期间对同一来源、同一目标再次添加会返回 `undefined`，不会改变已有状态。提前移除效果不会重置冷却。正常添加会返回生效的记录。
@@ -127,3 +129,7 @@ mod.on('battle.deployed', ({battle}) => {
 `battle.effectApplied` 在添加、刷新、叠加和原版持续战术生效后通知。未付费、未命中、效果时长为零或尚在冷却时没有新增效果通知。`battle.effectExpired` 在倒计时结束（reason 为 expired）或调用 removeEffect 主动移除（removed）后通知。战斗结束时清理整场常驻效果请监听 battle.end。
 
 上下文提供 battle、round、id、source、side（a、d 或全场时为空）、unit（限指定单位时）、reason 和 effect。原版战术的来源是 tactic，常驻特性和装备可另设来源。相同键的不同来源独立通知。咒缚的 side 标识施术方。
+
+同一批到期的效果和冷却先一起清除，再按效果添加顺序发出通知。比如两项效果同时到期，第一条通知里已经查不到第二项旧效果。此时重新添加第二项，新效果保留完整时长，随后收到的第二条通知仍描述已到期的旧记录。要区分这两者，可以查看通知的 `effect` 和当前的 `battle.getEffectStacks(id, unit)`。
+
+同一事件中，前一个回调增删效果，后面的回调会立即按变动后的状态判断是否生效。只刷新持续时间或叠加层数时，原有记录的显示顺序不变。

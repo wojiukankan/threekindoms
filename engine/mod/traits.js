@@ -56,10 +56,47 @@ function sourcesOf(runtime,game,spec,id,includeExpired=false) {
   return sources;
 }
 
+// Original traits with just a when clause (including city effects) remain global.
+function globalTrait(runtime,game,spec) {
+  return !spec.personal && !spec.actor && !runtime.innateTraits.has(spec.key) && !records(game,spec) &&
+    !runtime.entries('titleTrait:'+spec.key).length;
+}
+
+// Lazily invert definitions once per officer. Cache membership and subscription
+// order only: levels, sources, conditions and actual stat values remain live.
+export function membership(runtime,game,id) {
+  let roster = runtime.memberships.get(game);
+  if (!roster) {
+    roster = new Map();
+    runtime.memberships.set(game,roster);
+  }
+  const old = roster.get(id);
+  const now = month(game) || 0;
+  if (old && old.since<=now && now<old.until) return old;
+  let until = Infinity;
+  const traits=[], titles=[], active=new Set();
+  for (const {value:spec} of runtime.entries('definition:traits')) {
+    if (globalTrait(runtime,game,spec)) { active.add(spec); continue; }
+    if (id==null) continue;
+    const sources = sourcesOf(runtime,game,spec,id);
+    if (!sources.length) continue;
+    for (const source of sources) if (source.until != null) until=Math.min(until,source.until);
+    traits.push(spec);
+    active.add(spec);
+  }
+  if (id!=null) for (const {value:spec} of runtime.entries('definition:titles')) {
+    if (game.mods?.[spec.owner]?.titles?.[spec.key]?.[id]) {
+      titles.push(spec);
+      active.add(spec);
+    }
+  }
+  const entry={traits,titles,active,lists:new WeakMap(),since:now,until};
+  roster.set(id,entry);
+  return entry;
+}
+
 export function traitActive(runtime,spec,ctx) {
-  // Original traits with just a when clause (including city effects) remain global.
-  if (!spec.personal && !spec.actor && !runtime.innateTraits.has(spec.key) && !records(ctx.game,spec) &&
-      !runtime.entries('titleTrait:'+spec.key).length) return true;
+  if (globalTrait(runtime,ctx.game,spec)) return true;
   const id = actorId(runtime,spec,ctx);
   if (id == null) return false;
   const level = strongest(sourcesOf(runtime,ctx.game,spec,id));
@@ -69,6 +106,7 @@ export function traitActive(runtime,spec,ctx) {
 }
 
 function changed(runtime,game,spec,id,before,action,source) {
+  runtime.memberships.get(game)?.delete(id);
   const level = strongest(sourcesOf(runtime,game,spec,id));
   runtime.emit('officer.traitChanged',game,{officer:game.officers[id],officerId:id,
     key:spec.key,before,level,action,source});
@@ -85,6 +123,7 @@ export function expireTraits(runtime,game) {
       if (!expired.length) continue;
       const before=strongest(sourcesOf(runtime,game,spec,id,true));
       row.grants=row.grants.filter(g=>!expired.includes(g));
+      runtime.memberships.get(game)?.delete(id);
       const sources=expired.map(g=>g.source);
       runtime.emit('officer.traitChanged',game,{officer:game.officers[id],officerId:id,
         key:spec.key,before,level:strongest(sourcesOf(runtime,game,spec,id)),action:'expire',
@@ -103,7 +142,7 @@ export function traitAPI(runtime,game,owner) {
   function listOf(ref) {
     const id = who(ref), list = [];
     if (id == null) return list;
-    for (const {value:spec} of runtime.entries('definition:traits')) {
+    for (const spec of membership(runtime,game,id).traits) {
       const sources = sourcesOf(runtime,game,spec,id);
       if (sources.length) list.push({key:spec.key,name:spec.name ?? spec.id,
         level:strongest(sources),sources:sources.map(s=>({...s}))});
@@ -115,6 +154,8 @@ export function traitAPI(runtime,game,owner) {
     if (!spec || !slot || !game.officers?.[id]) return false;
     const limited = Number.isSafeInteger(options.months) && options.months>0;
     const source = String(options.source ?? (options.temporary || limited ? 'temporary' : 'permanent'));
+    // The first grant of a legacy global trait changes it for *all* officers.
+    if (globalTrait(runtime,game,spec)) runtime.memberships.delete(game);
     const saved = (slot.traits ??= {})[spec.key] ??= {};
     const row = saved[id] ??= {grants:[]};
     const old = row.grants.find(s => s.owner === owner && s.source === source);

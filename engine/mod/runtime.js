@@ -1,5 +1,5 @@
 import { registerStats, statsFor, recordStats } from './statistics.js';
-import { expireTraits, indexTraits, traitAPI } from './traits.js';
+import { expireTraits, indexTraits, traitAPI, membership, officerId } from './traits.js';
 import { titleAPI } from './titles.js';
 import { instrument } from './diagnostics.js';
 import { definitionAPI } from './definitions.js';
@@ -49,6 +49,8 @@ export class Runtime {
     const officer=typeof id==='string' ? id : this.officerKey?.(id);
     return !!(this.innate.get(officer)?.includes(key) || this.grants.get(officer)?.has(key));
   }
+  memberships = new WeakMap();
+  scoped = null;
   statKeys = new Set();
   stableStats = true;
   handlers = new Map();
@@ -67,8 +69,8 @@ export class Runtime {
 
   async install(meta, module) {
     const plugin = { ...meta, entries: [], lifecycle: {} };
-    const register = (type, value, options) => plugin.entries.push({
-      type, value, stable:options?.stable === true,
+    const register = (type, value, options, scope) => plugin.entries.push({
+      type, value, scope, stable:options?.stable === true,
       filter:type.startsWith('on:') || type.startsWith('modify:') || type.startsWith('rule:') ? selectors(options) : null,
       priority:Number.isFinite(options?.priority) ? options.priority : 0,
     });
@@ -87,6 +89,8 @@ export class Runtime {
 
   // Rebuild only when the set of plugins changes, never in a rule or render loop.
   reindex() {
+    this.memberships = new WeakMap();
+    this.scoped = null;
     this.lastBinding = null;
     this.bindings = new WeakMap();
     this.statKeys.clear();
@@ -100,11 +104,11 @@ export class Runtime {
     this.definitions.clear();
     this.grants.clear();
     this.names.clear();
-    for (const plugin of this.plugins.values()) for (const {type,value,priority,stable,filter} of plugin.entries) {
+    for (const plugin of this.plugins.values()) for (const {type,value,priority,stable,filter,scope} of plugin.entries) {
       if (type==='modify:officer.stat' && !stable) this.stableStats=false;
       if (type.startsWith('definition:')) this.definitions.set(type+':'+value.key,value);
       if (!this.handlers.has(type)) this.handlers.set(type,[]);
-      const row={plugin,value,priority,filter};
+      const row={plugin,value,priority,filter,scope};
       if (this.debug) instrument(type,row);
       this.handlers.get(type).push(row);
       const name = type.slice(type.indexOf(':') + 1);
@@ -113,6 +117,11 @@ export class Runtime {
     }
     for (const [type,list] of this.handlers) {
       list.sort((a,b) => a.priority-b.priority);
+      if (list.some(row=>row.scope)) {
+        this.scoped ??= new WeakSet();
+        this.scoped.add(list);
+        list.forEach((row,i)=>row.order=i);
+      }
       if (type.startsWith('modify:')) this.modifiers.set(type.slice(7),list);
       if (type.startsWith('on:')) this.listeners.set(type.slice(3),list);
     }
@@ -126,6 +135,8 @@ export class Runtime {
         this.statIndex.set(key,stats.filter(row=>!row.filter || matches(row.filter,{key})));
     }
     this.cityRows = (this.listeners.get('city.turnStart') ?? empty).filter(row=>!row.filter);
+    if (this.scoped) for (const list of [this.statRows,this.cityRows,...(this.statIndex?.values() ?? [])])
+      if (list.some(row=>row.scope)) this.scoped.add(list);
     for (const {value} of this.entries('statistics')) if (typeof value==='string') this.statKeys.add(value);
     this.trackStats=this.handlers.has('statistics') || this.handlers.has('on:officer.statChanged');
     this.innateTraits = indexTraits(this);
@@ -253,12 +264,59 @@ export class Runtime {
       stats:api.stats, traits:api.traits, titles:api.titles, random:api.random };
   }
 
+  // Each callback may grant or revoke traits before the next listener runs.
+  // Resume at the original priority position even if the selection changes.
+  *selected(rows,game,detail,knownId) {
+    const unit=detail?.unit ?? detail?.attacker ?? detail?.event?.u;
+    const sides=detail?.duel?.side ?? detail?.battle?.side;
+    const side=unit?.side ?? detail?.event?.side ?? detail?.side?.key ?? detail?.side ?? detail?.starter;
+    const id=officerId(this,game,knownId ?? detail?.officerId ?? detail?.officer?.id ??
+      sides?.[side]?.id ?? unit?.id ?? detail?.executor);
+    let after=-1;
+    while (true) {
+      const person=membership(this,game,id);
+      const battle=detail?.battle;
+      const effects=battle?.getEffectStacks ? battle.effectRecords : null;
+      const revision=effects?.revision;
+      let lists=person.lists;
+      if (effects) {
+        person.battles ??= new WeakMap();
+        lists=person.battles.get(effects);
+        if (!lists) { lists=new WeakMap(); person.battles.set(effects,lists); }
+      }
+      let plan=lists.get(rows);
+      if (!plan || plan.effects!==effects || plan.revision!==revision) {
+        const selected=rows.filter(({scope})=>{
+          if (scope?.spec) return person.active.has(scope.spec);
+          if (!scope?.effect) return true;
+          // Other rulesets and restored plain arrays resolve scope in the
+          // registered effect handler until they supply an index.
+          return effects!==null && (effects?.byId?.has(scope.effect) ?? true);
+        });
+        plan={selected,effects,revision};
+        lists.set(rows,plan);
+      }
+      let changed=false;
+      for (const row of plan.selected) {
+        if (row.order<=after) continue;
+        yield row;
+        if (person!==membership(this,game,id) ||
+            (battle?.getEffectStacks && battle.effectRecords!==effects) || effects?.revision!==revision) {
+          after=row.order;
+          changed=true;
+          break;
+        }
+      }
+      if (!changed) return;
+    }
+  }
+
   // These calls have a fixed shape in the vanilla rules. Direct mod.emit /
   // modify calls still accept arbitrary extra fields through payload().
   officerStat(game,officer,key,rows) {
     let result = officer[key];
-    for (let i=0; i<rows.length; i++) {
-      const {plugin,value} = rows[i];
+    const active=this.scoped?.has(rows) && game ? this.selected(rows,game,null,officer.id) : rows;
+    for (const {plugin,value} of active) {
       try {
         const ctx = this.context(plugin,game);
         ctx.officer = officer;
@@ -272,7 +330,8 @@ export class Runtime {
   }
 
   cityTurnStart(game,city,date) {
-    for (const {plugin,value} of this.cityRows) {
+    const rows=this.cityRows;
+    for (const {plugin,value} of this.scoped?.has(rows) && game ? this.selected(rows,game) : rows) {
       try {
         const ctx = this.context(plugin,game);
         ctx.city=city;
@@ -291,7 +350,9 @@ export class Runtime {
     if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
     if (name==='officer.defected' && this.has('officer.factionChanged'))
       this.emit('officer.factionChanged',game,{...detail,faction:detail.faction??detail.city?.faction});
-    for (const { plugin, value, filter } of this.listeners.get(name) ?? empty) {
+    const rows=this.listeners.get(name) ?? empty;
+    const active=this.scoped?.has(rows) && game ? this.selected(rows,game,detail) : rows;
+    for (const { plugin, value, filter } of active) {
       if (filter && !matches(filter,detail)) continue;
       try { value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
@@ -301,7 +362,9 @@ export class Runtime {
   async sequence(name, game, detail) {
     if (name === 'month.start' && this.has('traits')) expireTraits(this,game);
     if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
-    for (const { plugin, value, filter } of this.listeners.get(name) ?? empty) {
+    const rows=this.listeners.get(name) ?? empty;
+    const active=this.scoped?.has(rows) && game ? this.selected(rows,game,detail) : rows;
+    for (const { plugin, value, filter } of active) {
       if (filter && !matches(filter,detail)) continue;
       try { await value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
@@ -325,7 +388,9 @@ export class Runtime {
   // All other calls retain full event inference, including custom rulesets.
   modify(name, game, initial, detail, actorId) {
     let result = initial;
-    for (const { plugin, value, filter } of this.modifiers.get(name) ?? empty) {
+    const rows=this.modifiers.get(name) ?? empty;
+    const active=this.scoped?.has(rows) && game ? this.selected(rows,game,detail) : rows;
+    for (const { plugin, value, filter } of active) {
       if (filter && !matches(filter,detail)) continue;
       try {
         const ctx = actorId == null ? this.payload(plugin,game,detail) :
@@ -351,6 +416,7 @@ export class Runtime {
 
   start(game, loaded, prefs, secrets, required) {
     this.exit();
+    this.memberships.delete(game);
     this.bindings.delete(game);
     this.current = game;
     rememberRequirements(game, this.plugins, required);
@@ -370,6 +436,8 @@ export class Runtime {
   dispose() {
     this.exit();
     this.notify('dispose');
+    this.memberships = new WeakMap();
+    this.scoped = null;
     this.lastBinding = null;
     this.bindings = new WeakMap();
     this.plugins.clear();

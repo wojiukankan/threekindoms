@@ -393,6 +393,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     return { type: 'idle', u };
   }
 
+  // null distinguishes an empty native battle from a ruleset with its own storage.
+  get effectRecords() { return this.modEffects ?? null; }
   addEffect(id, options) { return addEffect(this,id,options); }
   removeEffect(id, target) { return removeEffect(this,id,target); }
   hasEffect(id, target) { return this.getEffectStacks(id,target) > 0; }
