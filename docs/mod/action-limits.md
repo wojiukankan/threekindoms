@@ -31,10 +31,14 @@ mod.rules.register('unit.actionLimits', ({ previous, unit }) => {
 - `moves, attacks, melee, ranged` 是本回合已经执行的次数，包括额外行动。普通攻击进入 `unit.beforeAttack` 时已计入本击。
 - `extra`、`source`、`ignoreLimits` 表示这一步是否由追加行动产生、来自哪里、是否独立于常规次数。
 
+主将远射敌将时按远射扣次数，只有近身才会进入单挑。手动选格途中暂停时，界面调用 `battle.cancelChoice()` 把当前行动放回队首。再次选择时会保留追加来源和独立额度。
+
 `mod.rules.register('ai.battleAction', fn)` 在按将令自动执行的每个非退却行动触发。参数有 `battle, round, unit, cmd, remaining, moves, attacks, previous`。remaining 是上述快照，moves 为坐标对列表，attacks 为包含 unit 和 ranged 的目标列表。可按手动控制器的格式返回 `{type:'move',x,y}`、`{type:'attack',target:attacks[0].unit}` 或 `{type:'wait'}`。返回 undefined 沿用上一条规则，没有选择时继续原版判断。无效选择按待机处理。整场战争直接结算不执行小队行动。
 
 ## 追加一步
 
 正式战斗进行中调用 `battle.grantAction(unit, {source, ignoreLimits, defeated})`，成功时返回 true 并把该单位插入下一行动位置。原有待执行动作仍保留。source 建议使用带模组 ID 的来源名。
+
+在 `battle.deployed` 或电脑新回合战术结算中追加的行动，会排在本回合的普通行动之前。若接连追加多步，最后追加的一步最先执行。
 
 默认这一步也消耗剩余的移动或攻击次数。设置 `ignoreLimits:true` 时仅这一步可以独立移动或攻击，不改变普通额度，仍遵守地形、射程等规则。一般追加每队每回合一次。由击灭触发时，传入 `unit.killed` 的目标对象作为 defeated，同一场白兵战中每个已击灭的敌人只可用于追加一次，新的击灭可继续追加。阵亡、退场单位不会再行动。

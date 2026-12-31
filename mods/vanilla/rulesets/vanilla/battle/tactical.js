@@ -74,6 +74,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   // Squads: k=ceil(N/100), even split, infantry→archers→cavalry by level × war band (S02/S03).
   deploy({ preview = false } = {}) {
     this.units = []; this.preview = preview;
+    this.pendingActions = this.turnAwards = null;
     const opening = !preview && !this.deployed;
     if (opening) {
       this.deployed = true;
@@ -156,8 +157,9 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   grantAction(unit, options) { return grantAction(this,unit,options); }
   // Round cadence (S06): by type, attacker slots then defender, cavalry/generals act twice.
   buildQueue() {
-    this.queue = [];
-    this.pendingActions = this.turnAwards = this.extraAction = this.actingUnit = null;
+    // Deployment and the AI's opening tactics may already have awarded actions.
+    this.queue = this.pendingActions?.length ? this.pendingActions.map(a => a.unit).reverse() : [];
+    this.extraAction = this.actingUnit = null;
     const track = mods.has('troops') || mods.has('unit.*') || mods.has('ai.battleAction')
       || mods.has('battle.*') || mods.has('controller');
     this.actionRecords = track ? new Map() : null;
@@ -208,12 +210,11 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     if (this.awaitTaunt) return null;
     if (!this.queue.length) return this.endRound();
     const u = this.queue.shift();
-    // Peek until the action actually runs. Pausing a manual choice restores
-    // the same unit at the front of the queue without spending its bonus.
+    // Keep the selected bonus with the current unit until performed or paused.
     const bonus = this.pendingActions?.at(-1);
-    this.extraAction = bonus?.unit === u ? bonus : null;
+    this.extraAction = bonus?.unit === u ? this.pendingActions.pop() : null;
     if (u.dead || u.out) {
-      if (this.extraAction) this.pendingActions.pop();
+      this.extraAction = null;
       return this.step(controlled);
     }
     this.actingUnit = u;
@@ -221,7 +222,6 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       this.currentUnit = u;
       return { type:'control', u };
     }
-    if (this.extraAction) this.pendingActions.pop();
     const event = this.act(u);
     this.actingUnit = this.extraAction = null;
     return event;
@@ -261,6 +261,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     }
     this.round++;
     if (this.round > 30) { this.over = { why: 'time' }; return ev; }
+    this.turnAwards = null;
     for (const s of ['a', 'd']) { if (!this.isHuman(s)) { this.aiCommands(s); this.aiTactic(s); } }
     this.buildQueue();
     return ev;
@@ -341,10 +342,15 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     return targets;
   }
   wait(u) { return { type:'idle', u }; }
+  cancelChoice() {
+    if (!this.currentUnit) return;
+    if (this.extraAction) this.pendingActions.push(this.extraAction);
+    this.queue.unshift(this.currentUnit);
+    this.currentUnit = this.actingUnit = this.extraAction = null;
+  }
   perform(action) {
     const u = this.currentUnit;
     this.currentUnit = null;
-    if (this.extraAction) this.pendingActions.pop();
     const event = this.performChoice(u,action);
     this.actingUnit = this.extraAction = null;
     return event;
@@ -360,10 +366,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       return this.move(u, action.x, action.y, false);
     if (action.type === 'attack') {
       const target = this.getAvailableTargets(u).find(t => t.unit === action.target);
-      if (target) {
-        const duel = u.kind === 'gen' && target.unit.kind === 'gen';
-        return this.strike(u,target.unit,!duel && target.ranged);
-      }
+      if (target) return this.strike(u,target.unit,target.ranged);
     }
     return this.wait(u);
   }

@@ -116,7 +116,10 @@ test('kill awards are unique and pause-safe, new kills may chain, spent limits t
   d.hp=other.hp=1;
   manual(b,attack(d));
   assert.equal(b.step(true).u,a);
-  b.queue.unshift(a); b.currentUnit=null;
+  const left = b.actionState(a).actionsLeft;
+  b.cancelChoice();
+  assert.equal(b.actionState(a).actionsLeft,left);
+  assert.equal(b.actionState(a).extra,false);
   assert.equal(manual(b,attack(other)).kill,true);
   assert.deepEqual(sources,[undefined,'test']);
   assert.equal(b.step(true).u,a);
@@ -127,4 +130,43 @@ test('kill awards are unique and pause-safe, new kills may chain, spent limits t
   assert.ok(!b.grantAction(a));
   assert.equal(b.step(true).u,a);
   assert.deepEqual(b.getAvailableTargets(a),[]);
+});
+
+test('deployment and a kill from a new round opening tactic keep their bonus ahead of normal actions',async()=>{
+  const {b,a} = await board({},m=>{
+    m.on('battle.deployed',({battle})=>battle.grantAction(battle.units[1],{source:'deploy'}));
+    m.on('unit.killed',({battle,attacker,target,source})=>battle.grantAction(attacker,{defeated:target,source}));
+  });
+  assert.equal(b.queue.length,4);
+  assert.equal(b.step(true).u,a);
+  assert.equal(b.actionState(a).source,'deploy');
+  b.perform({type:'wait'});
+  assert.equal(b.grantAction(a),false);
+  b.queue.length = 0;
+  const enemy = b.gen('d');
+  Object.assign(enemy,{x:4,y:4,face:[-1,0]});
+  b.side.d.tp = 100;
+  a.hp = 1;
+  b.aiTactic = s=>b.tactic(s,'blast',true);
+  b.endRound();
+  assert.equal(a.dead,true);
+  assert.equal(b.queue[0],enemy);
+  assert.equal(b.queue.filter(x=>x===enemy).length,3);
+  assert.equal(b.pendingActions.at(-1).source,'blast');
+});
+
+test('a general shooting a general consumes a ranged attack and never starts a duel',async()=>{
+  const {b} = await board({},m=>{
+    m.modify('unit.attackRange',()=>4,{kinds:['gen']});
+    m.rules.register('unit.actionLimits',()=>({maxMeleeAttacks:0}));
+    m.rules.register('ai.battleAction',({attacks})=>attack(attacks[0].unit));
+  });
+  const u = b.gen('a'), foe = b.gen('d');
+  Object.assign(foe,{x:4,y:1});
+  b.queue = [u,u];
+  assert.equal(manual(b,attack(foe)).ranged,true);
+  assert.equal(b.step().ranged,true);
+  assert.equal(b.duel,null);
+  assert.equal(b.actionState(u).ranged,2);
+  assert.equal(b.actionState(u).melee,0);
 });

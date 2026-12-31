@@ -651,8 +651,11 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       const action = await control.decide(ev.u);
       go();
       if (!action || paused || queued) {
-        battle.currentUnit = null;
-        battle.queue.unshift(ev.u);
+        if (battle.cancelChoice) battle.cancelChoice();
+        else {
+          battle.currentUnit = null;
+          battle.queue.unshift(ev.u);
+        }
         continue;
       }
       ev = battle.perform(action);
