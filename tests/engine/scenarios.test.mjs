@@ -136,3 +136,19 @@ test('localized house names are scoped to an independent campaign',async t=>{
     }
   }
 });
+
+import {buildBundle} from '../../tools/mods/bundle.mjs';
+test('both sample releases open with only vanilla and the imported archive',async()=>{
+  for (const n of [10,32]) {
+    const id='sample-'+n, dir='mods/'+id;
+    const zip=buildBundle(JSON.parse(readFileSync(dir+'/bundle.json')),dir);
+    const reader=contentReader(unpack(zip).items,path=>{
+      if(path==='maps/index.json') return ['vanilla-30'];
+      if(path==='scenarios/index.json') return ['vanilla-189'];
+      assert.ok(!path.includes(id),path);
+      return read(path);
+    });
+    assert.equal((await readScenario(reader,id)).data.cities.length,n);
+    assert.ok((await scenarioCatalog(reader)).some(s=>s.id===id));
+  }
+});
