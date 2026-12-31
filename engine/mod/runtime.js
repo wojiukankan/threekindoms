@@ -33,6 +33,7 @@ export class Runtime {
     return !!(this.innate.get(officer)?.includes(key) || this.grants.get(officer)?.has(key));
   }
   statKeys = new Set();
+  stableStats = true;
   handlers = new Map();
   names = new Set();
   errors = [];
@@ -45,7 +46,7 @@ export class Runtime {
   async install(meta, module) {
     const plugin = { ...meta, entries: [], lifecycle: {} };
     const register = (type, value, options) => plugin.entries.push({
-      type, value, priority:Number.isFinite(options?.priority) ? options.priority : 0,
+      type, value, stable:options?.stable === true, priority:Number.isFinite(options?.priority) ? options.priority : 0,
     });
     await module.register({
       id: meta.id, register, locale, asset:meta.asset, json:meta.json,
@@ -63,12 +64,14 @@ export class Runtime {
   // Rebuild only when the set of plugins changes, never in a rule or render loop.
   reindex() {
     this.statKeys.clear();
+    this.stableStats=true;
     this.trackStats=false;
     this.handlers.clear();
     this.definitions.clear();
     this.grants.clear();
     this.names.clear();
-    for (const plugin of this.plugins.values()) for (const {type,value,priority} of plugin.entries) {
+    for (const plugin of this.plugins.values()) for (const {type,value,priority,stable} of plugin.entries) {
+      if (type==='modify:officer.stat' && !stable) this.stableStats=false;
       if (type.startsWith('definition:')) this.definitions.set(type+':'+value.key,value);
       if (!this.handlers.has(type)) this.handlers.set(type,[]);
       const row={plugin,value,priority};
@@ -267,6 +270,7 @@ export class Runtime {
     this.plugins.clear();
     this.names.clear();
     this.statKeys.clear();
+    this.stableStats=true;
     this.trackStats=false;
     this.handlers.clear();
     this.definitions.clear();

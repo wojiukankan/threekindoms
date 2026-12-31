@@ -161,6 +161,23 @@ const moveTo = (g, f, from, to, id) => {
   if (mods.has('officer.moved')) mods.emit('officer.moved',g,{officer:g.officers[id],from:from.id,to:to.id,city:to,source:'ai'});
 };
 
+// Keep the best score only for this scan. Legacy callbacks may vary between
+// reads, including the original first comparison against self in redeploy.
+function bestSlot(ids, score, compareSelf = false) {
+  let best = 0;
+  if (!mods.stableStats) {
+    for (let i=compareSelf ? 0 : 1; i<ids.length; i++)
+      if (score(ids[i]) >= score(ids[best])) best=i;
+  } else if (ids.length > 1) {
+    let top=score(ids[0]);
+    for (let i=1; i<ids.length; i++) {
+      const n=score(ids[i]);
+      if (n >= top) { best=i; top=n; }
+    }
+  }
+  return best;
+}
+
 // A00F prelude: ruler retreat (C50E), talent search (C5D2/C6CC), medical (C79A), governor (C9A5), rice sale (CC12).
 export const housekeeping = rule('housekeeping', function housekeeping(g, f, r, spend) {
   const D = data(), ruler = g.factions[f].ruler, aff = preferLost(g, f) ? [] : D.rules.search_preference[String(f)] || [], odds = policy(g, f).searchOdds;
@@ -191,7 +208,10 @@ export const housekeeping = rule('housekeeping', function housekeeping(g, f, r, 
   for (const c of citiesOf(g, f)) {
     if (!c.officers.length) continue;
     let gov = c.officers.findIndex((id) => g.officers[id].loyalty === 100);
-    if (gov < 0) c.officers.forEach((id, i) => { if (gov < 0 || g.officers[id].loyalty + stat(g,g.officers[id],'virtue') >= g.officers[c.officers[gov]].loyalty + stat(g,g.officers[c.officers[gov]],'virtue')) gov = i; });
+    if (gov < 0) {
+      const score = id => g.officers[id].loyalty + stat(g,g.officers[id],'virtue');
+      gov = bestSlot(c.officers,score);
+    }
     [c.officers[0], c.officers[gov]] = [c.officers[gov], c.officers[0]];
     if (gov > 0 && mods.has('officer.appointed')) mods.emit('officer.appointed',g,{officer:g.officers[c.officers[0]],city:c,previous:c.officers[gov],source:'ai'});
     if (gov > 0) mods.emit('city.governorChanged', g, { city:c, previous:c.officers[gov], id:c.officers[0] });
@@ -480,8 +500,7 @@ function redeploy(g, f, spend) {
         let dst = null;
         for (const c of g.cities) if (c !== src && (c === home || (c.faction === f && isFront(g, f, c))) && c.officers.length < 10 && link(src.id, c.id) && (dst == null || c.officers.length < dst.officers.length)) dst = c;
         if (!dst) break;
-        let pick = src.officers[0];
-        for (const id of src.officers) if (stat(g,g.officers[id],'war') >= stat(g,g.officers[pick],'war')) pick = id;
+        const pick = src.officers[bestSlot(src.officers,id => stat(g,g.officers[id],'war'),true)];
         moveTo(g, f, src, dst, pick);
         if (!spend(2)) return false;
       }
@@ -621,12 +640,20 @@ export const equipPick = rule('equipPick', function equipPick(g, c) {
   const D = data();
   if (!D.cities[c.id].facilities.weapons) return null;
   const stock = D.cities[c.id].ai_shop; // its own table (0x164FE), not the player's shop with 关王刀 and 蛇矛
-  let best = null, item = null;
+  let best = null, item = null, top;
+  const stable = mods.stableStats;
   for (const id of c.officers) {
     const o = g.officers[id], grp = Math.floor(o.weapon / 8);
     let it = stock.find((e) => e < 24 && Math.floor(e / 8) === grp && e > o.weapon);
     if (it == null) it = stock.find((e) => e >= 24 && e - 24 > o.armor);
-    if (it != null && (best == null || stat(g,o,'war') >= stat(g,g.officers[best],'war'))) { best = id; item = it; }
+    if (it == null) continue;
+    if (best != null) {
+      const score = stat(g,o,'war');
+      if (!stable || top == null) top = stat(g,g.officers[best],'war');
+      if (!(score >= top)) continue;
+      if (stable) top = score;
+    }
+    best = id; item = it;
   }
   if (best == null) return null;
   const price = item < 24 ? D.equipment[item].price : 240;
@@ -653,11 +680,15 @@ const maxBy = (arr, f) => arr.reduce((best, x) => (best == null || f(x) >= f(bes
 // lured man has left, 10:BD07 for 离间) from $3E=0 with >=. null when the ruler stands alone ($3D stays FF): no portrait.
 export const informant = rule('informant', function informant(g, f) {
   const ruler = g.factions[f]?.ruler; let best = null, top = 0;
-  for (const c of g.cities) if (c.faction === f) for (const id of c.officers) if (id !== ruler && stat(g,g.officers[id],'int') >= top) { top = stat(g,g.officers[id],'int'); best = id; }
+  for (const c of g.cities) if (c.faction === f) for (const id of c.officers) if (id !== ruler) {
+    const score = stat(g,g.officers[id],'int');
+    if (score >= top) { top = mods.stableStats ? score : stat(g,g.officers[id],'int'); best = id; }
+  }
   return best;
 });
 async function incite(g, f, r, io) {
-  const actor = maxBy(citiesOf(g, f).flatMap((c) => c.officers), (id) => stat(g,g.officers[id],'int'));
+  const officers = citiesOf(g, f).flatMap(c => c.officers);
+  const actor = officers[bestSlot(officers,id => stat(g,g.officers[id],'int'))] ?? null;
   const city = maxBy(g.cities.filter((c) => c.faction !== f && c.faction !== NONE && !g.factions[c.faction].ai && c.officers.length >= 6), (c) => c.officers.length);
   if (actor == null || !city) return;
   const cands = city.officers.filter((id) => g.officers[id].loyalty >= 50 && g.officers[id].loyalty <= 89 && !isRuler(g, id));
