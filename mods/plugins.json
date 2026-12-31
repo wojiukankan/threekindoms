@@ -7,8 +7,8 @@
   "official/free-save",
   "official/max-ruler-city",
   "growth-stats/gameplay/growth-stats",
-  "manual-tactical",
+  "manual-tactical/gameplay/manual-tactical",
   "domestic-exp/gameplay/domestic-exp",
-  "corps",
+  "corps/gameplay/corps",
   "skill-demo"
 ]
