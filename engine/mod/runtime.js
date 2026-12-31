@@ -1,6 +1,6 @@
 import { registerStats, statsFor, recordStats } from './statistics.js';
-import { expireTraits, indexTraits } from './traits.js';
-import { officerContext } from './titles.js';
+import { expireTraits, indexTraits, traitAPI } from './traits.js';
+import { titleAPI } from './titles.js';
 import { instrument } from './diagnostics.js';
 import { definitionAPI } from './definitions.js';
 import { locale } from '../i18n/i18n.js';
@@ -156,19 +156,44 @@ export class Runtime {
     // Tactical squads carry a side and slot, not an officer ID.
     const unit = ctx.unit ?? ctx.attacker ?? ctx.event?.u;
     const side = ctx.duel?.side ?? ctx.battle?.side;
-    const key = unit?.side ?? ctx.event?.side ?? ctx.side?.key ?? ctx.side ?? ctx.starter;
-    const actor = side?.[key];
-    if (ctx.duel && (key==='a'||key==='d')) ctx.targetOfficerId ??= side[key==='a'?'d':'a']?.id;
-    const target = ctx.target ?? ctx.event?.t;
+    let actor;
+    if (side) {
+      const key = unit?.side ?? ctx.event?.side ?? ctx.side?.key ?? ctx.side ?? ctx.starter;
+      actor = side[key];
+      if (ctx.duel && (key==='a'||key==='d')) ctx.targetOfficerId ??= side[key==='a'?'d':'a']?.id;
+      const target = ctx.target ?? ctx.event?.t;
+      if (target?.side) ctx.targetOfficerId ??= side[target.side]?.id;
+    }
+    if (ctx.field) {
+      const target = ctx.target ?? ctx.event?.t;
+      if (target?.id != null) ctx.targetOfficerId ??= target.id;
+    }
     ctx.officerId ??= ctx.officer?.id ?? actor?.id ?? unit?.id ?? ctx.executor;
     if (ctx.officerId != null) ctx.officer ??= game?.officers?.[ctx.officerId];
-    if (side && target?.side) ctx.targetOfficerId ??= side[target.side]?.id;
-    if (ctx.field && target?.id != null) ctx.targetOfficerId ??= target.id;
     return ctx;
   }
 
+  // Bind the three APIs together, once per game and installed plugin.
+  // Keep a fresh event payload and use the current settings even after loading.
+  officerAPIs = new WeakMap();
   context(plugin, game) {
-    return { game, ...this.services, stats:statsFor(this,game,plugin), actions: game && this.services.actions?.(game), ...stateContext(plugin, game), ...officerContext(this,plugin,game), random: n => this.services.rng(game)(n) };
+    let api;
+    if (game) {
+      let cache = this.officerAPIs.get(game);
+      if (!cache) {
+        cache = new WeakMap();
+        this.officerAPIs.set(game,cache);
+      }
+      api = cache.get(plugin);
+      if (!api) {
+        api = { stats:statsFor(this,game,plugin), traits:traitAPI(this,game,plugin.id), titles:titleAPI(this,game,plugin.id) };
+        cache.set(plugin,api);
+      }
+    }
+    const {settings,secrets,state} = stateContext(plugin,game);
+    return { game, ...this.services, actions:game && this.services.actions?.(game),
+      settings, secrets, state, stats:api?.stats, traits:api?.traits, titles:api?.titles,
+      random:n => this.services.rng(game)(n) };
   }
 
   emit(name, game, detail) {

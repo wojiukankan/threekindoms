@@ -16,7 +16,7 @@
 
 分兵可用 `actions.city.assignTroops(cid,id,delta)`，正负值各调整一批。分兵或电脑常规补兵实际改变人数时，`officer.troopsChanged` 提供 officer、city、before、delta、source。战损与直接修改士兵数不算分兵。
 
-`actions.officer.equip(id,item)` 走换装流程，`unequip(id,'weapon'|'armor')` 换回该栏基础装备。换装、电脑购买或单挑掉落替换装备时，先通知 `officer.unequipped`（item 是旧编号，replacement 是新编号），再通知 `officer.equipped`（item 是新编号，previous 是旧编号）。同一件装备不触发卸下。
+`actions.officer.equip(id,item)` 走换装流程，会登记已取得的限购装备。`G.changeEquipment(game,id,item,source)` 用于只换装备并发送通知，不改变限购标记。`unequip(id,'weapon'|'armor')` 换回该栏基础装备。换装、电脑购买或单挑掉落替换装备时，先通知 `officer.unequipped`（item 是旧编号，replacement 是新编号），再通知 `officer.equipped`（item 是新编号，previous 是旧编号）。同一件装备不触发卸下。
 
 ## 归属、命中与伤害
 

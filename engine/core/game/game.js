@@ -9,7 +9,7 @@ export {
 export * from '../save/records.js';
 export {
   debutYear, PER_OFFICER, troopCap, unequip, SPARED_HP, relationship, cityCap, draftRate, commandAvailable, commandBookCost, commandCost, addExp, allianceOffer, appoint, assignTroops, autoHeir, autoJoin,
-  bookAllowance, books, breakAlliance, buyEquip, buyRice, capturedLoyalty, changeLoyalty, charity,
+  bookAllowance, books, breakAlliance, buyEquip, buyRice, capturedLoyalty, changeEquipment, changeLoyalty, charity,
   checkFactions, cityTalent, conscript, conscriptMax, conscriptNeed, crown, debutInfo, destroyFaction,
   devCost, devCostRange, develop, disaster, disasterCost, disasterCostRange, equipBlock, evaluator,
   followJoin, heal, heirCandidates, hire, income, joinQueue, kill, lure, moveOfficers, naturalDeaths,

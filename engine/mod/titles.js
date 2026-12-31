@@ -1,16 +1,6 @@
 import { locale, t } from '../i18n/i18n.js';
 import { actorId, fullKey, officerId, rank, traitAPI } from './traits.js';
 
-// Keep per-game APIs stable without holding on to discarded saves or plugins.
-const bindings = new WeakMap();
-export function officerContext(runtime,plugin,game) {
-  if (!game) return;
-  if (!bindings.has(game)) bindings.set(game,new WeakMap());
-  const byPlugin = bindings.get(game);
-  if (!byPlugin.has(plugin)) byPlugin.set(plugin,{ traits:traitAPI(runtime,game,plugin.id), titles:titleAPI(runtime,game,plugin.id) });
-  return byPlugin.get(plugin);
-}
-
 const levelOf = (game,spec,id) => game?.mods?.[spec.owner]?.titles?.[spec.key]?.[id] ?? 0;
 const nameOf = spec => typeof spec.name === 'string' ? spec.name :
   spec.name?.[locale()] ?? spec.name?.['zh-Hans'] ?? spec.name?.en ?? spec.id;
@@ -93,7 +83,7 @@ function change(runtime,game,spec,id,requested,event) {
   } finally { active.delete(token); }
 }
 
-function titleAPI(runtime,game,owner) {
+export function titleAPI(runtime,game,owner) {
   const definition = key => runtime.definition('titles',fullKey(owner,key));
   const who = ref => officerId(runtime,game,ref);
   function getLevel(ref,key) {

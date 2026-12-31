@@ -103,7 +103,9 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     this.buildQueue();
   }
   get live() { return this.units.filter((u) => !u.dead && !u.out); }
-  at(x, y) { return this.live.find((u) => u.x === x && u.y === y); }
+  at(x, y) {
+    for (const u of this.units) if (u.x === x && u.y === y && !u.dead && !u.out) return u;
+  }
   gen(s) { return this.units.find((u) => u.side === s && u.kind === 'gen'); }
   // The men a side still has: a squad that left the board keeps its men, for the end of the battle and the HUD.
   troops(s) { return this.units.filter((u) => u.side === s && u.kind !== 'gen' && !u.dead).reduce((a, u) => a + u.hp, 0); }
@@ -118,15 +120,17 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   // nothing bursts, so null.
   blastAt(s) { const gu = this.gen(s), [dx, dy] = this.faceOf(gu), x = gu.x + 2 * dx, y = gu.y + 2 * dy; return this.inside(x, y) ? [x, y] : null; }
   passable(u, x, y) {
-    if (!this.inside(x, y) || this.at(x, y)) return false;
+    if (!this.inside(x, y)) return false;
     const terrain = this.map[y][x];
-    const allowed = troopInfo(u.troop)?.terrain ?? PASS[this.side[u.side].o.army];
-    const ok = allowed.includes(terrain);
-    return mods.has('unit.canMove') ? mods.rule('unit.canMove', this.g, ok, { battle:this, unit:u, x, y, terrain }) : ok;
+    const custom = u.troop !== u.kind && u.troop ? troopInfo(u.troop) : null;
+    const ok = (custom?.terrain ?? PASS[this.side[u.side].o.army]).includes(terrain);
+    if (!mods.has('unit.canMove')) return ok && !this.at(x, y);
+    return !this.at(x, y) && mods.rule('unit.canMove', this.g, ok, { battle:this, unit:u, x, y, terrain });
   }
 
   actionCount(u) {
     const count = troopInfo(u.troop)?.actions ?? (u.kind === 'cav' || u.kind === 'gen' ? 2 : 1);
+    if (!mods.has('unit.actionCount')) return count;
     return Math.floor(mods.modify('unit.actionCount', this.g, count, { battle:this, unit:u }));
   }
   // Round cadence (S06): by type, attacker slots then defender, cavalry/generals act twice.
@@ -269,7 +273,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   // Manual and AI attacks share the four rays, including the adjacent cell:
   // a wall or foe there stops the shot, and that foe is fought in melee.
-  rangedTargets(u, range = this.attackRange(u)) {
+  rangedTargets(u, range = this.attackRange(u), first = false, skipGen = false) {
     const targets = [];
     if (range < 2) return targets;
     for (const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]) {
@@ -278,7 +282,10 @@ export const Tactical = ruleClass('Tactical', class Tactical {
         if (!this.inside(x,y) || !ARROW.includes(this.map[y][x])) break;
         const unit = this.at(x,y);
         if (unit && unit.side !== u.side) {
-          if (d > 1) targets.push({ unit, ranged:true });
+          if (d > 1 && !(skipGen && unit.kind === 'gen')) {
+            targets.push({unit,ranged:true});
+            if (first) return targets;
+          }
           break;
         }
       }
@@ -303,8 +310,11 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   pickTarget(u, cmd) {
     const skipGen = cmd === 'surround';
-    const shot = this.rangedTargets(u).find(({ unit }) => !skipGen || unit.kind !== 'gen');
-    if (shot) return shot;
+    const range = this.attackRange(u);
+    if (range > 1) {
+      const shot = this.rangedTargets(u, range, true, skipGen)[0];
+      if (shot) return shot;
+    }
     const axes = this.r(2) ? [[1, 0], [0, 1]] : [[0, 1], [1, 0]], sg = this.r(2) ? 1 : -1;
     for (const [dx, dy] of [[axes[0][0] * sg, axes[0][1] * sg], [-axes[0][0] * sg, -axes[0][1] * sg], [axes[1][0] * sg, axes[1][1] * sg], [-axes[1][0] * sg, -axes[1][1] * sg]]) {
       const e = this.at(u.x + dx, u.y + dy);
@@ -314,8 +324,9 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   attack(u, t, ranged) {
     const S = this.side[u.side], T = this.side[t.side];
-    const detail={battle:this,attacker:u,target:t,ranged,officer:S.o,targetOfficerId:T.id};
-    mods.emit('unit.beforeAttack',this.g,detail);
+    const hooks = mods.has('unit.*') || mods.has('battle.damage');
+    const detail = hooks && {battle:this,attacker:u,target:t,ranged,officer:S.o,targetOfficerId:T.id};
+    if (hooks) mods.emit('unit.beforeAttack',this.g,detail);
     let F = S.F + passiveStrength(this, 'morale', u);
     const flames = u.kind === 'arc' && ranged ? (S.fx.fire > 0 ? 1 : 0) + passiveStrength(this, 'fire', u) : 0;
     const fire = flames > 0;
@@ -327,13 +338,16 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     let D = Math.floor(((F + (u.kind === 'gen' ? S.eq.atk : 0)) * B(H)) / 100);
     if (t.kind === 'cav') D = Math.floor(D / 2) + Math.floor(D / 4);
     if (t.kind === 'gen') D = Math.max(0, Math.floor(D / 2) - T.eq.def);
-    D = troopDamage(D, u, t, this, ranged);
-    D = Math.max(0, Math.floor(mods.modify('battle.damage', this.g, D, detail)));
-    // A certain result must not consume the next draw in an unmodified campaign.
-    const roll = chance => chance>=100 || (chance>0 && this.r(100)<chance);
-    const hit = roll(mods.modify('unit.hitChance',this.g,100,detail));
-    const critical = hit && roll(mods.modify('unit.criticalChance',this.g,0,detail));
-    if (!hit) D=0;
+    if (hooks || mods.has('troops')) D = troopDamage(D, u, t, this, ranged);
+    let hit = true, critical = false;
+    if (hooks) {
+      D = mods.modify('battle.damage',this.g,D,detail);
+      // A certain result must not consume the next draw.
+      const roll = chance => chance>=100 || (chance>0 && this.r(100)<chance);
+      hit = roll(mods.modify('unit.hitChance',this.g,100,detail));
+      critical = hit && roll(mods.modify('unit.criticalChance',this.g,0,detail));
+    }
+    D = hit ? Math.max(0, Math.floor(D)) : 0;
     if (critical) D=Math.max(0,Math.floor(mods.modify('unit.criticalDamage',this.g,D*2,detail)));
     const before = t.kind === 'gen' ? T.hp : t.hp, dealt = Math.min(before, D);
     if (t.kind === 'gen') { T.hp -= dealt; t.hp = T.hp; } else t.hp -= dealt;
@@ -343,6 +357,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       t.dead = true; ev.kill = true;
       if (t.kind === 'gen') { const how = this.fell(t.side); if (how !== 'dead') { ev.kill = false; ev.spared = how; } }
     }
+    if (!hooks) return ev;
     if (!hit) ev.miss=true;
     if (critical) ev.critical=true;
     Object.assign(detail,{event:ev,damage:dealt,hit,critical,source:fire?'fire':ranged?'ranged':'melee'});
@@ -470,8 +485,6 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   aiTactic(s) {
     const S = this.side[s], F = S.foe, r = this.r, gu = this.gen(s);
     if (!this.canTactic(s) || gu.dead || gu.out) return;
-    // A mod can propose two simultaneous taunts. Finish the first duel before another AI choice.
-    if (this.duel && mods.has('ai.battleTactic')) return;
     const foeUnits = this.live.filter((e) => e.side !== s);
     const tryT = (id, p) => {
       const cost = this.tacticCost(s, id, true);
@@ -482,7 +495,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       const selected=mods.rule('ai.battleTactic',this.g,undefined,{
         battle:this,side:s,round:this.round,officer:S.o,units:this.live.filter(u=>u.side===s),enemies:foeUnits,
       });
-      if (selected===null) return;
+      // Two mod-proposed taunts in the same round share the first pending duel.
+      if (selected===null || (selected==='taunt' && (this.duel || this.awaitTaunt))) return;
       if (TACTICS.some(row=>row.id===selected) && S.tp>=this.tacticCost(s,selected,true)) {
         (this.events ||= []).push(this.tactic(s,selected,true));
         return;

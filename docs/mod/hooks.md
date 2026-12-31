@@ -216,6 +216,8 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 
 ## 武将
 
+[战绩](statistics.md)、[特性与封号](traits.md)使用同一个武将编号。在回调中通过 `ctx.stats`、`ctx.traits` 和 `ctx.titles` 查询本局数据。带兵上限、换装、命中、暴击和掉落见[战斗扩展](combat.md)。
+
 | 名称 | 类型 | 时机与字段 |
 | --- | --- | --- |
 | `officer.created` | 事件 | 新局生成武将、生成特殊复制武将时。传入 `officer, source`。开局阶段还没准备模组存档，需要持久化时放到 `new`。 |
@@ -299,6 +301,8 @@ mod.modify('alliance.duration', (months, { source }) =>
 <a id="ai"></a>
 
 ## 电脑决策
+
+- [部队编成、补给和自动战斗](troops.md)包含 `ai.battleOrders`、`ai.battleTactic`、`war.foodCost`、`war.autoTroopStrength`、`war.autoOfficerStrength` 和 `war.autoStrength`。玩家指挥、电脑指挥和整场自动结算的区别见[联调指南](compatibility.md)。
 
 - 事件 `ai.turnStart`、`ai.turnEnd` 传入 faction。中断档接着结算内政时只补结束事件，带 resumed。
 - 数值 `ai.commandScore` 在 ai.policy 之后依次调整 attack、other、domestic 三个权重，全为零则只处理内政。`ai.targetScore` 给邻接敌城打分（city 为出发城，target 为目标编号），`ai.officerScore` 调整出征武将排序。高分优先。

@@ -1,5 +1,4 @@
 // Opt-in, shared counters. Store numbers only. Registration and bindings stay outside saves.
-const bindings=new WeakMap();
 const soldierLoss = hits => hits.reduce((n,h)=>n+Math.max(0,-(h.soldiers??0)),0);
 export function registerStats(owner,register) {
   return {
@@ -25,24 +24,18 @@ function update(runtime,game,id,key,delta) {
 }
 
 export function statsFor(runtime,game,plugin) {
-  if (!game) return;
-  if (!bindings.has(game)) bindings.set(game,new WeakMap());
-  const cache=bindings.get(game);
-  if (!cache.has(plugin)) {
-    const resolve=key=>key.includes('/') || !runtime.statKeys.has(plugin.id+'/'+key) ? key : plugin.id+'/'+key;
-    cache.set(plugin,Object.freeze({
-      get:(id,key)=>{
-        const row=game.officerStats?.[id],full=resolve(key);
-        return row && Object.hasOwn(row,full) ? row[full] : 0;
-      },
-      listOf:id=>({...game.officerStats?.[id]}),
-      add:(id,key,n=1)=>{
-        const full=resolve(key);
-        if (full.startsWith(plugin.id+'/') && runtime.statKeys.has(full)) return update(runtime,game,id,full,n);
-      },
-    }));
-  }
-  return cache.get(plugin);
+  const resolve=key=>key.includes('/') || !runtime.statKeys.has(plugin.id+'/'+key) ? key : plugin.id+'/'+key;
+  return Object.freeze({
+    get:(id,key)=>{
+      const row=game.officerStats?.[id],full=resolve(key);
+      return row && Object.hasOwn(row,full) ? row[full] : 0;
+    },
+    listOf:id=>({...game.officerStats?.[id]}),
+    add:(id,key,n=1)=>{
+      const full=resolve(key);
+      if (full.startsWith(plugin.id+'/') && runtime.statKeys.has(full)) return update(runtime,game,id,full,n);
+    },
+  });
 }
 
 // Account once, before notifying listeners. No queries, previews, or inferred individual kills.
