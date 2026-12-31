@@ -54,7 +54,7 @@ test('author tools fork a complete campaign and locate broken references',async 
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   createScenario('test','sample-32',dir);
   const files=unzipSync(scenarioZip('test',null,dir));
-  for(const name of ['scenario','cities','events','officers','strategy']) assert.ok(files[name+'.json']);
+  for(const name of ['scenario','cities','events','officers','strategy']) assert.ok(files['scenarios/test/'+name+'.json']);
   assert.deepEqual(await checkScenario('sample-10'),[]);
   const log=(await checkScenario('sample-10',path=>{
     const d=read(path);
@@ -107,9 +107,11 @@ test('four archive types coexist, one update replaces only its own type',async t
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const file=join(dir,'map.zip');
   bundleMap('sample-10',file);
-  const map=unpack(readFileSync(file)), scenario=unpack(scenarioZip('sample-10'));
-  const zip=(name,v)=>unpack(zipOf({['folder/'+name+'.json']:Buffer.from(JSON.stringify({id:'sample-10',version:v})),
-    'folder/main.js':Buffer.from('export function register(){}')}));
+  const map=unpack(readFileSync(file)).items[0], scenario=unpack(scenarioZip('sample-10')).items[0];
+  const zip=(name,v)=>unpack(zipOf({
+    'bundle.json':Buffer.from(JSON.stringify({id:'demo',version:v,[name+'s']:['sample-10']})),
+    [name+'s/sample-10/'+name+'.json']:Buffer.from(JSON.stringify({id:'sample-10',version:v})),
+    'mods/sample-10/main.js':Buffer.from('export function register(){}')})).items[0];
   const all=overlay([map,scenario,zip('mod','1'),zip('pack','1')],[zip('mod','2')]);
   assert.equal(new Set(all.map(contentKey)).size,4);
   assert.equal(all.find(p=>p.kind==='mod').version,'2');

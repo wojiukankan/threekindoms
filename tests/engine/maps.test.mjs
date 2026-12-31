@@ -119,7 +119,7 @@ test('fork and package only map files, outside the working tree',async t=>{
   bundleMap('sample-10',archive);
   const names=execFileSync('unzip',['-Z1',archive],{encoding:'utf8'}).trim().split('\n');
   assert.ok(names.includes('maps/sample-10/map.json'));
-  assert.ok(names.every(n=>n.startsWith('maps/sample-10/')));
+  assert.ok(names.every(n=>n==='bundle.json'||n.startsWith('maps/sample-10/')));
 });
 
 test('both independent scenarios can run the AI through a full year',async()=>{

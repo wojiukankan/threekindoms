@@ -10,8 +10,9 @@ import { readPack, mergePack } from '../../engine/core/entity/pack.js';
 test('a local data pack uses only its own JSON files and remains distinct from scripts', async () => {
   const base = (await readOpening()).data;
   const files = Object.fromEntries(['pack.json','cities.json','roads.json','locales/zh-Hans.json','locales/en.json']
-    .map(path => [path,readFileSync('mods/sample-cities/'+path)]));
-  const pack = unpack(zipOf(files));
+    .map(path => ['packs/sample-cities/'+path,readFileSync('mods/sample-cities/'+path)]));
+  files['bundle.json']=Buffer.from(JSON.stringify({id:'demo',version:'1',packs:['sample-cities']}));
+  const [pack] = unpack(zipOf(files)).items;
   assert.equal(pack.name,'加城样例');
   assert.equal(pack.load,undefined);
   const fetchJson = packReader([pack])(pack.id);

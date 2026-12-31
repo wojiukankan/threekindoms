@@ -1,8 +1,8 @@
 // Author-side checks only. The game never invokes these diagnostics.
-import {readFileSync,writeFileSync,existsSync,mkdirSync,readdirSync,copyFileSync} from 'node:fs';
-import {join,resolve,dirname,relative} from 'node:path';
+import {readFileSync,writeFileSync,existsSync,mkdirSync,copyFileSync} from 'node:fs';
+import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {execFileSync} from 'node:child_process';
+import {singleBundle} from '../mods/bundle.mjs';
 import {BASE_BOX,TIERS} from '../../engine/core/entity/pack.js';
 import {readMap} from '../../engine/resources/maps.js';
 
@@ -71,12 +71,8 @@ export function createMap(id,from='sample-10',out=root) {
 }
 
 export function bundleMap(id,path) {
-  const dir='maps/'+id;
-  const files=readdirSync(join(root,dir),{recursive:true,withFileTypes:true})
-    .filter(e=>e.isFile()).map(e=>relative(root,join(e.parentPath,e.name))).sort();
-  const archive=execFileSync('zip',['-q','-X','-','-@'],{cwd:root,input:files.join('\n')+'\n',maxBuffer:256*1024*1024});
-  mkdirSync(dirname(path),{recursive:true});
-  writeFileSync(path,archive);
+  return singleBundle('maps',id,join(root,'maps'),path);
+
 }
 
 if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {
