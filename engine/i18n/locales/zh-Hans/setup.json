@@ -30,6 +30,8 @@
  "setup.ruler_go": "{ruler} · 出征",
  "setup.n_cities": "{n}城",
  "setup.n_officers": "{n}将",
+ "setup.scenario": "剧本",
+ "setup.scenario_base": "原版 · 189 年",
  "setup.pick_level": "选择难度",
  "setup.pick_ruler": "选择君主",
  "setup.back": "返回"

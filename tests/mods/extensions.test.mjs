@@ -78,3 +78,25 @@ test('H09 namespaced definitions, conditional effects and unload',async()=>{
   mods.dispose();
   assert.equal(traits.get('farm'),undefined);
 });
+
+test('H10 scenario opening is isolated and reloads without its provider',async()=>{
+  const store=new Map();
+  Object.defineProperty(globalThis,'localStorage',{value:{
+    getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k),
+  }});
+  const base=await game(m=>m.scenarios.register({id:'late',name:'Late',
+    start:{year:200,month:2},cities:[{id:1,gold:788}],officers:[{id:8,war:87}]}));
+  const next=G.newGame(1,1,42,'test/late');
+  assert.deepEqual(G.newGame(1,1,42),Object.fromEntries(Object.entries(base).filter(([k])=>k!=='mods')));
+  assert.equal(next.scenario,'test/late');
+  assert.equal(next.year,200);
+  assert.equal(next.cities[1].gold,788);
+  assert.equal(next.officers[8].war,87);
+  assert.deepEqual(next.officers.map(o=>o.status),base.officers.map(o=>o.status));
+  mods.start(next,false);
+  assert.ok(G.save(next,1));
+  mods.dispose();
+  assert.equal(G.load(1).year,200);
+  assert.equal(G.load(1).scenario,'test/late');
+  assert.equal(G.newGame(1,1,42).year,189);
+});

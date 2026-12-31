@@ -314,3 +314,16 @@ mod.traits.register({
 ```
 
 when 决定该条目的 modifiers 和 on 是否生效，不写则全局生效。历史事件可挂到 month.start。除剧本有内置选择入口，其余类别由 MOD 用这些回调和界面扩展实现实际行为。单独注册名称不会自动增加装备栏、兵种动画、武将编号或势力席位。新增地图实体仍可使用数据包。
+
+## H10 · 剧本注册与切换
+
+```js
+mod.scenarios.register({
+  id:'harvest', name:'丰年试局', start:{year:189,month:0},
+  cities:[{id:1,rice:2000}], officers:[{id:8,war:87}]
+});
+```
+
+启用后在“新的征程”选择剧本，再选君主。没注册剧本时保持原界面。开局以当前地图包为底，start.month 从 0 开始，cities、officers、factions 按现有 id 覆盖开局字段。调整名单时请同步修改相关城市的 officers 数组和势力 ruler，武将只放进一座城。选君主时会预览变化。剧本只覆盖开局，不替换地图、历史事件表和武将姓名库。
+
+游戏用 game.scenario 保存条目键，原版没有此字段。可在其他定义的 when 中按键判断。读取旧档不重放开局。使用同一地图包的剧本共用存档槽，卸载剧本后仍可读已有局面，专属回调随 MOD 停用。

@@ -2267,6 +2267,8 @@ export default {
 "setup.ruler_pick":"选择{ruler}",
 "setup.sangu":"三顾模式 · 第3次搜索必定出仕",
 "setup.sangu_tip":"原版：人才是否出仕看搜索结果与他心向的君主　三顾：某城的下一位人才可寻访时，在该城第3次搜索他必定出仕，不论他心向哪位君主。只对玩家的搜索有效；游戏中也可在「☰ 系统」切换。",
+"setup.scenario":"剧本",
+"setup.scenario_base":"原版 · 189 年",
 "setup.start":"开始",
 "setup.suspend_changed":"中断战斗已改变，请重新选择",
 "setup.suspend_lost":"中断的战斗已无法读取",

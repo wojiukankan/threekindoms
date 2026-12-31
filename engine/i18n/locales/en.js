@@ -2309,6 +2309,8 @@ export default {
 "setup.ruler_pick":"Choose {ruler}",
 "setup.sangu":"Three Visits",
 "setup.sangu_tip":"Original: whether a talent joins depends on the search and on the ruler he favors. Three Visits: once a city's next talent can be found, your 3rd search there always recruits him, whichever ruler he favors. Your own searches only; can also be switched under \"☰ System\" in a game.",
+"setup.scenario":"Scenario",
+"setup.scenario_base":"Original · 189",
 "setup.start":"Start",
 "setup.suspend_changed":"The suspended battle has changed. Choose again.",
 "setup.suspend_lost":"The suspended battle can no longer be read",

@@ -1,22 +1,26 @@
+import { openingFor } from '../../engine/mod/scenarios.js';
 import { D, rng, citiesOf, SERVING, UNAPPEARED } from '../../engine/core/game/context.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { SAVE_VERSION } from '../../engine/core/save/version.js';
 
 // ---------- New game ----------
-export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0) {
-  const g = { version: SAVE_VERSION, level, player: playerFaction, year: D.start?.year ?? 189, month: D.start?.month ?? 0, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
+export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, scenarioKey) {
+  const scenario = scenarioKey && mods.definition('scenarios',scenarioKey);
+  const opening = openingFor(D,scenario);
+  const g = { version: SAVE_VERSION, level, player: playerFaction, year: opening.start?.year ?? 189, month: opening.start?.month ?? 0, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
+  if (scenario) g.scenario = scenario.key;
   const r = rng(g);
   g.order = r(5); // 新游戏随机0–4 (5.2)
-  g.cities = D.cities.map((c) => ({
+  g.cities = opening.cities.map((c) => ({
     id: c.id, faction: c.faction, gold: c.gold, rice: c.rice, pop: c.pop, land: c.land, industry: c.industry,
     disaster: c.disaster, gov: c.gov, reserve: c.reserve, treasure: c.treasure, officers: [...c.officers], riot: 0,
   }));
-  g.officers = D.officers.filter((o) => !o.clone).map((o) => ({
+  g.officers = opening.officers.filter((o) => !o.clone).map((o) => ({
     id: o.id, hp: o.hp, war: o.war, int: o.int, loyalty: o.loyalty, virtue: o.virtue, exp: o.exp, soldiers: o.soldiers,
     weapon: o.weapon, armor: o.armor, level: o.level, army: o.army, status: o.appear === 'initial' ? SERVING : UNAPPEARED, loc: o.city,
   }));
-  const n = D.factions.length; // 7, or with a pack's factions their last number + 1 (NONE's slot stays empty: core/entity/pack.js)
-  g.factions = D.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : D.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
+  const n = opening.factions.length; // 7, or with a pack's factions their last number + 1 (NONE's slot stays empty: core/entity/pack.js)
+  g.factions = opening.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : opening.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
   g.aiCursor = new Array(n).fill(0);
   if (D.pack) g.pack = { id: D.pack.id, version: D.pack.version };
   if (mods.has('faction.created')) for (const house of g.factions) {

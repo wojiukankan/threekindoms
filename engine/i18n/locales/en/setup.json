@@ -32,6 +32,8 @@
  "setup.n_cities.one": "{n} city",
  "setup.n_officers": "{n} officers",
  "setup.n_officers.one": "{n} officer",
+ "setup.scenario": "Scenario",
+ "setup.scenario_base": "Original · 189",
  "setup.pick_level": "Choose difficulty",
  "setup.pick_ruler": "Choose a ruler",
  "setup.back": "Back"

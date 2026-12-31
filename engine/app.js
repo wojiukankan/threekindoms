@@ -59,7 +59,8 @@ import { actions } from './mod/actions.js';
 import { mods } from './mod/runtime.js';
 import { discover, loadPlugins } from './mod/loader.js';
 import { preferences } from './mod/storage.js';
-import { manage, managerTitle } from './mod/ui/manager.js';
+import { openingFor } from './mod/scenarios.js';
+import { manage, managerTitle, local as modLabel } from './mod/ui/manager.js';
 import { secretButtons, secretRows, secretNames, applyOptions, levelOptions } from './mod/ui/setup.js';
 
 const { name, cityName, NONE } = G;
@@ -1884,14 +1885,26 @@ async function setup() {
     clearTimeout(optNoteT); optNoteT = setTimeout(() => optNote.replaceChildren(), 6000);
   });
   const rulers = h('div', { class: 'rulers' });
-  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level); levelExtras.apply(ng); applyOptions(ng, opts); begin(ng, false, null, { modSecrets }); } }, t('setup.start'));
+  const scenarios = mods.entries('definition:scenarios').map(row=>row.value);
+  let opening=D, scenarioKey;
+  const scenarioPicker = scenarios.length ? h('select',{
+    class:'opt', 'aria-label':t('setup.scenario'), 'data-scenario':'1',
+    onchange:e=>{
+      scenarioKey=e.target.value;
+      opening=openingFor(D,mods.definition('scenarios',scenarioKey));
+      ruler=null; start.disabled=true; start.textContent=t('setup.start');
+      drawRulers();
+    }
+  }, h('option',{value:''},t('setup.scenario_base')),
+    ...scenarios.map(s=>h('option',{value:s.key},modLabel(s.name)||s.key))) : null;
+  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level, undefined, scenarioKey); levelExtras.apply(ng); applyOptions(ng, opts); begin(ng, false, null, { modSecrets }); } }, t('setup.start'));
   // The original's order, then a pack's houses (7, the unowned, is never one).
   const houses = [4, 2, 3, 1, 6, 5, 0, ...D.factions.slice(8).map((f) => f.id)];
   if (houses.length > 7) rulers.style.setProperty('--n', houses.length <= 10 ? houses.length : Math.ceil(houses.length / 2));
   if (houses.length > 10) rulers.style.setProperty('--rows', 2); // ui.css: the rulers' height in the setup's column
-  const drawRulers = () => rulers.replaceChildren(...houses.map((f) => {
-    const fac = D.factions[f], cs = D.cities.filter((c) => c.faction === f), offs = cs.reduce((a, c) => a + c.officers.length, 0);
-    const o = D.officers[fac.ruler];
+  const drawRulers = () => rulers.replaceChildren(...houses.filter(f=>opening.factions[f].ruler!=null).map((f) => {
+    const fac = opening.factions[f], cs = opening.cities.filter((c) => c.faction === f), offs = cs.reduce((a, c) => a + c.officers.length, 0);
+    const o = opening.officers[fac.ruler];
     return h('div', { class: `panel ruler ${ruler === f ? 'on' : ''}`, style: { '--c': colorOf(f) }, 'aria-pressed': ruler === f ? 'true' : 'false', title: ruler === f ? t('setup.ruler_again') : t('setup.ruler_pick', { ruler: name(fac.ruler) }),
       ...pressable(() => { if (ruler === f) return start.click(); ruler = f; start.disabled = false; start.textContent = t('setup.ruler_go', { ruler: name(fac.ruler) }); keep(rulers, drawRulers); }) },
       figure(fac.ruler), h('i', { class: 'chip' }),
@@ -1900,7 +1913,7 @@ async function setup() {
         h('small', {}, `${tn('setup.n_cities', cs.length)} · ${tn('setup.n_officers', offs)}`), h('small', { class: 'towns' }, cs.map((c) => cityName(c.id)).join(' · '))));
   }));
   drawRulers();
-  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? levelExtras.buttons : null, ...extraOpts, ...modButtons('setup', null), ...slot('scenarioSelect',null)), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
+  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? levelExtras.buttons : null, ...extraOpts, ...modButtons('setup', null), scenarioPicker, ...slot('scenarioSelect',null,{scenarios,scenarioPicker})), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
     h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), start)));
 }
 
