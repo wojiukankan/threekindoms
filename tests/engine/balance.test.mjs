@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../../engine/core/game/game.js';
 import {scaleFixture} from '../../tools/simulation/scale_fixture.mjs';
-import {canInvade,riotProtected} from '../../mods/vanilla/balance.js';
+import {canInvade,riotProtected} from '../../mods/vanilla/rulesets/vanilla/balance.js';
 import {mods} from '../../engine/mod/runtime.js';
 
 test('184 start, small roster, relative grace periods and saved scenario rules',async()=>{

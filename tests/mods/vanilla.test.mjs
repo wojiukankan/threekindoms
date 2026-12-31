@@ -10,7 +10,7 @@ import { readBase } from '../../tools/database/read_base.mjs';
 const read = url => JSON.parse(readFileSync(url));
 
 test('vanilla supplies every rule through the existing engine entry points', async () => {
-  const file = new URL('../../mods/vanilla/mod.json', import.meta.url);
+  const file = new URL('../../mods/vanilla/rulesets/vanilla/mod.json', import.meta.url);
   const meta = read(file);
   assert.equal(meta.type, 'ruleset');
   const vanilla = await import(new URL(meta.entry, file));

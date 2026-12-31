@@ -1,5 +1,5 @@
-import { mods } from '../../engine/mod/runtime.js';
-import { stat, NONE, DEAD, D, maxHp, rng, officerCity, citiesOf, SERVING, UNAPPEARED, RONIN, roads } from '../../engine/core/game/context.js';
+import { mods } from '../../../../engine/mod/runtime.js';
+import { stat, NONE, DEAD, D, maxHp, rng, officerCity, citiesOf, SERVING, UNAPPEARED, RONIN, roads } from '../../../../engine/core/game/context.js';
 
 // ---------- Appearance, death, succession (6.6) ----------
 // 登场队列: a city's 搜索 table and a faction's 自动出仕 table are read in order; only the first officer

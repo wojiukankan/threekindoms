@@ -1,4 +1,4 @@
-import { mods } from '../../engine/mod/runtime.js';
+import { mods } from '../../../../engine/mod/runtime.js';
 import { commandCost } from './command-hooks.js';
 
 const caps = { land:999, industry:999, pop:9999, disaster:99, gov:100, gold:9999, rice:9999, treasure:99, reserve:10000 };

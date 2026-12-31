@@ -5,7 +5,7 @@ import {readBase} from '../../tools/database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
 import {Field,STRATS,stratCount} from '../../engine/core/battle/field.js';
 import {setupWar} from '../../engine/core/battle/warcore.js';
-import {duelLoot} from '../../mods/vanilla/battle/tactical.js';
+import {duelLoot} from '../../mods/vanilla/rulesets/vanilla/battle/tactical.js';
 import {mods} from '../../engine/mod/runtime.js';
 
 G.setData(await readBase());
@@ -133,7 +133,7 @@ test('E14 independent sources, suspension, pause and expiration',async t=>{
 
 test('E15 declarative equipment bonuses and loot disappear on unload',async t=>{
   t.after(()=>mods.dispose());
-  const {battleEquipment}=await import('../../mods/vanilla/battle/equipment.js');
+  const {battleEquipment}=await import('../../mods/vanilla/rulesets/vanilla/battle/equipment.js');
   const {g}=battlefield(), o=g.officers[0];
   await mods.install({id:'sword'},{register(m){
     m.equipment.register({id:'blade',base:'qinggang_sword',bonus:{atk:4},drop:{from:'guan_yu'}});

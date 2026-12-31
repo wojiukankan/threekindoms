@@ -1,10 +1,10 @@
 import { defaults, setupBalance } from './balance.js';
 import { rotation, setupRealm } from './realm.js';
-import { openingFor } from '../../engine/mod/scenarios.js';
-import { D, rng, citiesOf, DEAD, SERVING, UNAPPEARED } from '../../engine/core/game/context.js';
-import { mods } from '../../engine/mod/runtime.js';
-import { stampSource } from '../../engine/core/save/source.js';
-import { SAVE_VERSION } from '../../engine/core/save/version.js';
+import { openingFor } from '../../../../engine/mod/scenarios.js';
+import { D, rng, citiesOf, DEAD, SERVING, UNAPPEARED } from '../../../../engine/core/game/context.js';
+import { mods } from '../../../../engine/mod/runtime.js';
+import { stampSource } from '../../../../engine/core/save/source.js';
+import { SAVE_VERSION } from '../../../../engine/core/save/version.js';
 
 // ---------- New game ----------
 export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, scenarioKey) {

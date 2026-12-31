@@ -108,7 +108,7 @@ test('H05: diplomacy, relationship queries, one expiration after both timers adv
     for (const key of ['diplomacy.before','diplomacy.after','alliance.created','alliance.broken','alliance.expired'])
       m.on(key,ctx=>log.push([key,ctx.action,ctx.faction,ctx.target]));
   });
-  const {ageTreaties}=await import('../../mods/vanilla/relations.js');
+  const {ageTreaties}=await import('../../mods/vanilla/rulesets/vanilla/relations.js');
   assert.equal(G.books(g,1),5);
   assert.equal(G.relationship(g,1,4),8);
   assert.equal(g.factions[1].alliance[4],0);

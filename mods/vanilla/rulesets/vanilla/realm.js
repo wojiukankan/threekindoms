@@ -1,4 +1,4 @@
-import { NONE, playableFactions } from '../../engine/core/game/context.js';
+import { NONE, playableFactions } from '../../../../engine/core/game/context.js';
 
 const original = ['dong_zhuo','yuan_shao','cao_cao','sun_ce','liu_bei','liu_zhang','ma_teng'];
 const profile = f => Number.isInteger(f.like) && original[f.like] ? f.like : (original.includes(f.key) ? original.indexOf(f.key) : 1);

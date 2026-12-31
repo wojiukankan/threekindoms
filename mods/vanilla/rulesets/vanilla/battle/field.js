@@ -1,15 +1,15 @@
-import { battleSite, exits } from '../../../engine/core/entity/battles.js';
-import { mods } from '../../../engine/mod/runtime.js';
+import { battleSite, exits } from '../../../../../engine/core/entity/battles.js';
+import { mods } from '../../../../../engine/mod/runtime.js';
 // War map rules (6.2, 6.7, 6.8, 6.10) without rendering. One Field per war; the renderer drives it.
 // Ported: deployment blocks and AI role sub-lists, movement costs (600-troop split), shared daily
 // mobility, rice per day, 30-day limit, castle capture, commander loss, retreat thresholds, field
 // hospital/rice shop, AI roles 0–4 with their decision order. Strategies (计略) are not ported yet.
 import { aiProfile } from '../realm.js';
 import { legacyCaster } from '../data/officer-skills.js';
-import { entityId, stat, data, rng, NONE, DEAD, maxHp, name, equipName } from '../../../engine/core/game/context.js';
+import { entityId, stat, data, rng, NONE, DEAD, maxHp, name, equipName } from '../../../../../engine/core/game/context.js';
 import { addExp, takeLevelUps, spared, SPARED_HP, recruitLoyalty } from '../officers.js';
 import { equipBlock, wearEquip } from '../commands.js';
-import { nameOf, t, t as tr, table } from '../../../engine/i18n/i18n.js'; // tr: where a target unit is called t
+import { nameOf, t, t as tr, table } from '../../../../../engine/i18n/i18n.js'; // tr: where a target unit is called t
 import { Tactical } from './tactical.js';
 import { roll100, realChance } from '../random.js';
 

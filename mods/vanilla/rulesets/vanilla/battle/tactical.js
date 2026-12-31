@@ -1,4 +1,4 @@
-import { mods } from '../../../engine/mod/runtime.js';
+import { mods } from '../../../../../engine/mod/runtime.js';
 // 白兵 tactical battle on the original 16×10 grids (6.4, S01–S21). Ported: per-terrain grid maps and
 // army passability (山军 class 2, 水军 class 3/4, arrows over 4/5), four formations plus the two castle
 // tables, squad split and type cut-points, F factor, troop/HP ladder B, cavalry and general damage
@@ -7,10 +7,10 @@ import { mods } from '../../../engine/mod/runtime.js';
 // axis-greedy stepping with one alternate axis, four commands (前进/后退/待机/包围), six tactics with
 // their costs and effects, AI command schedule and tactic priorities, capture and AI withdrawal.
 // The engine is stepped by the UI (one event per call) or run to the end for AI-only battles.
-import { stat, data } from '../../../engine/core/game/context.js';
+import { stat, data } from '../../../../../engine/core/game/context.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
-import { t } from '../../../engine/i18n/i18n.js';
+import { t } from '../../../../../engine/i18n/i18n.js';
 
 export const GW = 16, GH = 10, KINDS = ['inf', 'arc', 'cav', 'gen'];
 // The four standing orders by id, each to its name in the language shown (tacticalcore.cmd_<id>, looked up when read).

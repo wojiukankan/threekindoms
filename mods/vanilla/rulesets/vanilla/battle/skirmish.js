@@ -1,5 +1,5 @@
 import { battleEquipment } from './equipment.js';
-import { mods } from '../../../engine/mod/runtime.js';
+import { mods } from '../../../../../engine/mod/runtime.js';
 // 白兵 and 单挑 resolver (6.4). Kept from the original: squad split (k=ceil(N/100), even split,
 // infantry→archers→cavalry by the composition table, castle defenders' infantry become archers),
 // factor F, the troop/HP ladder B, cavalry/general damage reduction, archer 70%, action cadence
@@ -7,7 +7,7 @@ import { mods } from '../../../engine/mod/runtime.js';
 // difficulty from round 4, and the duel hit matrix / damage / 舍身 / initiative formulas.
 // Abstracted: there is no 16×10 grid — targets are drawn instead of path-found, and both sides
 // fight on "前进" automatically for up to 6 rounds. Generals meeting starts a duel.
-import { stat, data, isRuler, maxHp } from '../../../engine/core/game/context.js';
+import { stat, data, isRuler, maxHp } from '../../../../../engine/core/game/context.js';
 import { addExp } from '../officers.js';
 import { tableDraws, realChance } from '../random.js';
 

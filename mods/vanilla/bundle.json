@@ -13,5 +13,8 @@
     "no-study",
     "free-save",
     "max-ruler-city"
+  ],
+  "rulesets": [
+    "vanilla"
   ]
 }

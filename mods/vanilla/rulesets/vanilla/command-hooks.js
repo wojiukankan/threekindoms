@@ -1,6 +1,6 @@
 import { beginDiplomacy, endDiplomacy } from './relations.js';
-import { mods } from '../../engine/mod/runtime.js';
-import { t } from '../../engine/i18n/i18n.js';
+import { mods } from '../../../../engine/mod/runtime.js';
+import { t } from '../../../../engine/i18n/i18n.js';
 
 // Only the command UI owns player books. An AI, a corps or a test calling the
 // same underlying action keeps its own budget.

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scaleFixture} from '../../tools/simulation/scale_fixture.mjs';
 import * as G from '../../engine/core/game/game.js';
-import {aiProfile} from '../../mods/vanilla/realm.js';
-import {duelLoot} from '../../mods/vanilla/battle/tactical.js';
+import {aiProfile} from '../../mods/vanilla/rulesets/vanilla/realm.js';
+import {duelLoot} from '../../mods/vanilla/rulesets/vanilla/battle/tactical.js';
 
 for (const count of [3,7,12]) test(count+' houses take one turn each, no neutral diplomacy',async()=>{
   const d=await scaleFixture(count*3,count,180);

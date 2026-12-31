@@ -1,4 +1,4 @@
-import { D } from '../../engine/core/game/context.js';
+import { D } from '../../../../engine/core/game/context.js';
 
 export const defaults = Object.freeze({
   year:189, month:0, riotGrace:4, attackDelay:[12,6,0], talentFloor:30,

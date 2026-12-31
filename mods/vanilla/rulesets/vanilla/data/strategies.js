@@ -1,4 +1,4 @@
-import { t } from '../../../engine/i18n/i18n.js';
+import { t } from '../../../../../engine/i18n/i18n.js';
 
 // 16 计略 (6.3): name, player cost, AI cost (AI decides with the player table, then pays its own). The name is looked up when read
 // (locales field.strat_<key>), so STRATS[id].name is in the language shown.

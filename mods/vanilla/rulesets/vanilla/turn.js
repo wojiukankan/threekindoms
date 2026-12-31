@@ -1,7 +1,7 @@
 import { defaults } from './balance.js';
 import { ageTreaties } from './relations.js';
-import { mods } from '../../engine/mod/runtime.js';
-import { unified, DEAD, D, officerCity, citiesOf, alive, RONIN } from '../../engine/core/game/context.js';
+import { mods } from '../../../../engine/mod/runtime.js';
+import { unified, DEAD, D, officerCity, citiesOf, alive, RONIN } from '../../../../engine/core/game/context.js';
 import { books } from './opening.js';
 import { income, disaster, riots } from './economy.js';
 import { autoJoin, rulerTaken, rulerFirst, followJoin, naturalDeaths, heirCandidates, autoHeir, crown, destroyFaction } from './officers.js';

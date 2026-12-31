@@ -1,5 +1,5 @@
-import { mods } from '../../engine/mod/runtime.js';
-import { entityKey, stat } from '../../engine/core/game/context.js';
+import { mods } from '../../../../engine/mod/runtime.js';
+import { entityKey, stat } from '../../../../engine/core/game/context.js';
 import { tiers, innateSkills } from './data/officer-skills.js';
 import { unlocks, intelligence } from './data/strategist-levels.js';
 

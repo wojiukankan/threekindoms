@@ -1,8 +1,8 @@
 import { cityCap, population, resourceGain, draftRate, delivered } from './city-hooks.js';
 import { command, commandCost, effect } from './command-hooks.js';
-import { mods } from '../../engine/mod/runtime.js';
-import { t, tn } from '../../engine/i18n/i18n.js';
-import { stat, NONE, D, maxHp, rng, roads, name, cityName, equipName, SERVING, UNAPPEARED, RONIN } from '../../engine/core/game/context.js';
+import { mods } from '../../../../engine/mod/runtime.js';
+import { t, tn } from '../../../../engine/i18n/i18n.js';
+import { stat, NONE, D, maxHp, rng, roads, name, cityName, equipName, SERVING, UNAPPEARED, RONIN } from '../../../../engine/core/game/context.js';
 import { searchQueue, queueHead, preferOf, recruitLoyalty } from './officers.js';
 
 // ---------- Player commands (5.3, 5.7, 5.9) ----------

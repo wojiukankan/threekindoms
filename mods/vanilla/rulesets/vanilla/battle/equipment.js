@@ -1,5 +1,5 @@
-import { mods } from '../../../engine/mod/runtime.js';
-import { data, entityId, entityKey, isRuler } from '../../../engine/core/game/context.js';
+import { mods } from '../../../../../engine/mod/runtime.js';
+import { data, entityId, entityKey, isRuler } from '../../../../../engine/core/game/context.js';
 import { namedRewards, rulerReward } from '../data/duel-rewards.js';
 
 const armorOffset=24;

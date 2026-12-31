@@ -3,12 +3,12 @@
 // for every command on its own. Each time here is still the command itself — game.js's own function, so its own roll in the
 // same order as when given one by one, its own gold and its own 命令书 — and only the telling is joined into one. A run stops
 // where the next one could not be given (the gold, the books, a cap), and says where and why. Rules only: no rendering.
-import { name, maxHp } from '../../engine/core/game/context.js';
+import { name, maxHp } from '../../../../engine/core/game/context.js';
 import { commandCost } from './command-hooks.js';
 import { studyFee, heal, study, reward, charity, search } from './commands.js';
 import { sow, lure } from './diplomacy.js';
 import { strategy } from './battle/field.js';
-import { t, t as tr, tn } from '../../engine/i18n/i18n.js'; // tr: where a target unit is called t
+import { t, t as tr, tn } from '../../../../engine/i18n/i18n.js'; // tr: where a target unit is called t
 
 // For each officer in the order given: step(id) once, or (until) again and again till he is full (full(result): the refusal that
 // says so). A refusal that is not his being full stops the whole run (金不足, 没有宝物); so does a time that raised nothing (a gift

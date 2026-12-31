@@ -1,9 +1,9 @@
 import { treaty } from './relations.js';
 import { command, successRate, effect } from './command-hooks.js';
-import { mods } from '../../engine/mod/runtime.js';
+import { mods } from '../../../../engine/mod/runtime.js';
 import { roll100 } from './random.js';
-import { t } from '../../engine/i18n/i18n.js';
-import { stat, NONE, rng, officerCity, citiesOf, isRuler, name, factionName } from '../../engine/core/game/context.js';
+import { t } from '../../../../engine/i18n/i18n.js';
+import { stat, NONE, rng, officerCity, citiesOf, isRuler, name, factionName } from '../../../../engine/core/game/context.js';
 import { recruitLoyalty } from './officers.js';
 import { changeLoyalty } from './commands.js';
 

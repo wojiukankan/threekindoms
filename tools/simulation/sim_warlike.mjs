@@ -1,4 +1,4 @@
-// 电脑好战 (g.warlike, mods/vanilla/turn/ai.js) against the original rules, without rendering or sound: five-year campaigns for
+// 电脑好战 (g.warlike, mods/vanilla/rulesets/vanilla/turn/ai.js) against the original rules, without rendering or sound: five-year campaigns for
 // every ruler at each level, the player scripted (defend: conscript and fill only; expand: also sends two officers
 // into an adjacent empty city). Wars on the player are fought on the field by the shipped AI for both sides.
 //   node tools/simulation/sim_warlike.mjs [stats] [seeds=8]      the table quoted in README.md (about 10 seconds)

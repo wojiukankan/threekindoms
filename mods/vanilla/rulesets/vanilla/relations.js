@@ -1,4 +1,4 @@
-import { mods } from '../../engine/mod/runtime.js';
+import { mods } from '../../../../engine/mod/runtime.js';
 
 // Effective treaty months for a directional relationship query. Stored timers
 // remain symmetric and are advanced once, even if a mod grants temporary peace.

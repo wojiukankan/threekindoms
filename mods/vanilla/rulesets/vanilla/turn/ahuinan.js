@@ -1,4 +1,4 @@
-import { mods } from '../../../engine/mod/runtime.js';
+import { mods } from '../../../../../engine/mod/runtime.js';
 // 阿会喃 bug (原版漏洞 mode, off unless a record sets g.bugs.ahuinan in the save editor). research/ahuinan-bug-evidence.md:
 // when A240 finds no enemy neighbour that is not allied, the original does not give up the attack. Source and target
 // stay FF, and city FF is save RAM $7FE0, whose roster reads as ten of officer 0 (阿会喃). So the faction marches
@@ -8,7 +8,7 @@ import { mods } from '../../../engine/mod/runtime.js';
 // The original's copies all share officer 0's one record. Here each copy that leaves 王莆 is an officer of its own,
 // made from 阿会喃's record as it stands at the march (so raising 阿会喃 in the save editor raises every later copy).
 // AI and player defenders alike auto-resolve; the original opens the war map when 王莆's owner is human.
-import { data, maxHp, NONE, SERVING, RONIN, DEAD, citiesOf } from '../../../engine/core/game/context.js';
+import { data, maxHp, NONE, SERVING, RONIN, DEAD, citiesOf } from '../../../../../engine/core/game/context.js';
 import { fight } from '../battle/warcore.js';
 
 export const PHANTOM = 0xff;
