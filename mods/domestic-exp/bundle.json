@@ -10,7 +10,7 @@
     "en": "Earn experience from successful civil work and diplomacy. Delegates earn half, governors and commanders earn monthly bonuses."
   },
   "author": "我就看看",
-  "mods": [
+  "gameplay": [
     "domestic-exp"
   ]
 }

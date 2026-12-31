@@ -9,7 +9,7 @@ import { DO } from '../../engine/core/turn/ai.js';
 const D = (await readOpening()).data;
 import { mods } from '../../engine/mod/runtime.js';
 import { discover, loadPlugins } from '../../engine/mod/loader.js';
-import * as rules from '../../mods/growth-stats/rules.js';
+import * as rules from '../../mods/growth-stats/gameplay/growth-stats/rules.js';
 G.setData(D);
 const catalog = await discover(mods, url => JSON.parse(readFileSync(url)));
 await loadPlugins(catalog, { 'growth-stats':{ enabled:true } });

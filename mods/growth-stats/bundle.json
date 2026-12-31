@@ -10,7 +10,7 @@
     "en": "Active when loaded. Gain HP on level-up and Virtue through study. Existing saves keep their caps."
   },
   "author": "我就看看",
-  "mods": [
+  "gameplay": [
     "growth-stats"
   ]
 }

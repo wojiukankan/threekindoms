@@ -5,7 +5,7 @@ import * as G from '../../engine/core/game/game.js';
 import * as battle from '../../engine/core/battle/warcore.js';
 import { mods } from '../../engine/mod/runtime.js';
 import * as corps from '../../mods/corps/main.js';
-import * as exp from '../../mods/domestic-exp/main.js';
+import * as exp from '../../mods/domestic-exp/gameplay/domestic-exp/main.js';
 import { create, reconcile } from '../../mods/corps/manager.js';
 import { deliver } from '../../mods/corps/logistics.js';
 G.setData((await readOpening()).data);

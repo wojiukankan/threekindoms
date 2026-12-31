@@ -6,9 +6,9 @@
   "official/no-study",
   "official/free-save",
   "official/max-ruler-city",
-  "growth-stats",
+  "growth-stats/gameplay/growth-stats",
   "manual-tactical",
-  "domestic-exp",
+  "domestic-exp/gameplay/domestic-exp",
   "corps",
   "skill-demo"
 ]
