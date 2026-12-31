@@ -34,7 +34,7 @@
 
 普通玩法可以在自己的 mod.json 写入 `"requires": {"capabilities":["faction.orders"]}`。模组管理、剧本预览和 `node tools/mods/check_mod.mjs --all` 提示缺项，旧玩法继续按原有开关和依赖加载。能力名称是双方约定，作者应列出实际支持的能力，参考[原版清单](../../mods/vanilla/rulesets/vanilla/mod.json)。
 
-Node 工具可先调用 `registerRuleset(meta,rules,state)`，再用 `selectRuleset(id)` 选择。切换前先结束上一局，按剧本重新设置数据。浏览器切换剧本会重新加载页面。
+Node 工具从 [engine/core/ruleset.js](../../engine/core/ruleset.js) 导入注册与选择函数。先调用 `registerRuleset(meta,rules,state)`，再用 `selectRuleset(id)` 选择。切换前先结束上一局，按剧本重新设置数据。浏览器切换剧本会重新加载页面。
 
 ## P03 · 开局、回合和结局
 
@@ -83,3 +83,17 @@ aiPolicy(base, game, faction) {
 | `aiDomesticAction(g, f, city, r, spend)` | 单城内政。成功后用 `spend(点数)` 扣减预算，返回值表示是否还有余额。 |
 
 还可分别覆写 `equipPick`、`equip`、`informant` 和原版漏洞模式的 `phantomWar`。保留原版结算时调用一次 `base` 即可。若完全替换某分支，原分支内部的钩子也会随之跳过。使用传入的随机函数 `r(n)`，避免额外抽数改变后续结果。
+
+## P06 · 战争规则
+
+出阵和空城占领可覆写 `canMarch`、`setupWar`、`occupyEmpty`。自动战由 `autoBattle` 调用 `fight` 计算战果，再交给 `resolveWar` 写回城市和武将。玩家战场也走 `resolveWar`。其余入口包括 `retreatCity`、`retreatOptions`、`loserQueue`、`winnerQueue`、`skirmish`、`duelLoot`。普通函数第一个参数为原实现，调用一次即可保留该流程的原版随机数与 MOD 钩子。仅修改战后结算时，直接覆写 `resolveWar`，避免在自动战外层重复结算。
+
+战场 `Field`、白兵 `Tactical`、单挑 `Duel` 以工厂函数返回子类。下面的示例把战场计略的消耗提高一点。
+
+```js
+Field: Base => class extends Base {
+  strategyCost(...args) { return super.strategyCost(...args) + 1; }
+}
+```
+
+战场中断恢复时调用子类的静态 `restore(g, war, snap)`，跳过构造布阵。自定义状态要在 `snapshot()` 中随原快照保存，并在 `super.restore(g, war, snap)` 返回的实例上恢复。玩家、AI 和军团共用这套战斗规则，军团由玩家接管时同样使用当前的 `Field`。

@@ -1,3 +1,4 @@
+import { rule } from '../../../../../engine/core/ruleset.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 import { data, entityId, entityKey, isRuler } from '../../../../../engine/core/game/context.js';
 import { namedRewards, rulerReward } from '../data/duel-rewards.js';
@@ -15,7 +16,7 @@ export function battleEquipment(g,officer) {
 }
 
 // Named drops take precedence even when the level or chance test fails.
-export function duelLoot(g,winner,dead,r) {
+export const duelLoot = rule('duelLoot', function duelLoot(g,winner,dead,r) {
   const officer=g.officers[winner], who=entityKey('officers',dead);
   let rule=namedRewards[who];
   for (const {value} of mods.entries('definition:equipment')) {
@@ -30,4 +31,4 @@ export function duelLoot(g,winner,dead,r) {
   if (eq<armorOffset) officer.weapon=eq;
   else officer.armor=eq-armorOffset;
   return eq;
-}
+});

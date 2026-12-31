@@ -1,3 +1,4 @@
+import { ruleClass } from '../../../../../engine/core/ruleset.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // 白兵 tactical battle on the original 16×10 grids (6.4, S01–S21). Ported: per-terrain grid maps and
 // army passability (山军 class 2, 水军 class 3/4, arrows over 4/5), four formations plus the two castle
@@ -37,7 +38,7 @@ const CASTLE = 5;
 export { duelLoot } from './equipment.js';
 import { battleEquipment, duelLoot } from './equipment.js';
 
-export class Tactical {
+export const Tactical = ruleClass('Tactical', class Tactical {
   constructor(g, aId, dId, terrain, r, { human = null } = {}) {
     const D = data();
     this.g = g; this.r = r; this.terrain = terrain; this.human = human; this.round = 1;
@@ -478,4 +479,4 @@ export class Tactical {
     if (!this.over) this.over = { why: 'time' };
     return this.result();
   }
-}
+});

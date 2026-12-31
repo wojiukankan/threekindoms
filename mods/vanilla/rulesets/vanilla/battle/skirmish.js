@@ -1,3 +1,4 @@
+import { rule, ruleClass } from '../../../../../engine/core/ruleset.js';
 import { battleEquipment } from './equipment.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // 白兵 and 单挑 resolver (6.4). Kept from the original: squad split (k=ceil(N/100), even split,
@@ -29,7 +30,7 @@ function squads(g, o, castleDef) {
   return out;
 }
 
-export function skirmish(g, aId, dId, terrain, r, human = null) {
+export const skirmish = rule('skirmish', function skirmish(g, aId, dId, terrain, r, human = null) {
   const A = g.officers[aId], Dd = g.officers[dId];
   const eq = o => battleEquipment(g,o);
   const mk = (o, id, castleDef) => ({ id, o, F: Math.floor((C(stat(g,o,'war')) * stat(g,o,'war')) / 100) + 9 - r(9), eq: eq(o), sq: squads(g, o, castleDef), hp: o.hp, start: o.soldiers });
@@ -93,7 +94,7 @@ export function skirmish(g, aId, dId, terrain, r, human = null) {
     return res;
   }
   return res.finish();
-}
+});
 
 // 单挑 (D02–D05, D09): initiative floor((hp+war)/10)+20-weights, each side +0..10, re-drawn every two
 // actions; hit matrix by weapon group; d=max(0,floor((F+atk)/2)-armor+r-5); the hit roll is the original's
@@ -107,7 +108,7 @@ const AI_TABLE = ['00022222', '00000222', '00000022', '00222222', '00002222', '0
 const tier = (h) => (h < 31 ? 0 : h < 61 ? 1 : 2);
 const s8 = (v) => ((v & 255) >= 128 ? 0 : v & 255); // `max_signed8`: an 8-bit value with the sign bit set reads as 0
 const CMD_CODE = { feint: 0, attack: 2, desperate: 6, persuade: 7, taunt: 8 };
-export class Duel {
+export const Duel = ruleClass('Duel', class Duel {
   #game;
   // human: the human-controlled skirmish side, if any. The original seats the duel's two generals by
   // controller (`$CD69`): an AI attacker facing a human defender is swapped so the human sits at index 0.
@@ -229,7 +230,7 @@ export class Duel {
     if (foe.hp <= 0 || me.hp <= 0) this.result = { dead: foe.hp <= 0 ? foe.id : me.id, winner: foe.hp <= 0 ? me.id : foe.id };
     return a;
   }
-}
+});
 function runDuel(side, r) {
   const duel = new Duel(side, r);
   for (let s; (s = duel.next()); ) duel.act(s, duel.aiCommand(s));

@@ -1,3 +1,4 @@
+import { rule } from '../../../../../engine/core/ruleset.js';
 import { exits } from '../../../../../engine/core/entity/battles.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // War set-up and write-back shared by field battles (player involved) and AI-vs-AI auto battles.
@@ -6,10 +7,10 @@ import { stat, data, rng, NONE, DEAD, SERVING, RONIN, roads, officerCity, cities
 import { deathAllowed, capturedLoyalty, recruitLoyalty, addExp, kill } from '../officers.js';
 
 // Remove the expedition from its source city and empty the target into the defender's war chest.
-export function canMarch(g,args,source) {
+export const canMarch = rule('canMarch', function canMarch(g,args,source) {
   return !mods.has('war.beforeStart') || mods.rule('war.beforeStart',g,true,{...args,source,city:g.cities[args.from]}) !== false;
-}
-export function setupWar(g, { from, to, ids, commander, gold, rice }) {
+});
+export const setupWar = rule('setupWar', function setupWar(g, { from, to, ids, commander, gold, rice }) {
   const src = g.cities[from], dst = g.cities[to];
   const attacker = src.faction, defender = dst.faction;
   src.officers = src.officers.filter((x) => !ids.includes(x));
@@ -24,20 +25,20 @@ export function setupWar(g, { from, to, ids, commander, gold, rice }) {
   dst.officers = []; dst.gold = 0; dst.rice = 0;
   mods.emit('war.start', g, { war });
   return war;
-}
+});
 
 // Empty-city capture (`$B670`): no battle.
-export function occupyEmpty(g, { from, to, ids, gold, rice }) {
+export const occupyEmpty = rule('occupyEmpty', function occupyEmpty(g, { from, to, ids, gold, rice }) {
   const src = g.cities[from], dst = g.cities[to], f = src.faction;
   src.officers = src.officers.filter((x) => !ids.includes(x)); src.gold -= gold; src.rice -= rice;
   if (!src.officers.length) src.faction = NONE;
   dst.officers.push(...ids); dst.gold = Math.min(9999, dst.gold + gold); dst.rice = Math.min(9999, dst.rice + rice); dst.faction = f;
   if (ids.includes(g.factions[f].ruler)) g.factions[f].city = to;
   mods.emit('city.captured', g, { city:dst, previous:NONE });
-}
+});
 
 // Retreat destination (ABA3): own neighbour with <10 officers (fewest, first on tie), else last neutral neighbour.
-export function retreatCity(g, battleCity, f, prefer = null) {
+export const retreatCity = rule('retreatCity', function retreatCity(g, battleCity, f, prefer = null) {
   if (prefer != null && g.cities[prefer].faction === f && g.cities[prefer].officers.length < 10) return prefer;
   let best = null;
   for (const n of exits(data(),battleCity)) {
@@ -48,7 +49,7 @@ export function retreatCity(g, battleCity, f, prefer = null) {
   let neutral = null;
   for (const n of exits(data(),battleCity)) if (g.cities[n].faction === NONE) neutral = n;
   return neutral;
-}
+});
 function place(g, f, ids, cid) {
   const c = g.cities[cid];
   if (c.faction === NONE) c.faction = f;
@@ -58,23 +59,23 @@ function place(g, f, ids, cid) {
 function toRoninAt(g, id, cid) { const o = g.officers[id]; o.status = RONIN; o.loc = cid; }
 
 // The losing side's settlement queue (`$D0E1`): its survivors still on the field, then its own prisoners.
-export function loserQueue(res) {
+export const loserQueue = rule('loserQueue', function loserQueue(res) {
   const held = res.loser === 'att' ? res.captured.byAtt : res.captured.byDef;
   return [...res.survivors[res.loser].filter((id) => !res.retreated.some((x) => x.id === id)), ...held];
-}
+});
 // The winning side's queue: its survivors still on the field, then the prisoners it took.
-export function winnerQueue(res) {
+export const winnerQueue = rule('winnerQueue', function winnerQueue(res) {
   const win = res.loser === 'att' ? 'def' : 'att', held = win === 'att' ? res.captured.byAtt : res.captured.byDef;
   return [...res.survivors[win].filter((id) => !res.retreated.some((x) => x.id === id)), ...held];
-}
+});
 // Where a human loser may send them (`$BB84`): roads from the battle city to own or ownerless cities.
 // Full cities are listed too; the menu refuses them (10 per city).
-export const retreatOptions = (g, war, f) => exits(data(),war.city).filter((n) => n !== war.city && (g.cities[n].faction === f || g.cities[n].faction === NONE));
+export const retreatOptions = rule('retreatOptions', (g, war, f) => exits(data(),war.city).filter((n) => n !== war.city && (g.cities[n].faction === f || g.cities[n].faction === NONE)));
 
 // Field battle result. survivors: { att:[ids], def:[ids] }, dead:[ids], captured:{byAtt:[ids], byDef:[ids]},
 // retreated: [{id, city}], loser:'att'|'def', chests: {att:{gold,rice}, def:{gold,rice}}, field: true from Field.result().
 // Writes res.adrift (see the losers' retreat below).
-export function resolveWar(g, war, res) {
+export const resolveWar = rule('resolveWar', function resolveWar(g, war, res) {
   const r = rng(g), city = g.cities[war.city];
   const winF = res.loser === 'def' ? war.attacker : war.defender, loseF = res.loser === 'def' ? war.defender : war.attacker;
   const winSide = res.loser === 'def' ? 'att' : 'def', loseSide = res.loser;
@@ -181,12 +182,12 @@ export function resolveWar(g, war, res) {
   const result = { winner: winF, loser: loseF, adrift };
   mods.emit('war.end', g, { war, result, settlement:res });
   return result;
-}
+});
 
 // AI-vs-AI automatic battle (`10:ACD5`, `A91F`, `A9CC`, `AF9C`, `ABA3`, `11:CD68`).
 // The fight itself (`A91F`, `A9CC`, `AF9C`): strength, days, troop loss, deaths, experience and the losers' loyalty
 // draws (captured = draw100 ≥ loyalty). Settlement is the caller's: autoBattle for real cities, ahuinan.js for 王莆.
-export function fight(g, war) {
+export const fight = rule('fight', function fight(g, war) {
   const r = rng(g), O = (id) => g.officers[id];
   const strength = (ids) => Math.floor(ids.reduce((a, id) => a + stat(g,O(id),'war'), 0) / 10) + Math.floor(ids.reduce((a, id) => a + O(id).soldiers, 0) / 100) + 10 * (O(ids[0])?.exp >> 12 || 0);
   const sa = strength(war.att.ids), sd = war.def.ids.length ? strength(war.def.ids) : 0;
@@ -231,9 +232,9 @@ export function fight(g, war) {
     return true;
   });
   return { r, attWins, days, proj, surv, dead, captured, loseSide, winSide };
-}
+});
 
-export function autoBattle(g, war) {
+export const autoBattle = rule('autoBattle', function autoBattle(g, war) {
   const { r, attWins, days, proj, surv, dead, captured, loseSide } = fight(g, war);
   // Rice: projected use, then defender rice/gold shrink by the byte-indexed table.
   const shrink = (v) => v - Math.floor((v * (v < 500 ? 50 : v < 1000 ? 0 : v < 3000 ? 60 : v < 5000 ? 0 : 70)) / 100);
@@ -250,7 +251,7 @@ export function autoBattle(g, war) {
   const res = resolveWar(g, war, { loser: loseSide, survivors: surv, dead, captured, retreated: [], chests, skipCut: true });
   for (const id of dead) kill(g, id);
   return { ...res, attWins, days, dead, captured: [...captured.byAtt, ...captured.byDef] };
-}
+});
 
 // Officers that can still be placed anywhere for a faction (used for fall checks).
 export const factionHasCities = (g, f) => citiesOf(g, f).length > 0;

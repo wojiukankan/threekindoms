@@ -1,3 +1,4 @@
+import { ruleClass } from '../../../../../engine/core/ruleset.js';
 import { battleSite, exits } from '../../../../../engine/core/entity/battles.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // War map rules (6.2, 6.7, 6.8, 6.10) without rendering. One Field per war; the renderer drives it.
@@ -61,7 +62,7 @@ const ROLE_TABLE = {
 };
 const SUBLIST = { def: [1, 4, 6, 10], att: [1, 6, 11, 14] };
 
-export class Field {
+export const Field = ruleClass('Field', class Field {
   constructor(g, war, humanSide) {
     const D = data();
     this.g = g; this.war = war; this.human = humanSide; // 'att' | 'def' | null
@@ -116,7 +117,7 @@ export class Field {
   // The field again from a snapshot, on the game and war it was taken with (both restored from the same record). Nothing is
   // drawn and no role is reassigned, so the battle goes on exactly where it stood. `resumed` tells the war view to skip 布阵.
   static restore(g, war, snap) {
-    const D = data(), f = Object.create(Field.prototype), s = structuredClone(snap);
+    const D = data(), f = Object.create(this.prototype), s = structuredClone(snap);
     f.g = g; f.war = war; f.human = s.human;
     Object.assign(f,battleSite(D,war));
     f.r = rng(g);
@@ -817,4 +818,4 @@ export class Field {
     this.move(u, first.x, first.y, first.c);
     return { type: 'move', u, path: [[first.x, first.y]], cost: first.c };
   }
-}
+});
