@@ -43,5 +43,16 @@
     }
   ],
   "version": "1.0.0",
-  "shared": "vanilla-189"
+  "shared": "vanilla-189",
+  "name": {
+    "zh-Hans": "江南扩城",
+    "en": "Southern Expansion"
+  },
+  "description": {
+    "zh-Hans": "在原版基础上新增会稽和豫章，打通三条道路。",
+    "en": "Adds Kuaiji, Yuzhang and three roads."
+  },
+  "author": "Three Kingdoms HD-2D",
+  "cityCount": 32,
+  "sample": true
 }

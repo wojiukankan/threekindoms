@@ -56,3 +56,10 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
   const {version,ruleset}=scenario;
   return { data, map, start:scenario.start, manifest:{version,map:scenario.map,ruleset} };
 }
+
+// Only read summaries here. Opening a preview must never change the active database.
+export async function scenarioCatalog(read,{samples=false,active}={}) {
+  const ids=await read('scenarios/index.json');
+  const rows=await Promise.all(ids.map(id=>read('scenarios/'+id+'/scenario.json')));
+  return rows.filter(row=>!row.sample || samples || row.id===active);
+}

@@ -30,3 +30,9 @@ node tools/mods/check_pack.mjs --all
 ```
 
 制作扩展数据包仍按 [数据包说明](../../mods/README.md) 操作。
+
+## S01 · 独立剧本
+
+scenarios/index.json 按展示顺序列出目录名。每个目录保留 scenario.json、cities.json、officers.json、events.json、strategy.json 五份开局文件。清单包括 id、version、name、description、author、start、map、ruleset、cityCount 和 factions。名称和简介可以使用 zh-Hans 和 en。一个剧本固定绑定一张地图。
+
+vanilla-189 默认可见。sample 标记内置测试剧本，通常隐藏；开发时用 ?scenarios 查看全部。旧 H10 登记的剧本继续叠加到原来的开局。
