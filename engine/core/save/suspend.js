@@ -84,8 +84,9 @@ export function suspend(g, war, field, { side, start, after, yaw = null }) {
 // The stored suspension, left in place (the title's 继续战斗 line); null when there is none or it no longer reads.
 export function peekSuspend(game) { try { return valid(parse(localStorage.getItem(key(game)))); } catch { return null; } }
 // Take it out to resume: read, removed, its 阿会喃 copies registered. A record that no longer reads is removed too.
-export function takeSuspend(game) {
+export function takeSuspend(game,prepare) {
   const rec = peekSuspend(game);
+  if (rec && prepare && !prepare(rec.g)) return null;
   dropSuspend(game);
   if (rec) registerClones(rec.g);
   return rec;

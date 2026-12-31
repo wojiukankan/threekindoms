@@ -97,3 +97,22 @@ Field: Base => class extends Base {
 ```
 
 战场中断恢复时调用子类的静态 `restore(g, war, snap)`，跳过构造布阵。自定义状态要在 `snapshot()` 中随原快照保存，并在 `super.restore(g, war, snap)` 返回的实例上恢复。玩家、AI 和军团共用这套战斗规则，军团由玩家接管时同样使用当前的 `Field`。
+
+## P07 · 存档绑定与数据升级
+
+规则集随剧本选定。普通存档、快速存档、自动续玩和战斗中断都沿用这套规则。非原版规则集在 `game.ruleState` 中记录 id、发布版本 version、数据版本 schema 和 data。原版保留既有存档结构。没有规则信息的旧档默认使用 vanilla。剧本的规则集 ID 也参与独立档位的命名，发布升级时请保持 ID 不变。
+
+可在入口文件中额外导出 state。只改平衡数值时可以沿用原数据版本。需要改字段时递增 version，并提供同步的 migrate。返回可写入 JSON 的数据。
+
+```js
+export const state = {
+  version: 2,
+  create: () => ({score: 0}),
+  migrate(data, from, to) {
+    if (from === 1 && to === 2) return {score: data.points};
+    throw Error('Unsupported state schema');
+  }
+};
+```
+
+迁移只处理规则集私有数据的副本，普通玩法仍使用 game.mods。只看档位或打开编辑器不会触发迁移。规则集丢失、入口加载失败或无法迁移时，恢复提供原 ID 的兼容版本并重新加载，原档保留。Node 调用方可在开始游玩前调用 `restoreRules(game)`，成功时返回 null，失败时返回含 ID 和原因的对象。

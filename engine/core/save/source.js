@@ -66,11 +66,11 @@ function recordIdentity(key) {
   try {
     // Scenario, map and ruleset each occupy an ID/version pair, then the pack ID.
     const source=parts.map(decodeURIComponent);
-    return {scenario:source[0],map:source[2],pack:source[6],battle};
+    return {scenario:source[0],map:source[2],ruleset:source[4],pack:source[6],battle};
   } catch { /* Ignore a damaged escape sequence without hiding other saves. */ }
 }
 
-export function unavailableRecords(rows,packIds,store) {
+export function unavailableRecords(rows,packIds,store,rulesets) {
   const scenarios=new Set(rows.map(row=>row.id)), packs=new Set(packIds), groups=new Map();
   for (const key of recordKeys(store)) {
     const src=recordIdentity(key);
@@ -81,8 +81,10 @@ export function unavailableRecords(rows,packIds,store) {
     const id=scenario??pack;
     if (!id) continue;
     const map=scenario ? src.map : null;
-    const group=JSON.stringify([scenario,map,pack]);
-    if (!groups.has(group)) groups.set(group,{row:{id,name:id},count:0,battle:false,missing:{scenario,map,pack}});
+    const missing={scenario,map,pack};
+    if (src.ruleset && rulesets && !rulesets.has(src.ruleset)) missing.ruleset=src.ruleset;
+    const group=JSON.stringify(missing);
+    if (!groups.has(group)) groups.set(group,{row:{id,name:id},count:0,battle:false,missing});
     const entry=groups.get(group);
     if (src.battle) entry.battle=true;
     else entry.count++;

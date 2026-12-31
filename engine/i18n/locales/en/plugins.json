@@ -42,5 +42,6 @@
  "plugins.openManager": "Open Mods",
  "plugins.ruleset": "Ruleset · ",
  "plugins.restoreRules": "Restore ruleset {id} and reload.",
- "plugins.capabilityGap": "Missing ruleset capabilities · {list}"
+ "plugins.capabilityGap": "Missing ruleset capabilities · {list}",
+ "plugins.ruleSchema": "Ruleset {id} cannot migrate this save. Restore a compatible version."
 }

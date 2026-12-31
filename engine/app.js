@@ -81,7 +81,7 @@ const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 import { activeComponents, contentReader, library, overlay, packReader } from './mod/library.js';
 import { builtins } from './mod/catalog.js';
 import { discoverRulesets, activateRuleset } from './mod/rulesets.js';
-import { hasRule, rulesetId } from './core/ruleset.js';
+import { hasRule, rulesetId, ruleProblem, restoreRules } from './core/ruleset.js';
 const [bundles, shipped] = await Promise.all([
   library(error => mods.report('ZIP', error)), builtins(),
 ]);
@@ -1653,7 +1653,22 @@ const recordAt = (n) => n === 'quick' ? G.loadQuick() : G.load(n);
 
 // Inspect after loading the target campaign's plugins. Keep the record readable
 // for previews, editor exports and backups even when it cannot be played.
-const missingMods = state => missingRequirements(state,mods.plugins,pluginsById,campaignMods);
+function missingMods(state,prepare=false) {
+  const missing=missingRequirements(state,mods.plugins,pluginsById,campaignMods);
+  const problem=ruleProblem(state,rulesReady) || (prepare && !missing.length && restoreRules(state));
+  if (problem) missing.unshift({...problem,name:t('plugins.ruleset')+problem.id});
+  return missing;
+}
+// Run inside the suspension lock. A failed migration must leave the stored battle intact.
+function claimBattle(expected) {
+  if (expected && JSON.stringify(peekSuspend())!==JSON.stringify(expected)) return {changed:true};
+  let missing;
+  const record=takeSuspend(undefined,game=>{
+    missing=missingMods(game,true);
+    return !missing.length;
+  });
+  return {record,missing};
+}
 const missingName = p => modLabel(p.name) || p.id;
 function recordWarning(state) {
   const missing=missingMods(state);
@@ -1663,6 +1678,7 @@ async function explainMissing(missing) {
   const onTitle=document.body.dataset.screen==='title';
   const open=await modal(t('plugins.blocked'),close=>[
     h('div',{class:'mod-needs'},missing.map(p=>{
+      if (p.reason) return h('p',{},t('plugins.'+p.reason,{id:p.id}));
       const current=pluginsById.get(p.id);
       const enabled=pluginPrefs[p.id]?.enabled ?? current?.enabledByDefault;
       const reason=!current ? 'missingAbsent' : enabled ? 'missingFailed' : 'missingOff';
@@ -1900,10 +1916,14 @@ async function title() {
   // The opening (arrow, flash, band) plays once per visit; coming back from 选择君主 shows the finished title.
   const otherRecords=campaignRecords(allCampaigns).filter(({row})=>row.id!==G.contentSource().scenario);
   const packIds=[...shipped.index('mods/index.json'),...localPacks,D.pack].filter(Boolean).map(p=>p.id);
-  let missingSources=unavailableRecords(allCampaigns,packIds);
+  let missingSources=unavailableRecords(allCampaigns,packIds,undefined,rulesets);
   if (window.desktop && missingSources.some(src=>src.missing.pack)) {
     const extra=await optional(json('user-packs.json'));
-    if (Array.isArray(extra)) missingSources=unavailableRecords(allCampaigns,packIds.concat(extra.map(p=>p.id)));
+    if (Array.isArray(extra)) missingSources=unavailableRecords(allCampaigns,packIds.concat(extra.map(p=>p.id)),undefined,rulesets);
+  }
+  for (const item of otherRecords) {
+    const id=rulesetId(item.row.ruleset);
+    if (!rulesets.has(id)) item.missing={ruleset:id};
   }
   otherRecords.push(...missingSources);
   const screen = createTitle({ audio, intro: !titleSeen, sys: sysButtons(),
@@ -1911,8 +1931,13 @@ async function title() {
         if (e.currentTarget.disabled) return;
         const missing=missingMods(held.g);
         if (missing.length) return explainMissing(missing);
-        e.currentTarget.disabled = true; audio.unlock();
-        const result = await withSuspendLock(() => JSON.stringify(peekSuspend()) === JSON.stringify(held) ? { record: takeSuspend() } : { changed: true }, { legacyFallback: true });
+        const resumeButton=e.currentTarget;
+        resumeButton.disabled = true; audio.unlock();
+        const result = await withSuspendLock(() => claimBattle(held), { legacyFallback: true });
+        if (result?.missing?.length) {
+          resumeButton.disabled=false;
+          return explainMissing(result.missing);
+        }
         if (result?.record) begin(result.record.g, true, result.record);
         else { toast(`<em>${t(result?.changed ? 'setup.suspend_changed' : 'setup.suspend_lost')}</em>`, 3000); title(); }
       } }, t('setup.resume_battle'),
@@ -2036,7 +2061,7 @@ async function setup() {
 // resume: a suspended war (engine/core/save/suspend.js) to take up first; its game keeps its seed, as it never stopped.
 async function begin(state, loaded, resume = null, { keepSuspend = false, notice = null, pendingRaw = null, expectedHeld = null, source = state.slot, modSecrets } = {}) {
   if (loaded) {
-    const missing=missingMods(state);
+    const missing=missingMods(state,true);
     if (missing.length) {
       if (pendingRaw) {
         try { if (sessionStorage.getItem(LOAD_KEY) === pendingRaw) sessionStorage.removeItem(LOAD_KEY); } catch {}
@@ -4506,12 +4531,12 @@ async function relayout() {
 async function backFromRelayout() {
   let put = null; try { put = sessionStorage.getItem(RELAYOUT_KEY); sessionStorage.removeItem(RELAYOUT_KEY); } catch {}
   if (put === 'war') {
-    const rec = await withSuspendLock(() => {
-      const held=peekSuspend();
-      if (held && missingMods(held.g).length) return held; // begin explains without consuming it
-      return takeSuspend();
-    }, { legacyFallback: true });
-    if (rec?.g) { begin(rec.g, true, rec); return true; }
+    const result = await withSuspendLock(() => claimBattle(), { legacyFallback: true });
+    if (result?.missing?.length) {
+      titleSeen=true; await title(); await explainMissing(result.missing);
+      return true;
+    }
+    if (result?.record) { begin(result.record.g,true,result.record); return true; }
   } else if (put === 'auto') {
     const state = G.loadAuto();
     if (state) { begin(state, true, null, { keepSuspend: true }); return true; }

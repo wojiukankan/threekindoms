@@ -38,9 +38,10 @@
  "plugins.missingOff": "已关闭",
  "plugins.missingAbsent": "未安装",
  "plugins.missingFailed": "加载失败，请检查依赖",
- "plugins.restore": "请在标题画面的「模组管理」中重新开启或导入以上玩法，应用并重新加载后再读档。原存档已保留。",
+ "plugins.restore": "请在标题画面的「模组管理」中重新开启或导入所需模组，应用并重新加载后再读档。原存档已保留。",
  "plugins.openManager": "打开模组管理",
  "plugins.ruleset": "规则集 · ",
  "plugins.restoreRules": "请恢复规则集 {id}，然后重新加载。",
- "plugins.capabilityGap": "当前规则集缺少能力 {list}"
+ "plugins.capabilityGap": "当前规则集缺少能力 {list}",
+ "plugins.ruleSchema": "规则集 {id} 无法迁移这份存档。请恢复兼容版本。"
 }

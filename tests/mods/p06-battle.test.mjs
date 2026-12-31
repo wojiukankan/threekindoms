@@ -80,7 +80,8 @@ test('P06: automatic combat delegates once without changing seed, state or MOD e
   assert.deepEqual(vanilla.events,['war.start','war.casualties','war.end']);
   selectRuleset('test-battle');
   const custom=run();
-  assert.deepEqual(custom,{...vanilla,result:{...vanilla.result,custom:true}});
+  const ruleState={id:'test-battle',version:'1.0.0',schema:1,data:{}};
+  assert.deepEqual(custom,{...vanilla,g:{...vanilla.g,ruleState},result:{...vanilla.result,custom:true}});
   assert.deepEqual(trace,['setupWar','autoBattle','fight','resolveWar']);
   selectRuleset('vanilla');
   assert.deepEqual(run(),vanilla);

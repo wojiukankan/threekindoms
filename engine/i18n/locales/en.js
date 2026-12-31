@@ -2040,6 +2040,7 @@ export default {
 "plugins.resource":"Missing file or circular reference {path}",
 "plugins.restore":"Enable or import the listed mods in Mods on the title screen, then apply and reload. Your save is intact.",
 "plugins.restoreRules":"Restore ruleset {id} and reload.",
+"plugins.ruleSchema":"Ruleset {id} cannot migrate this save. Restore a compatible version.",
 "plugins.ruleset":"Ruleset · ",
 "plugins.scenario":"Campaign · ",
 "plugins.slotMissing":"Cannot continue · Missing {names}",

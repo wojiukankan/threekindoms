@@ -97,9 +97,10 @@ export function pickCampaignRecord(entries) {
       const attrs={class:'btn','data-record-source':row.id};
       const slots=h('small',{},t('campaign.slots',{n:count}),battle?' · '+t('campaign.battle'):'');
       if (!missing) return h('button',{...attrs,onclick:()=>close(row.id)},label(row.name),slots);
-      const {scenario,map,pack}=missing;
-      return h('button',{...attrs,disabled:true,'data-record-missing':scenario?'scenario':'pack',
+      const {scenario,map,pack,ruleset}=missing;
+      return h('button',{...attrs,disabled:true,'data-record-missing':scenario?'scenario':ruleset?'ruleset':'pack',
         style:{opacity:1,overflowWrap:'anywhere'}},label(row.name),slots,
+        ruleset && h('small',{},t('plugins.restoreRules',{id:ruleset})),
         scenario && h('small',{},t('campaign.restoreScenario',{scenario,map})),
         pack && h('small',{},t('campaign.restorePack',{pack})));
     })),
