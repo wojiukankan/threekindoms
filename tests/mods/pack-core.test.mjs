@@ -22,7 +22,7 @@ const readDir = (dir) => {
   const locales = meta?.game === 1 ? undefined : Object.fromEntries(P.PACK_LOCALES.map((l) => [l, rd(`locales/${l}.json`)]).filter(([, m]) => m));
   return { meta, cities: rd('cities.json'), roads: rd('roads.json'), factions: rd('factions.json'), officers: rd('officers.json'), locales };
 };
-const FIX = readDir('tools/fixtures/packs/test-faction/'), SAMPLE = readDir('mods/sample-cities/'), LEGACY = readDir('tools/fixtures/packs/test-legacy/');
+const FIX = readDir('tools/fixtures/packs/test-faction/'), SAMPLE = readDir('mods/sample-cities/packs/sample-cities/'), LEGACY = readDir('tools/fixtures/packs/test-legacy/');
 const merge = (pack) => P.mergePack(BASE, pack);
 const edit = (fn) => { const p = structuredClone(FIX); fn(p); return merge(p); };
 
@@ -388,7 +388,7 @@ test('a realm past 30 cities keeps the last command-book entry', () => {
 test('the author\'s checker: the shipped packs pass, a seat in the sea or on a river does not', async () => {
   const { checkPack } = await import('../../tools/mods/check_pack.mjs');
   const os = await import('node:os'), path = await import('node:path');
-  assert.deepEqual(checkPack(MVP + 'mods/sample-cities').errors, []);
+  assert.deepEqual(checkPack(MVP + 'mods/sample-cities/packs/sample-cities').errors, []);
   assert.deepEqual(checkPack(MVP + 'tools/fixtures/packs/test-faction').errors, []);
   // A format-1 pack passes too, told it can be rewritten as format 2.
   const old = checkPack(MVP + 'tools/fixtures/packs/test-legacy');
@@ -406,7 +406,7 @@ test('the author\'s checker: the shipped packs pass, a seat in the sea or on a r
   assert.ok(errors.some((e) => e.includes('会稽') && e.includes('在水里')), errors.join(' | '));
   assert.ok(errors.some((e) => e.includes('豫章') && /压在(河|湖)上/.test(e)), errors.join(' | '));
   // A town in the sand table's mountains is allowed, with a warning (its walls would show through the range).
-  assert.deepEqual(checkPack(MVP + 'mods/sample-cities').warnings, []);
+  assert.deepEqual(checkPack(MVP + 'mods/sample-cities/packs/sample-cities').warnings, []);
   write('cities.json', { add: [SAMPLE.cities.add[0], { ...SAMPLE.cities.add[1], lon: 116.17, lat: 27.8 }] });
   const hill = checkPack(dir);
   assert.deepEqual(hill.errors, []);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readContent } from '../../tools/database/read_base.mjs';
+import { readContent, read } from '../../tools/database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
 import { readFileSync } from 'node:fs';
 
@@ -8,9 +8,7 @@ test('browser, editor and Node agree across base → pack → base',async t=>{
   t.mock.method(globalThis,'fetch',async path=>({json:()=>JSON.parse(readFileSync(path))}));
   await G.loadData();
   const data=structuredClone(G.data());
-  const fetchJson=async path=>{
-    try{return JSON.parse(readFileSync(path));}catch(e){if(e.code!=='ENOENT')throw e;}
-  };
+  const fetchJson=read;
   assert.deepEqual(await G.usePack('sample-cities',{fetchJson}),[]);
   const node=await readContent({pack:'sample-cities'});
   assert.deepEqual(G.data(),node.data);
