@@ -79,6 +79,7 @@ node tools/mods/check_mod.mjs --all
 
 - `field.strategyChance(unit,id,target)` 返回门槛。例如 50 对应约 55.08%。
 - `field.strategyProbability(unit,id,target)` 返回修正后的百分比。`field.odds(unit,id,target)` 将其四舍五入给界面显示。目标是否合法仍用 `field.legal`。
+- 射程、作用目标和命中率都按本次扣费前的行动力计算。命中后追加或下一次批量施计时，按当时的剩余行动力重新计算。
 - 概率不变时仍抽原版随机表，变化后以 65536 档判定，仍只抽一次。十面埋伏在原地设置，不做命中抽签。上述查询不消耗行动力或随机数，请勿在回调中改变状态。
 
 ## 免费追加施计

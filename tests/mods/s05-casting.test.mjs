@@ -57,6 +57,21 @@ test('real probability and the displayed percentage use one threshold; pure obse
   assert.equal(f.odds(u,11,null),100);
 });
 
+test('range and chance read the same pre-payment mobility for the preview and actual roll',async()=>{
+  const {f,u,t}=await setup(m=>{
+    m.modify('war.strategyRange',(n,{field})=>n+Number(field.pool.att>=6));
+    m.modify('war.strategyProbability',(percent,{field})=>field.pool.att>=6 && percent>0 ? 100 : 0);
+  });
+  f.pool.att=6;
+  t.x=u.x+6;
+  f.r=n=>n-1;
+  assert.equal(f.canCast(u,0,t),true);
+  assert.equal(f.odds(u,0,t),100);
+  assert.equal(f.cast(u,0,t).hit,true);
+  assert.equal(f.pool.att,0);
+  assert.equal(f.legal(u,0,t),false);
+});
+
 test('one paid action and one independent follow-up, both reflected once in the report and stats',async()=>{
   const used=[], counts=[];
   const {f,u,t}=await setup(m=>{

@@ -527,6 +527,17 @@ export const Field = ruleClass('Field', class Field {
     }
     return targets;
   }
+  // An expanded area may still reach soldiers through an empty primary.
+  // Keep the original AI choice when a hook just observes a native area.
+  strategyHasTroops(u,id,t) {
+    if (this.O(t.id).soldiers) return true;
+    if (!mods.has('war.strategyTargets')) return false;
+    const targets = this.strategyTargets(u,id,t);
+    if (targets.length < 2) return false;
+    const original = new Set();
+    visitTargets(this,id,t,unit => original.add(unit));
+    return targets.some(({unit}) => !original.has(unit) && this.O(unit.id).soldiers);
+  }
   // Whether the side to move may cast this 计略 now: one the unit knows, the mobility it costs still in the pool,
   // a legal target. The original admits a 计略 by its cost before it runs; a menu opened earlier does not count.
   canCast(u, id, t, cost) {
@@ -556,6 +567,8 @@ export const Field = ruleClass('Field', class Field {
     if ((!ai || typeof id==='string') && !this.canCast(u, id, t, cost)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < cost ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
     // Project before spending, just as the target preview sees the board.
     const area = mods.has('war.strategyTargets') && DIRECT_DAMAGE.has(id) ? this.strategyTargets(u,id,t) : null;
+    const p = id === 11 ? 100 : this.strategyChance(u,id,t);
+    const percent = id !== 11 && mods.has('war.strategyProbability') ? this.strategyProbability(u,id,t,p) : null;
     if (!repeat) this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
     // Each general hurt pays at once: `$B68B` adds his loss to the cast's running total and hands that total to `$D7FB`, which
     // halves it into the caster's experience and checks his level, one level a call. So a cast on several may raise him more than
@@ -580,8 +593,6 @@ export const Field = ruleClass('Field', class Field {
     }
     // Observing the probability preserves the original table draw. A changed
     // percentage still consumes a single draw and can use fractional values.
-    const p = this.strategyChance(u,id,t);
-    const percent = mods.has('war.strategyProbability') ? this.strategyProbability(u,id,t,p) : null;
     if (percent !== null && percent !== realChance(p)
       ? r(65536) >= Math.round(percent*65536/100) : roll100(r) >= p)
       return { ok: true, hit: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
@@ -896,11 +907,11 @@ export const Field = ruleClass('Field', class Field {
         if (id === 'rnd') {
           const tt = this.terr(t.x, t.y); if (tt !== FOREST && tt !== MOUNT) break;
           const k = this.r(256) & 3; if (!k) break;
-          sid = RANDOM_STRATEGIES[k-1]; if (sid === 3 && !this.O(t.id).soldiers) break;
+          sid = RANDOM_STRATEGIES[k-1]; if (sid === 3 && !this.strategyHasTroops(u,sid,t)) break;
           if (sid >= (stat(this.g,o,'int') < 40 ? 2 : stat(this.g,o,'int') < 60 ? 4 : 10)) break;
         }
         if (this.pool[s] < this.strategyCost(u,sid) || !this.legal(u, sid, t)) continue;
-        if (needTroops.includes(sid) && !this.O(t.id).soldiers) continue;
+        if (needTroops.includes(sid) && !this.strategyHasTroops(u,sid,t)) continue;
         if ((sid === 2 || sid === 10) && t.stop) continue;
         if (sid === 8 && this.O(t.id).loyalty >= 50) continue;
         if (sid === 15 && (t.qimen || !(stat(this.g,o,'war') >= 85 || stat(this.g,o,'int') >= 85) || o.soldiers < 700)) continue;

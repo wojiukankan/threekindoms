@@ -2,6 +2,7 @@ import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readOpening } from '../../tools/database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
+import { castRun } from '../../engine/core/game/batch.js';
 import { Field, FOREST, RIVER, CASTLE, PLAIN } from '../../engine/core/battle/field.js';
 import { setupWar } from '../../engine/core/battle/warcore.js';
 import { mods } from '../../engine/mod/runtime.js';
@@ -167,4 +168,28 @@ test('water keeps its adjacent river requirement even when other areas use diago
   single=true;
   assert.equal(f.legal(u,12,t),false);
   assert.equal(f.legal(u,10,t),true);
+});
+
+test('batch and AI still reach soldiers outside casting range through an empty primary',async()=>{
+  await mods.install({id:'area'},{register(m) {
+    m.rules.register('war.strategyTargets',({field,id,target})=>id===0 ? field.side(target.side) : undefined);
+    m.rules.register('ai.strategyDecision',()=>[0]);
+  }});
+  const {f,u,foes:[t,second]}=setup();
+  f.units=[u,t,second];
+  t.x=u.x+5;
+  second.x=t.x+1;
+  second.y=t.y;
+  f.O(t.id).soldiers=1;
+  f.O(second.id).soldiers=150;
+  const run=castRun(f,u,0,t,4);
+  assert.equal(run.steps.length,2);
+  assert.equal(run.stop.why,'nothing');
+  assert.equal(f.pool.att,28);
+  assert.equal(f.O(second.id).soldiers,0);
+  assert.equal(f.aiStrategy(u,false),null);
+  f.O(second.id).soldiers=100;
+  const action=f.aiStrategy(u,false);
+  assert.equal(action.t,t);
+  assert.equal(action.res.hits[1].soldiers,-100);
 });
