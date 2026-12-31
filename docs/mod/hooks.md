@@ -182,6 +182,24 @@
 
 ## 执行顺序和数据提供者
 
+### 只订阅需要的内容
+
+`mod.on`、`mod.modify` 和 `mod.rules.register` 的最后一个参数支持以下选择条件。省略条件时沿用原来的调用范围。
+
+```js
+mod.modify('officer.stat', n => n + 1, {keys:['war'], stable:true});
+mod.modify('battle.damage', n => n + 2, {kinds:['arc'], priority:10});
+mod.on('city.developed', ({state}) => state.set('last','land'), {actions:['land']});
+```
+
+| 选项 | 匹配内容 |
+| --- | --- |
+| `keys` | 事件的 `key`，例如属性名 `war`、`int`，或战绩事件的 `duel.wins` |
+| `kinds` | 优先看 `unit`，再看 `attacker`、`event.u`，匹配基础兵种或扩展兵种完整键。没有小队时看 `kind` |
+| `actions` | 事件的 `action`，例如 `land` |
+
+同一数组内任一项命中即可。多个条件需要同时命中，空数组不匹配任何值。条件在创建上下文前判断，未命中的回调不会执行。优先级和普通订阅一起排序。条件只看事件本身提供的字段，不从存档猜测缺少的值。只关心武力时，写 `keys:['war']` 可省去智力和人德查询时的回调。对于同一次选人中结果稳定的属性修改器，可以另外声明 [stable](development.md)。
+
 事件、数值、规则、菜单都可以在最后传入 `{ priority: -10 }`。数字越小越早执行，默认 0。数字相同时按模组加载顺序，再按登记顺序。清单里的优先级决定模组加载顺序，这里的优先级只作用于同一类、同名的回调。旧写法不用改。
 
 ```js

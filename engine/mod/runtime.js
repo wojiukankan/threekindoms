@@ -6,6 +6,23 @@ import { definitionAPI } from './definitions.js';
 import { locale } from '../i18n/i18n.js';
 import { prepare, rememberRequirements, stateContext } from './state.js';
 const empty = Object.freeze([]);
+// Snapshot the author's optional selectors. Match raw event fields before
+// allocating a mod context. A missing field cannot match a requested value.
+function selectors(options) {
+  const set = values => Array.isArray(values) ? new Set(values) : null;
+  const keys=set(options?.keys), kinds=set(options?.kinds), actions=set(options?.actions);
+  return keys || kinds || actions ? {keys,kinds,actions} : null;
+}
+
+function matches(filter, detail) {
+  if (filter.keys && !filter.keys.has(detail?.key)) return false;
+  if (filter.actions && !filter.actions.has(detail?.action)) return false;
+  if (!filter.kinds) return true;
+  const unit = detail?.unit ?? detail?.attacker ?? detail?.event?.u;
+  return filter.kinds.has(unit?.kind ?? detail?.kind) ||
+    (unit?.troop != null && filter.kinds.has(unit.troop));
+}
+
 export const hookTypes = Object.freeze({ event:'on', modifier:'modify', rule:'rule', provider:'provider', ui:'menu' });
 // One registration per plugin per page. Only plain data belongs to a campaign.
 export class Runtime {
@@ -38,6 +55,7 @@ export class Runtime {
   modifiers = new Map();
   listeners = new Map();
   statRows = empty;
+  statIndex = null;
   cityRows = empty;
   names = new Set();
   errors = [];
@@ -50,7 +68,9 @@ export class Runtime {
   async install(meta, module) {
     const plugin = { ...meta, entries: [], lifecycle: {} };
     const register = (type, value, options) => plugin.entries.push({
-      type, value, stable:options?.stable === true, priority:Number.isFinite(options?.priority) ? options.priority : 0,
+      type, value, stable:options?.stable === true,
+      filter:type.startsWith('on:') || type.startsWith('modify:') || type.startsWith('rule:') ? selectors(options) : null,
+      priority:Number.isFinite(options?.priority) ? options.priority : 0,
     });
     await module.register({
       id: meta.id, register, locale, asset:meta.asset, json:meta.json,
@@ -76,14 +96,15 @@ export class Runtime {
     this.modifiers.clear();
     this.listeners.clear();
     this.statRows = this.cityRows = empty;
+    this.statIndex = null;
     this.definitions.clear();
     this.grants.clear();
     this.names.clear();
-    for (const plugin of this.plugins.values()) for (const {type,value,priority,stable} of plugin.entries) {
+    for (const plugin of this.plugins.values()) for (const {type,value,priority,stable,filter} of plugin.entries) {
       if (type==='modify:officer.stat' && !stable) this.stableStats=false;
       if (type.startsWith('definition:')) this.definitions.set(type+':'+value.key,value);
       if (!this.handlers.has(type)) this.handlers.set(type,[]);
-      const row={plugin,value,priority};
+      const row={plugin,value,priority,filter};
       if (this.debug) instrument(type,row);
       this.handlers.get(type).push(row);
       const name = type.slice(type.indexOf(':') + 1);
@@ -95,8 +116,16 @@ export class Runtime {
       if (type.startsWith('modify:')) this.modifiers.set(type.slice(7),list);
       if (type.startsWith('on:')) this.listeners.set(type.slice(3),list);
     }
-    this.statRows = this.modifiers.get('officer.stat') ?? empty;
-    this.cityRows = this.listeners.get('city.turnStart') ?? empty;
+    // Filter the already-sorted list to keep global and selective modifiers
+    // interleaved. Unknown attributes use the unfiltered subscribers alone.
+    const stats = this.modifiers.get('officer.stat') ?? empty;
+    this.statRows = stats.filter(row=>!row.filter);
+    for (const {filter} of stats) if (filter?.keys) {
+      this.statIndex ??= new Map();
+      for (const key of filter.keys) if (!this.statIndex.has(key))
+        this.statIndex.set(key,stats.filter(row=>!row.filter || matches(row.filter,{key})));
+    }
+    this.cityRows = (this.listeners.get('city.turnStart') ?? empty).filter(row=>!row.filter);
     for (const {value} of this.entries('statistics')) if (typeof value==='string') this.statKeys.add(value);
     this.trackStats=this.handlers.has('statistics') || this.handlers.has('on:officer.statChanged');
     this.innateTraits = indexTraits(this);
@@ -262,7 +291,8 @@ export class Runtime {
     if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
     if (name==='officer.defected' && this.has('officer.factionChanged'))
       this.emit('officer.factionChanged',game,{...detail,faction:detail.faction??detail.city?.faction});
-    for (const { plugin, value } of this.listeners.get(name) ?? empty) {
+    for (const { plugin, value, filter } of this.listeners.get(name) ?? empty) {
+      if (filter && !matches(filter,detail)) continue;
       try { value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
     }
@@ -271,7 +301,8 @@ export class Runtime {
   async sequence(name, game, detail) {
     if (name === 'month.start' && this.has('traits')) expireTraits(this,game);
     if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
-    for (const { plugin, value } of this.listeners.get(name) ?? empty) {
+    for (const { plugin, value, filter } of this.listeners.get(name) ?? empty) {
+      if (filter && !matches(filter,detail)) continue;
       try { await value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
     }
@@ -280,7 +311,8 @@ export class Runtime {
   // Unlike numeric modifiers, a rule can select a policy or explicitly return null.
   rule(name, game, initial, detail) {
     let result = initial;
-    for (const { plugin, value } of this.entries('rule:' + name)) {
+    for (const { plugin, value, filter } of this.entries('rule:' + name)) {
+      if (filter && !matches(filter,detail)) continue;
       try {
         const next = value(Object.assign(this.payload(plugin,game,detail),{ previous:result }));
         if (next !== undefined) result = next;
@@ -293,7 +325,8 @@ export class Runtime {
   // All other calls retain full event inference, including custom rulesets.
   modify(name, game, initial, detail, actorId) {
     let result = initial;
-    for (const { plugin, value } of this.modifiers.get(name) ?? empty) {
+    for (const { plugin, value, filter } of this.modifiers.get(name) ?? empty) {
+      if (filter && !matches(filter,detail)) continue;
       try {
         const ctx = actorId == null ? this.payload(plugin,game,detail) :
           Object.assign(this.context(plugin,game),detail,{officerId:actorId,officer:detail.officer ?? game.officers[actorId]});
@@ -348,6 +381,7 @@ export class Runtime {
     this.modifiers.clear();
     this.listeners.clear();
     this.statRows = this.cityRows = empty;
+    this.statIndex = null;
     this.definitions.clear();
     this.grants.clear();
     this.innateTraits.clear();
