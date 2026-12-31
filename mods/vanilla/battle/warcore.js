@@ -1,3 +1,4 @@
+import { exits } from '../../../engine/core/entity/battles.js';
 import { mods } from '../../../engine/mod/runtime.js';
 // War set-up and write-back shared by field battles (player involved) and AI-vs-AI auto battles.
 // 出阵 (5.9 §7), 战后 (6.10 §3–6), AI 自动战 (6.5 第五/六批).
@@ -39,13 +40,13 @@ export function occupyEmpty(g, { from, to, ids, gold, rice }) {
 export function retreatCity(g, battleCity, f, prefer = null) {
   if (prefer != null && g.cities[prefer].faction === f && g.cities[prefer].officers.length < 10) return prefer;
   let best = null;
-  for (const n of roads(battleCity)) {
+  for (const n of exits(data(),battleCity)) {
     const c = g.cities[n];
     if (c.faction === f && c.officers.length < 10 && (best == null || c.officers.length < g.cities[best].officers.length)) best = n;
   }
   if (best != null) return best;
   let neutral = null;
-  for (const n of roads(battleCity)) if (g.cities[n].faction === NONE) neutral = n;
+  for (const n of exits(data(),battleCity)) if (g.cities[n].faction === NONE) neutral = n;
   return neutral;
 }
 function place(g, f, ids, cid) {
@@ -68,7 +69,7 @@ export function winnerQueue(res) {
 }
 // Where a human loser may send them (`$BB84`): roads from the battle city to own or ownerless cities.
 // Full cities are listed too; the menu refuses them (10 per city).
-export const retreatOptions = (g, war, f) => roads(war.city).filter((n) => n !== war.city && (g.cities[n].faction === f || g.cities[n].faction === NONE));
+export const retreatOptions = (g, war, f) => exits(data(),war.city).filter((n) => n !== war.city && (g.cities[n].faction === f || g.cities[n].faction === NONE));
 
 // Field battle result. survivors: { att:[ids], def:[ids] }, dead:[ids], captured:{byAtt:[ids], byDef:[ids]},
 // retreated: [{id, city}], loser:'att'|'def', chests: {att:{gold,rice}, def:{gold,rice}}, field: true from Field.result().

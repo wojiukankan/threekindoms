@@ -1,0 +1,40 @@
+{
+  "bing_zhou": {
+    "terrain": 2
+  },
+  "ji_zhou": {
+    "terrain": 4
+  },
+  "yan_zhou": {
+    "terrain": 11
+  },
+  "luo_yang": {
+    "terrain": 12
+  },
+  "chang_an": {
+    "terrain": 8
+  },
+  "liang_zhou": {
+    "terrain": 6
+  },
+  "an_ding": {
+    "terrain": 7
+  },
+  "cheng_du": {
+    "terrain": 26,
+    "entries": {
+      "an_ding": 25,
+      "chang_an": 9
+    },
+    "retreat": [
+      "chang_an",
+      "an_ding"
+    ]
+  },
+  "yu_zhou": {
+    "terrain": 14
+  },
+  "jiang_xia": {
+    "terrain": 20
+  }
+}

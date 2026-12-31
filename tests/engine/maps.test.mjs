@@ -52,3 +52,22 @@ test('ten city map uses local IDs for routing, transport and movement',async()=>
   assert.equal(G.officerCity(g,id).id,4);
   assert.notEqual(G.storageKeys(g).root,'haou-hd2d-save');
 });
+
+import {Field} from '../../engine/core/battle/field.js';
+import {setupWar,autoBattle} from '../../engine/core/battle/warcore.js';
+
+test('borrowed terrain has local entry, retreat and restored battle positions',async()=>{
+  const g=await opening(), from=6, to=7, ids=g.cities[from].officers.slice(0,2);
+  const war=setupWar(g,{from,to,ids,commander:ids[0],gold:10,rice:300});
+  const f=new Field(g,war,'att');
+  assert.equal(G.fieldArtOf(to),26);
+  assert.deepEqual(f.map,read('maps/vanilla-30/battles.json')[26]);
+  assert.deepEqual(f.dep,read('maps/vanilla-30/fields.json').deploy[26][25]);
+  assert.deepEqual(G.data().cities[to].retreat,[4,6]);
+  assert.ok(f.retreatTargets(f.side('att')[0]).includes(from));
+  const resumed=Field.restore(g,war,JSON.parse(JSON.stringify(f.snapshot())));
+  assert.deepEqual(resumed.dep,f.dep);
+  assert.deepEqual(resumed.units,f.units);
+  const result=autoBattle(g,war);
+  assert.equal(g.cities[to].faction,result.attWins?war.attacker:war.defender);
+});

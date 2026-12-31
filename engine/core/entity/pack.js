@@ -331,7 +331,7 @@ export function mergePack(base, pack, opts = {}) {
     // Its seat's name is the pack's seat.<key> when it wrote one; else the 说明 shows the city's own name.
     const rec = { ...structuredClone(L), id, key: c.key, faction: factionRef(where, c.faction ?? null), officers: [], roads: [],
       lon: c.lon, lat: c.lat, seat: typeof c.key === 'string' && named('seat', c.key) ? c.key : null, tier: c.tier, like, mod: true };
-    delete rec.bank; delete rec.fort; delete rec.hist;
+    delete rec.boardId; delete rec.retreat; delete rec.bank; delete rec.fort; delete rec.hist;
     if (c.style && c.style !== 'han') rec.style = c.style;
     for (const k of Object.keys(CITY_NUM)) if (c[k] !== undefined) rec[k] = c[k];
     for (const k of ['facilities', 'rice_rate', 'shop', 'field_shop', 'ai_shop']) if (c[k] !== undefined) rec[k] = structuredClone(c[k]);
@@ -339,6 +339,7 @@ export function mergePack(base, pack, opts = {}) {
     if (c.rice_rate !== undefined && !(Array.isArray(c.rice_rate) && c.rice_rate.length === 2 && c.rice_rate.every((v) => Number.isInteger(v) && v >= 0 && v <= 255))) err(where, t('pack.bad_rice_rate'));
     for (const k of ['shop', 'field_shop', 'ai_shop']) if (c[k] !== undefined && !(Array.isArray(c[k]) && c[k].every((v) => Number.isInteger(v) && v >= 0 && v < base.equipment.length))) err(where, t('pack.bad_shop', { k }));
     d.cities.push(rec);
+    rec.like = L.like ?? like;
     d.maps.push(structuredClone(base.maps[like]));
     d.deploy[String(id)] = structuredClone(base.deploy[String(like)]);
     if (base.villages[String(like)]) d.villages[String(id)] = structuredClone(base.villages[String(like)]);

@@ -1,3 +1,4 @@
+import { battleSite, exits } from '../../../engine/core/entity/battles.js';
 import { mods } from '../../../engine/mod/runtime.js';
 // War map rules (6.2, 6.7, 6.8, 6.10) without rendering. One Field per war; the renderer drives it.
 // Ported: deployment blocks and AI role sub-lists, movement costs (600-troop split), shared daily
@@ -5,7 +6,7 @@ import { mods } from '../../../engine/mod/runtime.js';
 // hospital/rice shop, AI roles 0–4 with their decision order. Strategies (计略) are not ported yet.
 import { aiProfile } from '../realm.js';
 import { legacyCaster } from '../data/officer-skills.js';
-import { entityId, stat, data, rng, NONE, DEAD, roads, maxHp, name, equipName } from '../../../engine/core/game/context.js';
+import { entityId, stat, data, rng, NONE, DEAD, maxHp, name, equipName } from '../../../engine/core/game/context.js';
 import { addExp, takeLevelUps, spared, SPARED_HP, recruitLoyalty } from '../officers.js';
 import { equipBlock, wearEquip } from '../commands.js';
 import { nameOf, t, t as tr, table } from '../../../engine/i18n/i18n.js'; // tr: where a target unit is called t
@@ -65,11 +66,9 @@ export class Field {
     const D = data();
     this.g = g; this.war = war; this.human = humanSide; // 'att' | 'def' | null
     takeLevelUps(g); // level-ups from fights the player did not see (AI wars, a test 白兵) are not told in this one
-    this.map = D.maps[war.city];
+    Object.assign(this,battleSite(D,war));
+    const dep=this.dep;
     this.r = rng(g);
-    const dep = D.deploy[war.city][war.from] || Object.values(D.deploy[war.city])[0];
-    this.dep = dep;
-    this.villages = D.villages[war.city] || [];
     this.units = [];
     for (const side of ['def', 'att']) {
       const ids = war[side].ids, block = side === 'def' ? dep.defender : dep.attacker;
@@ -119,9 +118,8 @@ export class Field {
   static restore(g, war, snap) {
     const D = data(), f = Object.create(Field.prototype), s = structuredClone(snap);
     f.g = g; f.war = war; f.human = s.human;
-    f.map = D.maps[war.city]; f.r = rng(g);
-    f.dep = D.deploy[war.city][war.from] || Object.values(D.deploy[war.city])[0];
-    f.villages = D.villages[war.city] || [];
+    Object.assign(f,battleSite(D,war));
+    f.r = rng(g);
     Object.assign(f, { units: s.units, pool: s.pool, day: s.day, turn: s.turn, over: s.over, log: s.log ?? [], lastAmbush: null, resumed: true });
     // A hold is told by the 计略 that set it (u.stopBy, its STRATS id); a suspension written before named it in 简体.
     const zh = table('zh-Hans');
@@ -273,7 +271,7 @@ export class Field {
   roomTargets(u) {
     const g = this.g, f = this.faction(u.side);
     const ok = (c) => (g.cities[c].faction === f || g.cities[c].faction === NONE) && this.headcount(c) < 10;
-    return [...new Set([...this.retreatTargets(u), ...roads(this.war.city)])].filter(ok);
+    return [...new Set([...this.retreatTargets(u), ...exits(data(),this.war.city)])].filter(ok);
   }
   // A city's officers as the war stands: those who retreated to it have reached it (`$BC2A`), though they join its
   // list only when the war is settled. The room check and the 退却 map both go by this.
@@ -295,9 +293,9 @@ export class Field {
     const g = this.g, f = this.faction(u.side);
     const room = (c) => this.headcount(c) < 10;
     const ok = (c) => (g.cities[c].faction === f || g.cities[c].faction === NONE) && room(c);
-    if (u.side === this.human) return roads(this.war.city).filter(ok);
+    if (u.side === this.human) return exits(data(),this.war.city).filter(ok);
     if (u.side === 'att') return [this.war.from];
-    const near = roads(this.war.city), own = near.find((c) => g.cities[c].faction === f && room(c));
+    const near = exits(data(),this.war.city), own = near.find((c) => g.cities[c].faction === f && room(c));
     if (own != null) return [own];
     const empty = near.filter((c) => g.cities[c].faction === NONE);
     return empty.length ? [empty[empty.length - 1]] : [];

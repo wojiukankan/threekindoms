@@ -17,3 +17,7 @@
 [十城测试地图](../../maps/sample-10/)和[测试开局](../../scenarios/sample-10/)使用连续的本地 id，从 0 开始。boardId 只用于关联底图。roads.json 按城市 key 列出有序邻居，双向路要在两端都列。原版内嵌的数字道路同样可用。装配后界面、AI、运输、移动和军团都读同一份邻接表。
 
 MOD 可用 G.roads(id) 获取邻居，G.routeStep(起点,终点,允许经过的城市编号判断函数) 获取最短路线的第一步。无路时返回 undefined。
+
+## MAP04 · 战场
+
+[bindings.json](../../maps/sample-10/bindings.json) 按城市 key 指定 terrain 战场编号。formation、villages、art 分别选择布阵表、村庄和美术，省略时沿用 terrain。entries 按进攻来源城市 key 指向布阵入口，未指定时按来源底图编号，再回退到首个入口。retreat 列出可撤退的邻城 key，默认沿用道路顺序。进攻方自动回师仍优先返回出发城。战场中断只存本地图城市编号。

@@ -6,7 +6,8 @@
     "sites": "maps/sample-10/sites.json",
     "battles": "maps/vanilla-30/battles.json",
     "fields": "maps/vanilla-30/fields.json",
-    "roads": "maps/sample-10/roads.json"
+    "roads": "maps/sample-10/roads.json",
+    "bindings": "maps/sample-10/bindings.json"
   },
   "resources": {
     "board": "assets/maps/sandtable/board/board.json",
