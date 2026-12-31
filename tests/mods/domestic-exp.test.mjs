@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readOpening } from '../../tools/database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
 import { mods } from '../../engine/mod/runtime.js';
-import * as exp from '../../mods/domestic-exp/gameplay/domestic-exp/main.js';
+import * as exp from '../../mods/gameplay/gameplay/domestic-exp/main.js';
 G.setData((await readOpening()).data);
 mods.services.G = G;
 await mods.install({id:'domestic-exp',version:'1'},exp);

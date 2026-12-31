@@ -73,8 +73,13 @@ test('pack and combine from real source directories into a separate output tree'
     assert.equal(result.status,0,result.stderr);
   };
   const load=name=>unpack(readFileSync(join(root,'dist/mods',name+'.zip')));
+  run('pack','gameplay');
+  const game=load('gameplay');
+  assert.equal(game.id,'gameplay');
+  assert.deepEqual(game.items.map(p=>p.id),['growth-stats','manual-tactical','domestic-exp','corps']);
   run('pack','corps');
   assert.equal(load('corps').id,'mod-corps');
+  assert.deepEqual(load('corps').items.map(p=>p.id),['corps']);
   run('combine','sample-10','corps','sample-cities','corps','--out','dist/mods/mixed.zip','--name','组合测试');
   run('check','dist/mods/mixed.zip');
   const archive=load('mixed');

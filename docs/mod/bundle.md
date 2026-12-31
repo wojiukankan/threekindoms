@@ -26,13 +26,13 @@
 
 ## 源码与发布
 
-每个项目只有一份源码，放在 `mods/<目录名>/` 下。内置项目按 [mods/index.json](../../mods/index.json) 中的目录顺序发现。每个目录的 `bundle.json` 提供项目 ID 和各组件列表。项目 ID 用于安装和更新，玩法 ID 决定设置、依赖和存档键。例如 [军团自治](../../mods/corps/bundle.json) 的目录叫 corps，项目 ID 是 mod-corps，玩法 ID 是 corps。
+每个项目只有一份源码，放在 `mods/<目录名>/` 下。内置项目按 [mods/index.json](../../mods/index.json) 中的目录顺序发现。每个目录的 `bundle.json` 提供项目 ID 和各组件列表。项目 ID 用于安装和更新，玩法 ID 决定设置、依赖和存档键。例如[四项玩法合集](../../mods/gameplay/bundle.json)的项目 ID 是 gameplay，军团自治的玩法 ID 仍为 corps。整包安装、更新与卸载，成长强化、手动白兵、内政经验、军团自治的开关和设置各自保存。
 
 [原版项目](../../mods/vanilla/bundle.json)内 `rulesets/vanilla/` 由引擎同步导入，七个秘策在 gameplay 下。这个项目依赖引擎模块，不作为可选 ZIP 发布。普通玩法用相对路径引用组件自己的文件。地图清单中的 maps/<id>/… 属于逻辑路径，目录变更无需修改地图引用和存档。
 
 ```sh
-node tools/mods/bundle.mjs pack corps
-node tools/mods/bundle.mjs combine sample-10 corps domestic-exp --id ten-cities --name 十城试局
+node tools/mods/bundle.mjs pack gameplay
+node tools/mods/bundle.mjs combine sample-10 gameplay --id ten-cities --name 十城试局
 node tools/mods/bundle.mjs check dist/mods/ten-cities.zip
 ```
 

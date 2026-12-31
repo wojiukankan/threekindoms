@@ -5,6 +5,7 @@ import {components, validId} from '../../engine/mod/bundle.js';
 import {unpack} from '../../engine/mod/archive.js';
 import {activeComponents} from '../../engine/mod/library.js';
 import {zipOf} from './zip.mjs';
+import {scanBundles} from './check_mod.mjs';
 
 const modsRoot=fileURLToPath(new URL('../../mods/',import.meta.url));
 const read=file=>JSON.parse(readFileSync(file));
@@ -43,6 +44,20 @@ export function singleBundle(folder,id,root,out) {
 function project(path) {
   const base=existsSync(join(modsRoot,path,'bundle.json')) ? join(modsRoot,path) : resolve(path);
   const file=base.endsWith('.json') ? base : join(base,'bundle.json');
+  // A former standalone project can now be a component of a collection.
+  // Prefer an actual project. Keep a same-ID scenario and its map together.
+  if (!existsSync(file) && validId(path)) {
+    for (const {folder,items} of scanBundles()) {
+      const selected=items.filter(item=>item.id===path);
+      if (!selected.length) continue;
+      const dir=join(modsRoot,folder);
+      const info=read(join(dir,selected[0].root));
+      const id=selected[0].kind==='mod' ? 'mod-'+path : path;
+      const meta={id:validId(id)?id:path,version:info.version};
+      for(const {kind} of selected) meta[folderFor[kind]]=[path];
+      return {dir,meta,outputName:path};
+    }
+  }
   return {dir:dirname(file),meta:read(file)};
 }
 
@@ -77,7 +92,7 @@ function main([command,...args]) {
   const dest=option('--out'), id=option('--id'), name=option('--name'), version=option('--version');
   const [file,out,root]=args;
   if (!file || !['pack','combine','check'].includes(command)) {
-    console.log('node tools/mods/bundle.mjs pack <project|bundle.json> [output.zip] [source-root]\n'+
+    console.log('node tools/mods/bundle.mjs pack <project|component|bundle.json> [output.zip] [source-root]\n'+
       'node tools/mods/bundle.mjs combine <projects...> [--out output.zip] [--id id] [--name title] [--version version]\n'+
       'node tools/mods/bundle.mjs check output.zip');
     return;
@@ -85,8 +100,8 @@ function main([command,...args]) {
   let bytes, target;
   if (command==='check') bytes=readFileSync(file);
   if (command==='pack') {
-    const {dir,meta}=project(file);
-    target=dest??out??output(basename(dir));
+    const {dir,meta,outputName}=project(file);
+    target=dest??out??output(outputName??basename(dir));
     bytes=buildBundle(meta,root??dir,target);
   }
   if (command==='combine') {

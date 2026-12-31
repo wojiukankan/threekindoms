@@ -48,6 +48,8 @@ node tools/mods/check_mod.mjs --all --index
 
 ## 2. 目录和清单
 
+[四项玩法合集](../../mods/gameplay/README.md)是多玩法项目示例。`mods/gameplay/bundle.json` 的 gameplay 数组列出四个组件。目录中的第一个 gameplay 是项目名，第二个是组件类型。每个组件保留自己的 mod.json、入口和语言表。添加新玩法只需追加组件目录和清单项，不必在总入口手动注册。运行 `node tools/mods/bundle.mjs pack gameplay` 即可发布。
+
 [创建、检查和发布命令](author-tools.md) · [地图与剧本](map-scenario-tools.md) · [重构性能测试](content-performance.md)
 
 一个 MOD 对应一个 `mods/<项目>/` 目录。根清单 `bundle.json` 列出组件 ID，说明文件放在项目根目录。每个玩法在 `gameplay/<玩法 ID>/` 下独立维护以下文件。
@@ -90,7 +92,7 @@ node tools/mods/check_mod.mjs --all --index
 
 用「成长强化」追踪一次读书操作。这里有两个不同的对象，`mod` 是入口收到的注册接口，`mods` 是游戏持有的运行时。普通模组只需要前者。
 
-1. [成长强化入口](../../mods/growth-stats/gameplay/growth-stats/main.js) 调用 `mod.on('officer.studySuccess', fn)`。运行时把函数登记在这个 MOD 的 `on:officer.studySuccess` 下。此时还没有人读书。
+1. [成长强化入口](../../mods/gameplay/gameplay/growth-stats/main.js) 调用 `mod.on('officer.studySuccess', fn)`。运行时把函数登记在这个 MOD 的 `on:officer.studySuccess` 下。此时还没有人读书。
 2. 玩家进书馆读书。[study](../../mods/vanilla/rulesets/vanilla/commands.js) 检查书馆、智力和钱，成功后扣钱、加智力，再调用 `mods.emit('officer.studySuccess', g, detail)`。读书失败会提前返回。
 3. 运行时找出订阅该事件的已加载模组，按该钩子的优先级顺序为每个模组建立上下文，把该局的 `game`、该模组自己的 `settings` 和 `state`，以及本次读书的 `officer`、`result` 等一起传给回调。
 4. 成长强化修改武将的人德和结果提示。内政经验也可以监听同一事件，给同一武将加经验。两个模组共享这次操作的武将对象，各自的存档数据分开保存。
@@ -186,7 +188,7 @@ mod.modify('city.income', (amount, { kind }) =>
 
 ## 8. 战斗扩展
 
-`battle.damage`、`battle.morale` 和 `unit.actionCount` 是数值修改项。需要让玩家选择动作时，参考[手动白兵](../../mods/manual-tactical/gameplay/manual-tactical/main.js)的 `mod.tactical.registerController`。在 `onUnitTurn` 返回移动、攻击或待机动作，并在收到取消信号时清掉选格和监听器。
+`battle.damage`、`battle.morale` 和 `unit.actionCount` 是数值修改项。需要让玩家选择动作时，参考[手动白兵](../../mods/gameplay/gameplay/manual-tactical/main.js)的 `mod.tactical.registerController`。在 `onUnitTurn` 返回移动、攻击或待机动作，并在收到取消信号时清掉选格和监听器。
 
 ## 9. 电脑策略
 
@@ -200,9 +202,9 @@ mod.modify('city.income', (amount, { kind }) =>
 
 ## 11. 可运行示例
 
-- [成长强化](../../mods/growth-stats/gameplay/growth-stats/main.js)展示加载后直接生效、按设置限制成长。
-- [内政经验](../../mods/domestic-exp/gameplay/domestic-exp/main.js)展示多事件结算与每月去重。
-- [军团自治](../../mods/corps/gameplay/corps/main.js)展示菜单、跨月任务、命令书和模组间通信。
+- [成长强化](../../mods/gameplay/gameplay/growth-stats/main.js)展示加载后直接生效、按设置限制成长。
+- [内政经验](../../mods/gameplay/gameplay/domestic-exp/main.js)展示多事件结算与每月去重。
+- [军团自治](../../mods/gameplay/gameplay/corps/main.js)展示菜单、跨月任务、命令书和模组间通信。
 
 修改后至少验证一次新开局、读旧档、保存再读、关闭模组。运行 `node --test tests/mods/mod-tools.test.mjs` 可以单独测试工具流程。
 

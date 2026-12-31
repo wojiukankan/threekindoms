@@ -1,0 +1,19 @@
+{
+  "id": "gameplay",
+  "version": "1.0.0",
+  "name": {
+    "zh-Hans": "四项玩法合集",
+    "en": "Gameplay collection"
+  },
+  "author": "我就看看",
+  "description": {
+    "zh-Hans": "成长强化、手动白兵、内政经验和军团自治，可分别开启。",
+    "en": "Toggle growth, manual control, civil experience and corps autonomy independently."
+  },
+  "gameplay": [
+    "growth-stats",
+    "manual-tactical",
+    "domestic-exp",
+    "corps"
+  ]
+}

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildBundle,combineBundles} from '../../tools/mods/bundle.mjs';
+import {dirname} from 'node:path';
+import {buildBundle,singleBundle} from '../../tools/mods/bundle.mjs';
+import {catalog} from '../../tools/mods/catalog.mjs';
 import {skipIntro} from './game.mjs';
 
 // Hide the checkout's copies so a missing ZIP module cannot pass via a builtin.
@@ -9,9 +11,16 @@ export const officialOnly = ctx => ctx.route('**/mods/index.json', route =>
 
 const collection=['growth-stats','manual-tactical','corps','domestic-exp'];
 export function release(id) {
-  const dir='mods/'+id.replace(/^mod-/,'');
-  const buffer=id==='gameplay' ? combineBundles(collection) :
-    buildBundle(JSON.parse(readFileSync(dir+'/bundle.json')),dir);
+  let buffer;
+  if (id.startsWith('mod-')) {
+    // Simulate an already distributed standalone ZIP using the same source.
+    const key=id.slice(4);
+    const path=catalog.index('mods/plugins.json').find(path=>path.endsWith('/'+key));
+    buffer=singleBundle('gameplay',key,'mods/'+dirname(path));
+  } else {
+    const dir='mods/'+id;
+    buffer=buildBundle(JSON.parse(readFileSync(dir+'/bundle.json')),dir);
+  }
   return {name:id+'.zip',mimeType:'application/zip',buffer};
 }
 

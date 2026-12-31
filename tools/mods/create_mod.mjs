@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addComponent } from '../database/content.mjs';
@@ -13,7 +13,7 @@ function create() {
   if (extra.length || !validId(id))
     throw Error(help + '\nID 以字母或数字开头，最多 64 位，可含短横线和下划线。');
   const project = join(root,id), dir = join(project,'gameplay',id);
-  if (existsSync(dir) || existsSync(join(root,'vanilla','gameplay',id)))
+  if (readdirSync(root).some(folder=>existsSync(join(root,folder,'gameplay',id))))
     throw Error('已有同名玩法，未修改任何文件：' + id);
   mkdirSync(join(dir,'locales'),{recursive:true});
   addComponent(project,'gameplay',id,name);

@@ -30,3 +30,28 @@ test('collection plus individual bundles stack study effects once and survive se
   assert.deepEqual(await study(),[virtue,0,true,[]]);
   assert.deepEqual(page.errors,[]);
 });
+
+test('a single gameplay ZIP retains separate component switches on reload',async t=>{
+  const server=await startGame();
+  t.after(()=>server.close());
+  const page=await server.open('&flat',{setup:officialOnly});
+  await installBundles(page,['gameplay']);
+  const ids=['growth-stats','manual-tactical','domestic-exp','corps'];
+  for (const selected of [ids.slice(0,2),ids.slice(2)]) {
+    await skipIntro(page);
+    await page.locator('[data-mod-manager]').click();
+    const dialog=page.locator('[data-modal="mod-manager"]');
+    assert.equal(await dialog.locator('[data-bundle]').count(),1);
+    for(const id of ids) {
+      const button=dialog.locator('[data-mod="'+id+'"]');
+      if((await button.getAttribute('aria-pressed')==='true')!==selected.includes(id)) await button.click();
+    }
+    await Promise.all([page.waitForEvent('load'),page.getByText('应用并重新加载').click()]);
+    await page.waitForFunction(()=>window.__game?.debug);
+    assert.deepEqual(await page.evaluate(async()=>{
+      const {mods}=await import('./engine/mod/runtime.js');
+      return [...mods.plugins.values()].filter(p=>p.installed).map(p=>p.id).sort();
+    }),[...selected].sort());
+  }
+  assert.deepEqual(page.errors,[]);
+});

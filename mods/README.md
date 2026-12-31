@@ -24,12 +24,12 @@ node tools/mods/bundle.mjs combine heroes-gathering coalition-190 --id first-cam
 
 [武将不老](vanilla/gameplay/ageless/readme.md)、[武将不战死](vanilla/gameplay/no-war-death/readme.md)、[三顾模式](vanilla/gameplay/three-visits/readme.md)、[电脑好战](vanilla/gameplay/warlike-ai/readme.md)、[敌我武将不能读书](vanilla/gameplay/no-study/readme.md)、[记录免耗命令书](vanilla/gameplay/free-save/readme.md)、[君主城金米9999](vanilla/gameplay/max-ruler-city/readme.md)。
 
-以下四个玩法默认关闭，点击名称查看开启方法和具体规则。
+[四项玩法合集](gameplay/README.md)共用一份清单。内置玩法默认关闭，点击名称查看开启方法和具体规则。
 
-- [成长强化](growth-stats/readme.md) · 加载即生效，升级增加体力，读书增加人德。
-- [手动白兵](manual-tactical/readme.md) · 在白兵战中点格移动、攻击或待机。
-- [内政经验](domestic-exp/readme.md) · 通过内政、搜索和外交获得经验。
-- [军团自治](corps/readme.md) · 划分辖区，委任军团长处理内政、运输和出征。
+- [成长强化](gameplay/gameplay/growth-stats/readme.md) · 加载即生效，升级增加体力，读书增加人德。
+- [手动白兵](gameplay/gameplay/manual-tactical/readme.md) · 在白兵战中点格移动、攻击或待机。
+- [内政经验](gameplay/gameplay/domestic-exp/readme.md) · 通过内政、搜索和外交获得经验。
+- [军团自治](gameplay/gameplay/corps/readme.md) · 划分辖区，委任军团长处理内政、运输和出征。
 
 另见[玩法 MOD 开发指南](../docs/mod/development.md)、[原版基础规则](vanilla/readme.md)、[加城样例](sample-cities/readme.md)、[ZIP 安装与制作](../docs/mod/zip.md)。
 

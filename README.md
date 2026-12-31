@@ -22,6 +22,7 @@
     i18n/             显示文字、语言选择、繁体转换和生成的语言表
   mods/               内置 MOD 项目，见 mods/README.md
     vanilla/          原版基础规则、七项秘策、30 城地图与 189 年开局
+    gameplay/         四项自研玩法，各自开关
     sample-10/        十城地图与剧本
     sample-32/        32 城地图与剧本
   dist/mods/          本地生成的发布 ZIP
