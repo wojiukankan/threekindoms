@@ -4,6 +4,7 @@
 // same order as when given one by one, its own gold and its own 命令书 — and only the telling is joined into one. A run stops
 // where the next one could not be given (the gold, the books, a cap), and says where and why. Rules only: no rendering.
 import { name, maxHp } from '../../engine/core/game/context.js';
+import { commandCost } from './command-hooks.js';
 import { studyFee, heal, study, reward, charity, search } from './commands.js';
 import { sow, lure } from './diplomacy.js';
 import { STRATS } from './battle/field.js';
@@ -158,9 +159,9 @@ export function castRun(field, u, id, t, n) {
 
 // The most a run could need, for the confirmation: in books (times) and gold, the dice falling as low as they can.
 export function healNeed(g, id, until) { const o = g.officers[id]; return until ? Math.ceil((maxHp(o) - o.hp) / 35) : 1; }
-export function studyNeed(g, id, until) {
+export function studyNeed(g, id, until, city) {
   let int = g.officers[id].int, n = 0, gold = 0;
-  while (int < 80) { const [cost, base] = studyFee(int); n++; gold += cost; int += base; if (!until) break; }
+  while (int < 80) { const [cost, base] = studyFee(int); n++; gold += city ? commandCost(g,cost,'school',city,id) : cost; int += base; if (!until) break; }
   return { n, gold };
 }
 // Infinity: the least a gift can raise 忠诚 is 0 (a ruler of little 人德 giving little), so only the books bound it.

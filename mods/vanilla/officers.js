@@ -143,6 +143,7 @@ export function crown(g, f, heir, oldRuler) {
   }
   g.officers[heir].loyalty = 100;
   for (const id of quit) toRonin(g, id);
+  mods.emit('faction.rulerChanged',g,{faction:f,oldRuler,ruler:heir,city:c,quit});
   return quit;
 }
 export function toRonin(g, id) {
@@ -151,8 +152,10 @@ export function toRonin(g, id) {
   if (c) { c.officers = c.officers.filter((x) => x !== id); if (!c.officers.length) c.faction = NONE; }
 }
 export function destroyFaction(g, f) {
+  const oldRuler = g.factions[f].ruler;
   g.factions[f].fallen = g.factions[f].ruler; g.factions[f].ruler = null;
   for (const c of citiesOf(g, f)) { for (const id of [...c.officers]) toRonin(g, id); c.faction = NONE; }
+  if (oldRuler != null) mods.emit('faction.destroyed',g,{faction:f,oldRuler});
 }
 
 // Recruit loyalty (CF3F): 8-bit subtraction wrap, then clamp 10..90.

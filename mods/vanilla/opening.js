@@ -19,6 +19,9 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
   g.factions = D.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : D.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
   g.aiCursor = new Array(n).fill(0);
   if (D.pack) g.pack = { id: D.pack.id, version: D.pack.version };
+  if (mods.has('faction.created')) for (const house of g.factions) {
+    if (house.ruler != null) mods.emit('faction.created',g,{faction:house.id,house,ruler:house.ruler});
+  }
   if (mods.has('officer.created')) for (const officer of g.officers)
     mods.emit('officer.created',g,{officer,source:'opening'});
   return g;
@@ -27,7 +30,9 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
 // The table ends at 30 cities (13 books); a pack's realm past that keeps the last entry.
 export const books = (g, f) => {
   const count = mods.modify('faction.directCities', g, citiesOf(g, f).length, { faction:f });
-  return D.rules.books[Math.min(count, D.rules.books.length - 1)];
+  const base = D.rules.books[Math.max(0,Math.min(Math.floor(count), D.rules.books.length - 1))];
+  if (!mods.has('faction.bookCount')) return base;
+  return Math.max(0,Math.floor(mods.modify('faction.bookCount',g,base,{faction:f,count})));
 };
 // The allowance handed out at this turn's start. g.books falls as commands are spent; this stays fixed
 // so a city changing hands mid-turn does not change the HUD's denominator. Old records first receive

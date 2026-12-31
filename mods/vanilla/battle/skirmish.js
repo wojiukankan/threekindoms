@@ -106,13 +106,14 @@ const tier = (h) => (h < 31 ? 0 : h < 61 ? 1 : 2);
 const s8 = (v) => ((v & 255) >= 128 ? 0 : v & 255); // `max_signed8`: an 8-bit value with the sign bit set reads as 0
 const CMD_CODE = { feint: 0, attack: 2, desperate: 6, persuade: 7, taunt: 8 };
 export class Duel {
+  #game;
   // human: the human-controlled skirmish side, if any. The original seats the duel's two generals by
   // controller (`$CD69`): an AI attacker facing a human defender is swapped so the human sits at index 0.
   constructor(side, r, g, human = null) {
-    this.game = g; this.side = side; this.r = r; this.n = 0; this.order = []; this.actions = []; this.result = null; this.isRuler = g ? (id) => isRuler(g, id) : null;
+    this.#game = g; this.side = side; this.r = r; this.n = 0; this.order = []; this.actions = []; this.result = null; this.isRuler = g ? (id) => isRuler(g, id) : null;
     // 先手基值 is set once from the HP each general enters the duel with ($B230 → $04B3/B4); later rounds
     // and the retreat roll reuse it, so wounds taken during the duel don't slow him or his escape.
-    const b = (x) => Math.floor((x.hp + stat(this.game,x.o,'war')) / 10) + 20 - x.eq.weight;
+    const b = (x) => Math.floor((x.hp + stat(this.#game,x.o,'war')) / 10) + 20 - x.eq.weight;
     this.base0 = { a: b(side.a), d: b(side.d) };
     this.seat = human === 'd' ? ['d', 'a'] : ['a', 'd'];
     this.init = { a: 0, d: 0 }; this.curse = { a: 0, d: 0 }; this.taunted = { a: false, d: false }; this.last = 0;
@@ -153,17 +154,17 @@ export class Duel {
   // The AI never retreats. Each stage draws before the flag checks that may still reject it.
   aiCommand(s) {
     const r = this.r, fs = s === 'a' ? 'd' : 'a', me = this.side[s], foe = this.side[fs], hp = me.hp, o = me.o, e = foe.o;
-    if (hp < Math.floor(maxHp(o, me.id) / 2) && hp + 30 < foe.hp && r(100) < s8(124 - hp - Math.max(stat(this.game,o,'war'), stat(this.game,o,'int')))) return 'desperate';
-    if (hp < 30 && this.ram(hp ^ 1) >= 50 && r(100) < s8(50 - s8(stat(this.game,o,'war') - stat(this.game,e,'war')))) return 'attack';
+    if (hp < Math.floor(maxHp(o, me.id) / 2) && hp + 30 < foe.hp && r(100) < s8(124 - hp - Math.max(stat(this.#game,o,'war'), stat(this.#game,o,'int')))) return 'desperate';
+    if (hp < 30 && this.ram(hp ^ 1) >= 50 && r(100) < s8(50 - s8(stat(this.#game,o,'war') - stat(this.#game,e,'war')))) return 'attack';
     if (!this.curse[s]) {
-      if (stat(this.game,o,'int') > stat(this.game,e,'int') && r(100) < s8(stat(this.game,o,'int') + stat(this.game,o,'virtue') - stat(this.game,o,'war') - e.loyalty)) return 'persuade';
-      if (stat(this.game,e,'war') >= stat(this.game,o,'war') && r(100) < s8(Math.max(0, stat(this.game,e,'war') - stat(this.game,e,'int')) + 10) && !this.taunted[s] && !this.curse[fs]) return 'taunt';
+      if (stat(this.#game,o,'int') > stat(this.#game,e,'int') && r(100) < s8(stat(this.#game,o,'int') + stat(this.#game,o,'virtue') - stat(this.#game,o,'war') - e.loyalty)) return 'persuade';
+      if (stat(this.#game,e,'war') >= stat(this.#game,o,'war') && r(100) < s8(Math.max(0, stat(this.#game,e,'war') - stat(this.#game,e,'int')) + 10) && !this.taunted[s] && !this.curse[fs]) return 'taunt';
     }
     return AI_TABLE[tier(foe.hp) * 3 + tier(hp)][r(8)] === '2' ? 'attack' : 'feint';
   }
   // 说得 (D07/D08): 27-cell table by 智+德 / 敌忠 / 敌原记录体力, 8 results each.
   persuadeTable(s) {
-    const me = this.side[s], foe = this.side[s === 'a' ? 'd' : 'a'], iv = stat(this.game,me.o,'int') + stat(this.game,me.o,'virtue');
+    const me = this.side[s], foe = this.side[s === 'a' ? 'd' : 'a'], iv = stat(this.#game,me.o,'int') + stat(this.#game,me.o,'virtue');
     const k = `${iv >= 180 ? '180-198' : iv >= 130 ? '130-179' : '0-129'}|${foe.o.loyalty >= 80 ? '80-100' : foe.o.loyalty >= 50 ? '50-79' : '0-49'}|${foe.o.hp >= 80 ? '80-99' : foe.o.hp >= 50 ? '50-79' : '0-49'}`;
     return data().persuade[k];
   }
@@ -186,7 +187,7 @@ export class Duel {
       // `$C08A` writes $80 over the taunter's 骂倒 byte before the roll (trying once uses it up; his counter is
       // already 0, the submenu being shut while it runs), and a landed 骂倒 overwrites the target's byte.
       this.taunted[s] = true;
-      const ok = Math.max(0, stat(this.game,me.o,'int') + stat(this.game,me.o,'virtue') - stat(this.game,foe.o,'int')) + 1 + r(10) >= 110;
+      const ok = Math.max(0, stat(this.#game,me.o,'int') + stat(this.#game,me.o,'virtue') - stat(this.#game,foe.o,'int')) + 1 + r(10) >= 110;
       if (ok) { this.curse[fs] = 3 + r(3); this.taunted[fs] = false; }
       const a = { by: me.id, cmd, hit: ok, dmg: 0 }; this.actions.push(a); return a;
     }

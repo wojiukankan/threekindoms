@@ -97,3 +97,69 @@ test('H04: resource modifiers, riot chance and disaster damage',async()=>{
   assert.ok(G.disaster(g,'flood').length);
   assert.deepEqual(g.cities.map(c=>c.pop),pop);
 });
+
+test('H05: diplomacy, relationship queries, one expiration after both timers advance',async()=>{
+  const log=[];
+  const {g,id}=await setup(m=>{
+    m.modify('command.successRate',()=>100);
+    m.modify('alliance.duration',()=>1);
+    m.modify('faction.relationship',(v,{target})=>target===4?8:v);
+    m.modify('faction.bookCount',n=>n+2);
+    for (const key of ['diplomacy.before','diplomacy.after','alliance.created','alliance.broken','alliance.expired'])
+      m.on(key,ctx=>log.push([key,ctx.action,ctx.faction,ctx.target]));
+  });
+  const {ageTreaties}=await import('../../mods/vanilla/relations.js');
+  assert.equal(G.books(g,1),5);
+  assert.equal(G.relationship(g,1,4),8);
+  assert.equal(g.factions[1].alliance[4],0);
+  assert.ok(G.allianceOffer(g,1,id,2).quote!=null);
+  assert.equal(G.payAlliance(g,1,2,'gold',5,id).ok,true);
+  assert.equal(g.factions[1].alliance[2],1);
+  assert.equal(g.factions[2].alliance[1],1);
+  ageTreaties(g);
+  ageTreaties(g);
+  assert.equal(g.factions[1].alliance[2]+g.factions[2].alliance[1],0);
+  assert.deepEqual(log.map(l=>l[0]),['diplomacy.before','diplomacy.after','diplomacy.before','alliance.created','diplomacy.after','alliance.expired']);
+  G.payAlliance(g,1,2,'gold',5,id);
+  G.breakAlliance(g,1,2);
+  assert.equal(log.filter(([k])=>k==='alliance.broken').length,1);
+});
+
+test('H05: no reset when loading saved books, one monthly city pass, succession and fall',async()=>{
+  const counts = {};
+  await setup(m=>{
+    for (const key of ['faction.created','faction.destroyed','faction.rulerChanged','city.turnStart','city.turnEnd'])
+      m.on(key,()=>counts[key]=(counts[key]??0)+1);
+    m.modify('faction.bookCount',()=>8);
+  });
+  const g=G.newGame(1,1,10);
+  assert.equal(counts['faction.created'],7);
+  Object.assign(g,{current:1,books:2,turnBooks:6,monthDone:true,turnIdx:G.data().rules.turn_orders[g.order].indexOf(1)});
+  mods.start(g,true);
+  assert.equal(G.bookAllowance(g,1),6);
+  assert.equal(g.books,2);
+  g.endTurn=true;
+  await G.run(g,{event:async()=>{},aiTurn:async()=>{},playerTurn:async()=>{g.over={};}});
+  assert.equal(g.books,8);
+  assert.equal(counts['city.turnStart'],30);
+  assert.equal(counts['city.turnEnd'],30);
+  G.crown(g,1,g.cities[1].officers[0],g.factions[1].ruler);
+  G.destroyFaction(g,1);
+  assert.equal(counts['faction.rulerChanged'],1);
+  assert.equal(counts['faction.destroyed'],1);
+  assert.deepEqual(mods.errors,[]);
+});
+
+test('H05: a diplomacy rule can decline payment before gold or treaty changes',async()=>{
+  const events=[];
+  const {g,city,id}=await setup(m=>{
+    m.rules.register('diplomacy.before',({action})=>action==='payAlliance'?false:undefined);
+    m.on('diplomacy.after',({faction,target,success})=>events.push([faction,target,success]));
+  });
+  const gold=city.gold;
+  assert.equal(G.payAlliance(g,1,2,'gold',5,id).ok,false);
+  assert.equal(city.gold,gold);
+  assert.equal(g.factions[1].alliance[2],0);
+  assert.deepEqual(events,[[city.faction,2,false]]);
+  assert.deepEqual(mods.errors,[]);
+});

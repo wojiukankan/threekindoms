@@ -2,7 +2,9 @@
 
 [回到开发指南](development.md) · [挂载和生命周期](development.md#mount) · [回合](#turns) · [内政和武将](#civil) · [战争](#war) · [数值](#numbers) · [规则](#rules) · [界面](#ui) · [模组间通信](#custom)
 
-钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **26 个事件**（4 个按顺序等待、22 个同步通知）、**9 个数值修改点**和 **11 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
+[优先级和提供者](#h01) · [指令](#h02) · [武将扩展](#h03) · [经济、征兵和运输](#h04) · [势力和外交](#h05)
+
+钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **48 个事件**（4 个按顺序等待、44 个同步通知）、**29 个数值修改点**和 **14 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
 
 | 注册方式 | 什么时候用 | 返回值 |
 | --- | --- | --- |
@@ -11,7 +13,7 @@
 | `mod.rules.register(name, ctx => …)` | 决定是否允许、选择对象或提供策略 | 同步返回该规则要求的值。返回 `undefined` 保留 `ctx.previous`，返回 `null` 会替换它。 |
 | `mod.rules.toggle(name, fn)` | 写开关类规则时更直观 | 与 `rules.register` 共用同一套处理逻辑。 |
 
-同名回调按模组加载顺序执行，同一模组内按登记顺序执行。数值和规则会逐个传递结果。例如先加 10 再乘 2，原值 30 会变成 80。普通事件共享武将、城市等对象的引用，直接改对象会影响游戏和后续回调。返回 `false` 不能取消一条事件。
+同类同名回调按优先级从小到大执行，默认 0。优先级相同时依次看模组加载顺序和登记顺序。数值和规则会逐个传递结果。例如先加 10 再乘 2，原值 30 会变成 80。普通事件共享武将、城市等对象的引用，直接改对象会影响游戏和后续回调。返回 `false` 不能取消一条事件。
 
 ## 回调拿到什么
 
@@ -42,7 +44,7 @@
 | `faction.turnStart` | `faction` | 该势力已领命令书，当月公共结算已完成，自动投奔和自然死亡尚未处理。可发放军团行动额度。 |
 | `faction.turnEnd` | `faction, io?` | 玩家交回回合时或电脑行动后。可执行待办任务、生成月报。玩家交回回合的路径提供 `io`，电脑路径不传。 |
 
-事件中的 `month` 为 1～12，`game.month` 为 0～11。要改本回合发多少命令书，请用 `faction.directCities`。在 `turnStart` 改城市归属时，本次发书已经结束。读档恢复到月中也不会重放当月月初事件。
+事件中的 `month` 为 1～12，`game.month` 为 0～11。用 `faction.directCities` 改查表城数，用 `faction.bookCount` 改查表后的命令书数量。在 `turnStart` 改城市归属时，本次发书已经结束。读档恢复到月中也不会重放当月月初事件。
 
 <a id="civil"></a>
 
@@ -98,7 +100,7 @@
 | `ai.income` | `city, kind` | 第一轮收入调整。所有城市都会经过，包括空城，限定电脑时要自己判断归属。 |
 | `city.income` | `city, kind` | 接收上一步结果，调整金 `gold` 或米 `rice` 的收入。之后向下取整并按库存上限入账。 |
 | `city.developmentGain` | `city, source, action` | 开发、防灾、赈济的预计增量，之后再按属性上限截断。电脑独立内政公式没有经过这里。 |
-| `officer.stat` | `officer, key` | 调整通过 `officerStat` 查询的属性，如开发和防灾使用的智力。直接读取武将属性的代码不会受影响。 |
+| `officer.stat` | `officer, key` | 调整统一查询的武将属性。适用范围见[武将扩展](#h03)。直接读取存档字段仍得到基础值。 |
 | `officer.expGain` | `officer` | 调整 `addExp` 入账前的经验。内部值 50 对应界面 1 点，修改后再判断是否升级。 |
 | `unit.actionCount` | `battle, unit` | 白兵单位行动次数，返回结果向下取整。 |
 | `battle.damage` | `battle, attacker, target, ranged` | 白兵攻击在攻防、兵种修正后、扣血前的伤害。最后向下取整且不低于 0。 |
@@ -166,7 +168,9 @@
 
 ## 现有钩子的边界
 
-先看游戏有没有在需要的位置调用钩子。例如 `city.developed` 在城池数值写回后触发，不能靠返回值撤销这条命令。要改收益可以用 `city.developmentGain`。如果想在所有命令执行前统一弹窗，目前没有对应的通用钩子，需要先在游戏的调用位置增加接口。给 `mod.on` 传入自创名称只会登记监听，不会让游戏自动调用它。
+先看游戏有没有在需要的位置调用钩子。例如 `city.developed` 在城池数值写回后触发，不能靠返回值撤销这条命令。要改收益可以用 `city.developmentGain`。例如要异步等待玩家确认，不能用同步的 `command.before`，可以在自定义指令的 `execute` 中先等待选择再执行。给 `mod.on` 传入自创名称只会登记监听，不会让游戏自动调用它。
+
+<a id="h01"></a>
 
 ## H01 · 执行顺序和数据提供者
 
@@ -180,6 +184,8 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 在局内回调里用 `mod.providers.get('example.badges', game, { city })` 同步收集各提供者的结果，得到按优先级排序的数组，跳过 `undefined`。提供者用于合并多份数据，规则用于决定一个结果。需要有调用方读取提供者，才会运行。
 
 事件、规则、数值和提供者传入城市对象时，上下文补充 `cityId`、`governor`（太守编号）、`faction`。传入武将对象时补充 `officerId`。已有字段优先。没有监听的钩子不会创建模组上下文，回调列表只在加载模组时排序。
+
+<a id="h02"></a>
 
 ## H02 · 指令
 
@@ -197,6 +203,8 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。 |
 
 指令事件覆盖 [commands.js](../../mods/vanilla/commands.js) 的开发、防灾、赏赐、施舍、读书、治疗、征兵、调动、运输、任命、买卖、买装备、搜索和雇用，以及 [diplomacy.js](../../mods/vanilla/diplomacy.js) 的外交指令。搜索后付费是 `hire`，同盟付款是 `payAlliance`，均不会重复扣书。出征、侦察、记录等界面流程不经过这些指令函数。原版电脑独立行动也不模拟点击指令。查询类回调在预览和结算时可能多次执行，请保持无副作用。
+
+<a id="h03"></a>
 
 ## H03 · 武将
 
@@ -217,6 +225,8 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 
 `officer.stat` 已接入开发费用与效果、搜索、外交、继承、自动战力、战场计略、白兵与单挑的主要属性计算。用 `G.officerStat(game, id, 'int')` 读取加成后的智力。原始属性、读书成长上限和存档继续用基础值。临时加成不回写基础属性，成长强化也按基础体力上限结算。
 
+<a id="h04"></a>
+
 ## H04 · 城市、征兵和运输
 
 | 钩子 | 类型和用法 |
@@ -236,4 +246,33 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 ```js
 mod.modify('city.transportLoss', (loss, { resource, amount }) =>
   resource === 'rice' ? loss + Math.floor(amount / 10) : loss);
+```
+
+<a id="h05"></a>
+
+## H05 · 势力、命令书和外交
+
+| 名称 | 类型 | 时机和用法 |
+| --- | --- | --- |
+| `faction.created` | 事件 | 开局建立有效势力时收到 `faction, house, ruler`。不会在读档时重新触发。 |
+| `faction.destroyed` | 事件 | 势力解散、城市清理完毕后，传入 `faction, oldRuler`。 |
+| `faction.rulerChanged` | 事件 | 继承完成后，传入 `faction, oldRuler, ruler, city, quit`。quit 是离开的武将编号列表。 |
+| `faction.bookCount` | 数值 | 按直辖城数查表后，修改势力本回合的命令书总数。提供 `faction, count`，count 是用于查表的城数。也影响电脑行动预算。调整不会给旧档重发命令书。 |
+| `faction.relationship` | 数值 | 按 `faction, target` 查询当前有效同盟月数。大于 0 时视为友军，用于出征判断、电脑目标、军团和势力栏。按方向查询，想让两边都停战需覆盖两个方向。外交菜单仍以实际条约为准。 |
+| `diplomacy.before` | 事件或规则 | 外交尝试前先发事件，再查同名规则。用 `mod.on` 观察，用 `mod.rules.register` 返回 false 或原因文字可让该次尝试不执行。默认允许。 |
+| `diplomacy.after` | 事件 | 每次尝试结束后提供 `result, success`，成功与否都可以记录。 |
+| `alliance.duration` | 数值 | 签约时修改期限，单位为月。玩家原值 12，电脑主动签约原值 10。双方写入同一个值。 |
+| `alliance.created` | 事件 | 双方条约写入后收到 `faction, target, duration, source`。只在期限大于 0 时通知。 |
+| `alliance.broken` | 事件 | 主动解除已有条约后收到 `faction, target, remaining`。remaining 是解除前还剩几个月。 |
+| `alliance.expired` | 事件 | 换月扣减期限后，每对到期势力只通知一次，`faction` 为较小编号，`target` 为较大编号。 |
+
+外交的 `action` 包括 `alliance`（提议）、`payAlliance`（玩家付款）、`breakAlliance`（解约）、`lure`（诱纳）、`sow`（离间）。前 3 种的 `target` 是势力编号，后 2 种是武将编号。提议成功只代表对方报了价。统计正式结盟次数时只订阅 `alliance.created`，避免把提议和付款算两次。
+
+例如只给玩家额外一本命令书，同时把玩家主动缔结的同盟改为 18 个月。把下列代码放在 `register(mod)` 内。
+
+```js
+mod.modify('faction.bookCount', (books, { game, faction }) =>
+  faction === game.player ? books + 1 : books);
+mod.modify('alliance.duration', (months, { source }) =>
+  source === 'player' ? 18 : months);
 ```

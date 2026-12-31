@@ -8,7 +8,7 @@ export {
 } from './context.js';
 export * from '../save/records.js';
 export {
-  PER_OFFICER, SPARED_HP, cityCap, draftRate, commandAvailable, commandBookCost, commandCost, addExp, allianceOffer, appoint, assignTroops, autoHeir, autoJoin,
+  PER_OFFICER, SPARED_HP, relationship, cityCap, draftRate, commandAvailable, commandBookCost, commandCost, addExp, allianceOffer, appoint, assignTroops, autoHeir, autoJoin,
   bookAllowance, books, breakAlliance, buyEquip, buyRice, capturedLoyalty, changeLoyalty, charity,
   checkFactions, cityTalent, conscript, conscriptMax, conscriptNeed, crown, debutInfo, destroyFaction,
   devCost, devCostRange, develop, disaster, disasterCost, disasterCostRange, equipBlock, evaluator,

@@ -2004,7 +2004,7 @@ function hud() {
       h('div', { class: 'panel legend' }, ...g.factions.filter((f) => f.ruler != null).sort((a, b) => G.citiesOf(g, b.id).length - G.citiesOf(g, a.id).length).map((f) =>
         h('button', { type: 'button', 'data-f': f.id, class: `lg ${f.id === g.player ? 'me' : ''} ${f.id === g.current ? 'now' : ''} ${strategy.territoryOnly === f.id ? 'only' : ''}`, 'aria-pressed': String(strategy.territoryOnly === f.id),
           title: tn('game.legend_tip', G.citiesOf(g, f.id).length, { house: factionName(f.id), moving: f.id === g.current ? t('game.legend_moving') : '' }), onclick: () => territoryOf(f.id) }, avatar(f.ruler), h('i', { style: { background: colorOf(f.id) } }),
-          h('span', {}, factionName(f.id)), h('b', {}, G.citiesOf(g, f.id).length), g.factions[g.player].alliance[f.id] ? h('em', {}, t('game.ally')) : null))),
+          h('span', {}, factionName(f.id)), h('b', {}, G.citiesOf(g, f.id).length), G.relationship(g,g.player,f.id) ? h('em', {}, t('game.ally')) : null))),
       h('div', { class: `logwrap ${logFolded ? 'folded' : ''}` },
         h('button', { type: 'button', class: 'logfold', 'aria-expanded': String(!logFolded), title: t(logFolded ? 'game.log_unfold_tip' : 'game.log_fold_tip'), onclick: toggleLogFold }, t(logFolded ? 'game.log_unfold' : 'game.log_fold')),
         h('div', { class: 'panel logbox' }, ...(hud.log || []).slice(-40).reverse().map((x) => h('p', { html: x }))))),
@@ -2911,7 +2911,7 @@ function confirmRun(act, what, cost, [lo, hi], gold, city, executor) {
   const price = value => G.commandCost(g,value,act,city,executor);
   cost = price(cost); lo = price(lo); hi = price(hi);
   const max = Math.max(1, Math.min(g.books, hi ? 1 + Math.floor((gold - cost) / hi) : g.books));
-  return confirmCount(act, max, (n) => (n === 1 ? t('cmd.run_one', { what, cost }) : t('cmd.run_many', { what, n, cost, lo, hi })));
+  return confirmCount(act, max, (n) => (n === 1 ? t('cmd.run_one', { what, cost }) : t('cmd.run_many', { what, n, cost, lo, hi, books:n*unitBooks })));
 }
 // The 是/否 of a command that can be given 1 to max times in a row (开发, 防灾, 赈济, 离间, 诱纳, 搜索; 宙斯之刃@bilibili): ←／→ or
 // − ＋ set the count, 最多 jumps to the end, the last book is named. text(n) says what will be done. Resolves the count, or null.
@@ -2952,9 +2952,12 @@ function confirmBatch(act, first, { pool, tag, until: untilLabel, plan, what }) 
   const draw = () => {
     const most = plan(ids, until), books = Math.min(most.books, runLimit()) * unitBooks, cost = [most.gold ? t('cmd.cost_gold', { n: most.gold }) : null, most.treasure ? tn('cmd.cost_treasure', most.treasure) : null].filter(Boolean).join(t('cmd.list_sep'));
     // Once each, the books are known; until full, only the most it could take.
-    say.replaceChildren(what(ids, until), ids.length === 1 && !until ? t('cmd.uses_one_book') : '',
-      ...(books >= g.books ? [h('em', { class: 'runout' }, until && most.books >= g.books ? t('cmd.runout_maybe') : t('cmd.runout'))] : []));
-    note.textContent = ids.length === 1 && !until ? '' : tn('cmd.batch_note', books, { cost: cost ? t('cmd.batch_note_cost', { cost }) : '', short: most.books > g.books ? t('cmd.batch_note_short') : '' });
+    const single = ids.length === 1 && !until;
+    const customFees = !single && (act === 'hospital' || act === 'school') && mods.has('command.cost');
+    const description = customFees ? ids.map(name).join(t('act.sep')) : what(ids,until);
+    say.replaceChildren(description, single ? (unitBooks === 1 ? t('cmd.uses_one_book') : t('cmd.uses_books',{n:unitBooks})) : '',
+      ...(books >= g.books ? [h('em', { class: 'runout' }, until && most.books >= runLimit() ? t('cmd.runout_maybe') : t('cmd.runout'))] : []));
+    note.textContent = single ? '' : tn('cmd.batch_note', books, { cost: cost ? t('cmd.batch_note_cost', { cost }) : '', short: most.books > runLimit() ? t('cmd.batch_note_short') : '' });
     if (tog) { tog.setAttribute('aria-pressed', String(until)); tog.classList.toggle('on', until); }
     const focused = fold.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     fold.replaceChildren(h('span', {}, t('cmd.batch_with')), h('span', { class: 'chip first' }, `1. ${name(first)}`, tag ? h('small', {}, tag(first)) : null), ...pool.map((id) => {
@@ -3203,7 +3206,7 @@ async function command(cid, act) {
       const dests = near((n) => n.faction === g.player); if (!dests.length) return toast(t('act.transport_none'));
       const to = await pickCityMap(t('act.transport_where'), dests, undefined, { list: false }); if (to == null) return;
       const b = g.cities[to];
-      const v = await sliders(actName(act), [{ key: 'gold', label: t('act.gold'), min: 0, max: Math.min(c.gold, 9999 - b.gold), step: 10 }, { key: 'rice', label: t('act.rice'), min: 0, max: Math.min(c.rice, 9999 - b.rice), step: 10 }, { key: 't', label: t('act.treasure'), min: 0, max: Math.min(c.treasure, 99 - b.treasure) }], { validate: (x) => x.gold + x.rice + x.t > 0 }); if (!v) return;
+      const v = await sliders(actName(act), [{ key: 'gold', label: t('act.gold'), min: 0, max: Math.min(c.gold, G.cityCap(g,b,'gold') - b.gold), step: 10 }, { key: 'rice', label: t('act.rice'), min: 0, max: Math.min(c.rice, G.cityCap(g,b,'rice') - b.rice), step: 10 }, { key: 't', label: t('act.treasure'), min: 0, max: Math.min(c.treasure, G.cityCap(g,b,'treasure') - b.treasure) }], { validate: (x) => x.gold + x.rice + x.t > 0 }); if (!v) return;
       return spend(G.transport(g, cid, to, v.gold, v.rice, v.t), cid);
     }
     case 'reward': {
@@ -3233,7 +3236,7 @@ async function command(cid, act) {
     case 'buy_rice': case 'sell_rice': {
       const [sell, buy] = D.cities[cid].rice_rate, buying = act === 'buy_rice';
       if (!f.market || !(buying ? buy : sell)) return toast(t('act.no_market'));
-      const max = buying ? Math.min(Math.ceil((c.gold * buy) / 100), 9999 - c.rice) : c.rice;
+      const max = buying ? Math.min(Math.ceil((c.gold * buy) / 100), G.cityCap(g,c,'rice') - c.rice) : c.rice;
       const v = await sliders(actName(act), [{ key: 'q', label: t('act.rice'), min: 1, max, step: 1, value: Math.min(max, 100) }], { note: buying ? t('act.buy_rice_rate', { n: buy }) : t('act.sell_rice_rate', { n: sell }) }); if (!v) return;
       return spend(buying ? G.buyRice(g, cid, v.q) : G.sellRice(g, cid, v.q), cid);
     }
@@ -3248,8 +3251,11 @@ async function command(cid, act) {
       const who = await executor(c, t('act.hospital_who'), hurt); if (who == null) return;
       const hp = (id) => t('act.tag_hp', { hp: g.officers[id].hp, max: G.maxHp(g.officers[id]) });
       const run = await confirmBatch(act, who, { pool: hurt.filter((id) => id !== who), tag: hp, until: t('act.hospital_until'),
-        plan: (ids, until) => { const n = ids.reduce((a, id) => a + B.healNeed(g, id, until), 0); return { books: n, gold: 50 * n }; },
-        what: (ids, until) => (ids.length === 1 && !until ? t('act.hospital_what', { who: name(who) }) : t(until ? 'act.hospital_what_until' : 'act.hospital_what_each', { who: ids.map(name).join(t('act.sep')) })) });
+        plan: (ids, until) => ids.reduce((sum,id) => {
+          const n = B.healNeed(g,id,until);
+          sum.books += n; sum.gold += G.commandCost(g,50,act,c,id)*n; return sum;
+        }, {books:0,gold:0}),
+        what: (ids, until) => (ids.length === 1 && !until ? t('act.hospital_what', { who: name(who), fee:G.commandCost(g,50,act,c,who) }) : t(until ? 'act.hospital_what_until' : 'act.hospital_what_each', { who: ids.map(name).join(t('act.sep')) })) });
       if (!run) return;
       return spend(B.healRun(g, cid, run.ids, { until: run.until, books:runLimit() }), cid);
     }
@@ -3259,8 +3265,8 @@ async function command(cid, act) {
       const ok = c.officers.filter((id) => g.officers[id].int < 80); if (!ok.length) return toast(t('act.no_student'));
       const who = await executor(c, t('act.school_who'), ok); if (who == null) return;
       const run = await confirmBatch(act, who, { pool: ok.filter((id) => id !== who), tag: (id) => t('act.tag_int', { n: g.officers[id].int }), until: t('act.school_until'),
-        plan: (ids, until) => ids.map((id) => B.studyNeed(g, id, until)).reduce((a, x) => ({ books: a.books + x.n, gold: a.gold + x.gold }), { books: 0, gold: 0 }),
-        what: (ids, until) => (ids.length === 1 && !until ? t('act.school_what', { who: name(who), fee: G.studyFee(g.officers[who].int)[0] })
+        plan: (ids, until) => ids.map((id) => B.studyNeed(g, id, until, c)).reduce((a, x) => ({ books: a.books + x.n, gold: a.gold + x.gold }), { books: 0, gold: 0 }),
+        what: (ids, until) => (ids.length === 1 && !until ? t('act.school_what', { who: name(who), fee: G.commandCost(g,G.studyFee(g.officers[who].int)[0],act,c,who) })
           : t(until ? 'act.school_what_until' : 'act.school_what_each', { who: ids.map(name).join(t('act.sep')) })) });
       if (!run) return;
       return spend(B.studyRun(g, cid, run.ids, { until: run.until, books:runLimit() }), cid);
@@ -3348,7 +3354,7 @@ async function expedition(cid) {
   const to = await pickCityMap(t('sortie.where'), targets, (n) => (g.cities[n].faction === NONE ? t('sortie.empty_city') : factionName(g.cities[n].faction)), { list: false });
   if (to == null) return;
   const dest = g.cities[to];
-  if (dest.faction !== NONE && g.factions[g.player].alliance[dest.faction] > 0) return toast(t('sortie.allied'), 4000);
+  if (dest.faction !== NONE && G.relationship(g,g.player,dest.faction) > 0) return toast(t('sortie.allied'), 4000);
   const ids = await pickOfficers(g, t('sortie.who', { city: cityName(to) }), c.officers, { max: Math.min(10, c.officers.length),
     summary: (sel) => { const troops = (ids) => ids.reduce((a, id) => a + g.officers[id].soldiers, 0), stay = c.officers.filter((id) => !sel.includes(id));
       return t('sortie.summary', { troops: troops(sel), stay: stay.length ? tn('sortie.stay', stay.length, { troops: troops(stay) }) : t('sortie.stay_none') }); } });

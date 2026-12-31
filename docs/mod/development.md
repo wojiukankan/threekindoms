@@ -9,6 +9,10 @@
 | 改收入、经验倍率、伤害或行动次数 | [数值修改](hooks.md#numbers)，在公式结算前返回新值 |
 | 改战死、撤退、读书、搜索或电脑策略 | [规则钩子](hooks.md#rules)，读取并按需替换上一条规则的结果 |
 | 加战略按钮、城市指令、开局秘策或白兵控制 | [界面和操作入口](hooks.md#ui) |
+| 改行动费用、效果和成功率 | [指令钩子](hooks.md#h02)，按行动和来源筛选 |
+| 让不同城市有不同上限、运输有损耗 | [城市经济](hooks.md#h04)，区分预计增量和实际入账 |
+| 改每月命令书、停战期限、外交结果 | [势力与外交](hooks.md#h05)，查询剩余条约和签约通知分开处理 |
+| 控制多个 MOD 的先后顺序、收集其他 MOD 的数据 | [优先级和提供者](hooks.md#h01) |
 | 查为什么列表里没出现、读档后没生效 | [挂载流程和排查方法](#mount) |
 
 ## 1. 跑通第一个模组
@@ -69,7 +73,7 @@ node tools/mods/check_mod.mjs --all --index
 
 1. [成长强化入口](../../mods/growth-stats/main.js) 调用 `mod.on('officer.studySuccess', fn)`。运行时把函数登记在这个 MOD 的 `on:officer.studySuccess` 下。此时还没有人读书。
 2. 玩家进书馆读书。[study](../../mods/vanilla/commands.js) 检查书馆、智力和钱，成功后扣钱、加智力，再调用 `mods.emit('officer.studySuccess', g, detail)`。读书失败会提前返回。
-3. 运行时找出订阅该事件的已加载模组，按顺序为每个模组建立上下文，把该局的 `game`、该模组自己的 `settings` 和 `state`，以及本次读书的 `officer`、`result` 等一起传给回调。
+3. 运行时找出订阅该事件的已加载模组，按该钩子的优先级顺序为每个模组建立上下文，把该局的 `game`、该模组自己的 `settings` 和 `state`，以及本次读书的 `officer`、`result` 等一起传给回调。
 4. 成长强化修改武将的人德和结果提示。内政经验也可以监听同一事件，给同一武将加经验。两个模组共享这次操作的武将对象，各自的存档数据分开保存。
 
 菜单也用同一套登记方式。例如 `mod.ui.menu('faction', spec)` 登记到 `menu:faction`。战略地图重绘时，[按钮组件](../../engine/mod/ui/components.js)取出这些条目，生成按钮，点击后调用 `spec.onClick(ctx)`。注册一个新名字不会自动产生触发它的游戏代码。
@@ -182,3 +186,26 @@ mod.modify('city.income', (amount, { kind }) =>
 - [军团自治](../../mods/corps/main.js)展示菜单、跨月任务、命令书和模组间通信。
 
 修改后至少验证一次新开局、读旧档、保存再读、关闭模组。运行 `node --test tests/mods/mod-tools.test.mjs` 可以单独测试工具流程。
+
+## 钩子的性能怎么测
+
+运行时在加载 MOD 时给回调分组、排序。触发时只查对应的组。没有订阅城市月初、月末事件时，游戏会跳过对应的整轮城市遍历。武将属性等高频查询没有监听器时直接返回基础值。同一局的操作接口会复用，读另一局时使用另一份接口。
+
+写 MOD 时尤其要注意 `officer.stat`。一次 AI 决策可能反复读取同一个属性。可以在月初或任命时算好加成，属性回调只按武将编号查表。涉及读档和中途启用时也要重建缓存。不要在属性查询里遍历所有武将、写存档或抽随机数。
+
+在仓库根目录用 [bench_hooks.mjs](../../tools/mods/bench_hooks.mjs) 对比。下面第一组对比 H01 前后的官方 MOD，第二组用同一提交测试额外订阅的成本。先确保工作区代码和 HEAD 一致。
+
+```sh
+base=$(mktemp -d)
+git archive a10ae43 engine mods tools/legacy/game-data.json | tar -x -C "$base"
+node tools/mods/bench_hooks.mjs official "$base"
+node tools/mods/bench_hooks.mjs compare
+```
+
+`compare` 在同一份游戏代码中交替挂载和移除测试 MOD，切换过程不计时。其余模式的参数依次是当前模式、对照目录、对照模式。省略对照模式时两边使用相同模式。省略目录只测当前版本。两份代码要在不同目录，避免共用模块状态。
+
+- `empty` 只用原版规则。
+- `official` 加载官方 MOD，保留默认开关。
+- `listening` 在官方 MOD 基础上给 `city.turnStart`、`officer.stat`、`command.effect`、`command.after` 各加一个不改变结果的回调。只有实际触发的回调才计入开销。
+
+每轮用固定种子跑 12 局全电脑对战，交替运行两份代码，预热 45 轮后记录 15 轮。先核对双方回合数，再看每个势力回合耗时和逐轮配对差值的中位数。建议重复启动几次，观察不同进程之间的波动。这里没有渲染、玩家操作或手机 WebView，不能用来推算安卓帧率。

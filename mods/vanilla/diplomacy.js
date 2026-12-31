@@ -1,3 +1,4 @@
+import { treaty } from './relations.js';
 import { command, successRate, effect } from './command-hooks.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { roll100 } from './random.js';
@@ -24,7 +25,7 @@ function payAllianceImpl(g, cid, target, kind, amount, executor) {
   c[kind] -= amount;
   const dst = officerCity(g, g.factions[target].ruler);
   if (dst) dst[kind] = Math.min(9999, dst[kind] + amount);
-  g.factions[me].alliance[target] = 12; g.factions[target].alliance[me] = 12;
+  treaty(g,me,target,12,'player');
   mods.emit('mission.success', g, { executor, city:c, action:'ally', source:'player' });
   return { ok: true, msg: t('rules.ally_made', { house: factionName(g, target) }), noBook: true };
 }
@@ -32,7 +33,9 @@ function payAllianceImpl(g, cid, target, kind, amount, executor) {
 // 是 clears both sides' timers through $D508 and nothing else — no envoy, payment, loyalty or reply. $0473=$80
 // skips the officer picture ($D186), so the result is the bare message $44.
 function breakAllianceImpl(g, me, target) {
+  const remaining = g.factions[me].alliance[target];
   g.factions[me].alliance[target] = 0; g.factions[target].alliance[me] = 0;
+  if (remaining) mods.emit('alliance.broken',g,{faction:me,target,remaining,source:'player'});
   return { ok: true, msg: t('rules.ally_broken', { house: factionName(g, target) }), plain: true };
 }
 const LURE = [[30, 5000, 250], [40, 4000, 450], [50, 3000, 900], [60, 2000, 1300], [70, 1000, 2000], [75, 0, 2400]];
@@ -66,12 +69,12 @@ function sowImpl(g, actor, id) {
   return { ok: true, gain: loss, msg: t('rules.sow_done', { who: name(id), n: loss, now: o.loyalty }) };
 }
 
-export const allianceOffer = command('alliance', (g, cid, executor, target) => ({ city:g.cities[cid], executor, target }), allianceOfferImpl);
+export const allianceOffer = command('alliance', (g, cid, executor, target) => ({ city:g.cities[cid], executor, target }), allianceOfferImpl,true);
 
-export const payAlliance = command('payAlliance', (g, cid, target, kind, cost, executor) => ({ city:g.cities[cid], target, kind, cost, executor }), payAllianceImpl);
+export const payAlliance = command('payAlliance', (g, cid, target, kind, cost, executor) => ({ city:g.cities[cid], target, kind, cost, executor }), payAllianceImpl,true);
 
-export const breakAlliance = command('breakAlliance', (g, faction, target) => ({ faction, target }), breakAllianceImpl);
+export const breakAlliance = command('breakAlliance', (g, faction, target) => ({ faction, target }), breakAllianceImpl,true);
 
-export const sow = command('sow', (g, executor, target) => ({ city:officerCity(g,executor), executor, target }), sowImpl);
+export const sow = command('sow', (g, executor, target) => ({ city:officerCity(g,executor), executor, target }), sowImpl,true);
 
-export const lure = command('lure', (g, cid, executor, target) => ({ city:g.cities[cid], executor, target }), lureImpl);
+export const lure = command('lure', (g, cid, executor, target) => ({ city:g.cities[cid], executor, target }), lureImpl,true);

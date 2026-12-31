@@ -11,6 +11,7 @@ export * from './turn.js';
 export * from './commands.js';
 export { availability as commandAvailable, commandBookCost, commandCost } from './command-hooks.js';
 export * from './diplomacy.js';
+export { relationship } from './relations.js';
 export * from './batch.js';
 export * from './turn/ai.js';
 export * from './turn/ahuinan.js';

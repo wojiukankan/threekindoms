@@ -1,3 +1,4 @@
+import { ageTreaties } from './relations.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { DEAD, D, officerCity, citiesOf, alive, RONIN } from '../../engine/core/game/context.js';
 import { books } from './opening.js';
@@ -75,7 +76,7 @@ async function rotate(g, io) {
         mods.emit('city.turnEnd',g,{city,year:g.year,month:g.month+1});
       g.turnIdx = 0; g.monthDone = false; g.month++;
       if (g.month >= 12) { g.month = 0; g.year++; }
-      for (const f of g.factions) f.alliance = f.alliance.map((t) => Math.max(0, t - 1));
+      ageTreaties(g);
     }
     const f = D.rules.turn_orders[g.order][g.turnIdx];
     if (!alive(g, f)) {

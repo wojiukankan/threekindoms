@@ -133,7 +133,7 @@
  "act.hospital_who": "Treat which officer? (50 gold)",
  "act.tag_hp": "HP {hp}/{max}",
  "act.hospital_until": "Until full",
- "act.hospital_what": "Treat {who}'s wounds for 50 gold.",
+ "act.hospital_what": "Treat {who}'s wounds for {fee} gold.",
  "act.hospital_what_until": "Treat {who} until each has full HP, 50 gold each time.",
  "act.hospital_what_each": "Treat {who}, once each, 50 gold each time.",
  "act.no_school": "<em>This city has no school</em>",

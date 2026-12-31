@@ -1,3 +1,5 @@
+import { aiAttempt, endDiplomacy, relationship, treaty } from '../relations.js';
+import { successRate } from '../command-hooks.js';
 import { draftRate, cityCap, resourceGain, delivered, population } from '../city-hooks.js';
 import { mods } from '../../../engine/mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
@@ -284,7 +286,7 @@ async function attackBranch(g, f, r, io, spend, gate) {
   if (plan.pickTarget) { const p = plan.pickTarget(g, f); if (p) ({ target, source } = p); }
   else for (const c of citiesOf(g, f)) for (const n of roads(c.id)) {
     const t = g.cities[n];
-    if (t.faction === NONE || t.faction === f || g.factions[f].alliance[t.faction] > 0) continue;
+    if (t.faction === NONE || t.faction === f || relationship(g,f,t.faction) > 0) continue;
     if (target == null || t.officers.length < g.cities[target].officers.length || (t.officers.length === g.cities[target].officers.length && n !== target)) { target = n; source = c.id; }
     else if (n === target && c.officers.length >= g.cities[source].officers.length) source = c.id;
   }
@@ -584,11 +586,15 @@ async function incite(g, f, r, io) {
   if (!cands.length) return;
   const id = cands.length === 1 ? cands[0] : cands[r(Math.min(16, cands.length))];
   const th = Math.max(0, stat(g,g.officers[actor],'int') - stat(g,g.officers[id],'int')) + [16, 32, 48][g.level];
-  if (r(100) >= th) return;
+  const detail = {action:'sow',faction:f,executor:actor,target:id,city:officerCity(g,actor)};
+  if (!aiAttempt(g,detail)) return;
+  if (r(100) >= successRate(g,th,'sow',detail.city,actor,id,'ai'))
+    return endDiplomacy(g,detail,{ok:true,failed:true},false);
   const loss = Math.floor(stat(g,g.officers[actor],'int') / 20) + r(7) + 1;
   const before = g.officers[id].loyalty;
   changeLoyalty(g, id, -loss);
   if (g.officers[id].loyalty < before) mods.emit('mission.success', g, { executor:actor, action:'sow', source:'ai' });
+  endDiplomacy(g,detail,{ok:true,gain:before-g.officers[id].loyalty},before>g.officers[id].loyalty);
   await io.event({ type: 'aiIncite', faction: f, actor, id, loss, reporter: informant(g, city.faction) });
 }
 async function recruit(g, f, r, io) {
@@ -600,7 +606,10 @@ async function recruit(g, f, r, io) {
   const t = g.officers[target], lb = t.loyalty <= 30 ? 0 : t.loyalty <= 50 ? 1 : 2;
   const own = Math.max(...citiesOf(g, f).flatMap((c) => c.officers).map((id) => g.officers[id].level - 1)), diff = own - (t.level - 1);
   const th = ([[40, 15, 0], [50, 20, 0], [60, 30, 10]][g.level][lb] + Math.floor(stat(g,t,'virtue') / 20) + (diff >= 0 ? diff : 2 * diff)) & 255;
-  if (r(100) >= th) return;
+  const detail = {action:'lure',faction:f,executor:dest.officers[0],target,city:dest};
+  if (!aiAttempt(g,detail)) return;
+  if (r(100) >= successRate(g,th,'lure',dest,detail.executor,target,'ai'))
+    return endDiplomacy(g,detail,{ok:true,failed:true},false);
   const from = officerCity(g, target), lostF = from.faction;
   mods.emit('officer.beforeRecruit',g,{officer:t,city:dest,from,source:'ai'});
   from.officers = from.officers.filter((x) => x !== target); if (!from.officers.length) from.faction = NONE;
@@ -608,6 +617,7 @@ async function recruit(g, f, r, io) {
   mods.emit('officer.defected',g,{officer:t,previous:lostF,city:dest,source:'ai'});
   mods.emit('officer.recruited', g, { officer:t, city:dest });
   mods.emit('mission.success', g, { executor:dest.officers[0], action:'lure', source:'ai' });
+  endDiplomacy(g,detail,{ok:true,joined:target},true);
   await io.event({ type: 'aiLure', faction: f, id: target, from: lostF, city: dest.id, reporter: informant(g, lostF) });
 }
 async function ally(g, f, r, io) {
@@ -623,11 +633,14 @@ async function ally(g, f, r, io) {
   const gold = r(100) < 50, amount = (3 * tc + 7) * (gold ? 4 : 6), kind = gold ? 'gold' : 'rice';
   const home = officerCity(g, fac.ruler);
   if (!home || home[kind] < amount) return;
+  const detail = {action:'alliance',faction:f,executor:fac.ruler,target,city:home,kind,cost:amount & 255};
+  if (!aiAttempt(g,detail)) return;
   const accepted = g.factions[target].ai ? true : await io.allianceOffer(f, kind, amount & 255);
-  if (!accepted) return;
+  if (!accepted) return endDiplomacy(g,detail,{ok:true,failed:true},false);
   const paid = amount & 255; // only the low byte is transferred (原版缺陷)
   home[kind] -= paid; const dst = officerCity(g, g.factions[target].ruler); if (dst) dst[kind] = Math.min(9999, dst[kind] + paid);
-  fac.alliance[target] = 10; g.factions[target].alliance[f] = 10;
+  treaty(g,f,target,10,'ai');
+  endDiplomacy(g,detail,{ok:true},true);
   mods.emit('mission.success', g, { executor:fac.ruler, action:'ally', source:'ai' });
   await io.event({ type: 'aiAlliance', faction: f, target });
 }

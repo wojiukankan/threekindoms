@@ -1,3 +1,4 @@
+import { beginDiplomacy, endDiplomacy } from './relations.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { t } from '../../engine/i18n/i18n.js';
 
@@ -12,11 +13,13 @@ export function availability(g, detail) {
   return mods.has('command.available') ? mods.rule('command.available',g,true,detail) : true;
 }
 
-export function command(action, describe, execute) {
+export function command(action, describe, execute, diplomatic = false) {
   return function run(g,...args) {
-    if (!mods.has('command.*') && !mods.has('diplomacy.*')) return execute(g,...args);
+    if (!mods.has('command.*') && !(diplomatic && mods.has('diplomacy.*'))) return execute(g,...args);
     const detail = { action, source:'player', ...describe(g,...args) };
-    const allowed = availability(g,detail);
+    let allowed = availability(g,detail);
+    const attempted = diplomatic && allowed === true;
+    if (attempted) allowed = beginDiplomacy(g,detail);
     let result;
     if (allowed === false || typeof allowed === 'string') {
       result = {ok:false, code:'unavailable', msg:allowed || t('plugins.unavailable')};
@@ -26,6 +29,7 @@ export function command(action, describe, execute) {
     }
     const failed = !result.ok || result.failed || result.nothing || result.refused != null ||
       (action === 'alliance' && result.quote == null);
+    if (attempted) endDiplomacy(g,detail,result,!failed);
     const settled = {...detail,result,success:!failed};
     if (failed) mods.emit('command.failed',g,settled);
     mods.emit('command.after',g,settled);

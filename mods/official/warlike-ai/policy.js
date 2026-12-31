@@ -7,7 +7,7 @@
 // original's. Measured numbers: README 「电脑好战」, docs/电脑好战增强方案_2026-11-18.md §6.1. The 阿会喃 march
 // (core/turn/ahuinan.js) keeps the original count.
 
-import { studyAllowed, data, draftRate, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../engine/core/game/game.js';
+import { studyAllowed, data, relationship, draftRate, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../engine/core/game/game.js';
 import { tier } from './tiers.js';
 export * from './tiers.js';
 
@@ -27,13 +27,12 @@ export function adjustWeights(g, w) {
 // A later different candidate wins a tie, as in A240. The source is the own city on a road to the target holding the
 // most officers, the later one on ties (A240's source rule). Walks g.cities, so a pack's longer map works. null = none.
 export function pickTarget(g, f) {
-  const ally = g.factions[f].alliance;
   const score = (c) => [c.officers.length, troopsOf(g, c)];
   const less = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
   let target = null, best = null;
   for (const c of citiesOf(g, f)) for (const n of roads(c.id)) {
     const e = g.cities[n];
-    if (e.faction === NONE || e.faction === f || ally[e.faction] > 0) continue;
+    if (e.faction === NONE || e.faction === f || relationship(g,f,e.faction) > 0) continue;
     const s = score(e);
     if (target == null || less(s, best) || (n !== target && !less(best, s))) { target = n; best = s; }
   }

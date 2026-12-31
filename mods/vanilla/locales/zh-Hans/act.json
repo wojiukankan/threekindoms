@@ -129,7 +129,7 @@
  "act.hospital_who": "治疗哪位武将？（50金）",
  "act.tag_hp": "体力 {hp}/{max}",
  "act.hospital_until": "治到满为止",
- "act.hospital_what": "为{who}治伤，需要金 50。",
+ "act.hospital_what": "为{who}治伤，需要金 {fee}。",
  "act.hospital_what_until": "为{who}治伤，每人治到体力满为止，每次金 50。",
  "act.hospital_what_each": "为{who}治伤，每人一次，每次金 50。",
  "act.no_school": "<em>此城没有书馆</em>",

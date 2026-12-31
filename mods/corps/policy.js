@@ -2,7 +2,7 @@ import { cities } from './manager.js';
 import { deliver, supply } from './logistics.js';
 
 export function enemy({game:g,G}, c) {
-  return c.faction !== g.player && c.faction !== G.NONE && !g.factions[g.player].alliance[c.faction];
+  return c.faction !== g.player && c.faction !== G.NONE && !(G.relationship?.(g,g.player,c.faction) ?? g.factions[g.player].alliance[c.faction]);
 }
 
 export function threat(ctx,c) {
