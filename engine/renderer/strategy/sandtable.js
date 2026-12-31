@@ -69,10 +69,10 @@ export function nearestSeat(x, z, cities) {
 // regions: the official extension regions a data pack names (data.pack.regions, design §5.5), each its own board in
 // assets/maps/sandtable/regions/<name>/ drawn with this board's piece models; none, as without a pack, fetches nothing there.
 // towns: a pack's added cities ({ tier, style }); the styled models they use are fetched with the rest, nothing more without a pack.
-export async function loadSandtable(regions = [], towns = []) {
+export async function loadSandtable(regions = [], towns = [], resources) {
   const board = new URLSearchParams(location.search).get('board');
   if (board != null && board !== 'sand' && board !== 'staged') return null;
-  const dir = board === 'staged' ? STAGED_DIR : DIR;
+  const dir = board === 'staged' ? STAGED_DIR : resources?.board?.replace(/\/board\.json$/, '') ?? DIR;
   try {
     const meta = await (await fetch(`${dir}/board.json`)).json();
     const tex = (f, srgb, from = dir) => new THREE.TextureLoader().loadAsync(`${from}/${f}`).then((t) => {
@@ -443,7 +443,8 @@ export function buildSandtable(scene, S, opts = {}) {
   const LOD_NEAR = 15, LOD_FAR = 16.5, lods = [], hamletMats = [];
   // A pack's towns: their seats on the board, and the small pieces their walls would stand in lifted (a tree through a
   // roof). The long ranges and massifs stay; tools/mods/check_pack.mjs warns a pack author off them.
-  const extra = (opts.cities ?? []).slice(meta.cities.length).map((c) => {
+  const baked = opts.independent ? [] : meta.cities;
+  const extra = (opts.cities ?? []).slice(baked.length).map((c) => {
     if (opts.owns && !opts.owns(c)) { const { x, z } = opts.seat?.(c) ?? { x: toX(c.lon), z: toZ(c.lat) }; return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y: SEA_Y, ms: 1, mod: true, away: true }; }
     const { x, z, y } = townSeat(c, meta.size, heightAt);
     return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y, ms: 1, mod: true };
@@ -497,8 +498,8 @@ export function buildSandtable(scene, S, opts = {}) {
   };
 
   // Cities: the model seat (the bake moved a few off the water) and each road's course as drawn.
-  const cities = [...meta.cities, ...extra].map((c) => ({ ...c, pos: new THREE.Vector3(c.mx, c.y, c.mz) }));
-  const roads = new Map(meta.roads.map((r) => [r.a < r.b ? `${r.a}-${r.b}` : `${r.b}-${r.a}`, r]));
+  const cities = [...baked, ...extra].map((c) => ({ ...c, pos: new THREE.Vector3(c.mx, c.y, c.mz) }));
+  const roads = new Map((opts.independent ? [] : meta.roads).map((r) => [r.a < r.b ? `${r.a}-${r.b}` : `${r.b}-${r.a}`, r]));
   const roadPath = (a, b) => {
     const r = roads.get(a < b ? `${a}-${b}` : `${b}-${a}`); if (!r) return null;
     const pts = []; for (let k = 0; k < r.p.length; k += 3) pts.push(new THREE.Vector3(r.p[k], r.p[k + 1], r.p[k + 2]));

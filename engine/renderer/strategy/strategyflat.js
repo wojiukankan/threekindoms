@@ -16,7 +16,7 @@ import { labelK } from '../../ui/layout/labelsize.js';
 import { NONE, cityName, factionName } from '../../core/game/game.js';
 import { zh } from '../../i18n/lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 
-const DIR = 'assets/maps/sandtable/flat';
+const flatDir = data => data.geography?.resources.flat?.replace(/\/board\.json$/, '') ?? 'assets/maps/sandtable/flat';
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'], seasonOf = (m) => Math.floor(m / 3);
 const FADE = 2.5; // seconds, with the UI's colours (ui.css .season-turning)
 const Z_MAX = PHONE ? 4 : 2; // the zoom runs from the whole board (1) to this; a phone's screen is small, so it may go nearer
@@ -52,7 +52,8 @@ const closeTowns = (p) => { for (const b of Object.values(p.towns ?? {})) b.clos
 // With extension regions (data.pack.boards, design §5.5) each region's board answers its own heights and water, and its pictures
 // (tools/assets/maps/bake_strategy_flat.mjs --region) lie beside the original's where flat.json says; a region that fails to load is left out.
 async function packBoard(board, data) {
-  const SAND = 'assets/maps/sandtable/board', json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
+  const DIR = flatDir(data);
+  const SAND = data.geography?.resources.board?.replace(/\/board\.json$/, '') ?? 'assets/maps/sandtable/board', json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
   const region = (name) => {
     const dir = `assets/maps/sandtable/regions/${name}`;
     return Promise.all([json(`${dir}/board.json`), fetch(`${dir}/height.bin`).then((r) => r.arrayBuffer()), json(`${dir}/flat.json`)])
@@ -61,10 +62,10 @@ async function packBoard(board, data) {
   };
   // The town pictures of each building style the pack's towns use (core/entity/pack.js STYLES): towns-<style>.json beside the Han towns.json,
   // baked by tools/assets/maps/bake_strategy_flat.mjs --towns --style. A style whose pictures fail to load draws its towns in the Han ones, loudly.
-  const want = [...new Set(data.cities.filter((c) => c.mod && c.style).map((c) => c.style))];
+  const want = [...new Set(data.cities.filter((c) => c.style).map((c) => c.style))];
   const [meta, hbuf, towns, ...rs] = await Promise.all([fetch(`${SAND}/board.json`).then((r) => r.json()), fetch(`${SAND}/height.bin`).then((r) => r.arrayBuffer()), fetch(`${DIR}/towns.json`).then((r) => r.json()),
     ...want.map((st) => json(`${DIR}/towns-${st}.json`).catch((e) => { console.error(`strategy map: ${st} town pictures not loaded, Han ones instead`, e); return null; })),
-    ...(data.pack.boards ?? []).map(region)]);
+    ...(data.pack?.boards ?? data.geography?.boards ?? []).map(region)]);
   const styled = { han: towns }; want.forEach((st, i) => { if (rs[i]) styled[st] = rs[i]; }); rs.splice(0, want.length);
   const regions = rs.filter(Boolean), inBox = ([x0, x1, z0, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
   U.uSnowFar.value = regions.some((r) => r.meta.box[2] < meta.box[2] - 1e-6) ? 5 : 0; // as strategy.js: the summer snow line past the boards
@@ -98,6 +99,10 @@ async function packBoard(board, data) {
     return { x, z };
   };
   const n = (v) => Math.round(v * 10) / 10;
+  // Fit projection on all original landmarks before detaching the town layer.
+  if (data.geography?.resources.terrain) {
+    board.cities = []; board.roads = []; meta.cities = [];
+  }
   const pos = meta.cities.map((c) => new THREE.Vector3(c.mx, c.y, c.mz)), seats = meta.cities.map((c) => ({ id: c.id, x: c.x, z: c.z }));
   const added = [];
   for (const c of data.cities.slice(meta.cities.length)) {
@@ -123,8 +128,9 @@ async function packBoard(board, data) {
 // (the title's 季春 unless a switch brings it in mid-game); ctx.onPicturesFailed: no picture could be had, and there is none to keep showing.
 export async function createStrategyFlat(ctx) {
   const { data, month: start = 2 } = ctx;
+  const DIR = flatDir(data);
   const board = await (await fetch(`${DIR}/board.json`)).json();
-  const pack = data.pack ? await packBoard(board, data) : null; // a pack that changes no city or road leaves them as they are
+  const pack = data.pack || data.geography ? await packBoard(board, data) : null; // a pack that changes no city or road leaves them as they are
   const [W, H] = board.size, R = pack?.regions ?? [], cities = [];
   // The view's bounds: the original pictures' board, and each region's window beside it.
   const B = R.length ? R.reduce((b, { flat: { rect: [x, y, w, h] } }) => ({ x0: Math.min(b.x0, x), y0: Math.min(b.y0, y), x1: Math.max(b.x1, x + w), y1: Math.max(b.y1, y + h) }), { ...board.bounds }) : board.bounds;
@@ -205,12 +211,12 @@ export async function createStrategyFlat(ctx) {
   const load = (s) => {
     if (pics.has(s)) return Promise.resolve(pics.get(s));
     if (!loading.has(s)) {
-      const bitmap = (f) => fetch(`${DIR}/${f}.webp`).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }).then((b) => createImageBitmap(b));
+      const bitmap = (f,dir=DIR) => fetch(`${dir}/${f}.webp`).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }).then((b) => createImageBitmap(b));
       // With a pack, the season's town pictures come with its board picture (a town with no picture would be a gap); they go with it.
       // A region's picture for the season comes with it too (its board would be a hole in the table).
       const regionPic = (r) => fetch(`${r.dir}/flat-${SEASONS[s]}.webp`).then((q) => { if (!q.ok) throw new Error(`${q.status}`); return q.blob(); }).then((b) => createImageBitmap(b));
       const ST = pack?.styles ?? [];
-      loading.set(s, Promise.all([bitmap(SEASONS[s]), Promise.all(ST.map((st) => bitmap(st === 'han' ? `towns-${SEASONS[s]}` : `towns-${st}-${SEASONS[s]}`))), ...R.map(regionPic)])
+      loading.set(s, Promise.all([bitmap(SEASONS[s],data.geography?.resources.terrain), Promise.all(ST.map((st) => bitmap(st === 'han' ? `towns-${SEASONS[s]}` : `towns-${st}-${SEASONS[s]}`))), ...R.map(regionPic)])
         .then(([p, t, ...rp]) => { if (asleep) { p.close(); t.forEach((b) => b.close()); rp.forEach((b) => b.close()); throw new Error('released'); } if (t.length) p.towns = Object.fromEntries(ST.map((st, i) => [st, t[i]])); if (rp.length) p.regions = rp; pics.set(s, p); return p; }).finally(() => loading.delete(s)));
     }
     return loading.get(s);

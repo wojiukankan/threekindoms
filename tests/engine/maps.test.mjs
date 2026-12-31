@@ -40,6 +40,8 @@ async function opening(scenario='sample-10') {
 test('ten city map uses local IDs for routing, transport and movement',async()=>{
   const g=await opening();
   assert.equal(g.cities.length,10);
+  const {drought_cities,flood_cities}=G.data().rules;
+  assert.deepEqual([...drought_cities,...flood_cities].sort((a,b)=>a-b),g.cities.map(c=>c.id));
   assert.equal(g.factions[4].city,0);
   assert.deepEqual(G.roads(0),[1,4]);
   assert.equal(G.routeStep(0,7),4);

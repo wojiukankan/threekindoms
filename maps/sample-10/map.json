@@ -10,6 +10,7 @@
     "bindings": "maps/sample-10/bindings.json"
   },
   "resources": {
+    "terrain": "assets/maps/sandtable/flat/terrain",
     "board": "assets/maps/sandtable/board/board.json",
     "flat": "assets/maps/sandtable/flat/board.json",
     "regions": "assets/maps/sandtable/regions/index.json",

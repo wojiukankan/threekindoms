@@ -103,7 +103,7 @@ export function createStrategyCities({ scene, data, sand, world, sites, onCity, 
       el.addEventListener('click', (e) => { e.stopPropagation(); onCity(c.id); });
       el.addEventListener('pointerenter', () => onHover(c.id)); el.addEventListener('pointerleave', () => onHover(null));
       const crown = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: '#ffe680' })); crown.position.y = top + 0.02; g.add(crown);
-      g.position.copy(cityPos[i]); g.scale.setScalar(st ? 1 : 1.28); scene.add(g); cityGroups.push(g);
+      g.position.copy(cityPos[i]); g.scale.setScalar(st ? 1 : 1.28); g.userData.cityLayer = true; scene.add(g); cityGroups.push(g);
       marks.push({ flag, roof, glaze: null, el, crown, lab, dy: 0, w: 0, h: 0 });
     });
     // The cities' ~1200 static pieces become one mesh per material in world space (~50 draws instead of ~1200,
@@ -122,7 +122,7 @@ export function createStrategyCities({ scene, data, sand, world, sites, onCity, 
       o.removeFromParent(); o.geometry.dispose();
     }
     for (const { mat, cast, geos } of batches.values()) {
-      const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = cast && !sand; m.receiveShadow = !sand; scene.add(m);
+      const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = cast && !sand; m.receiveShadow = !sand; m.userData.cityLayer = true; scene.add(m);
       for (const geo of geos) geo.dispose();
     }
     let measured = false; // tag sizes, read once after their text changes (update() spaces them)

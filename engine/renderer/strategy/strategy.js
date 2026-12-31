@@ -39,7 +39,7 @@ export function createStrategy(ctx) {
   atmosphere.addLights();
 
   // A pack's extension regions join the original board on one table (sandregions.js); without them the original board alone.
-  const sandOpts = { cities: data.cities, factions: data.factions };
+  const sandOpts = { independent: !!data.geography?.resources.terrain, cities: data.cities, factions: data.factions };
   const world = sand ? (sand.regions?.length ? buildBoards(scene, sand, sandOpts) : buildSandtable(scene, sand, sandOpts)) : buildWorld(scene, SITES);
   if (world.boards) atmosphere.fitBoards(world.box);
   // The summer snow line stood just past the original's north edge (seasons.js uSnowFar): with boards beyond 43°N it moves past theirs.

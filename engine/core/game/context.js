@@ -33,10 +33,10 @@ export const data = () => D;
 let origin;
 export const contentSource = () => ({...origin});
 const readJson = async path => (await fetch(path)).json();
-export async function loadData(url) {
+export async function loadData(url,scenario=DEFAULT_SCENARIO) {
   // The former built-in URL still selects the original pair without shipping a duplicate export.
   if (url === undefined || url === 'data/game-data.json' || url === './data/game-data.json') {
-    const content=await assemble(readJson,{legacy:url!==undefined});
+    const content=await assemble(readJson,{scenario,legacy:url!==undefined});
     D=content.data;
     origin=content.source;
   } else {
@@ -94,8 +94,11 @@ export async function usePack(id, { regions, fetchJson = fetchOptional } = {}) {
 export const PACK_CHOICE = 'haou-hd2d-pack';
 export async function loadWithPack(search = globalThis.location?.search ?? '', reader) {
   try { histNames = localStorage.getItem(PLACE_NAMES) === '1'; } catch {}
-  await loadData();
-  let id = new URLSearchParams(search).get('pack');
+  const params = new URLSearchParams(search), requested = params.get('scenario');
+  const scenario = requested && (await readJson('scenarios/index.json')).includes(requested) ? requested : DEFAULT_SCENARIO;
+  await loadData(undefined,scenario);
+  let id = params.get('pack');
+  if (scenario!==DEFAULT_SCENARIO && !id) id='none';
   if (id == null) { try { id = localStorage.getItem(PACK_CHOICE); } catch {} }
   if (!id || id === 'none') return { pack: null, errors: [] };
   const errors = await usePack(id, { fetchJson:reader?.(id), regions: await loadRegions() });

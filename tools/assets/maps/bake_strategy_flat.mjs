@@ -69,6 +69,11 @@ async function main() {
     page.on('pageerror', (e) => console.error('page error:', e.message));
     await page.goto(region ? `${url}&pack=region-bake` : url); await page.waitForFunction(() => window.__game?.debug, null, { timeout: 120000 });
     await page.addScriptTag({ content: `window.__flatTintGrid = ${buildTintGrid.toString()};` });
+    if (process.argv.includes('--terrain-only')) await page.evaluate(() => {
+      for (const object of window.__game.strategy.scene.children) {
+        if (object.userData.cityLayer) object.visible = false;
+      }
+    });
     if (region) await bakeRegion(page, { region, scratch, HD2D, SEASONS, FRAME, SS, TERRITORY_GRID_SCALE, TERRITORY_RUN_MAX });
     else if (towns) {
       // A cell per tier (columns) and latitude band (rows); the seat projects to ANCHOR in its cell. The towns stand in one frame,

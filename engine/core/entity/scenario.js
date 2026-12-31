@@ -42,6 +42,14 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
     skirmish_maps, formations, rules: { books, turn_orders, ...common, ...policy },
   };
   bindBattles(data,layout.bindings);
+  if (layout.manifest.id !== DEFAULT_MAP) {
+    data.geography = layout.manifest;
+    for (const kind of ['drought','flood']) {
+      const key=kind+'_cities', original=shared.rules[key];
+      data.rules[key]=cities.filter(c=>c.calamity ? c.calamity===kind : original.includes(c.boardId??c.id)).map(c=>c.id);
+    }
+  }
+  if (layout.locales) data.strings = layout.locales;
   if (scenario.balance) data.rules.balance=scenario.balance;
   if (scenario.houseOrder) data.rules.houseOrder=scenario.houseOrder;
   const {version,ruleset}=scenario;

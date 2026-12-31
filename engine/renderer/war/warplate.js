@@ -28,8 +28,9 @@ export async function loadWarGround(month, city) {
   // the board's rectangle in the picture and a picture per season ('spring', 'summer', 'autumn', 'winter').
   let painted = null;
   try {
-    const m = await (await fetch(`${DIR}maps/${fieldArtOf(city)}.json`, { cache: 'no-store' })).json(), file = m.images[seasonKey(month, season)] ?? Object.values(m.images)[0];
-    painted = { board: m.board, img: await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = `${DIR}maps/${file}`; }) };
+    const ground = data()?.geography?.resources.ground ?? DIR+'maps';
+    const m = await (await fetch(`${ground}/${fieldArtOf(city)}.json`, { cache: 'no-store' })).json(), file = m.images[seasonKey(month, season)] ?? Object.values(m.images)[0];
+    painted = { board: m.board, img: await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = `${ground}/${file}`; }) };
   } catch { /* none for this field: the map is composed from the materials */ }
   loaded = { key: `${month}|${city}`, season, painted, img: Object.fromEntries(names.map((n, i) => [n, imgs[i]])), atlas, sheet };
   performance.measure('war:loadGround(async)', { start: T0 });
