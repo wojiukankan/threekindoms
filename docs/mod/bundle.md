@@ -44,6 +44,44 @@ node tools/mods/bundle.mjs check dist/mods/ten-cities.zip
 
 旧版整合包仍支持 `mods` 列表和 `mods/<id>/mod.json`。新玩法统一使用 `gameplay`。同一清单中同一玩法只登记一次，优先使用 gameplay。更早的不带 bundle.json 的 ZIP 不读取，已存在的本地数据不清理。
 
+## 简繁转换
+
+制作剧本、地图、玩法、规则集或数据包时，照常填写简体中文。运行 `pack` 或 `combine` 就会从要发布的内容中提取用字，在 ZIP 里写入 `locales/zh-Hant.json` 并自动登记路径。打包不改源码，不执行玩法脚本。外部模组无需改动 `engine/i18n/zhtable.js`。
+
+```sh
+node tools/mods/bundle.mjs pack ctxpilot-scenarios
+node tools/mods/bundle.mjs check dist/mods/ctxpilot-scenarios.zip
+```
+
+第一次打包会下载 OpenCC ver.1.2.0 的文本词典，缓存于 `~/.cache/hd2d-opencc/ver.1.2.0/`。之后可离线使用。没有缓存又无法下载时，工具会提示并保留已有转换词条，仍会生成 ZIP。恢复联网后重新打包即可补全自动转换。游戏运行时不下载词典。
+
+### 指定人名和地名的写法
+
+如需指定译法或在源码页面直接预览，先运行 `node tools/mods/bundle.mjs hant ctxpilot-scenarios`，把最后的参数换成自己的项目名。命令会更新**项目根目录**的转换表，并在 `bundle.json` 中登记以下字段。
+
+```json
+{
+  "i18n": { "zh-Hant": "locales/zh-Hant.json" }
+}
+```
+
+可以直接编辑 `chars` 中的单字或 `phrases` 中的词组。相同词组在两个剧本里有不同写法时，在 `components` 中为其中一个单独指定。下面的示例让整包使用「張勳」，只在 `rivals-194` 显示「張勛」。
+
+```json
+{
+  "chars": { "谦": "謙" },
+  "phrases": { "张勋": "張勳", "于禁": "于禁" },
+  "components": {
+    "scenario:rivals-194": { "phrases": { "张勋": "張勛" } }
+  }
+}
+```
+
+- 组件键可以写成 `scenario:剧本ID`、`map:地图ID`、`ruleset:规则集ID`、`pack:数据包ID`、`mod:玩法ID`。使用组件 ID，不用目录名。
+- 保留工具写入的 `_generated` 原样。它帮助区分自动词条和人工修改，再次运行 `hant` 时保留手改内容、清除不再使用的自动词条。发布 ZIP 不包含这个辅助字段。
+- 同一位置先匹配最长词组，再按单字转换。相同词条先用基础表，再按加载顺序叠加已启用的玩法、规则集、地图、数据包和当前剧本。后者覆盖前者。组件专用写法优先于所属包的通用写法。合并多个项目时，各自的人工词条跟随所属组件。
+- 用 `?lang=hant&scenarios` 预览。切换剧本或应用模组设置后，游戏会重新装配转换表。未选剧本的写法只用于它自己的预览。人物志支持用繁体搜索，存档不保存转换表。旧包不带表仍可加载，缺少对应的转换时保留原字。
+
 ## 组合、更新与卸载
 
 - 每个玩法在自己的 mod.json 里[声明存档要求](development.md#10-存档和升级)。存档按组件 ID 查找必需玩法，合并或拆分 ZIP 时请保留原组件 ID。

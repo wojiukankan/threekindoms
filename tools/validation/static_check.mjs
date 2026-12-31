@@ -7,7 +7,7 @@
 //      ref[0]) and, in the private repository, every public.json rule of tools/opensource works in export order.
 //      Every relative specifier (static or dynamic) must resolve: to a .js under engine/, or, for a target outside engine/ or not
 //      a .js (../data/x.json, ../assets/...), to a file that exists. Otherwise: `broken import: <from> -> <spec>`.
-//   4. engine/i18n/zhtable.js (繁體) has every character of the shipped text that 繁體 writes differently (checkZhHant).
+//   4. engine/i18n/zhtable.js (繁體) covers the engine and vanilla text (checkZhHant).
 //   5. No file under engine/ but core/game/context.js reads the ROM template's 体力 (D.officers[id].hp, data().officers[id].hp): the
 //      cap is the record's own once the save editor sets it, so a bar or a check reads it through maxHp(o) (checkTemplateHp,
 //      docs/dev/pitfalls/intended.md). Only the direct read is seen: a template entry held in a variable first is not.
@@ -136,9 +136,7 @@ export function checkWebp(mvp = MVP) {
   return errors;
 }
 
-// 繁體 (系统 → 文字): every character of the shipped text that 繁體 writes differently has its entry in engine/i18n/zhtable.js, so
-// new text never shows a 简体 character in 繁體. A new word the table lacks is not caught (characters convert one by one
-// there); rebuild the table before a release (docs/dev/release.md).
+// Check the base text only. Optional bundles supply their own tables at load time.
 export async function checkZhHant(mvp = MVP) {
   const { shippedText, runs, ST_KEYS, TABLE } = await import('../i18n/zh_hant_table.mjs');
   if (resolve(TABLE) !== join(mvp, 'engine', 'i18n', 'zhtable.js')) return [];

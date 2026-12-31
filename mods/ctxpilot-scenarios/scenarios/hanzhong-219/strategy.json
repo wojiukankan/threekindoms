@@ -1,0 +1,1503 @@
+{
+  "turn_orders": [
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      1,
+      2,
+      0
+    ],
+    [
+      2,
+      0,
+      1
+    ]
+  ],
+  "search_preference": {},
+  "ai_dispatch": [
+    {
+      "difficulty_index": 0,
+      "faction_id": 0,
+      "ratio_bucket": 0,
+      "weights": [
+        15,
+        5,
+        6
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        240,
+        16,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 0,
+      "ratio_bucket": 1,
+      "weights": [
+        17,
+        5,
+        4
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        256,
+        0,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 0,
+      "ratio_bucket": 2,
+      "weights": [
+        18,
+        3,
+        5
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        256,
+        0,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 1,
+      "ratio_bucket": 0,
+      "weights": [
+        10,
+        7,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        160,
+        96,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 1,
+      "ratio_bucket": 1,
+      "weights": [
+        12,
+        7,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        192,
+        64,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 1,
+      "ratio_bucket": 2,
+      "weights": [
+        13,
+        5,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        208,
+        48,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 2,
+      "ratio_bucket": 0,
+      "weights": [
+        12,
+        6,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        192,
+        64,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 2,
+      "ratio_bucket": 1,
+      "weights": [
+        14,
+        6,
+        6
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        224,
+        32,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 2,
+      "ratio_bucket": 2,
+      "weights": [
+        15,
+        4,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        240,
+        16,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 3,
+      "ratio_bucket": 0,
+      "weights": [
+        12,
+        6,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        192,
+        64,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 3,
+      "ratio_bucket": 1,
+      "weights": [
+        14,
+        6,
+        6
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        224,
+        32,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 3,
+      "ratio_bucket": 2,
+      "weights": [
+        15,
+        4,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        240,
+        16,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 4,
+      "ratio_bucket": 0,
+      "weights": [
+        6,
+        6,
+        14
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        96,
+        96,
+        64
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 4,
+      "ratio_bucket": 1,
+      "weights": [
+        8,
+        6,
+        12
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        128,
+        96,
+        32
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 4,
+      "ratio_bucket": 2,
+      "weights": [
+        9,
+        4,
+        13
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        144,
+        64,
+        48
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 5,
+      "ratio_bucket": 0,
+      "weights": [
+        8,
+        8,
+        10
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        128,
+        128,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 5,
+      "ratio_bucket": 1,
+      "weights": [
+        10,
+        8,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        160,
+        96,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 5,
+      "ratio_bucket": 2,
+      "weights": [
+        11,
+        6,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        176,
+        80,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 6,
+      "ratio_bucket": 0,
+      "weights": [
+        9,
+        7,
+        10
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        144,
+        112,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 6,
+      "ratio_bucket": 1,
+      "weights": [
+        11,
+        7,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        176,
+        80,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 0,
+      "faction_id": 6,
+      "ratio_bucket": 2,
+      "weights": [
+        12,
+        5,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        192,
+        64,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 0,
+      "ratio_bucket": 0,
+      "weights": [
+        12,
+        8,
+        6
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        192,
+        64,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 0,
+      "ratio_bucket": 1,
+      "weights": [
+        15,
+        7,
+        4
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        240,
+        16,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 0,
+      "ratio_bucket": 2,
+      "weights": [
+        17,
+        4,
+        5
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        256,
+        0,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 1,
+      "ratio_bucket": 0,
+      "weights": [
+        7,
+        10,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        112,
+        144,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 1,
+      "ratio_bucket": 1,
+      "weights": [
+        10,
+        9,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        160,
+        96,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 1,
+      "ratio_bucket": 2,
+      "weights": [
+        12,
+        6,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        192,
+        64,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 2,
+      "ratio_bucket": 0,
+      "weights": [
+        6,
+        12,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        96,
+        160,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 2,
+      "ratio_bucket": 1,
+      "weights": [
+        9,
+        11,
+        6
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        144,
+        112,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 2,
+      "ratio_bucket": 2,
+      "weights": [
+        11,
+        8,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        176,
+        80,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 3,
+      "ratio_bucket": 0,
+      "weights": [
+        8,
+        10,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        128,
+        128,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 3,
+      "ratio_bucket": 1,
+      "weights": [
+        11,
+        9,
+        6
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        176,
+        80,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 3,
+      "ratio_bucket": 2,
+      "weights": [
+        13,
+        6,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        208,
+        48,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 4,
+      "ratio_bucket": 0,
+      "weights": [
+        4,
+        10,
+        12
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        64,
+        160,
+        32
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 4,
+      "ratio_bucket": 1,
+      "weights": [
+        7,
+        9,
+        10
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        112,
+        144,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 4,
+      "ratio_bucket": 2,
+      "weights": [
+        9,
+        6,
+        11
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        144,
+        96,
+        16
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 5,
+      "ratio_bucket": 0,
+      "weights": [
+        2,
+        14,
+        10
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        32,
+        224,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 5,
+      "ratio_bucket": 1,
+      "weights": [
+        5,
+        13,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        80,
+        176,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 5,
+      "ratio_bucket": 2,
+      "weights": [
+        7,
+        10,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        112,
+        144,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 6,
+      "ratio_bucket": 0,
+      "weights": [
+        4,
+        12,
+        10
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        64,
+        192,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 6,
+      "ratio_bucket": 1,
+      "weights": [
+        7,
+        11,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        112,
+        144,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 1,
+      "faction_id": 6,
+      "ratio_bucket": 2,
+      "weights": [
+        9,
+        8,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        144,
+        112,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 0,
+      "ratio_bucket": 0,
+      "weights": [
+        10,
+        9,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        160,
+        96,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 0,
+      "ratio_bucket": 1,
+      "weights": [
+        11,
+        8,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        176,
+        80,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 0,
+      "ratio_bucket": 2,
+      "weights": [
+        13,
+        7,
+        6
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        208,
+        48,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 1,
+      "ratio_bucket": 0,
+      "weights": [
+        9,
+        9,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        144,
+        112,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 1,
+      "ratio_bucket": 1,
+      "weights": [
+        10,
+        8,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        160,
+        96,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 1,
+      "ratio_bucket": 2,
+      "weights": [
+        12,
+        7,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        192,
+        64,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 2,
+      "ratio_bucket": 0,
+      "weights": [
+        9,
+        9,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        144,
+        112,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 2,
+      "ratio_bucket": 1,
+      "weights": [
+        10,
+        8,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        160,
+        96,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 2,
+      "ratio_bucket": 2,
+      "weights": [
+        12,
+        7,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        192,
+        64,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 3,
+      "ratio_bucket": 0,
+      "weights": [
+        9,
+        10,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        144,
+        112,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 3,
+      "ratio_bucket": 1,
+      "weights": [
+        10,
+        9,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        160,
+        96,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 3,
+      "ratio_bucket": 2,
+      "weights": [
+        12,
+        8,
+        6
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        192,
+        64,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 4,
+      "ratio_bucket": 0,
+      "weights": [
+        6,
+        11,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        96,
+        160,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 4,
+      "ratio_bucket": 1,
+      "weights": [
+        7,
+        10,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        112,
+        144,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 4,
+      "ratio_bucket": 2,
+      "weights": [
+        9,
+        9,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        144,
+        112,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 5,
+      "ratio_bucket": 0,
+      "weights": [
+        3,
+        14,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        48,
+        208,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 5,
+      "ratio_bucket": 1,
+      "weights": [
+        4,
+        13,
+        9
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        64,
+        192,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 5,
+      "ratio_bucket": 2,
+      "weights": [
+        6,
+        12,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        96,
+        160,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 6,
+      "ratio_bucket": 0,
+      "weights": [
+        7,
+        11,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        112,
+        144,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 6,
+      "ratio_bucket": 1,
+      "weights": [
+        8,
+        10,
+        8
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        128,
+        128,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    },
+    {
+      "difficulty_index": 2,
+      "faction_id": 6,
+      "ratio_bucket": 2,
+      "weights": [
+        10,
+        9,
+        7
+      ],
+      "mask": 15,
+      "nominal_sum": 26,
+      "counts_across_256_initial_cursors": [
+        160,
+        96,
+        0
+      ],
+      "targets": [
+        "10:A1C5",
+        "10:B49C",
+        "10:BEC7"
+      ]
+    }
+  ],
+  "ai_domestic": {
+    "faction_development_threshold_out_of_80": [
+      20,
+      50,
+      40,
+      30,
+      40,
+      60,
+      50
+    ],
+    "subdraw_out_of_100": {
+      "0..39": "land in internal_month3..7, industry otherwise",
+      "40..69": "population",
+      "70..89": "disaster",
+      "90..99": "charity"
+    },
+    "development_multiplier_tenths": [
+      12,
+      15,
+      18
+    ],
+    "disaster_multiplier_tenths": [
+      6,
+      7,
+      8
+    ],
+    "charity_divisor": [
+      25,
+      20,
+      15
+    ],
+    "study_reward_base_gain": [
+      3,
+      5,
+      7
+    ],
+    "study_start_intellect": [
+      50,
+      79
+    ],
+    "reward_start_loyalty_max": 69,
+    "development_cost": "10+draw14",
+    "disaster_cost": "10+draw10",
+    "charity_cost_each_resource": "30+draw30",
+    "study_reward_cost": "20+draw10",
+    "study_reward_gain": "base+draw5",
+    "action_budget_cost": 5,
+    "verified_quirks": [
+      {
+        "name": "land/industry wraps at1024",
+        "entry": "BF44",
+        "difficulty": 0,
+        "rng_cursor": 6,
+        "gold_before": 1000,
+        "gold_after": 977,
+        "field_before": 999,
+        "field_after": 2,
+        "proposed_cost": 23,
+        "proposed_gain": 27
+      },
+      {
+        "name": "charity rice failure retains gold debit",
+        "difficulty": 0,
+        "rng_cursor": 0,
+        "gold_before": 1000,
+        "gold_after": 956,
+        "rice_before": 0,
+        "governance_before": 98,
+        "governance_after": 98,
+        "budget_after": 130
+      },
+      {
+        "name": "direct friendly road is not sufficient for D583",
+        "friendly_cities": [
+          0,
+          1
+        ],
+        "D583_result": 0,
+        "cache_rows_0_1": [
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  }
+}

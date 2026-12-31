@@ -27,6 +27,8 @@ node tools/scenarios/check_scenario.mjs --all
 
 ## 发布单包和合集
 
+`pack` 和 `combine` 自动生成简繁转换表。想在源码中预览或调整专名时，运行 `node tools/mods/bundle.mjs hant my-mod`。详见[简繁转换](bundle.md#简繁转换)。
+
 ```sh
 node tools/mods/bundle.mjs pack my-mod
 node tools/mods/bundle.mjs pack gameplay

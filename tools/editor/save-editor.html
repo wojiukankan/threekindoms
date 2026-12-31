@@ -351,6 +351,7 @@ body[data-input=pad] .stat:focus-within { box-shadow: inset 0 0 0 2px var(--gold
 <div id="ui-top"></div>
 <script type="module">
 import { toHans } from './engine/i18n/lang.js'; // first: 繁體 converts this page's text as the game does (系统 → 文字)
+import { bundleHant, activateHant } from './engine/i18n/bundle-hant.js';
 import { t, tn } from './engine/i18n/i18n.js';
 import { createPad, firstIn, walk, sendKey, shown } from './engine/input/pad.js';
 import * as G from './engine/core/game/game.js';
@@ -374,7 +375,8 @@ const shipped=await builtins();
 const installed=activeComponents(await library()), editorRead=contentReader(installed,shipped.reader(async path=>(await fetch(path)).json()));
 await G.loadWithPack(undefined, packReader(installed,shipped),editorRead);
 const D = G.data();
-const sources=await scenarioCatalog(editorRead,{samples:true});
+const [sources,hantLayers]=await Promise.all([scenarioCatalog(editorRead,{samples:true}),bundleHant(shipped,installed)]);
+activateHant(hantLayers,sources.find(row=>row.id===G.contentSource().scenario),D.pack);
 const otherRecords=campaignRecords(sources).filter(({row})=>row.id!==G.contentSource().scenario);
 // The same art the game loads (app.js, engine/assets/artset.js): the shipped set, or the 旧版立绘包 when chosen in the desktop window or the Android package.
 await loadArt({ desk: !!window.desktop || nativeApp() });

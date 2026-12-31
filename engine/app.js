@@ -2,6 +2,7 @@
 // io bridge the rules core (core/game/game.js run loop) calls for events, AI turns, wars and the player turn.
 // lang.js first: in 繁體 it patches the page's text sinks before any module below writes to them.
 import { toHans, lang, savedLang, setLang, LANGS, rawText } from './i18n/lang.js';
+import { bundleHant, activateHant, scopedText } from './i18n/bundle-hant.js';
 import { t, tn, has, locale } from './i18n/i18n.js';
 import { actName } from './ui/components/acts.js';
 import { viewport } from './ui/layout/viewport.js';
@@ -93,12 +94,13 @@ const campaigns=allCampaigns.filter(row=>!row.sample || campaignParams.has('scen
 const localPacks = installed.filter(p => p.pack);
 let packLoad = null;
 // Officers' pictures (engine/assets/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
-const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundled, rulesets] = await Promise.all([
+const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundled, rulesets, hantLayers] = await Promise.all([
   G.loadWithPack(undefined, packReader(localPacks,shipped),campaignRead).then((r) => { packLoad = r; return G.data(); }), loadManifest(), loadArt({ desk: !!window.desktop || nativeApp() }),
   fetch('assets/ui/title.webp', { method: 'HEAD' }).then((r) => r.ok, () => false),
   optional(json('assets/sprites/officers/index.json')), optional(json('assets/sprites/duel/index.json')),
   optional(json('assets/sprites/march/index.json')), optional(json('assets/sprites/troops/index.json')), discover(),
   discoverRulesets(shipped,installed,json,(error,id)=>mods.report(id,error)),
+  bundleHant(shipped,installed),
 ]);
 const catalog = overlay(bundled, installed.filter(p => p.kind==='mod'));
 const activeCampaign=allCampaigns.find(row=>row.id===G.contentSource().scenario);
@@ -136,6 +138,7 @@ mods.services.rng = G.rng;
 mods.services.actions = game => actions(G, game);
 mods.debug = new URLSearchParams(location.search).has('modDebug');
 await loadPlugins(catalog, pluginPrefs);
+activateHant(hantLayers,activeCampaign,D.pack,mods.plugins.keys());
 if (titleArt) files.titleArt = 'assets/ui/title.webp';
 const T = terrainTextures();
 const audio = new Audio(files.audio, files.music);
@@ -1878,7 +1881,7 @@ async function pickPack() {
     location.protocol === 'app:' ? h('p', { class: 'hint' }, t('system.pack_own')) : null,
     h('div', { class: 'slots packs' }, [{ id: null, name: t('system.pack_base'), author: '', version: '' }, ...(Array.isArray(list) ? list : [])].map((p) =>
       h('button', { class: `btn slot ${(p.id ?? null) === now ? 'on' : ''}`, onclick: () => close(p.id ?? 'none') },
-        h('b', {}, String(p.id ? G.listedPackName(p) : p.name)), h('span', {}, p.id ? `${p.version ?? ''}${p.author ? ` · ${p.author}` : ''}${p.local ? ` · ${t('system.pack_local')}` : ''}` : t('system.pack_none'))))),
+        h('b', {}, p.id ? scopedText(p,String(G.listedPackName(p)),'pack') : p.name), h('span', {}, p.id ? `${p.version ?? ''}${p.author ? ` · ${p.author}` : ''}${p.local ? ` · ${t('system.pack_local')}` : ''}` : t('system.pack_none'))))),
     h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: () => close(null) }, t('system.cancel')))]);
   if (choice == null || choice === (now ?? 'none')) return;
   try { localStorage.setItem(G.PACK_CHOICE, choice); } catch { return toast(`<em>${t('system.pack_save_failed')}</em>`); }

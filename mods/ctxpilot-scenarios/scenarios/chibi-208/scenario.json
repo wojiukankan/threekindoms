@@ -1,0 +1,179 @@
+{
+  "id": "chibi-208",
+  "version": "1.0.1",
+  "name": "name",
+  "description": "description",
+  "author": "Three Kingdoms HD-2D",
+  "labels": "locales/summary.json",
+  "sample": true,
+  "start": {
+    "year": 208,
+    "month": 0
+  },
+  "map": "vanilla-30",
+  "ruleset": "vanilla",
+  "cityCount": 30,
+  "factions": [
+    {
+      "id": 0,
+      "key": "cao_cao",
+      "ruler": "cao_cao",
+      "like": 2
+    },
+    {
+      "id": 1,
+      "key": "liu_bei",
+      "ruler": "liu_bei",
+      "like": 4,
+      "alliance": {
+        "2": 12,
+        "3": 6
+      }
+    },
+    {
+      "id": 2,
+      "key": "sun_quan",
+      "ruler": "sun_quan",
+      "like": 3
+    },
+    {
+      "id": 3,
+      "key": "liu_biao",
+      "ruler": "liu_biao",
+      "like": 5
+    },
+    {
+      "id": 4,
+      "key": "liu_zhang",
+      "ruler": "liu_zhang",
+      "like": 5
+    },
+    {
+      "id": 5,
+      "key": "ma_chao",
+      "ruler": "ma_chao",
+      "like": 6
+    }
+  ],
+  "addOfficers": [
+    {
+      "key": "xun_you",
+      "like": "zhuge_zhan",
+      "art": "zhuge_zhan",
+      "war": 37,
+      "int": 95,
+      "virtue": 80,
+      "hp": 58,
+      "army": "plain",
+      "death": 214
+    },
+    {
+      "key": "zhang_zhao",
+      "like": "wan_yu",
+      "art": "wan_yu",
+      "war": 31,
+      "int": 90,
+      "virtue": 84,
+      "hp": 60,
+      "army": "water",
+      "death": 236
+    },
+    {
+      "key": "liu_biao",
+      "like": "cheng_bing",
+      "art": "cheng_bing",
+      "war": 51,
+      "int": 78,
+      "virtue": 82,
+      "hp": 68,
+      "army": "water",
+      "death": 208
+    },
+    {
+      "key": "liu_qi",
+      "like": "guan_suo",
+      "art": "guan_suo",
+      "war": 48,
+      "int": 67,
+      "virtue": 74,
+      "hp": 61,
+      "army": "water",
+      "death": 209
+    },
+    {
+      "key": "liu_cong",
+      "like": "cao_xiong",
+      "art": "cao_xiong",
+      "war": 41,
+      "int": 44,
+      "virtue": 49,
+      "hp": 65,
+      "army": "plain",
+      "death": 230
+    },
+    {
+      "key": "cai_mao",
+      "like": "han_meng",
+      "art": "han_meng",
+      "war": 73,
+      "int": 71,
+      "virtue": 36,
+      "hp": 80,
+      "army": "water",
+      "death": 214
+    },
+    {
+      "key": "zhong_yao",
+      "like": "kuai_liang",
+      "art": "kuai_liang",
+      "war": 43,
+      "int": 86,
+      "virtue": 73,
+      "hp": 61,
+      "army": "plain",
+      "death": 230
+    },
+    {
+      "key": "zang_ba",
+      "like": "chunyu_qiong",
+      "art": "chunyu_qiong",
+      "war": 79,
+      "int": 62,
+      "virtue": 65,
+      "hp": 89,
+      "army": "mountain",
+      "death": 230
+    },
+    {
+      "key": "gao_rou",
+      "like": "xin_ping",
+      "art": "xin_ping",
+      "war": 38,
+      "int": 77,
+      "virtue": 75,
+      "hp": 65,
+      "army": "plain",
+      "death": 263
+    }
+  ],
+  "houseOrder": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "balance": {
+    "aging": true
+  },
+  "recommended": [
+    "corps",
+    "domestic-exp",
+    "growth-stats"
+  ],
+  "locales": {
+    "zh-Hans": "locales/zh-Hans.json",
+    "en": "locales/en.json"
+  }
+}

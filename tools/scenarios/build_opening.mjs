@@ -1,19 +1,18 @@
 // Regenerate a release from the pinned source excerpt and the local design choices.
-import {mkdirSync,writeFileSync,copyFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync,copyFileSync,existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {root,read as local} from '../database/read_base.mjs';
+import {componentDir,read as local} from '../database/read_base.mjs';
 import {convertOpening,read,sourceDir} from './convert_openings.mjs';
 
 const source=file=>read(join(sourceDir,file+'.json'));
-export function buildOpening(id,out=join(root,'mods',id)) {
+export function buildOpening(id,out) {
   const info=source('source'),map=source('mapping'),extras=source('guests'),recipe=source(id);
   const row=source('selected').find(r=>info.openings[r.id]===id);
   const opening=convertOpening(row,map);
   const {start,aging,houses,positions}=opening;
-  const dir=join(out,'scenarios',id);
-  const version='1.0.0',author='Three Kingdoms HD-2D';
-  const project={id,version,author,name:recipe.name,description:recipe.description,scenarios:[id]};
+  const dir=out ? join(out,'scenarios',id) : componentDir('scenarios',id);
+  const version='1.0.1',author='Three Kingdoms HD-2D';
   const base=k=>local('scenarios/vanilla-189/'+k+'.json');
   const templates=local('database/officers/index.json'),territory=local('maps/vanilla-30/cities.json');
   const ranks=base('officers'),cities=base('cities'),strategy=base('strategy');
@@ -87,14 +86,17 @@ export function buildOpening(id,out=join(root,'mods',id)) {
   }
   const save=(file,data)=>writeFileSync(file,JSON.stringify(data,null,2)+'\n');
   mkdirSync(join(dir,'locales'),{recursive:true});
-  save(join(out,'bundle.json'),project);
   for(const [name,data] of Object.entries({scenario,cities,officers:roster,events,strategy})) save(join(dir,name+'.json'),data);
   save(join(dir,'locales/summary.json'),{name:recipe.name,description:recipe.description});
   for(const [lang,strings] of Object.entries(labels)) save(join(dir,'locales',lang+'.json'),strings);
   const doc='# '+recipe.name['zh-Hans']+'\n\n'+recipe.description['zh-Hans']+'\n\n'+recipe.notes+
-    '\n\n在「模组管理」导入 '+id+'.zip 并重新加载，在「新的征程」选择本剧本。复用原版 30 城地图和规则，存档独立。可搭配军团自治、内政经验、成长强化。\n\n'+
+    '\n\n在「模组管理」导入 `ctxpilot-scenarios.zip` 或单独的 `'+id+'.zip`，点「应用并重新加载」，在「新的征程」选择本剧本。复用原版 30 城地图和规则，存档独立。可搭配军团自治、内政经验、成长强化。\n\n'+
     '## 来源\n\nCtxPilot · ['+info.project.split('/').pop()+']('+info.project+'/tree/'+info.commit+'/'+info.directory+') · MIT。参考 scenarios.json 第 '+row.id+' 号开局的人物与据点，按 officers.json 和 cities.json 编号对照。兵力、经济、继承与在野人才按本项目重配。没有移植其脚本、素材和事件链。许可原文见随剧本发布的 LICENSE。\n';
-  writeFileSync(join(out,'README.md'),doc);
+  // An explicit standalone export owns its manifest. Refreshing a component never replaces the collection.
+  if (out && !existsSync(join(out,'bundle.json'))) {
+    save(join(out,'bundle.json'),{id,version,author,name:recipe.name,description:recipe.description,scenarios:[id]});
+    writeFileSync(join(out,'README.md'),doc);
+  }
   writeFileSync(join(dir,'README.md'),doc);
   copyFileSync(join(sourceDir,'LICENSE'),join(dir,'LICENSE'));
 }

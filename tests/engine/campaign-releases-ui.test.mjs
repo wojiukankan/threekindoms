@@ -10,17 +10,17 @@ const releases = [
 ];
 const gameplay = ['corps','domestic-exp','growth-stats'];
 const json = file => JSON.parse(readFileSync(file));
+const root='mods/ctxpilot-scenarios';
+const bundle=json(root+'/bundle.json');
+const archive=buildBundle(bundle,root);
 
-for (const {id,ruler,key,aging} of releases) test(id+' ZIP: select ruler, combine gameplay, save and resume',async t=>{
-  const root='mods/'+id;
-  const bundle=json(root+'/bundle.json');
-  const archive=buildBundle(bundle,root);
+for (const {id,ruler,key,aging} of releases) test(id+' in the collection: select ruler, combine gameplay, save and resume',async t=>{
   const server=await startGame();
   t.after(()=>server.close());
   // Simulate a player with only the base game and optional gameplay installed.
   // Loading files from a matching built-in campaign must not mask an incomplete ZIP.
   const page=await server.open('&flat&fixedseed',{setup:ctx=>ctx.route('**/mods/index.json',route=>
-    route.fulfill({json:json('mods/index.json').filter(folder=>!releases.some(row=>row.id===folder))}))});
+    route.fulfill({json:json('mods/index.json').filter(folder=>folder!==bundle.id)}))});
   page.setDefaultTimeout(20000);
   await skipIntro(page);
   await page.locator('[data-mod-manager]').click();
@@ -29,12 +29,19 @@ for (const {id,ruler,key,aging} of releases) test(id+' ZIP: select ruler, combin
     const button=manager.locator('[data-kind="mod"][data-mod="'+mod+'"]');
     if(await button.getAttribute('aria-pressed')!=='true') await button.click();
   }
-  await manager.locator('input[type=file]').setInputFiles({name:id+'.zip',mimeType:'application/zip',buffer:archive});
+  await manager.locator('input[type=file]').setInputFiles({name:bundle.id+'.zip',mimeType:'application/zip',buffer:archive});
   await manager.locator('[data-kind="scenario"][data-mod="'+id+'"]').waitFor();
   await Promise.all([page.waitForEvent('load'),page.getByText('应用并重新加载').click()]);
   await page.waitForFunction(()=>window.__game?.debug);
   await skipIntro(page);
   await page.getByText('新的征程').click();
+  await page.locator('[data-campaign-go]').waitFor();
+  assert.equal(bundle.scenarios.length,8);
+  for(const key of bundle.scenarios) {
+    const button=page.locator('[data-campaign="'+key+'"]');
+    assert.equal(await button.count(),1);
+    assert.match(await button.textContent(),/^CtxPilot · /);
+  }
   await page.locator('[data-campaign="'+id+'"]').click();
   await page.locator('[data-campaign-go]').click();
   await page.locator('.ruler').first().waitFor();

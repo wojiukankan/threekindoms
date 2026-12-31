@@ -24,8 +24,7 @@
     vanilla/          原版基础规则、七项秘策、30 城地图与 189 年开局
     gameplay/         四项自研玩法，各自开关
     examples/         关羽火攻、速战规则、两张地图、三个剧本和加城样例
-    heroes-gathering/ 英雄集结
-    coalition-190/    190 关东义兵
+    ctxpilot-scenarios/ CtxPilot · 八剧本合集（英雄集结和七个历史开局）
   dist/mods/          本地生成的发布 ZIP
   assets/             美术、3D 模型与音效（素材包，见下文）；manifest.json 列出可选资源
     characters/       立绘、表情与旧版画风
@@ -110,8 +109,8 @@ node --test --test-concurrency=1 'tests/**/*.test.mjs'     # 全部测试（较�
 
 - **数据只写符号。** `database/`、各 MOD 的剧本数据 和数据包里没有中文：武将、城、势力、装备都用 `key` 指称（`cao_cao`、`luo_yang`），枚举也写成英文（兵种 `plain` / `mountain` / `water`，村落 `rice_shop` / `weapon_shop` / `hospital`，地形、治所、河流同样）。代码显示名字一律经过 `engine/i18n/i18n.js` 的 `nameOf(命名空间, key)` 或 `engine/core/game/game.js` 的 `name(id)`、`cityName(cid)` 等，不从数据里读名字。
 - 通用文字在 `engine/i18n/`，武将与城市名在 `database/`，势力名在 `mods/vanilla/scenarios/vanilla-189/`。原版玩法、各项秘策、桌面端、编辑器和预览页各自维护语言文件。
-- **显示文字在 `<模块>/locales/<语言>/<命名空间>.json`**，每个文件是扁平的 `{ "命名空间.符号": "文字" }`：数据的名字（`officer.cao_cao`、`city.luo_yang`、`geo.mount_fuji`……）和界面文字（`t('命名空间.消息', { 占位符 })`，`{name}` 由调用处填入）都在这里。`zh-Hans` 是参照，每一条都要有英文；`ja` 目前只有原版的日文武将名，搜索时也能用。繁體没有自己的表：简体文字在显示时由 `engine/i18n/lang.js` 按 `engine/i18n/zhtable.js` 转换（`tools/i18n/zh_hant_table.mjs` 从这些文字生成转换表）。
-- **改了 JSON 之后跑** `node tools/i18n/i18n_build.mjs`，把各语言打包成 `engine/i18n/locales/<语言>.js`（生成的文件，不要手改）；`--check` 检查打包是否最新、每条是否在自己的命名空间里、英文是否齐全、译文的占位符是否都是简体里有的。
+- **显示文字在 `<模块>/locales/<语言>/<命名空间>.json`**，每个文件是扁平的 `{ "命名空间.符号": "文字" }`：数据的名字（`officer.cao_cao`、`city.luo_yang`、`geo.mount_fuji`……）和界面文字（`t('命名空间.消息', { 占位符 })`，`{name}` 由调用处填入）都在这里。`zh-Hans` 是参照，每一条都要有英文；`ja` 目前只有原版的日文武将名，搜索时也能用。繁體模式在显示时转换简体文字。引擎、公共资料和原版共用 `engine/i18n/zhtable.js`，由 `node tools/i18n/zh_hant_table.mjs` 生成。独立 MOD 的[简繁转换表](docs/mod/bundle.md#简繁转换)随 ZIP 自动生成，新增人名、地名和玩法文案无需修改引擎。
+- **改了基础语言表之后跑** `node tools/i18n/i18n_build.mjs`，把各语言打包成 `engine/i18n/locales/<语言>.js`（生成的文件，不要手改）；`--check` 检查打包是否最新、每条是否在自己的命名空间里、英文是否齐全、译文的占位符是否都是简体里有的。
 - `node tools/i18n/i18n_lint.mjs [文件或目录…]` 列出注释以外仍写着中文的字符串、页面文字和 CSS，不带参数时查整个仓库应查的部分。`tests/i18n/i18n.test.mjs` 跑这两个工具，并检查数据里用到的每个符号都有简体和英文名字。
 - **这些文件缺一不可**（导出开源镜像时都要带上）：各模块的 `locales/` 和 `engine/i18n/GLOSSARY.md`、`engine/i18n/i18n.js`、`engine/i18n/locales/`、`tools/i18n/i18n_build.mjs`、`tools/i18n/i18n_lint.mjs`。在导出的目录里跑一次 `node tools/i18n/i18n_build.mjs --check`，通过就说明源表和打包一致。
 
@@ -155,7 +154,7 @@ npm --prefix platforms/desktop start           # 直接用 Electron 运行游戏
 
 ## 开源项目与剧本鸣谢
 
-- CtxPilot · [Late-Eastern-Han-Dynasty](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/tree/8170b22097bb4658960446d0909ca5b9a44cf284/server/src/data)，提交 `8170b22097bb4658960446d0909ca5b9a44cf284`，[MIT 许可](tools/scenarios/sources/ctxpilot/LICENSE)。参考 scenarios.json 中英雄集结和关东义兵的四方开局、officers.json 与 cities.json 的人名和地名编号。按本项目 30 城地图重新安排驻军、兵力、经济、搜索与继承，未使用该项目的美术或音乐。见[来源和对照说明](tools/scenarios/sources/README.md)。
+- CtxPilot · [Late-Eastern-Han-Dynasty](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/tree/8170b22097bb4658960446d0909ca5b9a44cf284/server/src/data)，提交 `8170b22097bb4658960446d0909ca5b9a44cf284`，[MIT 许可](tools/scenarios/sources/ctxpilot/LICENSE)。本项目的[八剧本合集](mods/ctxpilot-scenarios/README.md)参考了 scenarios.json 中第 1～3、5～9 号开局及 officers.json 与 cities.json 的人名和地名编号。按本项目 30 城地图重新安排驻军、兵力、经济、搜索与继承，未使用该项目的美术或音乐。见[来源和对照说明](tools/scenarios/sources/README.md)。
 
 ## 特别鸣谢
 

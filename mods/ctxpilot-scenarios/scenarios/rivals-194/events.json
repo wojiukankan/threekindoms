@@ -1,0 +1,210 @@
+{
+  "search_table": {
+    "liao_dong": [
+      "gongsun_kang",
+      "wang_jian"
+    ],
+    "you_zhou": [
+      "gongsun_zan",
+      "zhao_yun",
+      "yan_gang",
+      "tian_chou"
+    ],
+    "bing_zhou": [
+      "gao_gan",
+      "wang_zhong",
+      "yin_kai"
+    ],
+    "ji_zhou": [
+      "xu_you",
+      "shen_pei",
+      "xin_ping",
+      "xin_pi"
+    ],
+    "qing_zhou": [
+      "wu_anguo",
+      "lv_kuang",
+      "lv_xiang"
+    ],
+    "xi_an_yang": [
+      "li_zhan",
+      "cheng_yin"
+    ],
+    "an_ding": [
+      "cheng_yi",
+      "hou_xuan",
+      "yang_fu"
+    ],
+    "liang_zhou": [
+      "ma_teng",
+      "han_sui",
+      "ma_chao",
+      "ma_dai"
+    ],
+    "chang_an": [
+      "xu_huang",
+      "hua_xin",
+      "sima_yi"
+    ],
+    "luo_yang": [
+      "zhang_song",
+      "wang_can",
+      "zhu_ling"
+    ],
+    "xi_ping_guan": [
+      "pang_de",
+      "ma_wan"
+    ],
+    "xin_ye": [
+      "huang_zhong",
+      "wei_yan",
+      "xu_shu"
+    ],
+    "yu_zhou": [
+      "yue_jin",
+      "ren_jun",
+      "liu_ye"
+    ],
+    "yan_zhou": [
+      "li_dian",
+      "lv_qian",
+      "chen_lin"
+    ],
+    "xu_zhou": [
+      "chen_wu"
+    ],
+    "jian_ye": [
+      "zhang_zhao",
+      "zhu_zhi",
+      "taishi_ci",
+      "sun_quan",
+      "lu_xun"
+    ],
+    "yang_zhou": [
+      "lu_su",
+      "jiang_gan",
+      "lv_meng"
+    ],
+    "jian_an": [
+      "yu_fan",
+      "zhou_tai",
+      "dong_xi",
+      "zhuge_jin"
+    ],
+    "jiang_xia": [
+      "lv_fan",
+      "xu_sheng",
+      "ling_tong"
+    ],
+    "jing_zhou": [
+      "zhou_cang",
+      "pang_tong",
+      "zhuge_liang"
+    ],
+    "chang_sha": [
+      "han_xuan",
+      "xing_daorong",
+      "liu_du"
+    ],
+    "ling_ling": [
+      "li_gui",
+      "su_fei"
+    ],
+    "heng_yang": [
+      "huang_quan",
+      "ma_liang"
+    ],
+    "jiao_zhou": [
+      "gu_yong",
+      "xue_zong"
+    ],
+    "yu_lin": [
+      "fu_ying",
+      "pan_zhang"
+    ],
+    "han_zhong": [
+      "zhang_lu",
+      "zhang_wei",
+      "yan_pu"
+    ],
+    "cheng_du": [
+      "liu_zhang",
+      "zhang_ren",
+      "wu_yi",
+      "fa_zheng"
+    ],
+    "fu_ling": [
+      "yan_yan",
+      "wu_lan",
+      "lei_tong"
+    ],
+    "yun_nan": [
+      "gao_ding",
+      "yong_kai",
+      "meng_huo"
+    ],
+    "yong_chang": [
+      "lv_kai",
+      "wang_lei"
+    ]
+  },
+  "join_table": {
+    "1": [
+      "cao_hong",
+      "xun_you",
+      "guo_jia",
+      "cao_pi"
+    ],
+    "3": [
+      "gao_lan",
+      "feng_ji"
+    ],
+    "5": [
+      "sun_qian"
+    ],
+    "4": [
+      "han_dang",
+      "zhou_yu"
+    ],
+    "6": [
+      "yi_ji"
+    ]
+  },
+  "succession": {
+    "0": [
+      "zhang_liao",
+      "gao_shun",
+      "chen_gong"
+    ],
+    "1": [
+      "cao_ren",
+      "xiahou_dun",
+      "xiahou_yuan"
+    ],
+    "2": [
+      "guo_si",
+      "zhang_ji",
+      "fan_chou"
+    ],
+    "3": [
+      "yuan_tan",
+      "yuan_xi",
+      "yan_liang"
+    ],
+    "4": [
+      "sun_ce",
+      "ji_ling",
+      "zhang_xun"
+    ],
+    "5": [
+      "liu_bei",
+      "guan_yu",
+      "zhang_fei"
+    ],
+    "6": [
+      "liu_qi",
+      "cai_mao",
+      "wen_pin"
+    ]
+  }
+}

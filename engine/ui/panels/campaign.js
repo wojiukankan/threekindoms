@@ -1,5 +1,6 @@
 import { h,modal } from '../components/ui.js';
 import { t,locale,table } from '../../i18n/i18n.js';
+import { scopedText } from '../../i18n/bundle-hant.js';
 import { campaignPlan } from '../../mod/order.js';
 import { rulesetId } from '../../core/ruleset.js';
 import { missingCapabilities } from '../../mod/bundle.js';
@@ -14,7 +15,7 @@ export function switchCampaign(id,action='') {
   location.replace(url);
 }
 
-function preview(data) {
+function preview(data,row) {
   const keyName=k=>data.strings?.[locale()]?.[k]??data.strings?.['zh-Hans']?.[k]??table(locale())[k]??table('zh-Hans')[k]??k;
   const houses=data.factions.filter(f=>f.ruler!=null);
   const canvas=h('canvas',{width:540,height:288,'aria-hidden':'true'});
@@ -38,7 +39,7 @@ function preview(data) {
     const people=owned.reduce((n,c)=>n+c.officers.length,0);
     const ruler=keyName('officer.'+data.officers[f.ruler].key), house=keyName('faction.'+f.key);
     const display=house===ruler||house==='faction.'+f.key?ruler:house+' · '+ruler;
-    return h('div',{},h('b',{style:{color:color(f.id)}},display),
+    return h('div',{},h('b',{style:{color:color(f.id)}},scopedText(row,display,'scenario')),
       h('small',{},t('campaign.troops',{cities:owned.length,people})));
   });
   return h('div',{class:'campaign-preview'},canvas,h('div',{},legend));
@@ -52,7 +53,7 @@ export function chooseCampaign(rows,current,read,catalog,prefs,rulesets) {
     async function show(row) {
       selected=row; go.disabled=true;
       for(const b of list.children) b.setAttribute('aria-pressed',String(b.dataset.campaign===row.id));
-      detail.replaceChildren(h('h4',{},label(row.name)),h('p',{},label(row.description)));
+      detail.replaceChildren(h('h4',{},scopedText(row,label(row.name),'scenario')),h('p',{},scopedText(row,label(row.description),'scenario')));
       const {required,recommended,missing}=campaignPlan(row,catalog,prefs);
       if (row.author) detail.append(h('small',{},t('campaign.author',{who:label(row.author)})));
       const describe=id=>label(catalog.find(p=>p.id===id)?.name)||id;
@@ -66,7 +67,7 @@ export function chooseCampaign(rows,current,read,catalog,prefs,rulesets) {
         return;
       }
       if (rules) {
-        detail.append(h('small',{},t('plugins.ruleset'),label(rules.name)||id));
+        detail.append(h('small',{},t('plugins.ruleset'),scopedText(rules,label(rules.name)||id,'ruleset')));
         for (const p of catalog) if (required.includes(p.id) || (prefs[p.id]?.enabled ?? p.enabledByDefault)) {
           const needs=missingCapabilities(p,rules);
           if (needs.length) detail.append(h('p',{},describe(p.id),' · ',t('plugins.capabilityGap',{list:needs.join(', ')})));
@@ -77,14 +78,14 @@ export function chooseCampaign(rows,current,read,catalog,prefs,rulesets) {
         const {data}=await job;
         if(job!==pending) return;
         detail.append(h('small',{},t('campaign.detail',{year:row.start.year,map:row.map?.id??row.map,
-          houses:data.factions.filter(f=>f.ruler!=null).length,cities:data.cities.length})),preview(data));
+          houses:data.factions.filter(f=>f.ruler!=null).length,cities:data.cities.length})),preview(data,row));
         go.disabled=false;
       } catch(e) {
         if(job===pending) detail.append(h('p',{},t('campaign.error'),' · ',e.message));
       }
     }
     for(const row of rows) list.append(h('button',{class:'btn','data-campaign':row.id,onclick:()=>show(row)},
-      label(row.name),h('small',{},String(row.start.year))));
+      scopedText(row,label(row.name),'scenario'),h('small',{},String(row.start.year))));
     show(rows.find(row=>row.id===current)??rows[0]);
     return [h('div',{class:'campaign-columns'},list,detail),h('div',{class:'foot'},
       h('button',{class:'btn',onclick:()=>close(null)},t('ui.cancel')),go)];
@@ -96,7 +97,7 @@ export function pickCampaignRecord(entries) {
     h('div',{class:'campaign-list',style:{maxHeight:'52vh'}},entries.map(({row,count,battle,missing})=>{
       const attrs={class:'btn','data-record-source':row.id};
       const slots=h('small',{},t('campaign.slots',{n:count}),battle?' · '+t('campaign.battle'):'');
-      if (!missing) return h('button',{...attrs,onclick:()=>close(row.id)},label(row.name),slots);
+      if (!missing) return h('button',{...attrs,onclick:()=>close(row.id)},scopedText(row,label(row.name),'scenario'),slots);
       const {scenario,map,pack,ruleset}=missing;
       return h('button',{...attrs,disabled:true,'data-record-missing':scenario?'scenario':ruleset?'ruleset':'pack',
         style:{opacity:1,overflowWrap:'anywhere'}},label(row.name),slots,

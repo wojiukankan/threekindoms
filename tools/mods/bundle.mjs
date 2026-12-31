@@ -4,8 +4,11 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {components, validId} from '../../engine/mod/bundle.js';
 import {unpack} from '../../engine/mod/archive.js';
 import {activeComponents} from '../../engine/mod/library.js';
+import {hantLayer} from '../../engine/i18n/zh.js';
 import {zipOf} from './zip.mjs';
 import {scanBundles} from './check_mod.mjs';
+import {prepareBundleTables} from '../i18n/zh_hant_table.mjs';
+import {addHant, isTextFile, sourceTable, writeHant} from './bundle_hant.mjs';
 
 const modsRoot=fileURLToPath(new URL('../../mods/',import.meta.url));
 const read=file=>JSON.parse(readFileSync(file));
@@ -13,18 +16,25 @@ const output=id=>join('dist','mods',id+'.zip');
 const folderFor={mod:'gameplay',map:'maps',scenario:'scenarios',pack:'packs',ruleset:'rulesets'};
 
 // Only include listed component directories. Never execute scripts during validation.
-export function buildBundle(meta,root,out,locate=dir=>join(root,dir)) {
-  const files={'bundle.json':Buffer.from(JSON.stringify(meta,null,2))};
+function componentFiles(meta,locate,include=()=>true) {
+  const files={};
   for (const {root:path} of components(meta)) {
     const dir=dirname(path);
     const source=locate(dir);
     const names=readdirSync(source,{recursive:true,withFileTypes:true})
       .filter(e=>e.isFile()).map(e=>relative(source,join(e.parentPath,e.name))).sort();
     for (const name of names) {
-      if (name.split(sep).some(part=>part.startsWith('.'))) continue;
-      files[[...dir.split(sep),...name.split(sep)].join('/')]=readFileSync(join(source,name));
+      const entry=[...dir.split(sep),...name.split(sep)].join('/');
+      if (!include(entry) || name.split(sep).some(part=>part.startsWith('.'))) continue;
+      files[entry]=readFileSync(join(source,name));
     }
   }
+  return files;
+}
+
+export function buildBundle(meta,root,out,locate=dir=>join(root,dir),manual=sourceTable(root,meta)) {
+  const files=componentFiles(meta,locate);
+  addHant(meta,files,manual);
   const bytes=zipOf(files);
   unpack(bytes);
   if (out) {
@@ -38,7 +48,10 @@ export function singleBundle(folder,id,root,out) {
   const kind=folder==='gameplay' || folder==='rulesets' ? 'mod' : folder.slice(0,-1);
   const meta=read(join(root,id,kind+'.json'));
   const bundleId=kind+'-'+id;
-  return buildBundle({id:bundleId.length<=64?bundleId:id,version:meta.version,[folder]:[id]},root,out,()=>join(root,id));
+  const dir=dirname(resolve(root)), manifest=join(dir,'bundle.json');
+  const owner=basename(resolve(root))===folder && existsSync(manifest) ? read(manifest) : null;
+  return buildBundle({id:bundleId.length<=64?bundleId:id,version:meta.version,[folder]:[id]},root,out,
+    ()=>join(root,id),owner ? sourceTable(dir,owner) : {});
 }
 
 function project(path) {
@@ -47,15 +60,15 @@ function project(path) {
   // A former standalone project can now be a component of a collection.
   // Prefer an actual project. Keep a same-ID scenario and its map together.
   if (!existsSync(file) && validId(path)) {
-    for (const {folder,items} of scanBundles()) {
+    for (const {folder,items,meta:owner} of scanBundles()) {
       const selected=items.filter(item=>item.id===path);
       if (!selected.length) continue;
       const dir=join(modsRoot,folder);
       const info=read(join(dir,selected[0].root));
       const id=selected[0].kind==='mod' ? 'mod-'+path : path;
-      const meta={id:validId(id)?id:path,version:info.version};
+      const meta={id:validId(id)?id:path,version:info.version,i18n:owner.i18n};
       for(const {kind} of selected) meta[folderFor[kind]]=[path];
-      return {dir,meta,outputName:path};
+      return {dir,meta,owner,outputName:path};
     }
   }
   return {dir:dirname(file),meta:read(file)};
@@ -69,33 +82,46 @@ export function combineBundles(paths,out,options={}) {
     const items=components(meta).map(({id,kind,root})=>({
       id,kind,dir:join(dir,dirname(root)),version:read(join(dir,root)).version,
     }));
-    return {id:meta.id,items};
+    return {id:meta.id,items,table:sourceTable(dir,meta)};
   });
   const stem=out && basename(out,'.zip');
   const id=options.id || (validId(stem) ? stem : 'gameplay');
   const meta={id,version:options.version??'1.0.0',name:options.name??id};
   const active=new Set(activeComponents(sources)), dirs=new Map();
-  for (const {items} of sources) for (const item of items) {
+  const manual={components:{}};
+  for (const {items,table} of sources) for (const item of items) {
     if (!active.has(item)) continue;
     const folder=folderFor[item.kind];
     (meta[folder]??=[]).push(item.id);
-    dirs.set(join(folder,item.id),item.dir);
+    dirs.set(folder+'/'+item.id,item.dir);
+    // A source project's overrides only belong to its winning components.
+    const key=item.kind+':'+item.id;
+    manual.components[key]=hantLayer(table,key);
   }
-  return buildBundle(meta,null,out,dir=>dirs.get(dir));
+  return buildBundle(meta,null,out,dir=>dirs.get(dir),manual);
 }
 
-function main([command,...args]) {
+async function main([command,...args]) {
   const option=key=>{
     const i=args.indexOf(key);
     if (i>=0) return args.splice(i,2)[1];
   };
   const dest=option('--out'), id=option('--id'), name=option('--name'), version=option('--version');
   const [file,out,root]=args;
-  if (!file || !['pack','combine','check'].includes(command)) {
+  if (!file || !['pack','combine','check','hant'].includes(command)) {
     console.log('node tools/mods/bundle.mjs pack <project|component|bundle.json> [output.zip] [source-root]\n'+
       'node tools/mods/bundle.mjs combine <projects...> [--out output.zip] [--id id] [--name title] [--version version]\n'+
+      'node tools/mods/bundle.mjs hant <project|bundle.json>\n'+
       'node tools/mods/bundle.mjs check output.zip');
     return;
+  }
+  if (command!=='check') {
+    const ready=await prepareBundleTables();
+    if (command==='hant') {
+      const {dir,meta,owner}=project(file);
+      if (ready) writeHant(dir,owner??meta,componentFiles(owner??meta,part=>join(dir,part),isTextFile));
+      return;
+    }
   }
   let bytes, target;
   if (command==='check') bytes=readFileSync(file);
@@ -126,6 +152,6 @@ function main([command,...args]) {
   }
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {
-  try { main(process.argv.slice(2)); }
+  try { await main(process.argv.slice(2)); }
   catch(error) { console.error(error.message); process.exitCode=1; }
 }

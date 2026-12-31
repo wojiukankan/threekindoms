@@ -1,0 +1,58 @@
+{
+  "search_table": {
+    "liao_dong": [
+      "gongsun_yuan",
+      "jia_fan",
+      "wang_jian"
+    ],
+    "an_ding": [
+      "cui_liang"
+    ],
+    "chang_an": [
+      "zhong_hui"
+    ],
+    "cheng_du": [
+      "luo_xian"
+    ],
+    "jian_an": [
+      "zhu_yi"
+    ],
+    "jiang_xia": [
+      "sun_jun"
+    ]
+  },
+  "join_table": {
+    "0": [
+      "cao_fang"
+    ],
+    "1": [
+      "liu_xuan",
+      "zhuge_zhan",
+      "fu_qian"
+    ],
+    "2": [
+      "sun_he",
+      "lu_kang"
+    ]
+  },
+  "succession": {
+    "0": [
+      "cao_fang",
+      "cao_yu",
+      "sima_yi",
+      "sima_shi"
+    ],
+    "1": [
+      "liu_xuan",
+      "jiang_wan",
+      "fei_yi",
+      "jiang_wei"
+    ],
+    "2": [
+      "sun_deng",
+      "sun_he",
+      "lu_xun",
+      "zhuge_ke"
+    ]
+  }
+}

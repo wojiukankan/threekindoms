@@ -19,6 +19,9 @@ const OPENCC_TAG = 'ver.1.2.0';
 const DICTS = ['STCharacters', 'STPhrases', 'TWPhrases', 'TWVariants', 'TSCharacters'];
 const CACHE = join(homedir(), '.cache', 'hd2d-opencc', OPENCC_TAG);
 export const TABLE = join(MVP, 'engine', 'i18n', 'zhtable.js');
+// Regenerating the base must also work if the previous output is missing.
+const regenerate = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const BASE = regenerate ? null : (await import('../../engine/i18n/zhtable.js')).default;
 const OVERRIDES = join(HERE, 'zh_hant_overrides.json');
 // Every 简体 character 繁體 writes differently, so static_check can tell a new character that needs the table rebuilt from
 // one that stays the same, without the dictionaries.
@@ -27,16 +30,15 @@ export const ST_KEYS = join(HERE, 'zh_hant_st_keys.txt');
 const CJK = /[㐀-鿿豈-﫿]+/g;
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
-// The text the game shows: src (code comments left out), the two pages, the display tables (locales/zh-Hans/*.json: every
-// name the data holds as a symbol, and the messages), the game data and the shipped data packs (their own locales/ too). The
-// 鸣谢 list (README.md credits) is players' own names and is never converted.
+// Only the engine, shared data and vanilla belong to the base table. Other bundles
+// bring their own conversions even when they are checked into the repository.
 export function shippedText() {
   const files = [
     ...walk(join(MVP, 'engine')).filter((f) => /\.(js|css)$/.test(f) && !f.endsWith(`${sep}zhtable.js`)),
     join(MVP, 'index.html'), join(MVP, 'tools/editor/save-editor.html'),
     ...sources.map(dir => join(dir, 'zh-Hans')).filter(existsSync).flatMap(walk).filter((f) => f.endsWith('.json')),
     join(MVP, 'tools/legacy', 'game-data.json'),
-    ...walk(join(MVP, 'mods')).filter((f) => f.endsWith('.json')),
+    ...walk(join(MVP, 'mods', 'vanilla')).filter((f) => f.endsWith('.json') && !f.endsWith(`${sep}zh-Hant.json`)),
   ];
   return files.map((f) => {
     const t = readFileSync(f, 'utf8');
@@ -45,21 +47,24 @@ export function shippedText() {
 }
 export const runs = (text) => [...new Set(text.match(CJK) ?? [])];
 
-async function dict(name) {
-  const file = join(CACHE, `${name}.txt`);
-  if (!existsSync(file)) {
-    mkdirSync(CACHE, { recursive: true });
-    const url = `https://raw.githubusercontent.com/BYVoid/OpenCC/${OPENCC_TAG}/data/dictionary/${name}.txt`;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(`${url}: ${r.status}`);
-    writeFileSync(file, await r.text());
-  }
+const cached = name => join(CACHE, `${name}.txt`);
+async function download(name) {
+  const file = cached(name);
+  if (existsSync(file)) return;
+  mkdirSync(CACHE, { recursive: true });
+  const url = `https://raw.githubusercontent.com/BYVoid/OpenCC/${OPENCC_TAG}/data/dictionary/${name}.txt`;
+  const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  writeFileSync(file, await r.text());
+}
+function dict(name) {
   const m = new Map();
-  for (const line of readFileSync(file, 'utf8').split('\n')) {
+  for (const line of readFileSync(cached(name), 'utf8').split('\n')) {
     if (!line || line.startsWith('#')) continue;
     const [k, v] = line.split('\t'); if (!v) continue;
     if (!m.has(k)) m.set(k, v.trim().split(' ')[0]);
   }
+  if (!m.size) throw new Error(`Empty OpenCC dictionary: ${name}`);
   return m;
 }
 
@@ -74,8 +79,8 @@ const twStage = (t, twp, twv, twMax) => {
   return out;
 };
 
-async function build({ names }) {
-  const [stc, stp, twp, twv, tsc] = await Promise.all(DICTS.map(dict));
+function readDictionaries() {
+  const [stc, stp, twp, twv, tsc] = DICTS.map(dict);
   const twMax = Math.max(...[...twp.keys()].map((k) => k.length));
   const over = JSON.parse(readFileSync(OVERRIDES, 'utf8'));
   const charOf = (c) => over.chars?.[c] ?? twStage(stc.get(c) ?? c, twp, twv, 1);
@@ -86,30 +91,80 @@ async function build({ names }) {
   for (const [k, v] of twp) { const s = [...k].map((c) => tsc.get(c) ?? c).join(''); if (!all.has(s)) all.set(s, v); }
   for (const [k, v] of Object.entries(over.phrases ?? {})) if (!k.startsWith('_')) all.set(k, v);
 
-  const text = shippedText(), rs = runs(text);
-  const used = new Set(), chars = new Set();
   let max = 1; for (const k of all.keys()) max = Math.max(max, k.length);
+  return { all, max, charOf, stc, over };
+}
+
+function extract(rs, {all, max, charOf, over}, base) {
+  const used = new Set(), chars = new Set();
   // Forward maximum matching over each run, recording the phrases it lands on: the table then segments the same way.
   for (const r of rs) for (let i = 0; i < r.length;) {
     let hit = 0;
     for (let n = Math.min(max, r.length - i); n > 1; n--) if (all.has(r.substr(i, n))) { hit = n; break; }
-    if (hit) { used.add(r.substr(i, hit)); i += hit; } else { chars.add(r[i]); i++; }
+    if (hit) { used.add(r.substr(i, hit)); i += hit; } else i++;
   }
   for (const r of rs) for (const c of r) chars.add(c);
   const phrases = {};
   // Every phrase the runs land on is kept, as is every explicit override. This preserves identity phrases even when a longer
   // contextual override wins in the shipped text.
-  const kept = new Set([...used, ...Object.keys(over.phrases ?? {}).filter((k) => !k.startsWith('_'))]);
-  for (const k of [...kept].sort()) phrases[k] = all.get(k);
+  if (!base) for (const k of Object.keys(over.phrases ?? {})) if (!k.startsWith('_')) used.add(k);
+  for (const k of [...used].sort()) if (all.get(k) !== base?.phrases[k]) phrases[k] = all.get(k);
   const charMap = {};
-  for (const c of [...chars].sort()) { const v = charOf(c); if (v !== c) charMap[c] = v; }
-  const table = { chars: charMap, phrases };
+  for (const c of [...chars].sort()) { const v = charOf(c); if (v !== c && v !== base?.chars[c]) charMap[c] = v; }
+  return { chars: charMap, phrases };
+}
+
+// Bundle builders are synchronous and may run repeatedly in one process. Only
+// an explicit CLI preparation may fetch the pinned dictionary text.
+let dictionaries, cacheError, warned = false;
+export function bundleTablesReady() {
+  if (!dictionaries && !cacheError) {
+    try { dictionaries = readDictionaries(); }
+    catch (error) { cacheError = error; }
+  }
+  return !!dictionaries;
+}
+function warnMissing() {
+  if (warned) return;
+  warned = true;
+  console.warn('OpenCC 字典暂不可用，跳过自动简繁转换，保留已有词条。', cacheError.message);
+}
+export async function prepareBundleTables() {
+  if (bundleTablesReady()) return true;
+  try {
+    await Promise.all(DICTS.map(download));
+    dictionaries = readDictionaries();
+    cacheError = null;
+    return true;
+  } catch (error) {
+    cacheError = error;
+    warnMissing();
+    return false;
+  }
+}
+
+export function bundleTable(text, overrides = {}) {
+  const rs = runs(text);
+  if (rs.length && !bundleTablesReady()) warnMissing();
+  const auto = rs.length && dictionaries ? extract(rs, dictionaries, BASE) : {};
+  // Keep explicit overrides, including unchanged spellings like a proper name.
+  return {
+    chars: { ...auto.chars, ...overrides.chars },
+    phrases: { ...auto.phrases, ...overrides.phrases },
+  };
+}
+
+async function build({ names }) {
+  await Promise.all(DICTS.map(download));
+  const data = readDictionaries();
+  const {stc, charOf} = data;
+  const rs = runs(shippedText()), table = extract(rs, data);
   const head = `// Generated by tools/i18n/zh_hant_table.mjs (OpenCC ${OPENCC_TAG} s2twp + tools/i18n/zh_hant_overrides.json): 简体 → 繁體（台湾标准）\n`
     + '// for the characters and phrases the shipped text uses. Do not edit by hand: change the overrides and run the tool again.\n';
   writeFileSync(TABLE, `${head}export default ${JSON.stringify(table, null, 0).replace(/","/g, '",\n"')};\n`);
   const changing = [...stc.keys()].filter((k) => k.length === 1 && charOf(k) !== k).sort().join('');
   writeFileSync(ST_KEYS, `# The 简体 characters 繁體 writes differently (OpenCC ${OPENCC_TAG} + overrides), for tools/validation/static_check.mjs. Generated by tools/i18n/zh_hant_table.mjs.\n${changing}\n`);
-  console.log(`engine/i18n/zhtable.js: ${Object.keys(charMap).length} characters, ${Object.keys(phrases).length} phrases (${rs.length} runs)`);
+  console.log(`engine/i18n/zhtable.js: ${Object.keys(table.chars).length} characters, ${Object.keys(table.phrases).length} phrases (${rs.length} runs)`);
 
   if (names) {
     const zh = makeConverter(table);
@@ -122,4 +177,4 @@ async function build({ names }) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await build({ names: process.argv.includes('--names') });
+if (regenerate) await build({ names: process.argv.includes('--names') });

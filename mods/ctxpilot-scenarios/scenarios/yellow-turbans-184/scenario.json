@@ -1,0 +1,385 @@
+{
+  "id": "yellow-turbans-184",
+  "version": "1.0.1",
+  "name": "name",
+  "description": "description",
+  "author": "Three Kingdoms HD-2D",
+  "labels": "locales/summary.json",
+  "sample": true,
+  "start": {
+    "year": 184,
+    "month": 0
+  },
+  "map": "vanilla-30",
+  "ruleset": "vanilla",
+  "cityCount": 30,
+  "factions": [
+    {
+      "id": 0,
+      "key": "huangfu_song",
+      "ruler": "huangfu_song",
+      "like": 2
+    },
+    {
+      "id": 1,
+      "key": "zhang_jiao",
+      "ruler": "zhang_jiao",
+      "like": 1
+    },
+    {
+      "id": 2,
+      "key": "han_sui",
+      "ruler": "han_sui",
+      "like": 6
+    }
+  ],
+  "addOfficers": [
+    {
+      "key": "huangfu_song",
+      "like": "hao_zhao",
+      "art": "hao_zhao",
+      "war": 80,
+      "int": 91,
+      "virtue": 91,
+      "hp": 85,
+      "army": "plain",
+      "death": 195
+    },
+    {
+      "key": "lu_zhi",
+      "like": "ju_shou",
+      "art": "ju_shou",
+      "war": 68,
+      "int": 89,
+      "virtue": 92,
+      "hp": 73,
+      "army": "plain",
+      "death": 192
+    },
+    {
+      "key": "zhu_jun",
+      "like": "huang_quan",
+      "art": "huang_quan",
+      "war": 78,
+      "int": 84,
+      "virtue": 84,
+      "hp": 83,
+      "army": "plain",
+      "death": 195
+    },
+    {
+      "key": "he_jin",
+      "like": "wang_zhong",
+      "art": "wang_zhong",
+      "war": 65,
+      "int": 39,
+      "virtue": 52,
+      "hp": 78,
+      "army": "plain",
+      "death": 189
+    },
+    {
+      "key": "gongsun_zan",
+      "like": "gongsun_yuan",
+      "art": "gongsun_yuan",
+      "war": 82,
+      "int": 63,
+      "virtue": 58,
+      "hp": 88,
+      "army": "plain",
+      "death": 199
+    },
+    {
+      "key": "sun_jian",
+      "like": "sun_yi",
+      "art": "sun_yi",
+      "war": 91,
+      "int": 74,
+      "virtue": 81,
+      "hp": 94,
+      "army": "water",
+      "death": 192
+    },
+    {
+      "key": "zhang_jiao",
+      "like": "cui_yan",
+      "art": "cui_yan",
+      "war": 42,
+      "int": 95,
+      "virtue": 91,
+      "hp": 68,
+      "army": "plain",
+      "death": 190
+    },
+    {
+      "key": "zhang_bao_yellow",
+      "like": "ma_liang",
+      "art": "ma_liang",
+      "war": 58,
+      "int": 88,
+      "virtue": 78,
+      "hp": 75,
+      "army": "plain",
+      "death": 194
+    },
+    {
+      "key": "zhang_liang",
+      "like": "wang_shuang",
+      "art": "wang_shuang",
+      "war": 83,
+      "int": 64,
+      "virtue": 70,
+      "hp": 92,
+      "army": "plain",
+      "death": 196
+    },
+    {
+      "key": "guan_hai",
+      "like": "niu_jin",
+      "art": "niu_jin",
+      "war": 91,
+      "int": 42,
+      "virtue": 50,
+      "hp": 96,
+      "army": "plain",
+      "death": 199
+    },
+    {
+      "key": "cheng_yuanzhi",
+      "like": "lei_tong",
+      "art": "lei_tong",
+      "war": 79,
+      "int": 46,
+      "virtue": 54,
+      "hp": 87,
+      "army": "mountain",
+      "death": 196
+    },
+    {
+      "key": "deng_mao",
+      "like": "han_meng",
+      "art": "han_meng",
+      "war": 75,
+      "int": 37,
+      "virtue": 46,
+      "hp": 84,
+      "army": "plain",
+      "death": 192
+    },
+    {
+      "key": "pei_yuanshao",
+      "like": "gao_gan",
+      "art": "gao_gan",
+      "war": 73,
+      "int": 44,
+      "virtue": 57,
+      "hp": 82,
+      "army": "mountain",
+      "death": 200
+    },
+    {
+      "key": "zhang_niujiao",
+      "like": "meng_da",
+      "art": "meng_da",
+      "war": 81,
+      "int": 69,
+      "virtue": 71,
+      "hp": 88,
+      "army": "mountain",
+      "death": 193
+    },
+    {
+      "key": "he_yi",
+      "like": "cai_yang",
+      "art": "cai_yang",
+      "war": 76,
+      "int": 62,
+      "virtue": 52,
+      "hp": 85,
+      "army": "plain",
+      "death": 196
+    },
+    {
+      "key": "he_man",
+      "like": "chen_lan",
+      "art": "chen_lan",
+      "war": 87,
+      "int": 34,
+      "virtue": 47,
+      "hp": 95,
+      "army": "plain",
+      "death": 196
+    },
+    {
+      "key": "liu_pi",
+      "like": "pan_zhang",
+      "art": "pan_zhang",
+      "war": 76,
+      "int": 59,
+      "virtue": 74,
+      "hp": 87,
+      "army": "plain",
+      "death": 201
+    },
+    {
+      "key": "gong_du",
+      "like": "li_dian",
+      "art": "li_dian",
+      "war": 79,
+      "int": 54,
+      "virtue": 69,
+      "hp": 85,
+      "army": "plain",
+      "death": 201
+    },
+    {
+      "key": "bo_cai",
+      "like": "zhang_yi",
+      "art": "zhang_yi",
+      "war": 84,
+      "int": 81,
+      "virtue": 73,
+      "hp": 90,
+      "army": "plain",
+      "death": 194
+    },
+    {
+      "key": "peng_tuo",
+      "like": "zhang_nan",
+      "art": "zhang_nan",
+      "war": 72,
+      "int": 49,
+      "virtue": 55,
+      "hp": 86,
+      "army": "plain",
+      "death": 194
+    },
+    {
+      "key": "zhang_mancheng",
+      "like": "zhang_ni",
+      "art": "zhang_ni",
+      "war": 85,
+      "int": 76,
+      "virtue": 64,
+      "hp": 91,
+      "army": "plain",
+      "death": 194
+    },
+    {
+      "key": "zhao_hong",
+      "like": "ma_yan",
+      "art": "ma_yan",
+      "war": 77,
+      "int": 63,
+      "virtue": 65,
+      "hp": 85,
+      "army": "plain",
+      "death": 195
+    },
+    {
+      "key": "han_zhong",
+      "like": "lv_xiang",
+      "art": "lv_xiang",
+      "war": 74,
+      "int": 58,
+      "virtue": 60,
+      "hp": 84,
+      "army": "plain",
+      "death": 197
+    },
+    {
+      "key": "zhang_yan",
+      "like": "xu_sheng",
+      "art": "xu_sheng",
+      "war": 86,
+      "int": 73,
+      "virtue": 76,
+      "hp": 94,
+      "army": "mountain",
+      "death": 205
+    },
+    {
+      "key": "guo_tai",
+      "like": "gao_lan",
+      "art": "gao_lan",
+      "war": 74,
+      "int": 61,
+      "virtue": 52,
+      "hp": 86,
+      "army": "mountain",
+      "death": 193
+    },
+    {
+      "key": "bian_zhang",
+      "like": "li_yan",
+      "art": "li_yan",
+      "war": 77,
+      "int": 82,
+      "virtue": 77,
+      "hp": 85,
+      "army": "mountain",
+      "death": 191
+    },
+    {
+      "key": "beigong_boyu",
+      "like": "yueji",
+      "art": "yueji",
+      "war": 89,
+      "int": 61,
+      "virtue": 64,
+      "hp": 96,
+      "army": "mountain",
+      "death": 194
+    },
+    {
+      "key": "li_wenhou",
+      "like": "han_ying",
+      "art": "han_ying",
+      "war": 82,
+      "int": 57,
+      "virtue": 62,
+      "hp": 88,
+      "army": "mountain",
+      "death": 193
+    },
+    {
+      "key": "wang_guo",
+      "like": "zhu_huan",
+      "art": "zhu_huan",
+      "war": 74,
+      "int": 71,
+      "virtue": 69,
+      "hp": 83,
+      "army": "plain",
+      "death": 192
+    },
+    {
+      "key": "yang_qiu",
+      "like": "han_qi",
+      "art": "han_qi",
+      "war": 80,
+      "int": 64,
+      "virtue": 62,
+      "hp": 88,
+      "army": "mountain",
+      "death": 213
+    }
+  ],
+  "houseOrder": [
+    0,
+    1,
+    2
+  ],
+  "balance": {
+    "aging": true
+  },
+  "recommended": [
+    "corps",
+    "domestic-exp",
+    "growth-stats"
+  ],
+  "locales": {
+    "zh-Hans": "locales/zh-Hans.json",
+    "en": "locales/en.json"
+  }
+}

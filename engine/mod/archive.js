@@ -2,6 +2,7 @@
 import { components, validId } from './bundle.js';
 import { parse, unzipSync } from './vendor/zip.js';
 import { locale, t } from '../i18n/i18n.js';
+import { hantLayer } from '../i18n/zh.js';
 
 const text = bytes => new TextDecoder().decode(bytes);
 const mime = { png:'image/png', jpg:'image/jpeg', webp:'image/webp', svg:'image/svg+xml', css:'text/css', js:'text/javascript', json:'application/json', mp3:'audio/mpeg' };
@@ -18,15 +19,32 @@ export function unpack(bytes) {
   if (roots.length !== 1) throw Error(t('plugins.manifest'));
   const meta = JSON.parse(text(files[roots[0]]));
   const prefix = roots[0].slice(0,-'bundle.json'.length);
+  const path = meta?.i18n?.['zh-Hant'];
+  const bytesHant = typeof path==='string' && files[prefix+path.replace(/^\.\//,'')];
+  let table;
+  function attachHant(owner,key) {
+    if (!bytesHant) return;
+    // Open the optional file only when a traditional Chinese UI needs it.
+    Object.defineProperty(owner,'hant',{get() {
+      if (table===undefined) {
+        try { table=JSON.parse(text(bytesHant))??null; }
+        catch { table=null; }
+      }
+      return hantLayer(table,key);
+    }});
+  }
   const items = components(meta).map(({root,id,kind}) => {
     const path = prefix + root;
     const item = readComponent(files,path,kind);
     if (item.id !== id) throw Error(path+' · '+item.id);
+    attachHant(item,kind+':'+id);
     return item;
   });
   if (!items.length) throw Error(t('plugins.manifest'));
-  return {id:meta.id,name:meta.name??meta.id,version:meta.version,author:meta.author,
+  const bundle={id:meta.id,name:meta.name??meta.id,version:meta.version,author:meta.author,
     description:meta.description,items};
+  attachHant(bundle);
+  return bundle;
 }
 
 function readComponent(files,root,kind) {

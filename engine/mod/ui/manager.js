@@ -1,6 +1,7 @@
 import { slot } from './slots.js';
 import { h, modal, toast } from '../../ui/components/ui.js';
 import { english } from '../../i18n/lang.js';
+import { scopedText } from '../../i18n/bundle-hant.js';
 import { mods } from '../runtime.js';
 import { preferences, PREF_KEY } from '../storage.js';
 import { unpack } from '../archive.js';
@@ -24,14 +25,16 @@ export async function manage(bundled, initial = [], required = []) {
   const input = h('input', { type:'file', hidden:true, multiple:true, accept:'.zip,application/zip,application/x-zip-compressed', onchange:async () => {
     const notes = [];
     for (const file of input.files) {
+      if (notes.length) notes.push(' / ');
       try {
         const bytes = await file.arrayBuffer(), bundle = unpack(bytes);
         change(bundle,bytes);
-        notes.push(local(bundle.name)+' · '+bundle.version+' — '+bundle.items.map(displayName).join(', '));
+        notes.push(scopedText(bundle,local(bundle.name)+' · '+bundle.version+' — '),
+          ...bundle.items.map((p,i)=>scopedText(p,(i?', ':'')+displayName(p))));
         box.scrollTop = 0;
       } catch (error) { notes.push(file.name + ' · ' + error.message); }
     }
-    status.textContent = notes.join(' / ');
+    status.replaceChildren(...notes);
     input.value = '';
   } });
   const prefs = preferences();
@@ -67,17 +70,17 @@ export async function manage(bundled, initial = [], required = []) {
     const enabled = scripts.every(p=>draft[p.id].enabled);
     return h('section', {'data-bundle':b.id},
       h('div',{class:'mod-row'},
-        h('strong',{},local(b.name)+' · '+b.version),
+        h('strong',{},scopedText(b,local(b.name)+' · '+b.version)),
         scripts.length>0 && h('button',{class:'btn','aria-pressed':String(enabled),onclick(){
           for (const p of scripts) draft[p.id].enabled = !enabled;
           draw();
         }},t(enabled?'plugins.disableAll':'plugins.enableAll')),
         h('button',{class:'btn',onclick:()=>change(b,null)},t('plugins.remove'))),
-      h('p',{},[local(b.description),local(b.author)].filter(Boolean).join(' · ')),
-      h('small',{},b.items.map(p=>{
+      h('p',{},scopedText(b,[local(b.description),local(b.author)].filter(Boolean).join(' · '))),
+      h('small',{},b.items.map((p,i)=>{
         const owner = owners.get(contentKey(p));
-        return displayName(p)+(owner===b ? '' : ' → '+local(owner.name));
-      }).join(' / ')));
+        return scopedText(p,(i?' / ':'')+displayName(p)+(owner===b ? '' : ' → '+local(owner.name)));
+      })));
   }
 
   const draw = () => {
@@ -101,24 +104,24 @@ export async function manage(bundled, initial = [], required = []) {
       const needs=missingCapabilities(p,activeRuleset());
       const toggle = h('button', { class:'btn', disabled:contentKey(p)!==p.id, 'data-kind':p.kind??'mod', 'aria-pressed':String(d.enabled), 'data-mod':p.id,
         onclick() { d.enabled = !d.enabled; draw(); box.children[bundles.size + i].querySelector('button').focus(); } },
-        h('span',{},(contentKey(p)!==p.id ? '' : d.enabled ? '☑ ' : '☐ ') + displayName(p)),
+        h('span',{},scopedText(p,(contentKey(p)!==p.id ? '' : d.enabled ? '☑ ' : '☐ ') + displayName(p))),
         h('small',{'data-policy':policy},t('plugins.policy.'+policy)));
       return h('section', {},
         h('div', { class:'mod-row' }, toggle,
           h('button', { class:'btn', disabled:i === 0, onclick:() => move(-1) }, '↑'),
           h('button', { class:'btn', disabled:i === list.length - 1, onclick:() => move(1) }, '↓')),
-        h('p', {}, [local(p.description),local(p.author)].filter(Boolean).join(' · ')),
+        h('p', {}, scopedText(p,[local(p.description),local(p.author)].filter(Boolean).join(' · '))),
         needs.length ? h('p',{class:'mod-save-note'},t('plugins.capabilityGap',{list:needs.join(', ')})) : null,
         p.dependencies?.length ? h('small', {}, t('plugins.requires'), p.dependencies.join(', ')) : null,
-        Object.entries(p.settings ?? {}).map(([key,s]) => h('label', {}, local(s.name),
+        Object.entries(p.settings ?? {}).map(([key,s]) => h('label', {}, scopedText(p,local(s.name)),
           h('input', { type:'number', min:s.min, max:s.max, value:d.settings[key] ?? s.default,
             onchange: e => {
               const el = e.target;
               d.settings[key] = el.value !== '' && el.validity.valid ? el.valueAsNumber : s.default;
               el.value = d.settings[key];
             } }))));
-    }), h('p', {}, t('plugins.order'), ordered.map(p => local(p.name)).join(' → ') || '—'),
-    ...unresolved.map(p => h('p', {}, local(p.name), t('plugins.check'))),
+    }), h('p', {}, t('plugins.order'), ordered.length ? ordered.map((p,i)=>scopedText(p,(i?' → ':'')+local(p.name))) : '—'),
+    ...unresolved.map(p => h('p', {}, scopedText(p,local(p.name)), t('plugins.check'))),
     ...mods.errors.map(e => h('p', {}, e.id, ' · ', e.message)));
   };
   draw();

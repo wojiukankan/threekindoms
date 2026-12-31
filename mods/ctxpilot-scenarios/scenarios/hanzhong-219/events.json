@@ -1,0 +1,91 @@
+{
+  "search_table": {
+    "luo_yang": [
+      "hua_xin",
+      "xu_shu"
+    ],
+    "ji_zhou": [
+      "xin_pi"
+    ],
+    "chang_an": [
+      "xiahou_mao",
+      "wang_shuang"
+    ],
+    "an_ding": [
+      "jiang_wei"
+    ],
+    "liao_dong": [
+      "wang_jian",
+      "gongsun_yuan"
+    ],
+    "xu_zhou": [
+      "deng_ai"
+    ],
+    "cheng_du": [
+      "jian_yong",
+      "yang_hong",
+      "dong_yun"
+    ],
+    "han_zhong": [
+      "gao_xiang",
+      "yang_yi"
+    ],
+    "fu_ling": [
+      "zhang_yi",
+      "zhang_ni"
+    ],
+    "yun_nan": [
+      "meng_huo",
+      "yong_kai",
+      "gao_ding"
+    ],
+    "yong_chang": [
+      "lv_kai"
+    ],
+    "jian_ye": [
+      "cheng_bing",
+      "zhou_fang"
+    ],
+    "jiang_xia": [
+      "li_yi"
+    ]
+  },
+  "join_table": {
+    "0": [
+      "yu_jin",
+      "xiahou_ba",
+      "sima_shi",
+      "sima_zhao"
+    ],
+    "1": [
+      "guan_xing",
+      "zhang_bao",
+      "jiang_wan",
+      "fei_yi",
+      "deng_zhi"
+    ],
+    "2": [
+      "sun_deng",
+      "zhuge_ke"
+    ]
+  },
+  "succession": {
+    "0": [
+      "cao_pi",
+      "cao_rui",
+      "cao_zhang",
+      "cao_zhi"
+    ],
+    "1": [
+      "liu_shan",
+      "zhuge_liang",
+      "liu_feng"
+    ],
+    "2": [
+      "sun_deng",
+      "lu_xun",
+      "zhuge_jin",
+      "gu_yong"
+    ]
+  }
+}

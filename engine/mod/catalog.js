@@ -30,7 +30,7 @@ export function createCatalog(rows) {
   }
   const index = path => indices.get(path);
   const reader = read => path => index(path) ?? read(resolve(path));
-  return {index,resolve,reader};
+  return {index,resolve,reader,rows};
 }
 
 export async function readCatalog(read,report=console.warn) {

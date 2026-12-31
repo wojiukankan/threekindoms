@@ -9,7 +9,7 @@
 // The choice applies at load: switching on the title reloads it; in a game it waits for 回到标题 (app.js).
 // 简体 is untouched: no patch is installed and zh() is the identity.
 import TABLE from './zhtable.js';
-import { makeConverter, makeReverse } from './zh.js';
+import { makeConverter, makeReverse, mergeHant } from './zh.js';
 import { readPref, writePref } from '../ui/prefs.js';
 import { setLocale } from './i18n.js';
 
@@ -36,11 +36,20 @@ export const english = lang === 'en';
 setLocale(english ? 'en' : 'zh-Hans');
 if (english && typeof document !== 'undefined') document.documentElement.lang = 'en';
 
-const conv = hant ? makeConverter(TABLE) : null;
-const back = hant ? makeReverse(TABLE) : null;
-export const zh = hant ? conv : (s) => s;
+let conv = hant ? makeConverter(TABLE) : null;
+let back = hant ? makeReverse(TABLE) : null;
+export const zh = hant ? (s) => conv(s) : (s) => s;
 // 繁體 typed into a search box, back to the 简体 the names are kept in.
-export const toHans = hant ? back : (s) => s;
+export const toHans = hant ? (s) => back(s) : (s) => s;
+
+// Replace both directions together. Already installed DOM and canvas patches
+// close over conv, so a converter's cache never survives a change of source.
+export function setHantLayers(layers) {
+  if (!hant) return;
+  const table = mergeHant(TABLE, layers);
+  conv = makeConverter(table);
+  back = makeReverse(table);
+}
 
 const RAW = new WeakSet();
 export const isRaw = (n) => RAW.has(n);

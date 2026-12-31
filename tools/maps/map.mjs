@@ -3,6 +3,7 @@ import {writeFileSync,existsSync,mkdirSync,copyFileSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {singleBundle} from '../mods/bundle.mjs';
+import {prepareBundleTables} from '../i18n/zh_hant_table.mjs';
 import {BASE_BOX,TIERS} from '../../engine/core/entity/pack.js';
 import {readMap} from '../../engine/resources/maps.js';
 import {read as json,root,componentDir,resolvePath} from '../database/read_base.mjs';
@@ -80,6 +81,7 @@ if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta
   const [cmd,id,arg]=process.argv.slice(2);
   if(cmd==='create' && /^[a-z0-9][a-z0-9-]*$/.test(id??'')) console.log(createMap(id,arg));
   else if(['check','pack'].includes(cmd) && id) {
+    if (cmd==='pack') await prepareBundleTables();
     for(const key of id==='--all'?json('maps/index.json'):[id]) {
       try {
         const layout=await readMap(json,key),errors=inspect(layout);

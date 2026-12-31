@@ -15,5 +15,8 @@
     "manual-tactical",
     "domestic-exp",
     "corps"
-  ]
+  ],
+  "i18n": {
+    "zh-Hant": "locales/zh-Hant.json"
+  }
 }

@@ -12,10 +12,24 @@
 
 ## 可选剧本
 
-[英雄集结](heroes-gathering/README.md)与 [190 关东义兵](coalition-190/README.md)都可单独发布。执行下面的命令生成双剧本包，在「模组管理」导入，应用后选「新的征程」。也可直接在开发页面加 `?scenarios` 预览。
+[CtxPilot · 八剧本合集](ctxpilot-scenarios/README.md)使用原版 30 城地图。打开「模组管理 → 导入整合包 ZIP」，选择 `ctxpilot-scenarios.zip`，点「应用并重新加载」，再到「新的征程」选择剧本。八个剧本各自存档，从单包换成合集后仍可继续原来的记录。原版 189 年开局始终可用。运行源码时加 `?scenarios` 可以预览全部剧本。
+
+| 剧本 | 势力 | 开局局势 |
+| --- | ---: | --- |
+| [CtxPilot · 英雄集结](ctxpilot-scenarios/scenarios/heroes-gathering/README.md) | 4 | 跨年代名将同场，关闭自然死亡 |
+| [CtxPilot · 184 黄巾之乱](ctxpilot-scenarios/scenarios/yellow-turbans-184/README.md) | 3 | 皇甫嵩两线用兵，张角兄弟南下，韩遂从西侧进攻 |
+| [CtxPilot · 190 关东义兵](ctxpilot-scenarios/scenarios/coalition-190/README.md) | 4 | 三家结盟一年，合攻董卓 |
+| [CtxPilot · 194 群雄逐鹿](ctxpilot-scenarios/scenarios/rivals-194/README.md) | 7 | 吕布与曹操隔路对峙，刘备在徐州辅佐陶谦 |
+| [CtxPilot · 200 官渡对峙](ctxpilot-scenarios/scenarios/guandu-200/README.md) | 7 | 刘备、张飞投袁绍，关羽随曹操守许都 |
+| [CtxPilot · 208 赤壁前夜](ctxpilot-scenarios/scenarios/chibi-208/README.md) | 6 | 刘备仅有江夏，孙刘结盟一年，刘表仍守荆州 |
+| [CtxPilot · 219 汉中与襄樊](ctxpilot-scenarios/scenarios/hanzhong-219/README.md) | 3 | 魏延守汉中，关羽与曹仁对峙，孙权可西进荆州 |
+| [CtxPilot · 234 五丈原对峙](ctxpilot-scenarios/scenarios/wuzhang-234/README.md) | 3 | 诸葛亮与司马懿隔关相望，蜀吴合力牵制魏军 |
+
+在仓库根目录运行第一条命令生成 `dist/mods/ctxpilot-scenarios.zip`。只想发布某个剧本时，用它的 ID 单独打包，例如第二条命令会生成 `dist/mods/rivals-194.zip`。
 
 ```sh
-node tools/mods/bundle.mjs combine heroes-gathering coalition-190 --id first-campaigns --name 双剧本合集
+node tools/mods/bundle.mjs pack ctxpilot-scenarios
+node tools/mods/bundle.mjs pack rivals-194
 ```
 
 ## 玩法模组

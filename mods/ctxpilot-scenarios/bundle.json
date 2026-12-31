@@ -1,0 +1,26 @@
+{
+  "id": "ctxpilot-scenarios",
+  "version": "1.0.0",
+  "author": "Three Kingdoms HD-2D",
+  "name": {
+    "zh-Hans": "CtxPilot · 八剧本合集",
+    "en": "CtxPilot · Eight Campaigns"
+  },
+  "description": {
+    "zh-Hans": "英雄集结与 184 至 234 年的七个历史开局。复用原版 30 城地图，每个剧本独立存档。",
+    "en": "Gathering of Heroes and seven historical openings from 184 to 234. Each uses the original 30-city map and has its own saves."
+  },
+  "scenarios": [
+    "heroes-gathering",
+    "yellow-turbans-184",
+    "coalition-190",
+    "rivals-194",
+    "guandu-200",
+    "chibi-208",
+    "hanzhong-219",
+    "wuzhang-234"
+  ],
+  "i18n": {
+    "zh-Hant": "locales/zh-Hant.json"
+  }
+}

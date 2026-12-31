@@ -26,5 +26,8 @@
   ],
   "rulesets": [
     "short-war"
-  ]
+  ],
+  "i18n": {
+    "zh-Hant": "locales/zh-Hant.json"
+  }
 }
