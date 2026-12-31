@@ -144,10 +144,11 @@ if (!process.argv.includes('--generated-music')) for (const [slot, list] of Obje
   if (!picks.length) continue;
   music[slot] = picks;
   for (const pick of picks) {
-    if (existsSync(join(out, pick))) continue;
-    mkdirSync(dirname(join(out, pick)), { recursive: true });
-    cpSync(audioSource(pick), join(out, pick));
-    files++; bytes += statSync(join(game, pick)).size;
+    const dst = join(out, pick);
+    if (existsSync(dst)) continue;
+    mkdirSync(dirname(dst), { recursive: true });
+    cpSync(audioSource(pick), dst);
+    files++; bytes += statSync(dst).size;
   }
 }
 writeFileSync(join(out, 'assets/manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
