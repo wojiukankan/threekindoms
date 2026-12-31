@@ -36,3 +36,11 @@ node tools/mods/check_pack.mjs --all
 scenarios/index.json 按展示顺序列出目录名。每个目录保留 scenario.json、cities.json、officers.json、events.json、strategy.json 五份开局文件。清单包括 id、version、name、description、author、start、map、ruleset、cityCount 和 factions。名称和简介可以使用 zh-Hans 和 en。一个剧本固定绑定一张地图。
 
 vanilla-189 默认可见。sample 标记内置测试剧本，通常隐藏；开发时用 ?scenarios 查看全部。旧 H10 登记的剧本继续叠加到原来的开局。
+
+## S02 · 名册和引用
+
+城市、武将和势力可用本剧本数字编号或 key。城市与武将开局行可以用 key 代替 id。城内 officers、武将 city 和 faction、君主 ruler、搜索、投奔、继承和回合次序在装配时统一换成本地编号。
+
+给 scenario.json 添加 `"addOfficers":[{"key":"guest","like":"guan_yu","war":70}]`，再在 officers.json 加 `{"key":"guest","appear":"search_city","city":"bing_zhou","year":190}`，并在 events.json 对应城市的 search_table 写入 guest。like 复用模板和美术，追加编号不挤占原版人物。initial 表示在任，automatic_faction 表示自动投奔。absent 和漏配的人物保留编号，退出驻军、候选队列和登场流程。
+
+Node 工具可以调用 readOpening(id) 或 readContent({scenario:id})。浏览器按同一清单装配。

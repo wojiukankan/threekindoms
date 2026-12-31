@@ -1,7 +1,7 @@
 import { defaults, setupBalance } from './balance.js';
 import { rotation, setupRealm } from './realm.js';
 import { openingFor } from '../../engine/mod/scenarios.js';
-import { D, rng, citiesOf, SERVING, UNAPPEARED } from '../../engine/core/game/context.js';
+import { D, rng, citiesOf, DEAD, SERVING, UNAPPEARED } from '../../engine/core/game/context.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { stampSource } from '../../engine/core/save/source.js';
 import { SAVE_VERSION } from '../../engine/core/save/version.js';
@@ -22,7 +22,7 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
   }));
   g.officers = opening.officers.filter((o) => !o.clone).map((o) => ({
     id: o.id, hp: o.hp, war: o.war, int: o.int, loyalty: o.loyalty, virtue: o.virtue, exp: o.exp, soldiers: o.soldiers,
-    weapon: o.weapon, armor: o.armor, level: o.level, army: o.army, status: o.appear === 'initial' ? SERVING : UNAPPEARED, loc: o.city,
+    weapon: o.weapon, armor: o.armor, level: o.level, army: o.army, status: o.appear === 'initial' ? SERVING : o.appear === 'absent' ? DEAD : UNAPPEARED, loc: o.city,
   }));
   const n = opening.factions.length; // 7, or with a pack's factions their last number + 1 (NONE's slot stays empty: core/entity/pack.js)
   g.factions = opening.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : opening.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));

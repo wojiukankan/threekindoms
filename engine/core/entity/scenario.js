@@ -1,3 +1,4 @@
+import { prepareRoster } from './roster.js';
 import { bindBattles } from './battles.js';
 import { connect } from './roads.js';
 import { DEFAULT_MAP, mapCatalog, readMap } from '../../resources/maps.js';
@@ -28,10 +29,12 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
 
   if (layout.roads) connect(places,layout.roads);
 
+  prepareRoster({scenario,people,places,holdings,roster,events,strategy});
   // Preserve even the export's field order so old tools get byte-identical JSON.
-  const officers = combine(people, roster, ({ id, key, hp, war, int, virtue, army, death },
-    { loyalty, exp, soldiers, weapon, armor, level, appear, year, city, faction }) =>
-    ({ id, key, hp, war, int, loyalty, virtue, exp, soldiers, weapon, armor, level, army, appear, year, city, faction, death }));
+  const officers = combine(people, roster, ({ id, key, hp, war, int, virtue, army, death, art, look },
+    { loyalty=0, exp=0, soldiers=0, weapon=0, armor=0, level=1, appear='absent', year=scenario.start.year, city=null, faction=null }={}) =>
+    ({ id, key, hp, war, int, loyalty, virtue, exp, soldiers, weapon, armor, level, army, appear, year, city, faction, death,
+      ...(art!=null?{art}:{}), ...(look?{look}:{}) }));
   const cities = combine(places, holdings, ({ id, key, ...site }, state) => ({ id, key, ...state, ...site }));
   const { books, ...common } = shared.rules;
   const { turn_orders, ...policy } = strategy;

@@ -33,10 +33,10 @@ export const data = () => D;
 let origin;
 export const contentSource = () => ({...origin});
 const readJson = async path => (await fetch(path)).json();
-export async function loadData(url,scenario=DEFAULT_SCENARIO) {
+export async function loadData(url,scenario=DEFAULT_SCENARIO,read=readJson) {
   // The former built-in URL still selects the original pair without shipping a duplicate export.
   if (url === undefined || url === 'data/game-data.json' || url === './data/game-data.json') {
-    const content=await assemble(readJson,{scenario,legacy:url!==undefined});
+    const content=await assemble(read,{scenario,legacy:url!==undefined});
     D=content.data;
     origin=content.source;
   } else {
