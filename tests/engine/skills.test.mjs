@@ -102,3 +102,31 @@ test('E13 a registered strategy uses one cost, one roll and one effect',async t=
   assert.equal(field.pool.att,16);
   assert.deepEqual(mods.errors,[]);
 });
+
+test('E14 independent sources, suspension, pause and expiration',async t=>{
+  t.after(()=>mods.dispose());
+  const {field,war,g,casters:[a,b],targets:[x,y]}=battlefield();
+  field.pool.att=80;
+  await mods.install({id:'delay'},{register(m){
+    m.strategies.register({id:'later',chance:100,range:100,
+      cast:({sustain})=>sustain(1,{amount:2}),
+      onDay:({data,experience})=>experience(data.amount)});
+  }});
+  for(const [u,v] of [[a,x],[b,y]]) {
+    field.O(u.id).exp=0;
+    field.strategyChance=()=>100;
+    assert.ok(field.cast(u,15,v,true).hit);
+    assert.equal(v.qimenCaster,u.id);
+  }
+  assert.ok(field.cast(a,'delay/later',x).hit);
+  const f=Field.restore(g,war,JSON.parse(JSON.stringify(field.snapshot())));
+  assert.equal(f.O(a.id).exp,0);
+  f.endTurn(); f.endTurn();
+  for(const [u,v,bonus] of [[a,x,2],[b,y,0]]) {
+    assert.equal(f.O(u.id).exp,((f.O(v.id).soldiers&255)>>1)+bonus);
+  }
+  const target=f.units.find(v=>v.id===x.id);
+  assert.equal(target.effects,undefined);
+  f.units.find(v=>v.id===a.id).gone=true;
+  assert.equal(f.qimenActive(target),false);
+});

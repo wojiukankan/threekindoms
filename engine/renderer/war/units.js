@@ -6,7 +6,7 @@ import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { unitTex, canvasTex } from '../pixel.js';
 import { litSprite, shadowCaster, sunYaw, silhouetteNormals } from '../sprite3d.js';
 import { xraySprite } from '../effects/seethrough.js';
-import { entityKey, name, maxHp } from '../../core/game/game.js';
+import { name, maxHp } from '../../core/game/game.js';
 import { genericArt } from '../../core/entity/pack.js';
 import { markFigure, tween, holdName, nameMark } from './shared.js';
 import { labelK } from '../../ui/layout/labelsize.js';
@@ -125,7 +125,7 @@ export function makeUnits(wv) {
     v.heading.normalize();
   }
   // 奇门遁甲's day count under the name; with 诸葛亮 off the field the stones no longer take soldiers, and it says so.
-  const qimenNote = (u) => (field.kongmingOn() ? t('war.qimen_days', { n: u.qimen }) : t('war.qimen_idle'));
+  const qimenNote = (u) => (field.qimenActive(u) ? t('war.qimen_days', { n: u.qimen }) : t(field.legacyQimen(u) ? 'war.qimen_idle' : 'war.qimen_idle_other'));
   // 虚兵 / 连环 hold a general in place for days (feedback F10a, 2026-11-02): his tag says which and for how long, as 奇门 does.
   function holdNote(u) { return u.stop > 0 ? t('war.hold_days', { why: holdName(u), n: u.stop }) : null; } // hoisted: tags are drawn before this line runs
   // The stone ring at the trapped one's feet: dashed stones, turning slowly while 诸葛亮 holds the array, still after.
@@ -267,15 +267,15 @@ export function makeUnits(wv) {
   };
   // Fallen, captured or withdrawn units sink and fade out instead of vanishing on the spot.
   function removeGone() {
-    let kongLeft = false;
+    let casterLeft = false;
     for (const [u, v] of views) if (u.gone && v.g.parent && !v.fading) {
-      if (entityKey('officers',u.id)==='zhuge_liang') kongLeft = true;
+      if (field.units.some(target=>target.qimen && field.qimenSource(target)===u.id)) casterLeft = true;
       v.fading = true; if (v.rnd) v.rnd.visible = false; v.ring.forEach((m) => { m.visible = false; }); v.caster.visible = false; v.xray.visible = false; v.g.traverse((o) => o.isCSS2DObject && o.element.remove());
       v.body.material.transparent = true; v.body.material.alphaTest = 0.05;
       const y0 = v.g.position.y;
       tween(420, (k) => { v.body.material.opacity = 1 - k; v.shadow.material.opacity = 0.35 * (1 - k); v.g.position.y = y0 - k * k * 0.35; }).then(() => drop(v.g));
     }
-    if (kongLeft) for (const [u, v] of views) if (u.qimen > 0 && !u.gone && v.g.parent) tag(u); // the trapped ones' tags now say 孔明不在
+    if (casterLeft) for (const [u, v] of views) if (u.qimen > 0 && !u.gone && v.g.parent) tag(u); // the trapped ones' tags now say 孔明不在
   }
   // The tactical overview swaps each figure for a roundel: his side's colour, the first glyph of his name, flat on his cell
   // (a commander's rim is gold). Built on first use.

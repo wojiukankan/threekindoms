@@ -4,7 +4,8 @@ import { mods } from '../../../engine/mod/runtime.js';
 // mobility, rice per day, 30-day limit, castle capture, commander loss, retreat thresholds, field
 // hospital/rice shop, AI roles 0–4 with their decision order. Strategies (计略) are not ported yet.
 import { aiProfile } from '../realm.js';
-import { entityId, entityKey, stat, data, rng, NONE, DEAD, roads, maxHp, name, equipName } from '../../../engine/core/game/context.js';
+import { legacyCaster } from '../data/officer-skills.js';
+import { entityId, stat, data, rng, NONE, DEAD, roads, maxHp, name, equipName } from '../../../engine/core/game/context.js';
 import { addExp, takeLevelUps, spared, SPARED_HP, recruitLoyalty } from '../officers.js';
 import { equipBlock, wearEquip } from '../commands.js';
 import { nameOf, t, t as tr, table } from '../../../engine/i18n/i18n.js'; // tr: where a target unit is called t
@@ -205,10 +206,10 @@ export class Field {
   threat(side, only = null) {
     const out = new Set(), budget = this.poolWhenNext(side) - ATTACK_COST;
     if (budget < 0) return out;
-    const dayTurns = side !== this.turn && side === 'att', kong = this.kongmingOn();
+    const dayTurns = side !== this.turn && side === 'att';
     for (const u of this.alive) {
       if (u.side !== side || (only && u !== only)) continue;
-      const stop = Math.max(0, (u.stop || 0) - (dayTurns ? 1 : 0)), qimen = Math.max(0, (u.qimen || 0) - (dayTurns && kong ? 1 : 0));
+      const stop = Math.max(0, (u.stop || 0) - (dayTurns ? 1 : 0)), qimen = Math.max(0, (u.qimen || 0) - (dayTurns && u.qimen && this.qimenActive(u) ? 1 : 0));
       const from = stop || qimen ? [`${u.x},${u.y}`] : [...this.reach({ ...u, stop: 0, qimen: 0 }, budget).dist.keys()];
       for (const k of from) { const [x, y] = k.split(',').map(Number); for (const [dx, dy] of DIRS) if (this.inside(x + dx, y + dy)) out.add(`${x + dx},${y + dy}`); }
     }
@@ -462,7 +463,10 @@ export class Field {
     const p = this.strategyChance(u,id,t);
     if (roll100(r) >= p) return { ok: true, hit: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
     if (typeof id==='string') {
-      invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,loss,hp,effect,lines,hits},null);
+      const sustain=(days,data={})=>{
+        (t.effects??=[]).push({id,caster:u.id,days:Math.floor(days),data});
+      };
+      invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,loss,hp,effect,lines,hits,sustain},null);
     } else switch (id) {
       case 0: case 6: fire(t); break;
       case 1: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); break;
@@ -480,7 +484,7 @@ export class Field {
       case 12: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) loss(v, Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7); break;
       case 13: loss(t, 150 + U(200) + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 2)); break;
       case 14: for (const v of this.component(t)) loss(v, Math.floor((stat(this.g,a,'int') * (30 + U(6))) / 10)); break;
-      case 15: t.qimen = effect(t,'qimen',5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0)); lines.push(tr('field.line_qimen', { who: nm(t) })); break;
+      case 15: t.qimenCaster=u.id; t.qimen = effect(t,'qimen',5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0)); lines.push(tr('field.line_qimen', { who: nm(t) })); break;
     }
     this.checkCommanders();
     return { ok: true, hit: true, name: S.name, lines, hits };
@@ -512,21 +516,40 @@ export class Field {
     }
     // Day tick (bank9 $CE40): 虚兵/连环 counters; 奇门 only while 诸葛亮 (109) is on the field, whichever side he is on.
     // $CE94 adds the low byte of each target's soldiers left into a 16-bit sum; $D7FB halves it into 诸葛亮's experience.
-    const kongming = this.kongmingOn(), qimen = [];
-    let sum = 0;
+    const qimen = [], totals=new Map();
     for (const u of this.alive) {
       if (u.stop) u.stop--;
-      if (u.qimen && kongming) {
+      if (u.qimen && this.qimenActive(u)) {
+        const caster=this.qimenSource(u);
         u.qimen--; let v; do v = this.r(256); while (v >= 71);
         const o = this.O(u.id), d = Math.min(o.soldiers, 80 + v); o.soldiers -= d;
-        qimen.push({ u, loss: d }); sum += o.soldiers & 255;
+        qimen.push({ u, loss: d }); totals.set(caster,(totals.get(caster)??0)+(o.soldiers & 255));
+        if (!u.qimen) delete u.qimenCaster;
       }
+      if (u.effects) this.tickEffects(u);
     }
-    if (qimen.length) addExp(this.g, entityId('officers','zhuge_liang'), Math.floor(sum / 2));
+    for (const [caster,sum] of totals) addExp(this.g,caster,Math.floor(sum/2));
     for (const s of ['att', 'def']) { const am = this.ambush?.[s]; if (am && --am.days <= 0) this.ambush[s] = null; }
     return { qimen };
   }
-  kongmingOn() { return this.alive.some((u) => entityKey('officers',u.id) === 'zhuge_liang'); }
+  qimenSource(u) { return u.qimenCaster??entityId('officers',legacyCaster); }
+  legacyQimen(u) { return u.qimenCaster==null || u.qimenCaster===entityId('officers',legacyCaster); }
+  kongmingOn() { return this.alive.some(u=>u.id===entityId('officers',legacyCaster)); }
+  qimenActive(u) {
+    return this.legacyQimen(u) ? this.kongmingOn() : this.alive.some(v=>v.id===u.qimenCaster);
+  }
+  tickEffects(target) {
+    target.effects=target.effects.filter(record=>{
+      const spec=mods.definition('strategies',record.id);
+      const unit=this.alive.find(u=>u.id===record.caster);
+      if (!unit || !spec) return true;
+      if (record.days>0) invoke(spec,'onDay',this,unit,target,{
+        data:record.data,remaining:record.days,experience:n=>addExp(this.g,unit.id,n),
+      },null);
+      return --record.days>0;
+    });
+    if (!target.effects.length) delete target.effects;
+  }
   end(loser, why) { if (!this.over) this.over = { loser, why }; }
 
   // Build the write-back record for warcore.resolveWar.

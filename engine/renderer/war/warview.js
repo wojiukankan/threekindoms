@@ -49,11 +49,11 @@ export function createWarView(ctx, field) {
       // isn't squashed flat; idle is a slow breath with the feet planted, not a hover. The shadow caster
       // mirrors the figure's facing, height and bounce.
       updateSpriteLight(wv.sun, wv.camera);
-      for (const v of wv.views.values()) {
+      for (const [u,v] of wv.views) {
         v.bill.rotation.y = wv.view.yaw; v.bill.rotation.x = -wv.view.pitch * 0.5;
         if (v.rnd?.visible) v.rnd.rotation.y = wv.view.yaw;
         if (!v.moving) { v.bill.position.y = 0; v.body.scale.y = 1 + 0.014 * Math.sin(time * 2.2 + v.bob); }
-        if (v.qring?.visible && field.kongmingOn()) v.qring.rotation.z -= dt * 0.35;
+        if (v.qring?.visible && field.qimenActive(u)) v.qring.rotation.z -= dt * 0.35;
         wv.pose(v); v.caster.scale.set(v.flip, v.body.scale.y, 1); v.caster.position.y = v.bill.position.y - 0.02;
       }
       // The selected and the hovered general's tags show their numbers.

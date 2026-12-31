@@ -5,4 +5,5 @@ export const tiers = {
   expert: ['pang_tong', 'sima_yi', 'zhou_yu'],
   master: ['zhuge_liang'],
 };
-export const innateSkills = { zhuge_liang:['vanilla/qimen'] };
+export const legacyCaster = 'zhuge_liang';
+export const innateSkills = { [legacyCaster]:['vanilla/qimen'] };

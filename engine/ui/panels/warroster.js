@@ -142,7 +142,7 @@ export function createWarRoster(war, host, { blocking = () => false } = {}) {
 
   const badgesOf = (u, canAct) => {
     const out = [];
-    if (u.qimen) out.push([t('roster.badge_qimen'), 'qimen', tn(field.kongmingOn() ? 'roster.days_left' : 'roster.qimen_idle', u.qimen, { what: STRATS[15].name })]);
+    if (u.qimen) out.push([t('roster.badge_qimen'), 'qimen', tn(field.qimenActive(u) ? 'roster.days_left' : field.legacyQimen(u) ? 'roster.qimen_idle' : 'roster.qimen_idle_other', u.qimen, { what: STRATS[15].name })]);
     else if (u.stop) out.push([t('roster.badge_hold'), 'hold', tn('roster.days_left', u.stop, { what: holdName(u) })]);
     if (field.ambush?.[u.side]?.u === u) out.push([t('roster.badge_ambush'), 'ambush', t('war.in_ambush')]);
     const vk = field.village(u)?.kind;

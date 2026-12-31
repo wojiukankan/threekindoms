@@ -19,7 +19,7 @@ export function makeProbe(wv) {
       return { u, side: look(u.side), x: v.g.position.x + W / 2 - 0.5, y: v.g.position.z + H / 2 - 0.5, lift: v.bill.position.y, flip: v.body.scale.x,
         visible: !!v.g.parent, opacity: v.body.material.opacity ?? 1, img, cw, ch: img.height, sx: Math.max(0, v.frame ?? 0) * cw * (n > 1 ? 1 : 0),
         tilt: v.bill.rotation.z, flash: v.body.material.emissiveIntensity ?? 0,
-        qimen: u.qimen > 0 ? { chip: qimenNote(u), spin: field.kongmingOn() } : null, hold: holdNote(u) };
+        qimen: u.qimen > 0 ? { chip: qimenNote(u), spin: field.qimenActive(u) } : null, hold: holdNote(u) };
     }),
     sel: st.sel && !st.sel.gone ? st.sel : null, hover: st.hoverCell,
     fx: wv.fx2d, weather: where.weather, month: field.g.month, villages: field.villages.map((v) => ({ x: v.x, y: v.y, icon: villageMark(v.kind) })),

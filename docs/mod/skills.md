@@ -40,3 +40,9 @@ mod.strategies.register({
 只注册资料、不提供 cast 的条目不进入菜单。省略 skill 时所有武将可用。when 控制是否学会，legal 进一步限定射程内的敌人，两者可能多次求值，勿修改状态或抽签。默认射程 5、费用 6，aiCost 默认等于 cost。chance 是原版抽签阈值或返回阈值的函数，默认使用普通命中公式。原版用数字编号，扩展用完整键。
 
 回调提供 field、unit、officer、target、id 和通用 MOD 上下文。命中后 cast 可调用 loss(目标,兵损)、hp(目标,体力损失)，引擎处理 H06 修正、兵损经验和战败。自定义数值可调用 effect(目标,字段,数量)，不要再对 loss 或 hp 的输入调用 effect。可用 lines.push 追加战报。
+
+## E14 · 持续效果
+
+奇门保留 qimen 剩余天数，增加 qimenCaster 武将编号。中断恢复不补算，旧记录缺字段时从原版配置找孔明。当天按施法者分别累计，施法者离场则保持定身、暂停扣兵和计时。
+
+自定义计策可在 cast 里调用 `sustain(3,{amount:5})`。每日结算执行 `onDay:({data,experience})=>experience(data.amount)`，另有 remaining（含当天）、unit（原施法者）、target。每次调用独立计时。data 仅存 JSON 数据，来源 MOD 未加载或施法者离场时暂停。
