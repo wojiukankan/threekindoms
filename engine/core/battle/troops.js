@@ -1,15 +1,16 @@
+import { troopInfo } from './troop-types.js';
 import { data, stat } from '../game/context.js';
 import { mods } from '../../mod/runtime.js';
 
 // A formation has ten squad positions plus the general. Larger armies occupy
 // the same positions, with the remainder distributed over the first squads.
 const limit = 10;
-const kinds = ['inf', 'arc', 'cav'];
 const officerOf = (game, ref) => typeof ref === 'number' ? game.officers[ref] : ref;
 
 // Optional policy for authors. Composition itself need not follow this ladder.
 export function canDowngradeTroop(from, to) {
-  return from === 'cav' && to === 'arc' || from === 'arc' && to === 'inf';
+  const a = troopInfo(from)?.base, b = troopInfo(to)?.base;
+  return a === 'cav' && b === 'arc' || a === 'arc' && b === 'inf';
 }
 
 export function downgradeTroop(slots, index, to) {
@@ -40,7 +41,7 @@ export function baseTroopComposition(game, ref, options = {}) {
 
 function overlay(slots, choices) {
   if (!Array.isArray(choices)) return slots;
-  return slots.map((key, i) => kinds.includes(choices[i]) ? choices[i] : key);
+  return slots.map((key, i) => troopInfo(choices[i]) ? choices[i] : key);
 }
 
 // Use only active plugins, in load order. A dormant mod's saved orders remain

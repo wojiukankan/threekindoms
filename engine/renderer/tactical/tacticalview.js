@@ -15,6 +15,9 @@ import { seasonEnv } from '../environment/seasonenv.js';
 import { buildTerrain, dressBoard, azureWaterTex, vnoise } from '../diorama.js';
 import { loadTacticalGround, tacticalGround, fieldOf, bakeGround, groundMesh, waterMesh, towerMeshes, towersOf, woodsOf, plantWoods, bannerMesh, WATER_Y } from './tacticalground.js';
 import { GW, GH } from '../../core/battle/tactical.js';
+import { squadLook } from './troop-looks.js';
+import { troopInfo } from '../../core/battle/troop-types.js';
+import { zh } from '../../i18n/lang.js';
 import { genericArt } from '../../core/entity/pack.js';
 import { blastRig } from '../effects/blastfx.js';
 import { t } from '../../i18n/i18n.js';
@@ -27,7 +30,6 @@ const SUN = new THREE.Vector3(-11, 16, 9), SUN_YAW = Math.atan2(SUN.x, SUN.z);
 // (as one figure per unit in Fire Emblem / Triangle Strategy); the squad's strength is the bar under him.
 // The spearman's 戟 towers over his head (N09 redraw), so his figure, weapon included, stands taller.
 const FIG = { inf: 1.2, arc: 1.0, cav: 1.22, gen: 1.45 };
-const KIND = { inf: 'soldier', arc: 'archer', cav: 'cavalry' };
 // Clips for a man without a strip (a single sprite) and names a strip may lack.
 const FALLBACK = {
   idle: [['idle_a', 1000]], walk: [['idle_a', 300]], charge: [['idle_a', 300]], hurt: [['hurt', 220]], fall: [['hurt', 90], ['fall', 260]],
@@ -280,9 +282,9 @@ export function createTacticalView(T, sprites) {
       const S = battle.side[u.side], id = S.id, A = sprites[`duel-${id}`] || (sprites[`officer-${id}`] ? null : sprites[`duel-${genericArt(look, S.o?.weapon)}`] || sprites[`duel-${look}`]);
       return [A || { tex: sprites[`officer-${id}`] || sprites[look] || unitTex(look), meta: null }];
     }
-    const kind = KIND[u.kind], alt = wear[u.side]?.[kind], own = alt && sprites[`troop-${look}-${alt}`] ? alt : kind;
+    const own = squadLook(u, look, wear, sprites);
     const k = `troop-${look}-${own}`, list = [sprites[k], sprites[`${k}-v2`]].filter(Boolean);
-    return list.length ? list : [{ tex: sprites[`${look}-${KIND[u.kind]}`] || sprites[`${look}-soldier`] || unitTex(look, 'soldier'), meta: null }];
+    return list.length ? list : [{ tex: sprites[`${look}-${own}`] || sprites[`${look}-soldier`] || unitTex(look, 'soldier'), meta: null }];
   }
   // One camera-facing card of a strip (with its shadow proxy): the side strip, or the front / back one.
   function card(A, kind, face, shade, line) {
@@ -391,8 +393,16 @@ export function createTacticalView(T, sprites) {
       v.el.innerHTML = `<i class="sb${low ? ' low' : ''}" style="--w:${hp}%;${gate != null ? `--gate:${gate}%` : ''}" data-n="${hp}${low ? t(u.side === battle.human ? 'tactical.tag_danger' : 'tactical.tag_capturable') : ''}">${gate != null ? '<u></u>' : ''}${badges(u)}</i>`;
       return;
     }
-    // A squad holds at most 100 men (core/battle/tactical.js splits ceil(N/100) ways), so the bar is out of 100.
-    v.el.innerHTML = `<i class="sb" style="--w:${Math.max(0, u.hp)}%" data-n="${Math.max(0, u.hp)}">${u.hp > 0 ? badges(u) : ''}</i>`;
+    // Keep the original hundred-man scale until a squad starts above it.
+    const strength = Math.max(0, u.hp), full = Math.max(100, Math.ceil(S.start / 10));
+    v.el.innerHTML = `<i class="sb" style="--w:${100 * strength / full}%" data-n="${strength}">${u.hp > 0 ? badges(u) : ''}</i>`;
+    if (u.troop && u.troop !== u.kind) {
+      const name = zh(troopInfo(u.troop)?.name ?? u.troop);
+      const bar = v.el.firstElementChild;
+      bar.dataset.troop = Array.from(name)[0];
+      bar.dataset.n = name + ' ' + strength;
+      bar.setAttribute('aria-label',bar.dataset.n);
+    }
     if (u.hp <= 0) for (const M of [...v.alive]) fall(v, M, 60 + Math.random() * 120);
   }
   // A man drops where he stands and stays there, laid on the ground with the field's other dead.

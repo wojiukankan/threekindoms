@@ -1,4 +1,5 @@
 import { rule, ruleClass } from '../../../../../engine/core/ruleset.js';
+import { troopInfo, troopDamage } from '../../../../../engine/core/battle/troop-types.js';
 import { troopComposition } from '../../../../../engine/core/battle/troops.js';
 import { battleEquipment } from './equipment.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
@@ -20,7 +21,7 @@ const HIT = [[70, 75, 60], [55, 60, 70], [80, 50, 60]];
 function squads(g, officer, side, terrain) {
   const slots = troopComposition(g, officer, { side, terrain });
   const k = slots.length || 1, q = Math.floor(officer.soldiers / k), rem = officer.soldiers % k;
-  return slots.map((type, i) => ({ type, hp:q + (i < rem ? 1 : 0) }));
+  return slots.map((troop, i) => ({ type:troopInfo(troop).base, troop, hp:q + (i < rem ? 1 : 0) }));
 }
 
 export const skirmish = rule('skirmish', function skirmish(g, aId, dId, terrain, r, human = null) {
@@ -36,7 +37,7 @@ export const skirmish = rule('skirmish', function skirmish(g, aId, dId, terrain,
     for (const type of ['inf', 'arc', 'cav', 'gen']) for (const s of ['a', 'd']) {
       const me = side[s], foe = side[s === 'a' ? 'd' : 'a'], fs = s === 'a' ? 'd' : 'a';
       const actors = type === 'gen' ? (me.hp > 0 ? [{ type: 'gen', hp: me.hp }] : []) : live(s).filter((x) => x.type === type);
-      for (const act of actors) for (let k = 0; k < (type === 'cav' || type === 'gen' ? 2 : 1); k++) {
+      for (const act of actors) for (let k = 0, n = troopInfo(act.troop)?.actions ?? 2; k < n; k++) {
         if (fate.a || fate.d || duel) break;
         const targets = live(fs);
         const hitGeneral = foe.hp > 0 && onGen[fs] < 1 && (!targets.length || (type !== 'arc' && targets.length <= 1 && r(100) < 50));
@@ -47,13 +48,15 @@ export const skirmish = rule('skirmish', function skirmish(g, aId, dId, terrain,
         let F = me.F; if (type === 'arc') F = Math.floor((70 * F) / 100);
         let dmg = Math.floor(((F + (type === 'gen' ? me.eq.atk : 0)) * B(H)) / 100);
         if (hitGeneral) {
-          const d2 = Math.max(0, Math.floor(dmg / 2) - foe.eq.def);
+          const base = Math.max(0, Math.floor(dmg / 2) - foe.eq.def);
+          const d2 = Math.floor(troopDamage(base, act, { kind:'gen' }));
           foe.hp = Math.max(0, foe.hp - d2);
           addExp(g, me.id, Math.floor(d2 / 2));
           if (foe.hp <= 0) { fate[fs] = 'dead'; tl.push({ type: 'death', who: foe.id, by: me.id }); }
         } else {
           const t = targets[r(targets.length)];
           if (t.type === 'cav') dmg = Math.floor(dmg / 2) + Math.floor(dmg / 4);
+          dmg = Math.floor(troopDamage(dmg, act, { kind:t.type, troop:t.troop }));
           const lost = Math.min(t.hp, dmg); t.hp -= lost;
           addExp(g, me.id, Math.floor(dmg / 2));
         }

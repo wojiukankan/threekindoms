@@ -8,7 +8,7 @@ import { COMMANDS, TACTICS, FORMATIONS, KINDS } from '../../core/battle/tactical
 import { ORIGINAL, paceSpeed } from '../pace.js';
 import { realChance } from '../../core/random/origrng.js';
 import { stage as markStage, fresh, GUARD } from '../components/commitguard.js'; // `stage` is runTactical's 单挑 stage below
-import { maxHp, armyName, equipName } from '../../core/game/game.js';
+import { maxHp, armyName, equipName, troopInfo, troopTypes, troopComposition } from '../../core/game/game.js';
 import { zh } from '../../i18n/lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 import { t, tn } from '../../i18n/i18n.js';
 
@@ -128,9 +128,13 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   redeploy({ ownOnly:choosing });
   await warm?.();
   if (choosing) {
-    // The squads this general fields and each one's troop type (the split is the same in every formation: core/battle/tactical.js deploy()).
-    const kinds = []; for (const u of battle.units) if (u.side === hs && u.kind !== 'gen') kinds[u.idx] = u.kind;
-    const count = (k) => kinds.filter((x) => x === k).length;
+    // The shape is the order group. The legend identifies each actual troop,
+    // including multiple variants in a group and formation-dependent choices.
+    const deployed = () => battle.units.filter(u => u.side === hs && u.kind !== 'gen');
+    const kinds = formation => {
+      const slots = troopComposition(battle.g, S.o, { battle, side:hs, formation });
+      return [null, ...slots.map(key => troopInfo(key).base)];
+    };
     let framePick = () => {}; // fits the field between the picker's two bands
     let shown = selected, note = () => {}; // note: what is picked and what is only looked at, set once the picker is made
     const look = (i) => { if (i === shown) return; shown = i; S.formation = i; redeploy({ ownOnly:true }); note(); };
@@ -141,7 +145,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         // From the keys: Enter on another card picks it (the click above); a new Enter on the picked one deploys it (held: refused).
         onkeydown: (e) => { if (e.key === 'Enter' && !e.fromPad && i === selected) { e.preventDefault(); go(e); } } }, // the pad's A comes as an Enter too: it only picks, X deploys
         h('i', { class: 'tq-picked' }, t('tactical.form_picked')),
-        h('div', { class: 'tq-form-svg', html: formationSvg(D.formations[i], kinds, hs) }), h('b', {}, n),
+        h('div', { class: 'tq-form-svg', html: formationSvg(D.formations[i], kinds(i), hs) }), h('b', {}, n),
         // (the picture shows how each stands; the line says what it is for)
         h('small', {}, t(`tactical.form_note_${FORM_NOTE[i]}`))));
       const peek = h('p', { class: 'tq-peeknote' });
@@ -153,6 +157,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       };
       const deploy = h('button', { class: 'tq-btn primary tq-deploy arming', 'data-pad': 'x', onclick: go });
       note = () => {
+        updateLegend();
         cards.forEach((c, i) => { c.classList.toggle('on', i === selected); c.classList.toggle('peek', i === shown && i !== selected); c.setAttribute('aria-pressed', String(i === selected)); });
         const keys = document.body.dataset.input !== 'pad'; // the pad's 部署 shows its button
         peek.textContent = shown !== selected ? t('tactical.form_preview', { form: FORMATIONS[shown] }) : t(keys ? 'tactical.form_selected_keys' : 'tactical.form_selected', { form: FORMATIONS[selected] });
@@ -164,8 +169,15 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       // The field is the picture to choose by (暴力倾向@devblog, 2026-11-13): the title keeps to a band at the top and the cards to one at
       // the bottom, nothing darkens or blurs the ground between, and the camera fits the board into that gap (framePick), so every
       // squad and its troop chip shows as the pointed-at formation lines them up. The legend names the marks the cards draw.
-      const legend = h('div', { class: 'tq-kinds', 'aria-label': t('tactical.our_forces') }, h('span', { class: 'gn' }, h('i', { html: '<svg viewBox="0 0 12 12"><circle class="gn" cx="6" cy="6" r="4.6"/></svg>' }), t('tactical.legend_gen')),
-        ...[['inf', t('tactical.legend_inf')], ['arc', t('tactical.legend_arc')], ['cav', t('tactical.legend_cav')]].filter(([k]) => count(k)).map(([k, n]) => h('span', {}, h('i', { html: `<svg viewBox="0 0 12 12">${kindMark(k, 6, 6, 3.8)}</svg>` }), `${n} ×${count(k)}`)));
+      const legend = h('div', { class:'tq-kinds', 'aria-label':t('tactical.our_forces') });
+      const updateLegend = () => {
+        const squads = deployed();
+        const count = key => squads.filter(u => (u.troop ?? u.kind) === key).length;
+        legend.classList.toggle('extended', squads.some(u => u.troop && u.troop !== u.kind));
+        legend.replaceChildren(h('span', { class:'gn' }, h('i', { html:'<svg viewBox="0 0 12 12"><circle class="gn" cx="6" cy="6" r="4.6"/></svg>' }), t('tactical.legend_gen')),
+          ...troopTypes().filter(row => count(row.key)).map(row =>
+            h('span', { 'data-troop':row.key }, h('i', { html:`<svg viewBox="0 0 12 12">${kindMark(row.base, 6, 6, 3.8)}</svg>` }), `${row.name} ×${count(row.key)}`)));
+      };
       const head = h('div', { class: 'tq-form-head' }, h('h2', {}, t('tactical.choose_formation')),
         h('p', { class: 'tq-sub' }, t('tactical.form_sub', { who: name(S.id), troops: S.o.soldiers, foe: name(E.id), foe_troops: E.o.soldiers })));
       const foot = h('div', { class: 'tq-form-foot' }, legend, forms, h('div', { class: 'tq-deploybar' }, peek, deploy));
@@ -220,7 +232,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       h('div', { class: 'tq-info' },
         h('div', { class: 'tq-name' }, name(X.id), h('small', {}, t('tactical.card_army', { army: armyName(X.o.army), lv: X.o.level }))),
         hpBar(s, X, mine),
-        h('div', { class: 'tq-bar tr', title: t('tactical.troops_tip') }, h('i', { style: { width: `${Math.min(100, troops / 10)}%` } }), h('span', {}, t('tactical.troops_short', { n: troops }))),
+        h('div', { class: 'tq-bar tr', title: t('tactical.troops_tip') }, h('i', { style: { width: `${100 * troops / Math.max(1000, X.start)}%` } }), h('span', {}, t('tactical.troops_short', { n: troops }))),
         h('div', { class: 'tq-tp', title: t('tactical.tp_tip') }, ...Array.from({ length: Math.max(X.tp, 0) }, () => h('i')), h('em', {}, t('tactical.tp_short', { n: Math.max(0, X.tp) }))),
         // what works on this general's side (core/battle/tactical.js effects()): a foe's 咒缚 shows on the bound one's card, not the caster's
         h('div', { class: 'tq-fx' }, ...(fxHold?.[s] ?? battle.effects(s)).map(effectBadge))));

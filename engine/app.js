@@ -23,6 +23,7 @@ import { createStrategyShell } from './renderer/strategy/strategyshell.js';
 import { loadSandtable } from './renderer/strategy/sandtable.js';
 import { createTitle } from './ui/panels/titlescreen.js';
 import { bootSplash } from './ui/panels/bootsplash.js';
+import { troopLookRequests } from './renderer/tactical/troop-looks.js';
 import { createTacticalView } from './renderer/tactical/tacticalview.js';
 import { createDuelView } from './renderer/duel/duelview.js';
 import { runTactical, resetFormations } from './ui/panels/tacticalhud.js';
@@ -195,7 +196,7 @@ const loadTroops = async () => {
 // not in the release packages (platforms/desktop/build-app.mjs); there, or when one will not load, the squads wear the original kinds.
 let troopLookList;
 async function loadTroopLooks(looks, wear) {
-  const want = ['a', 'd'].flatMap((s) => Object.values(wear[s] ?? {}).map((l) => `${looks[s]}-${l}`)).filter((k) => !sprites[`troop-${k}`]);
+  const want = troopLookRequests(looks, wear, sprites);
   if (!want.length) return;
   troopLookList ??= await optional(json('assets/sprites/troops/looks.json')) ?? [];
   const strip = async (k) => ({ meta: await (await fetch(`assets/sprites/troops/${k}.json`)).json(), tex: await loadPixelTexture(`assets/sprites/troops/${k}.png`) });

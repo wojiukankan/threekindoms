@@ -19,3 +19,4 @@ export {
   unificationScore, wearEquip
 } from '../rules.js';
 export { baseTroopComposition, troopComposition, setTroopComposition, canDowngradeTroop, downgradeTroop } from '../battle/troops.js';
+export { troopInfo, troopTypes } from '../battle/troop-types.js';

@@ -747,6 +747,7 @@ body[data-screen="war"] .sysbtns { --sys-top: max(64px, calc(var(--warbar-b, 0px
 .tq-formation h2 { font: 46px/1 var(--brush); margin: 6px 0 0; color: #fff3d6; letter-spacing: .12em; text-shadow: 0 4px 0 #3a1008, 0 0 40px rgba(246,160,60,.35); }
 .tq-formation .tq-sub { margin: 6px 0 0; text-shadow: 0 1px 4px #000; }
 .tq-kinds { display: flex; gap: 8px; margin-bottom: 10px; } .tq-kinds span { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 2px 8px; border-radius: 999px; font-size: 15px; letter-spacing: .06em; color: #f3e6c8; background: rgba(12,8,5,.72); border: 1px solid var(--tq-line); }
+.tq-kinds.extended { max-width: 92vw; overflow-x: auto; white-space: nowrap; }
 .tq-kinds i { display: block; width: 14px; height: 14px; } .tq-kinds svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .tq-forms { display: grid; grid-template-columns: repeat(4, minmax(150px, 250px)); gap: 14px; }
 .tq-form { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; column-gap: 10px; text-align: left; padding: 10px 14px 10px 10px; border-radius: 14px; border: 1px solid var(--tq-line); cursor: pointer; color: var(--ink);
@@ -975,6 +976,8 @@ body.h-tq #ui-top.h-shade { z-index: 15; }
 :lang(zh-Hant) .tk.cav .sb::before { content: '騎'; } :lang(zh-Hant) .tk.gen .sb::before { content: '將'; }
 /* English: the troop types' initials (infantry, archers, cavalry; G the general). */
 :lang(en) .tk.inf .sb::before { content: 'I'; } :lang(en) .tk.arc .sb::before { content: 'A'; } :lang(en) .tk.cav .sb::before { content: 'C'; } :lang(en) .tk.gen .sb::before { content: 'G'; }
+.tk .sb[data-troop] { white-space: nowrap; }
+.tk:is(.inf,.arc,.cav) .sb[data-troop]::before { content: attr(data-troop); }
 .tk.gen .sb u { position: absolute; top: -2px; bottom: -2px; left: var(--gate); width: 2px; background: #ffe08a; box-shadow: 0 0 3px #ffd060; }
 .tk.gen .sb::after { content: attr(data-n); position: absolute; left: calc(100% + 4px); top: 50%; transform: translateY(-50%); padding: 0 3px; border-radius: 3px; white-space: nowrap; font: 700 12px/15px var(--serif); color: #fff3d6; background: #0c0a08; text-shadow: none; }
 .tk.gen .sb.low { background: linear-gradient(90deg, #ffd34d var(--w), #17120c var(--w)); animation: tq-low .9s ease-in-out infinite alternate; }

@@ -9,6 +9,7 @@ import { mods } from '../../../../../engine/mod/runtime.js';
 // their costs and effects, AI command schedule and tactic priorities, capture and AI withdrawal.
 // The engine is stepped by the UI (one event per call) or run to the end for AI-only battles.
 import { stat, data } from '../../../../../engine/core/game/context.js';
+import { troopInfo, troopDamage } from '../../../../../engine/core/battle/troop-types.js';
 import { troopComposition } from '../../../../../engine/core/battle/troops.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
@@ -78,11 +79,11 @@ export const Tactical = ruleClass('Tactical', class Tactical {
         const [ax, y, dx] = f[idx]; return [s === 'a' ? ax : castle ? 15 - ax : dx, y];
       };
       const [gx, gy] = place(0, 'gen'), face = s === 'a' ? [1, 0] : [-1, 0]; // B548: the attacker faces right, the defender left
-      this.units.push({ side: s, kind: 'gen', idx: 0, x: gx, y: gy, hp: S.hp, id: S.id, face });
+      this.units.push({ side: s, kind: 'gen', troop:'gen', idx: 0, x: gx, y: gy, hp: S.hp, id: S.id, face });
       for (let i = 0; i < k; i++) {
-        const kind = slots[i];
+        const troop = slots[i], kind = troopInfo(troop).base;
         const [x, y] = place(i + 1, kind);
-        this.units.push({ side: s, kind, idx: i + 1, x, y, hp: q + (i < rem ? 1 : 0), face: [...face] });
+        this.units.push({ side: s, kind, troop, idx: i + 1, x, y, hp: q + (i < rem ? 1 : 0), face: [...face] });
       }
     }
     if (preview) return;
@@ -104,10 +105,16 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   // 爆炎's landing: two cells along the general's facing (B25B, 32 px). Off the board the flight ends early at B440 and
   // nothing bursts, so null.
   blastAt(s) { const gu = this.gen(s), [dx, dy] = this.faceOf(gu), x = gu.x + 2 * dx, y = gu.y + 2 * dy; return this.inside(x, y) ? [x, y] : null; }
-  passable(u, x, y) { return this.inside(x, y) && PASS[this.side[u.side].o.army].includes(this.map[y][x]) && !this.at(x, y); }
+  passable(u, x, y) {
+    if (!this.inside(x, y) || this.at(x, y)) return false;
+    const terrain = this.map[y][x];
+    const allowed = troopInfo(u.troop)?.terrain ?? PASS[this.side[u.side].o.army];
+    const ok = allowed.includes(terrain);
+    return mods.has('unit.canMove') ? mods.rule('unit.canMove', this.g, ok, { battle:this, unit:u, x, y, terrain }) : ok;
+  }
 
   actionCount(u) {
-    const count = u.kind === 'cav' || u.kind === 'gen' ? 2 : 1;
+    const count = troopInfo(u.troop)?.actions ?? (u.kind === 'cav' || u.kind === 'gen' ? 2 : 1);
     return Math.floor(mods.modify('unit.actionCount', this.g, count, { battle:this, unit:u }));
   }
   // Round cadence (S06): by type, attacker slots then defender, cavalry/generals act twice.
@@ -231,9 +238,18 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     return (this.side[u.side].fx.xbow > 0 ? 2 : 0) + passiveStrength(this, 'xbow', u);
   }
   getAvailableTargets(u) {
-    const targets = this.adjEnemies(u).map(unit => ({ unit, ranged:false }));
-    if (u.kind !== 'arc') return targets;
-    const range = 4 + this.xbowBonus(u);
+    return this.adjEnemies(u).map(unit => ({ unit, ranged:false })).concat(this.rangedTargets(u));
+  }
+  attackRange(u) {
+    const base = troopInfo(u.troop)?.range ?? (u.kind === 'arc' ? 4 : 1);
+    const range = base + (u.kind === 'arc' ? this.xbowBonus(u) : 0);
+    return mods.has('unit.attackRange') ? Math.max(1, Math.floor(mods.modify('unit.attackRange', this.g, range, { battle:this, unit:u }))) : range;
+  }
+  // Manual and AI attacks share the four rays, including the adjacent cell:
+  // a wall or foe there stops the shot, and that foe is fought in melee.
+  rangedTargets(u) {
+    const targets = [], range = this.attackRange(u);
+    if (range < 2) return targets;
     for (const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]) {
       for (let d = 1; d <= range; d++) {
         const x = u.x + dx*d, y = u.y + dy*d;
@@ -265,21 +281,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   pickTarget(u, cmd) {
     const skipGen = cmd === 'surround';
-    if (u.kind === 'arc') {
-      const range = 4 + this.xbowBonus(u);
-      // The original skips the right ray whenever the left one finds nothing (`$C463`), so the attacker's archers,
-      // who face right, walk on past foes in range; all four rays are scanned here (playtest of 2026-10-30, T08).
-      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-        let hit = null;
-        for (let d = 1; d <= range; d++) {
-          const x = u.x + dx * d, y = u.y + dy * d;
-          if (!this.inside(x, y) || !ARROW.includes(this.map[y][x])) break;
-          const e = this.at(x, y);
-          if (e && e.side !== u.side) { if (d > 1 && !(skipGen && e.kind === 'gen')) hit = e; break; } // a foe alongside is fought hand to hand
-        }
-        if (hit) return { unit: hit, ranged: true };
-      }
-    }
+    const shot = this.rangedTargets(u).find(({ unit }) => !skipGen || unit.kind !== 'gen');
+    if (shot) return shot;
     const axes = this.r(2) ? [[1, 0], [0, 1]] : [[0, 1], [1, 0]], sg = this.r(2) ? 1 : -1;
     for (const [dx, dy] of [[axes[0][0] * sg, axes[0][1] * sg], [-axes[0][0] * sg, -axes[0][1] * sg], [axes[1][0] * sg, axes[1][1] * sg], [-axes[1][0] * sg, -axes[1][1] * sg]]) {
       const e = this.at(u.x + dx, u.y + dy);
@@ -302,6 +305,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     let D = Math.floor(((F + (u.kind === 'gen' ? S.eq.atk : 0)) * B(H)) / 100);
     if (t.kind === 'cav') D = Math.floor(D / 2) + Math.floor(D / 4);
     if (t.kind === 'gen') D = Math.max(0, Math.floor(D / 2) - T.eq.def);
+    D = troopDamage(D, u, t, this, ranged);
     D = Math.max(0, Math.floor(mods.modify('battle.damage', this.g, D, detail)));
     // A certain result must not consume the next draw in an unmodified campaign.
     const roll = chance => chance>=100 || (chance>0 && this.r(100)<chance);
