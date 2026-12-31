@@ -299,3 +299,18 @@ mod.modify('alliance.duration', (months, { source }) =>
 `mod.ui.map.markers` 返回 [{cityId,label}]，`mod.ui.map.overlays` 返回不拦截点击的地图覆盖节点。`mod.ui.hud.widgets` 在顶栏显示节点。`mod.ui.settings` 给管理页增加节点，收到 draft 设置草稿。`mod.ui.scenarioSelect` 给开局页增加节点。界面重绘时会再次调用，避免在里面发奖励。标题页的 game 可以为空。
 
 `mod.ui.notifications(({text})=>…)` 订阅 `ui.notifications` 日志事件，避免在此回调里再次写日志。
+
+## H09 · 数据注册
+
+`mod.traits`、`skills`、`strategies`、`items`、`equipment`、`troops`、`buildings`、`technologies`、`events`、`officers`、`factions`、`scenarios` 都支持 register、get、list。登记时返回 `模组ID/条目ID`，同一类别在本 MOD 内的 id 应唯一。加载完再调用 get('farm')、get('other/farm') 或 list() 查询。只把键和游戏进度存入 state。条目本身不会写进存档。
+
+```js
+mod.traits.register({
+  id:'farm', name:'屯田',
+  when:({executor,action}) => executor===38 && action==='land',
+  modifiers:{ 'city.developmentGain':n=>Math.floor(n*1.3) },
+  on:{ 'city.developed':({state})=>state.set('used',true) }
+});
+```
+
+when 决定该条目的 modifiers 和 on 是否生效，不写则全局生效。历史事件可挂到 month.start。除剧本有内置选择入口，其余类别由 MOD 用这些回调和界面扩展实现实际行为。单独注册名称不会自动增加装备栏、兵种动画、武将编号或势力席位。新增地图实体仍可使用数据包。

@@ -58,3 +58,23 @@ test('H08 UI slots reuse provider order and current game',async()=>{
   assert.deepEqual(mods.provide('city.fields',g,{city:g.cities[1]}),[42,1]);
   assert.equal(mods.provide('map.markers',g)[0].label,'X');
 });
+
+test('H09 namespaced definitions, conditional effects and unload',async()=>{
+  let traits;
+  const g=await game(m=>{
+    traits=m.traits;
+    m.traits.register({id:'farm',when:ctx=>ctx.executor===3,
+      modifiers:{'city.developmentGain':n=>n+2},
+      on:{'city.developed':({state})=>state.set('earned',true)}});
+  });
+  await mods.install({id:'other'},{register:m=>m.traits.register({id:'farm'})});
+  assert.equal(traits.list().length,2);
+  assert.equal(traits.get('farm').key,'test/farm');
+  assert.equal(traits.get('other/farm').owner,'other');
+  assert.equal(mods.modify('city.developmentGain',g,5,{executor:3}),7);
+  assert.equal(mods.modify('city.developmentGain',g,5,{executor:4}),5);
+  mods.emit('city.developed',g,{executor:3});
+  assert.equal(g.mods.test.data.earned,true);
+  mods.dispose();
+  assert.equal(traits.get('farm'),undefined);
+});

@@ -1,3 +1,4 @@
+import { definitionAPI } from './definitions.js';
 import { locale } from '../i18n/i18n.js';
 import { prepare, stateContext } from './state.js';
 const empty = Object.freeze([]);
@@ -5,6 +6,7 @@ export const hookTypes = Object.freeze({ event:'on', modifier:'modify', rule:'ru
 // One registration per plugin per page. Only plain data belongs to a campaign.
 export class Runtime {
   plugins = new Map();
+  definitions = new Map();
   handlers = new Map();
   names = new Set();
   errors = [];
@@ -25,6 +27,7 @@ export class Runtime {
       t: (key, args = {}) => (meta.labels?.[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => args[k] ?? ''),
       lifecycle: handlers => Object.assign(plugin.lifecycle, handlers),
       ...this.api(register),
+      ...definitionAPI(this,meta.id,register),
     });
     this.plugins.set(meta.id, plugin);
     this.reindex();
@@ -33,8 +36,10 @@ export class Runtime {
   // Rebuild only when the set of plugins changes, never in a rule or render loop.
   reindex() {
     this.handlers.clear();
+    this.definitions.clear();
     this.names.clear();
     for (const plugin of this.plugins.values()) for (const {type,value,priority} of plugin.entries) {
+      if (type.startsWith('definition:')) this.definitions.set(type+':'+value.key,value);
       if (!this.handlers.has(type)) this.handlers.set(type,[]);
       this.handlers.get(type).push({plugin,value,priority});
       const name = type.slice(type.indexOf(':') + 1);
@@ -44,6 +49,7 @@ export class Runtime {
     for (const list of this.handlers.values()) list.sort((a,b) => a.priority-b.priority);
   }
 
+  definition(kind,key) { return this.definitions.get('definition:'+kind+':'+key); }
   entries(type) { return this.handlers.get(type) ?? empty; }
   has(name) { return this.names.has(name); }
 
@@ -162,6 +168,7 @@ export class Runtime {
     this.plugins.clear();
     this.names.clear();
     this.handlers.clear();
+    this.definitions.clear();
   }
 }
 export const mods = new Runtime();
