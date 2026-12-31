@@ -2,15 +2,17 @@
 
 游戏和存档编辑器共用 `engine/core/entity/scenario.js`。当前默认剧本为 `vanilla-189`，沿用原版的开局和胜负规则。安装独立剧本后，「新的征程」先显示剧本预览。原有 H10 玩法 MOD 剧本保留难度页面的下拉框。参见[注册示例](hooks.md#h10)。
 
+从[地图、剧本联合制作](map-scenario-tools.md)开始，了解如何创建目录和发布。
+
 ## 改哪份文件
 
 下表路径相对于仓库根目录。举例来说，调整一座城的商店要改公共资料，调整这座城开局有多少钱要改剧本。
 
 | 内容 | 公共资料 | 原版剧本 |
 | --- | --- | --- |
-| 武将 | `database/officers/index.json` 记录编号、名字键、能力、兵种、寿命 | `scenarios/vanilla-189/officers.json` 记录忠诚、等级、经验、装备、兵力、登场时间与位置、归属 |
-| 城市 | `maps/vanilla-30/cities.json` 记录道路、米价、设施和商店 | `scenarios/vanilla-189/cities.json` 记录归属、驻军、人口、钱粮、内政数值 |
-| 战斗 | `database/equipment/`、`database/troops/`、`database/maps/skirmishes.json` 记录装备、部队组成、阵形和白兵战模板。城址、战场与布阵见 `maps/vanilla-30/` | 沿用公共资料 |
+| 武将 | `database/officers/index.json` 记录编号、名字键、能力、兵种、寿命 | `mods/vanilla/scenarios/vanilla-189/officers.json` 记录忠诚、等级、经验、装备、兵力、登场时间与位置、归属 |
+| 城市 | `mods/vanilla/maps/vanilla-30/cities.json` 记录道路、米价、设施和商店 | `mods/vanilla/scenarios/vanilla-189/cities.json` 记录归属、驻军、人口、钱粮、内政数值 |
+| 战斗 | `database/equipment/`、`database/troops/`、`database/maps/skirmishes.json` 记录装备、部队组成、阵形和白兵战模板。城址、战场与布阵见 `mods/vanilla/maps/vanilla-30/` | 沿用公共资料 |
 | 规则与势力 | `database/rules.json` 记录指令书、移动、灾害、搜索和劝降等数值表 | 剧本内的 `scenario.json` 定义起始年月和君主，`events.json` 定义搜索、投奔和继承次序，`strategy.json` 定义行动顺序、搜索倾向和 AI 参数 |
 
 武将和城市通过数字 `id` 合并。每个原版编号各有一条公共资料和一条开局资料。存档、道路和事件表都引用这些编号，调整排列时保留编号。月份从 0 开始。
@@ -21,7 +23,7 @@
 
 ## 维护旧工具
 
-`tools/legacy/game-data.json` 和 `maps/vanilla-30/base-map.json` 分别供旧工具读取完整数据、游戏读取城址。修改原版资料后，在仓库根目录运行以下命令同步合并导出文件，再核对原版开局、存档和数据包。
+`tools/legacy/game-data.json` 和 `mods/vanilla/maps/vanilla-30/base-map.json` 分别供旧工具读取完整数据、游戏读取城址。修改原版资料后，在仓库根目录运行以下命令同步合并导出文件，再核对原版开局、存档和数据包。
 
 ```sh
 node tools/scenarios/export_scenario.mjs
@@ -33,7 +35,7 @@ node tools/mods/check_pack.mjs --all
 
 ## S01 · 独立剧本
 
-scenarios/index.json 按展示顺序列出目录名。每个目录保留 scenario.json、cities.json、officers.json、events.json、strategy.json 五份开局文件。清单包括 id、version、name、description、author、start、map、ruleset、cityCount 和 factions。名称和简介可在 labels 指向的 locales/summary.json 中配置 zh-Hans 和 en，清单里的 name、description 对应语言表的键。一个剧本固定绑定一张地图。
+内置项目在 mods/index.json 中排序，项目内按 bundle.json 的 scenarios 列表发现剧本。每个目录保留 scenario.json、cities.json、officers.json、events.json、strategy.json 五份开局文件。清单包括 id、version、name、description、author、start、map、ruleset、cityCount 和 factions。名称和简介可在 labels 指向的 locales/summary.json 中配置 zh-Hans 和 en，清单里的 name、description 对应语言表的键。一个剧本固定绑定一张地图。
 
 vanilla-189 默认可见。sample 标记内置测试剧本，通常隐藏；开发时用 ?scenarios 查看全部。旧 H10 登记的剧本继续叠加到原来的开局。
 
@@ -75,9 +77,9 @@ dependencies 列出剧本必需的玩法 MOD。按已有依赖顺序加载，临
 
 ## S08 · 多端与模拟
 
-内置剧本放入 scenarios/<id> 并登记到 scenarios/index.json。应用、编辑器和模拟使用相同的装配规则。浏览器、桌面端和安卓调试包也能从本地 ZIP 目录发现新剧本。随包构建时保留各剧本的 locales 子目录并参与字体裁剪。ZIP 外加字符使用系统字体回退。原版语言表仍随基础引擎发布；新剧本的词条不合入全局表。
+内置剧本放入 mods/<项目>/scenarios/<id> 并在项目的 bundle.json 里声明。应用、编辑器和模拟使用相同的装配规则。浏览器、桌面端和安卓调试包也能从本地 ZIP 目录发现新剧本。随包构建时保留各剧本的 locales 子目录并参与字体裁剪。ZIP 外加字符使用系统字体回退。原版语言表仍随基础引擎发布；新剧本的词条不合入全局表。
 
-[十城试局](../../scenarios/sample-10/scenario.json)演示语言文件和势力名称。MOD 的角色图复用原游戏美术时指定 like 或 art 的武将 key。地图共享资源按地图清单引用。命令行读取项目目录中的数据，不读取玩家浏览器中的私人 ZIP 库。
+[十城试局](../../mods/sample-10/scenarios/sample-10/scenario.json)演示语言文件和势力名称。MOD 的角色图复用原游戏美术时指定 like 或 art 的武将 key。地图共享资源按地图清单引用。命令行读取项目目录中的数据，不读取玩家浏览器中的私人 ZIP 库。
 
 ```sh
 node tools/simulation/sim_core.mjs --list

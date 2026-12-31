@@ -12,4 +12,4 @@
 
 ## 想照着做一个新地图包
 
-[pack.json](pack.json) 写包名标识和版本，[cities.json](cities.json) 写新增城市，[roads.json](roads.json) 写道路，[locales/zh-Hans.json](locales/zh-Hans.json) 写中文名称。完整格式见[数据包编写说明](../README.md)。
+[pack.json](packs/sample-cities/pack.json) 写包名标识和版本，[cities.json](packs/sample-cities/cities.json) 写新增城市，[roads.json](packs/sample-cities/roads.json) 写道路，[locales/zh-Hans.json](packs/sample-cities/locales/zh-Hans.json) 写中文名称。完整格式见[数据包编写说明](../README.md)。

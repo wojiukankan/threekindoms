@@ -255,7 +255,11 @@ test('a command vignette blinks the pip it is about to burn, and blinks only the
         pips: [...document.querySelectorAll('.topbar .books i')].map((p) => p.classList.contains('blink')),
         number: document.querySelector('.topbar .books + b')?.classList.contains('blink'),
       }));
-      await page.waitForSelector('.vig-book.spent');
+      // At 4x speed this visible state can fit between two locator polls.
+      await page.waitForFunction(() => {
+        const tag = document.querySelector('.vig-book.spent');
+        return tag?.offsetWidth > 0 && getComputedStyle(tag).visibility === 'visible';
+      });
       const spent = await page.evaluate(() => ({
         pips: [...document.querySelectorAll('.topbar .books i')].map((p) => ({ used: p.classList.contains('used'), burn: p.classList.contains('burn'), blink: p.classList.contains('blink') })),
         count: document.querySelector('.topbar .books + b')?.textContent,

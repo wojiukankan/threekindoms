@@ -1,6 +1,12 @@
-# 数据包（mod）怎么写
+# MOD 项目与数据包
 
 [English](README.en.md)
+
+每个项目使用独立目录，在根目录放 `bundle.json`。玩法放 `gameplay/<id>/`，地图放 `maps/<id>/`，剧本放 `scenarios/<id>/`，数据包放 `packs/<id>/`。原版规则由 [vanilla](vanilla/bundle.json) 的 rulesets 提供。公共模板和美术继续使用仓库根目录的 database 和 assets。
+
+- [玩法制作](../docs/mod/development.md) · [关羽火攻示例](skill-demo/readme.md)
+- [地图与剧本制作](../docs/mod/map-scenario-tools.md) · [十城试局](sample-10/README.md) · [32 城示例](sample-32/README.md)
+- [单包与合集打包](../docs/mod/author-tools.md) · [游戏内安装](../docs/mod/zip.md)
 
 ## 玩法模组
 
@@ -8,7 +14,7 @@
 
 原版秘策默认加载，在开局或游戏内「系统」菜单切换。君主城秘技只在开局时使用。
 
-[武将不老](official/ageless/readme.md)、[武将不战死](official/no-war-death/readme.md)、[三顾模式](official/three-visits/readme.md)、[电脑好战](official/warlike-ai/readme.md)、[敌我武将不能读书](official/no-study/readme.md)、[记录免耗命令书](official/free-save/readme.md)、[君主城金米9999](official/max-ruler-city/readme.md)。
+[武将不老](vanilla/gameplay/ageless/readme.md)、[武将不战死](vanilla/gameplay/no-war-death/readme.md)、[三顾模式](vanilla/gameplay/three-visits/readme.md)、[电脑好战](vanilla/gameplay/warlike-ai/readme.md)、[敌我武将不能读书](vanilla/gameplay/no-study/readme.md)、[记录免耗命令书](vanilla/gameplay/free-save/readme.md)、[君主城金米9999](vanilla/gameplay/max-ruler-city/readme.md)。
 
 以下四个玩法默认关闭，点击名称查看开启方法和具体规则。
 
@@ -19,16 +25,16 @@
 
 另见[玩法 MOD 开发指南](../docs/mod/development.md)、[原版基础规则](vanilla/readme.md)、[加城样例](sample-cities/readme.md)、[ZIP 安装与制作](../docs/mod/zip.md)。
 
-随游戏分发的脚本在 [plugins.json](plugins.json) 登记。每个目录的 mod.json 指定入口和文字表，入口导出 register(mod)。脚本与游戏在同一页面运行，只加载信任的代码。关闭模组会保留已有存档数据。
+内置项目在 [index.json](index.json) 登记，项目的 bundle.json 列出玩法、地图、剧本和增量数据包。参见[打包工具](../docs/mod/author-tools.md)和[地图与剧本](../docs/mod/map-scenario-tools.md)。每个目录的 mod.json 指定入口和文字表，入口导出 register(mod)。脚本与游戏在同一页面运行，只加载信任的代码。关闭模组会保留已有存档数据。
 
 ## 地图数据包
 
 数据包只写 JSON，用来加城、加路、加势力、加武将，或者改原版城和武将的开局状态。不能写脚本，不能改规则公式，不需要跑任何美术流水线。
 
-一个数据包是 `mods/` 下的一个文件夹，文件夹名就是包的 id。范本见 [`sample-cities/`](sample-cities/)。
+项目清单的 packs 列出增量数据包 ID，组件文件夹名就是包的 ID。范本见 [`sample-cities/`](sample-cities/)。
 
 ```
-mods/<包名>/
+mods/<项目>/packs/<包名>/
   pack.json            必需
   cities.json          新增城，或改原版城的开局数值
   roads.json           新增道路
@@ -45,17 +51,17 @@ mods/<包名>/
 写完先校验，再登记：
 
 ```bash
-node tools/mods/check_pack.mjs mods/<包名>
+node tools/mods/check_pack.mjs mods/<项目>/packs/<包名>
 node tools/mods/check_pack.mjs --all --index
 ```
 
-`--index` 会重写 `mods/index.json`，标题画面的「数据包」列表读的就是它（每个包在各语言里的名字也记在里面）。网页版也可以直接打开 `?pack=<包名>`。
+`--index` 会重写 `mods/index.json`，游戏从索引中各项目的清单获取数据包列表。网页版也可以直接打开 `?pack=<包名>`。
 
 包校验不过时，游戏按本体开始，标题画面的「数据包未能载入」只列前 12 处问题。全部问题用上面的 `check_pack.mjs` 查看。
 
 标题画面默认隐藏「数据包」按钮。网页版可在地址后加 `?packs` 显示它。导入本地数据包并重载后，或当前已有数据包生效时，也能看到这个按钮。选择「本体」可以切回原版地图。
 
-桌面版会读「文稿/Three Kingdoms HD-2D/mods/」里的包，但按钮隐藏期间桌面版选不到它们。安卓版只能用随游戏发布的包。
+桌面版会读「文稿/Three Kingdoms HD-2D/mods/」里的包，但按钮隐藏期间桌面版选不到它们。网页、安卓和桌面版也可导入含 packs 的整合包。
 
 ## 符号与名字
 
@@ -81,7 +87,7 @@ node tools/mods/check_pack.mjs --all --index
 
 ## 引用：写 key 或编号
 
-凡是指向一座城、一名武将、一个势力的地方，写它的 key（`"luo_yang"`、`"guan_yu"`、`"liu_bei"`）或编号都行。原版的 key 见 `database/locales/zh-Hans/` 的 `city.json`、`officer.json` 和 `scenarios/vanilla-189/locales/zh-Hans/faction.json`（文件里的 `city.luo_yang` 就是 key `luo_yang`）。原版势力的 key 是开局君主的名字：`dong_zhuo` 0、`yuan_shao` 1、`cao_cao` 2、`sun_ce` 3、`liu_bei` 4、`liu_zhang` 5、`ma_teng` 6。
+凡是指向一座城、一名武将、一个势力的地方，写它的 key（`"luo_yang"`、`"guan_yu"`、`"liu_bei"`）或编号都行。原版的 key 见 `database/locales/zh-Hans/` 的 `city.json`、`officer.json` 和 `mods/vanilla/scenarios/vanilla-189/locales/zh-Hans/faction.json`（文件里的 `city.luo_yang` 就是 key `luo_yang`）。原版势力的 key 是开局君主的名字：`dong_zhuo` 0、`yuan_shao` 1、`cao_cao` 2、`sun_ce` 3、`liu_bei` 4、`liu_zhang` 5、`ma_teng` 6。
 
 新城、新武将、新势力按出现的先后编号：城从 30 起，武将从 237 起，势力从 8 起（7 是"无主"，留空）。
 
@@ -221,7 +227,7 @@ node tools/mods/check_pack.mjs --all --index
 要改成格式 2，用：
 
 ```bash
-node tools/mods/pack_upgrade.mjs mods/<包名>
+node tools/mods/pack_upgrade.mjs mods/<项目>/packs/<包名>
 ```
 
 它就地改写数据文件，把名字移到 `locales/zh-Hans.json`。指向原版城、武将、势力的地方换成原版的 key；新东西得到 `my_pack_c0`、`my_pack_o0`、`my_pack_f0` 这样的 key（包名里的 `-` 换成 `_`，城、武将、势力各自从 0 数起；名字恰好是游戏已有符号的名字时用那个符号，比如考据名寿春得到 `shou_chun`）。想要好读的 key 可以自己改（数据文件和 locales 里一起改），再补一份 `locales/en.json`。城、武将、势力的先后顺序不变，编号也不变。

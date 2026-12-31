@@ -12,7 +12,7 @@
 
 | 想做什么 | 从哪里开始 |
 | --- | --- |
-| 给武将分配技能、扩展战场计策和单挑掉落 | [技能接口](skills.md)和[可运行示例](../../mods/skill-demo/main.js) |
+| 给武将分配技能、扩展战场计策和单挑掉落 | [技能接口](skills.md)和[可运行示例](../../mods/skill-demo/gameplay/skill-demo/main.js) |
 | 做历史事件、每月发放物资 | [年月和回合事件](hooks.md#turns)，用 `state` 记录是否已触发 |
 | 做武将成长、特性、招募奖励 | [内政、人才和武将事件](hooks.md#civil)，按来源和实际收益筛选 |
 | 改收入、经验倍率、伤害或行动次数 | [数值修改](hooks.md#numbers)，在公式结算前返回新值 |
@@ -42,18 +42,22 @@ node tools/mods/check_mod.mjs --all --index
 
 打开游戏标题画面，进入「模组管理」，启用「我的模组」，点「应用并重新加载」。开局或读档后，在战略地图顶部点「我的模组」。点两次后存档，读档再点一次，应显示本局已打开 3 次。新开一局会从 1 开始。
 
-- 创建工具生成新目录，不会覆盖已有文件，也不自动改索引。
+- 创建工具在 `mods/my-mod/` 生成项目，可在已有地图或剧本项目中添加同名玩法。不会自动改索引。
 - 单项检查可以传 ID 或原版路径，例如 `node tools/mods/check_mod.mjs official/ageless`。命令会检查清单、入口导出、可解析的相对导入、脚本语法、语言表、数值设置和依赖，不执行模组代码。界面和游戏效果仍需在游戏里验证。
-- `--all` 只检查。加上 `--index` 后，检查通过才更新 [plugins.json](../../mods/plugins.json)。保留已有顺序，追加新项，移除已删除的路径。原版基础规则和地图包不加入玩法索引。游戏运行时不会自动调用这些工具。
+- `--all` 只检查。加上 `--index` 后，检查通过才更新 [mods/index.json](../../mods/index.json)。保留已有顺序，追加新项，移除已删除的路径。索引只含项目目录名。游戏运行时不会自动调用这些工具。
 
 ## 2. 目录和清单
+
+[创建、检查和发布命令](author-tools.md) · [地图与剧本](map-scenario-tools.md) · [重构性能测试](content-performance.md)
+
+一个 MOD 对应一个 `mods/<项目>/` 目录。根清单 `bundle.json` 列出组件 ID，说明文件放在项目根目录。每个玩法在 `gameplay/<玩法 ID>/` 下独立维护以下文件。
 
 | 文件 | 用途 |
 | --- | --- |
 | `mod.json` | `id` 与目录名一致，`apiVersion` 为 1，`version` 是版本号，`entry` 指向入口。 |
 | `main.js` | 导出 `register(mod)`，在这里注册菜单、事件和规则。 |
 | `locales/strings.json` | 用 `zh-Hans`、`en` 分组。清单的 `labels` 指向此文件。用 `mod.t('count',{n:3})` 替换文本中的 `{n}`。 |
-| `readme.md` | 写清楚功能、启用方法、旧档行为和依赖。 |
+
 
 `enabledByDefault` 只决定内置模组首次出现在管理器时的状态。需要其他模组时，把对方 ID 放进 `dependencies` 数组。用户也需要加载这些依赖。要分发给其他人，见 [ZIP 安装与制作](zip.md)。地图数据包用 [check_pack.mjs](../../tools/mods/check_pack.mjs) 检查。
 
@@ -64,7 +68,7 @@ node tools/mods/check_mod.mjs --all --index
 **模组管理决定这一页加载哪些代码，存档提供这一局的数据。** 同一个 MOD 只需要注册一次。每次开局或读档，游戏都会把当前这局的数据交给它。
 
 ```text
-内置目录 → mods/plugins.json → mod.json 和语言表 ┐
+内置目录 → mods/index.json → bundle.json → 各组件清单 ┐
                                                 ├→ 按 ID 合并 → 启用状态、依赖、顺序
 本地 ZIP → 读取 bundle.json → 各组件清单和语言表 ┘                    ↓
                                                         导入入口并等待 register(mod)
@@ -76,7 +80,7 @@ node tools/mods/check_mod.mjs --all --index
 
 ### 从文件到入口函数
 
-1. **发现内置模组。** [启动代码](../../engine/app.js)调用 [discover](../../engine/mod/loader.js) 读取 `mods/plugins.json`。索引里填相对目录，如 `official/ageless`。加载器以路径最后一段作为 ID，再读取该目录的 `mod.json` 和可选语言表。只复制目录不会自动加入索引。
+1. **发现内置模组。** [内容目录](../../engine/mod/catalog.js)读取 `mods/index.json` 和每个项目的 `bundle.json`，按索引顺序汇总组件。[加载器](../../engine/mod/loader.js)读取玩法的 mod.json 和语言表。偏好、存档和依赖使用玩法 ID。
 2. **读取本地 ZIP。** [模组管理](../../engine/mod/ui/manager.js)里导入后，点「应用并重新加载」才会保存并刷新页面。网页和安卓从 IndexedDB 读取，桌面版通过桌面接口读取。脚本包由 [archive.js](../../engine/mod/archive.js) 在内存里解析，相对导入转成浏览器可加载的 Blob 地址。ZIP 不需要写入仓库索引。脚本和游戏共享页面权限，只安装可信来源。
 3. **按 ID 合并。** [overlay](../../engine/mod/library.js) 让本地 ZIP 覆盖同 ID 的内置项，两份代码不会同时注册。调试仓库里的代码时，先检查是否装了同名 ZIP。地图包 `pack.json` 走数据合并流程。[原版基础规则](vanilla.md)由 `engine/core/rules.js` 静态导入。这两者都不经过下面的插件注册流程。
 4. **选出要加载的模组。** [plan](../../engine/mod/order.js) 优先采用玩家保存的开关和排序。没有偏好时用 `enabledByDefault` 和 `priority`，默认优先级为 100，数值小的靠前。整合包新装玩法默认勾选。更新保留开关和排序。依赖要先加载，不会自动开启。缺依赖、循环依赖或依赖加载失败时，对应模组会在管理界面显示问题。
@@ -86,8 +90,8 @@ node tools/mods/check_mod.mjs --all --index
 
 用「成长强化」追踪一次读书操作。这里有两个不同的对象，`mod` 是入口收到的注册接口，`mods` 是游戏持有的运行时。普通模组只需要前者。
 
-1. [成长强化入口](../../mods/growth-stats/main.js) 调用 `mod.on('officer.studySuccess', fn)`。运行时把函数登记在这个 MOD 的 `on:officer.studySuccess` 下。此时还没有人读书。
-2. 玩家进书馆读书。[study](../../mods/vanilla/commands.js) 检查书馆、智力和钱，成功后扣钱、加智力，再调用 `mods.emit('officer.studySuccess', g, detail)`。读书失败会提前返回。
+1. [成长强化入口](../../mods/growth-stats/gameplay/growth-stats/main.js) 调用 `mod.on('officer.studySuccess', fn)`。运行时把函数登记在这个 MOD 的 `on:officer.studySuccess` 下。此时还没有人读书。
+2. 玩家进书馆读书。[study](../../mods/vanilla/rulesets/vanilla/commands.js) 检查书馆、智力和钱，成功后扣钱、加智力，再调用 `mods.emit('officer.studySuccess', g, detail)`。读书失败会提前返回。
 3. 运行时找出订阅该事件的已加载模组，按该钩子的优先级顺序为每个模组建立上下文，把该局的 `game`、该模组自己的 `settings` 和 `state`，以及本次读书的 `officer`、`result` 等一起传给回调。
 4. 成长强化修改武将的人德和结果提示。内政经验也可以监听同一事件，给同一武将加经验。两个模组共享这次操作的武将对象，各自的存档数据分开保存。
 
@@ -182,11 +186,11 @@ mod.modify('city.income', (amount, { kind }) =>
 
 ## 8. 战斗扩展
 
-`battle.damage`、`battle.morale` 和 `unit.actionCount` 是数值修改项。需要让玩家选择动作时，参考[手动白兵](../../mods/manual-tactical/main.js)的 `mod.tactical.registerController`。在 `onUnitTurn` 返回移动、攻击或待机动作，并在收到取消信号时清掉选格和监听器。
+`battle.damage`、`battle.morale` 和 `unit.actionCount` 是数值修改项。需要让玩家选择动作时，参考[手动白兵](../../mods/manual-tactical/gameplay/manual-tactical/main.js)的 `mod.tactical.registerController`。在 `onUnitTurn` 返回移动、攻击或待机动作，并在收到取消信号时清掉选格和监听器。
 
 ## 9. 电脑策略
 
-用 `mod.rules.register('ai.policy', ctx => ...)` 调整策略。只修改需要的字段，保留 `ctx.previous` 中其他规则。参考[电脑好战](../../mods/official/warlike-ai/main.js)。区分玩家和电脑时优先看事件的 `source` 或 `faction`，避免一次操作重复结算。
+用 `mod.rules.register('ai.policy', ctx => ...)` 调整策略。只修改需要的字段，保留 `ctx.previous` 中其他规则。参考[电脑好战](../../mods/vanilla/gameplay/warlike-ai/main.js)。区分玩家和电脑时优先看事件的 `source` 或 `faction`，避免一次操作重复结算。
 
 ## 10. 存档和升级
 
@@ -196,9 +200,9 @@ mod.modify('city.income', (amount, { kind }) =>
 
 ## 11. 可运行示例
 
-- [成长强化](../../mods/growth-stats/main.js)展示加载后直接生效、按设置限制成长。
-- [内政经验](../../mods/domestic-exp/main.js)展示多事件结算与每月去重。
-- [军团自治](../../mods/corps/main.js)展示菜单、跨月任务、命令书和模组间通信。
+- [成长强化](../../mods/growth-stats/gameplay/growth-stats/main.js)展示加载后直接生效、按设置限制成长。
+- [内政经验](../../mods/domestic-exp/gameplay/domestic-exp/main.js)展示多事件结算与每月去重。
+- [军团自治](../../mods/corps/gameplay/corps/main.js)展示菜单、跨月任务、命令书和模组间通信。
 
 修改后至少验证一次新开局、读旧档、保存再读、关闭模组。运行 `node --test tests/mods/mod-tools.test.mjs` 可以单独测试工具流程。
 

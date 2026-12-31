@@ -23,7 +23,7 @@
 
 ## E12 · 军师档位
 
-[人物分配](../../mods/vanilla/data/officer-skills.js)与[解锁条件](../../mods/vanilla/data/strategist-levels.js)用普通数据模块提供，浏览器和 Node 同步读取。原版档位为 advisor、scholar、expert、master。可用 `mod.skills.assign('guan_yu','vanilla/master')` 按等级学习一组计略，或 `mod.skills.assign('guan_yu','qimen')` 单独授予奇门。单独授予立即生效。原版孔明按原等级表解锁。持有技能和当前等级可以使用的计策分别用 G.hasSkill 和 field.strategies 查询。
+[人物分配](../../mods/vanilla/rulesets/vanilla/data/officer-skills.js)与[解锁条件](../../mods/vanilla/rulesets/vanilla/data/strategist-levels.js)用普通数据模块提供，浏览器和 Node 同步读取。原版档位为 advisor、scholar、expert、master。可用 `mod.skills.assign('guan_yu','vanilla/master')` 按等级学习一组计略，或 `mod.skills.assign('guan_yu','qimen')` 单独授予奇门。单独授予立即生效。原版孔明按原等级表解锁。持有技能和当前等级可以使用的计策分别用 G.hasSkill 和 field.strategies 查询。
 
 ## E13 · 自定义计策
 
@@ -51,17 +51,17 @@ mod.strategies.register({
 
 `mod.equipment.register({id:'blade',base:'qinggang_sword',bonus:{atk:4},drop:{from:'guan_yu',chance:30,maxLevel:2}})`
 
-base 对应数据库已有装备 key。bonus 可对 atk、def、weight 做加法，手动和自动白兵战共用。drop 可指定单挑斩杀对象、百分比、胜者最高等级，省略概率时必掉。同一对象按注册优先级顺序最后一条覆盖。停用后已获得的装备仍在，额外属性消失。[原版配置](../../mods/vanilla/data/duel-rewards.js)独立保留君主掉落的一次性标记。
+base 对应数据库已有装备 key。bonus 可对 atk、def、weight 做加法，手动和自动白兵战共用。drop 可指定单挑斩杀对象、百分比、胜者最高等级，省略概率时必掉。同一对象按注册优先级顺序最后一条覆盖。停用后已获得的装备仍在，额外属性消失。[原版配置](../../mods/vanilla/rulesets/vanilla/data/duel-rewards.js)独立保留君主掉落的一次性标记。
 
 ## E16 · 界面、AI 和特效
 
-菜单、目标选择、确认、连放和再施计通过完整键读取 name、does、where 和实际费用。visual 填[原版计策键](../../mods/vanilla/data/strategies.js)，例如 fire_arrows。省略或找不到时使用 fire 的动画、场景与音效。
+菜单、目标选择、确认、连放和再施计通过完整键读取 name、does、where 和实际费用。visual 填[原版计策键](../../mods/vanilla/rulesets/vanilla/data/strategies.js)，例如 fire_arrows。省略或找不到时使用 fire 的动画、场景与音效。
 
 电脑默认不主动选择扩展计策。设置 ai:true 或提供 ai:({field,unit,target})=>布尔值，可在特殊计策阶段优先考虑它。电脑按敌军兵力从高到低检查合法目标，沿用玩家费用判断能否出手，扣除 aiCost。ai.strategyDecision 可以调整候选顺序。
 
 ## E17 · 跑通示例
 
-[技能示例 · 关羽火攻](../../mods/skill-demo/readme.md)已列入内置 MOD 目录，默认关闭。可以直接查看[注册脚本](../../mods/skill-demo/main.js)。启用后读取原先的刘备存档，关羽参战即可使用飞焰。只有启用的 MOD 提供脚本，已有战果跟随存档。
+[技能示例 · 关羽火攻](../../mods/skill-demo/readme.md)已列入内置 MOD 目录，默认关闭。可以直接查看[注册脚本](../../mods/skill-demo/gameplay/skill-demo/main.js)。启用后读取原先的刘备存档，关羽参战即可使用飞焰。只有启用的 MOD 提供脚本，已有战果跟随存档。
 
 本地检查可用以下命令，第二条需要项目测试环境的 Playwright。
 

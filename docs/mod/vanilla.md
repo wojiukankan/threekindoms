@@ -6,7 +6,7 @@
 
 ## 要改哪一处
 
-以下文件都在 `mods/vanilla/` 下。
+以下文件都在 `mods/vanilla/rulesets/vanilla/` 下。
 
 | 玩法 | 文件 |
 | --- | --- |
@@ -26,7 +26,7 @@
 
 以一名武将为例，[数据库与剧本](scenarios.md)提供能力、登场时间和归属。`officers.js` 判断本回合能否登场、是否寿终。启用不老秘策时，原版规则通过 `officer.aging` 取得插件的判断。关闭秘策后，仍用同一套登场和寿命代码。
 
-- 改开局资料时，维护 `database/` 和 `scenarios/vanilla-189/`。扩展地图和武将也可使用[数据包](../../mods/README.md)。
+- 改开局资料时，维护 `database/` 和 `mods/vanilla/scenarios/vanilla-189/`。扩展地图和武将也可使用[数据包](../../mods/README.md)。
 - 开发可选玩法时，沿用 [MOD 接口](official.md)。界面、工具和插件仍可从 `engine/core/game/game.js` 等旧路径导入函数。
 - 修改基础规则时，从 `engine/core/game/context.js` 读取当前数据和通用查询。规则之间直接导入具体模块，避免绕回引擎统一入口形成循环依赖。
 - 存档读写和版本迁移在 `engine/core/save/records.js`。基础规则不写入插件开关、额外存档字段或新的存档键。版本 1 的旧记录仍按原流程升级到版本 2。

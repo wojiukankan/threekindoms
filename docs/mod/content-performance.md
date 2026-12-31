@@ -1,8 +1,70 @@
-# C 系列内容重构基准
+# C01～C16 性能与兼容性报告
+
+基线为 `c7a112b`，迁移后的运行代码为 `2d6fa3c`。本报告在加入新剧本前采集。环境为 Apple M4、macOS arm64、Node 26.12.1 和本地 Chromium。
+
+## 主要变化
+
+| 测量项 | 迁移前 | 迁移后 | 变化 |
+| --- | ---: | ---: | ---: |
+| 浏览器启动至调试接口可用 | 334.7 ms | 337.2 ms | +2.5 ms |
+| 内容 JSON 请求 | 37 | 44 | +7 |
+| 启动时 JS 已用堆 | 14.535 MiB | 14.660 MiB | +0.125 MiB |
+| Node 装配原版开局 | 0.82 ms | 0.83 ms | +0.01 ms |
+| 每势力 AI 回合，默认秘策 | 10.49 µs | 10.75 µs | +0.26 µs |
+| AI 对战，单场战场模拟 | 0.79 ms | 0.79 ms | 持平 |
+| 解析 B 系列十城 ZIP | 0.404 ms | 0.404 ms | 持平 |
+| 20 个包筛选 4 个共享组件 | 0.099 ms | 0.100 ms | +0.001 ms |
+
+启动时增加了项目清单请求。一次读取后复用同一份目录，按需装配地图和剧本，回合中不重复扫描。局域网以外的高延迟环境未测试。JS 堆是调试接口可用时的快照，不能代表峰值或手机进程内存。
+
+三轮分别按旧→新、新→旧、旧→新执行，表中时间取三轮中位数的中位数。浏览器每轮预热一次、7 个独立上下文，强制平面地图和固定种子。旧版各轮为 334.7、332.7、336.0 ms，新版为 335.9、342.8、337.2 ms。堆取各版本全部 21 次快照中位数。Node 装配与战场各测 101 次，战场不含开局、加载和渲染；121 个种子含预热的战果摘要完全一致。AI 每轮预热 45 次，交替测 15 次，每次 6,060 回合，三轮配对差值中位数分别为 +1.1%、+1.7%、+2.6%。ZIP 测试固定使用同一个 26,522 字节的旧版样本。
+
+## 兼容性和回归
+
+- 三套开局的数据和固定种子新档逐字节一致。原版、加城包各 7 君主 × 3 难度，42 组跨版本手动与自动存档互读通过。48 局 AI 及玩家战场对照共 32,599 个回合，差异 0。
+- 隐藏同名内置玩法，导入旧提交的 6 个 ZIP，重载后注册 5 个不同玩法。新包和旧包的组件 ID、版本与顺序一致。独立剧本的编辑器读档、战斗中断、卸载重装及共享组件回退均通过。
+- 189 个文件按最终复测汇总为 1,364 项，1,355 通过、4 跳过、5 失败。首次运行时两个用例直接访问旧路径，改用内容目录后 80 个规则文件重跑，552 通过、2 跳过。白兵、触屏和编辑器单独复跑通过。命令书动画在四倍速下会被低频轮询错过，保留可见性和数值断言改为逐帧观察，hudlayout 的 11 项全部通过。
+- 失败项已用旧提交复现。ending 的 3 项结局备用音频出现非有限数值，cmdmenu 的 1 项免令保存缺少禁用提示，sysmenu 的 1 项小窗系统按钮被战场边缘标记遮挡。没有为目录迁移改变这些行为。跳过项是缺少研究资料和缺少旧版美术在线下载地址各 2 项。
+
+## 平台离线检查
+
+直接读取桌面构建目录和调试 APK 解压后的 assets/public，在 Chromium 禁用其他网络来源，验证开局、存读档、进入战斗。每组各跑一次，120 多帧采样。未连接安卓真机，表中的帧率为主机浏览器测量。
+
+| 开局 | 桌面资源启动 / FPS | APK 资源启动 / FPS |
+| --- | ---: | ---: |
+| 原版 189 | 543 ms / 60 | 635 ms / 60 |
+| 十城试局 | 416 ms / 60 | 409 ms / 60 |
+| 32 城剧本 | 466 ms / 60 | 372 ms / 59 |
+| 原版加城包 | 722 ms / 60 | 1,079 ms / 60 |
+
+APK 构建提示本地缺少旧版头像来源提交，未内置该可选资源。dist/mods 的发布 ZIP 不进入客户端构建。
+
+## 复测
+
+在迁移完成的版本执行。浏览器测试使用项目既有的 Playwright 环境，基线临时目录需能访问同一份美术和桌面依赖。
+
+```sh
+base=$(mktemp -d)
+git archive c7a112b index.html engine tools tests database mods bundles maps scenarios docs/mod | tar -x -C "$base"
+mkdir -p "$base/platforms/desktop"
+ln -s "$PWD/assets" "$base/assets"
+ln -s "$PWD/platforms/desktop/node_modules" "$base/platforms/desktop/node_modules"
+cp tools/mods/bench_content.mjs "$base/tools/mods/"
+node "$base/tools/mods/bench_content.mjs" --browser
+node tools/mods/bench_content.mjs --browser
+node "$base/tools/mods/bench_bundle.mjs"
+node tools/mods/bench_bundle.mjs
+node tools/mods/bench_hooks.mjs official "$base"
+node tools/mods/check_saves.mjs "$base"
+node tools/simulation/pack_parity.mjs --before "$base" --seeds 24 --months 120
+node tools/validation/run_all_tests.mjs --lanes 3
+```
+
+## C01 初测原始记录
 
 基线 c7a112b。使用固定种子 42，按顺序记录组件、城数、武将数、装配数据和新局 JSON 的 SHA-256、新局字节数。浏览器使用桌面 Chromium 平面地图、独立上下文，预热一次后测七次，到调试接口可用为止。
 
-型式和复测命令见 tools/mods/bench_content.mjs、bench_bundle.mjs 和 bench_hooks.mjs。
+初测和复测使用 tools/mods/bench_content.mjs、bench_bundle.mjs 和 bench_hooks.mjs。
 
 ```text
 plugins ageless,no-war-death,three-visits,warlike-ai,no-study,free-save,max-ruler-city,growth-stats,manual-tactical,domestic-exp,corps,skill-demo

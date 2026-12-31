@@ -37,7 +37,7 @@
 
 ## 回合事件
 
-这 4 个事件由[回合循环](../../mods/vanilla/turn.js)逐个等待。适合需要先让玩家做选择、再推进游戏的功能。电脑同样会进入势力回合，玩家专属逻辑先判断 `ctx.faction === ctx.game.player`。
+这 4 个事件由[回合循环](../../mods/vanilla/rulesets/vanilla/turn.js)逐个等待。适合需要先让玩家做选择、再推进游戏的功能。电脑同样会进入势力回合，玩家专属逻辑先判断 `ctx.faction === ctx.game.player`。
 
 | 事件名 | 额外字段 | 触发时机和用途 |
 | --- | --- | --- |
@@ -52,7 +52,7 @@
 
 ## 内政、人才和武将事件
 
-以下是同步通知。主要调用点在[内政指令](../../mods/vanilla/commands.js)、[外交](../../mods/vanilla/diplomacy.js)、[电脑行动](../../mods/vanilla/turn/ai.js)、[武将](../../mods/vanilla/officers.js)、[经济](../../mods/vanilla/economy.js)和[人才提示](../../engine/app.js)。
+以下是同步通知。主要调用点在[内政指令](../../mods/vanilla/rulesets/vanilla/commands.js)、[外交](../../mods/vanilla/rulesets/vanilla/diplomacy.js)、[电脑行动](../../mods/vanilla/rulesets/vanilla/turn/ai.js)、[武将](../../mods/vanilla/rulesets/vanilla/officers.js)、[经济](../../mods/vanilla/rulesets/vanilla/economy.js)和[人才提示](../../engine/app.js)。
 
 | 事件名 | 额外字段 | 触发时机和用途 |
 | --- | --- | --- |
@@ -75,7 +75,7 @@
 
 ## 战争、白兵和单挑事件
 
-[战争结算](../../mods/vanilla/battle/warcore.js)处理出征和城池归属，[白兵规则](../../mods/vanilla/battle/tactical.js)处理单位行动和单挑。自动结算战争不会逐步模拟白兵动作。
+[战争结算](../../mods/vanilla/rulesets/vanilla/battle/warcore.js)处理出征和城池归属，[白兵规则](../../mods/vanilla/rulesets/vanilla/battle/tactical.js)处理单位行动和单挑。自动结算战争不会逐步模拟白兵动作。
 
 | 事件名 | 额外字段 | 触发时机和用途 |
 | --- | --- | --- |
@@ -98,7 +98,7 @@
 
 | 名称 | 额外字段 | 可以改什么，在哪一步生效 |
 | --- | --- | --- |
-| `faction.directCities` | `faction` | [命令书查表](../../mods/vanilla/opening.js)使用的城数。返回非负整数。返回 4 表示按 4 座城查表，不保证得到 4 本书。 |
+| `faction.directCities` | `faction` | [命令书查表](../../mods/vanilla/rulesets/vanilla/opening.js)使用的城数。返回非负整数。返回 4 表示按 4 座城查表，不保证得到 4 本书。 |
 | `ai.income` | `city, kind` | 第一轮收入调整。所有城市都会经过，包括空城，限定电脑时要自己判断归属。 |
 | `city.income` | `city, kind` | 接收上一步结果，调整金 `gold` 或米 `rice` 的收入。之后向下取整并按库存上限入账。 |
 | `city.developmentGain` | `city, source, action` | 开发、防灾、赈济的预计增量，之后再按属性上限截断。电脑独立内政公式没有经过这里。 |
@@ -121,14 +121,14 @@
 | `save.consumesBook` | 无 | 默认 `true`。返回 `false` 让手动记录免耗命令书。 |
 | `talent.preferenceLost` | `faction` | 默认 `false`。返回 `true` 让人才不再心向该势力。 |
 | `talent.search` | `city, executor` | 默认 `null`。城里有空位时，在随机搜索前可返回 `{ id, msg }`，游戏会让指定武将加入。 |
-| `ai.policy` | 无 | 初始为[电脑策略对象](../../mods/vanilla/turn/ai.js)。例如返回 `{ ...ctx.previous, extraPoints: 10 }`，调整电脑行动预算。 |
+| `ai.policy` | 无 | 初始为[电脑策略对象](../../mods/vanilla/rulesets/vanilla/turn/ai.js)。例如返回 `{ ...ctx.previous, extraPoints: 10 }`，调整电脑行动预算。 |
 | `war.lethalFate` | `id` | 默认 `null`。传回 `'captured'` 可让相关战场致死判定改为被俘。自动战伤亡另看 `war.casualties`。 |
-| `war.retreatTargets` | `field, unit, ruler` | [战场自动撤退](../../mods/vanilla/battle/field.js)时默认 `null`，沿用原候选城。可返回按优先级排列的城市编号数组，优先取第一项。 |
+| `war.retreatTargets` | `field, unit, ruler` | [战场自动撤退](../../mods/vanilla/rulesets/vanilla/battle/field.js)时默认 `null`，沿用原候选城。可返回按优先级排列的城市编号数组，优先取第一项。 |
 | `war.retreatOrder` | 无 | 初始为已撤退人员的 `{ id, city }` 数组。返回新排序，决定战后谁先安置。 |
 | `war.overflowCity` | `id, faction` | 默认 `null`。安置溢出时可以返回备用城市对象，调用方读取它的 `id`。 |
 | `war.stranded` | `id, adrift, city, winner, prisoners, place` | 默认 `false`。无处可退时，可调用 `place` 自行安置，处理完成后返回 `true`。否则走原下野流程。 |
 
-战败安置的完整写法见[武将不战死](../../mods/official/no-war-death/main.js)。需要保留前一个模组的策略时，可参考[电脑好战](../../mods/official/warlike-ai/main.js)。
+战败安置的完整写法见[武将不战死](../../mods/vanilla/gameplay/no-war-death/main.js)。需要保留前一个模组的策略时，可参考[电脑好战](../../mods/vanilla/gameplay/warlike-ai/main.js)。
 
 <a id="ui"></a>
 
@@ -152,8 +152,8 @@
 ### 秘策、开局秘技和白兵控制
 
 - `mod.secrets.register({ id, name, description, default:false })` 注册开局和系统菜单的开关。回调中读取 `ctx.secrets[id]`。系统菜单切换时可用 `change(game, on)` 处理副作用。见[开局界面](../../engine/mod/ui/setup.js)。
-- `mod.register('setup:level', spec)` 注册与难度绑定的一次性选项。`level` 从 0 开始，`apply(game)` 修改新局。可选的 `sequence` 是按键序列，见[君主城秘技](../../mods/official/max-ruler-city/main.js)。
-- `mod.tactical.registerController(spec)` 加入白兵战控制模式。进入和退出时分别调用 `onEnter`、`onExit`。每次由 `onUnitTurn({ battle, view, kindName, unit, panel, signal, ...ctx })` 给出一个动作，可以等待玩家输入。移动返回 `{ type:'move', x, y }`，攻击返回 `{ type:'attack', target }`，待机返回 `{ type:'wait' }`。按 `signal` 清理输入监听。见[控制器调度](../../engine/mod/ui/controllers.js)与[手动白兵](../../mods/manual-tactical/main.js)。
+- `mod.register('setup:level', spec)` 注册与难度绑定的一次性选项。`level` 从 0 开始，`apply(game)` 修改新局。可选的 `sequence` 是按键序列，见[君主城秘技](../../mods/vanilla/gameplay/max-ruler-city/main.js)。
+- `mod.tactical.registerController(spec)` 加入白兵战控制模式。进入和退出时分别调用 `onEnter`、`onExit`。每次由 `onUnitTurn({ battle, view, kindName, unit, panel, signal, ...ctx })` 给出一个动作，可以等待玩家输入。移动返回 `{ type:'move', x, y }`，攻击返回 `{ type:'attack', target }`，待机返回 `{ type:'wait' }`。按 `signal` 清理输入监听。见[控制器调度](../../engine/mod/ui/controllers.js)与[手动白兵](../../mods/manual-tactical/gameplay/manual-tactical/main.js)。
 
 <a id="custom"></a>
 
@@ -163,7 +163,7 @@
 
 | 事件 | 谁发送 | 谁使用 |
 | --- | --- | --- |
-| `corps.success` | [军团自治](../../mods/corps/main.js)在任务成功且军团长仍属己方时传入 `leader` | [内政经验](../../mods/domestic-exp/main.js)按月结算管理经验 |
+| `corps.success` | [军团自治](../../mods/corps/gameplay/corps/main.js)在任务成功且军团长仍属己方时传入 `leader` | [内政经验](../../mods/domestic-exp/gameplay/domestic-exp/main.js)按月结算管理经验 |
 | `corps.note` | 内政经验在军团获得经验时传入 `text` | 军团自治把文字放入本次月报 |
 
 这两个事件由模组主动发送。只加载接收方时，没有发送方就不会收到通知。若联动是可选的，可以直接订阅。若功能必须依赖另一个模组，在 `mod.json` 的 `dependencies` 里声明对方 ID。
@@ -191,7 +191,7 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 
 ## H02 · 指令
 
-[指令分发](../../mods/vanilla/command-hooks.js)按每次实际调用通知。批量执行会逐次触发。取消选择不会触发。上下文提供 `action, source, city` 及对应指令有的 `executor, field, target, to, ids` 等。命令名与界面键一致，例如开发用 `develop` 和 `field: 'land'`，读书用 `school`。
+[指令分发](../../mods/vanilla/rulesets/vanilla/command-hooks.js)按每次实际调用通知。批量执行会逐次触发。取消选择不会触发。上下文提供 `action, source, city` 及对应指令有的 `executor, field, target, to, ids` 等。命令名与界面键一致，例如开发用 `develop` 和 `field: 'land'`，读书用 `school`。
 
 | 钩子 | 类型和用法 |
 | --- | --- |
@@ -204,7 +204,7 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `command.successRate` | 数值。修改同盟报价、诱纳、离间的随机判定阈值。原版仍按原有随机表抽取。 |
 | `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。 |
 
-指令事件覆盖 [commands.js](../../mods/vanilla/commands.js) 的开发、防灾、赏赐、施舍、读书、治疗、征兵、调动、运输、任命、买卖、买装备、搜索和雇用，以及 [diplomacy.js](../../mods/vanilla/diplomacy.js) 的外交指令。搜索后付费是 `hire`，同盟付款是 `payAlliance`，均不会重复扣书。出征、侦察、记录等界面流程不经过这些指令函数。原版电脑独立行动也不模拟点击指令。查询类回调在预览和结算时可能多次执行，请保持无副作用。
+指令事件覆盖 [commands.js](../../mods/vanilla/rulesets/vanilla/commands.js) 的开发、防灾、赏赐、施舍、读书、治疗、征兵、调动、运输、任命、买卖、买装备、搜索和雇用，以及 [diplomacy.js](../../mods/vanilla/rulesets/vanilla/diplomacy.js) 的外交指令。搜索后付费是 `hire`，同盟付款是 `payAlliance`，均不会重复扣书。出征、侦察、记录等界面流程不经过这些指令函数。原版电脑独立行动也不模拟点击指令。查询类回调在预览和结算时可能多次执行，请保持无副作用。
 
 <a id="h03"></a>
 

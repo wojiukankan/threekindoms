@@ -1,13 +1,15 @@
 # Writing a data pack (mod)
 
+Each project under `mods/` declares components in `bundle.json`. Put scripts in `gameplay/<id>/`, maps in `maps/<id>/`, campaigns in `scenarios/<id>/` and data packs in `packs/<id>/`. Build a ZIP with `node tools/mods/bundle.mjs pack <project>`. Output goes to `dist/mods/`.
+
 [简体中文](README.md)
 
 A data pack is JSON only. It adds cities, roads, houses (factions) and officers, or changes the opening state of the original cities and officers. It cannot run scripts or change the rules' formulas, and it needs no art pipeline.
 
-A pack is a folder under `mods/`; the folder's name is the pack's id. See [`sample-cities/`](sample-cities/) for a model.
+Declare the pack ID in the packs list in your project’s bundle.json. See [`sample-cities/`](sample-cities/) for a model.
 
 ```
-mods/<id>/
+mods/<project>/packs/<id>/
   pack.json            required
   cities.json          new cities, or the opening numbers of original ones
   roads.json           new roads
@@ -24,17 +26,17 @@ The data files hold only **symbols** (keys) and numbers, never names: the names 
 Check the pack, then register it:
 
 ```bash
-node tools/mods/check_pack.mjs mods/<id>
+node tools/mods/check_pack.mjs mods/<project>/packs/<id>
 node tools/mods/check_pack.mjs --all --index
 ```
 
-`--index` rewrites `mods/index.json`, the list the title screen's data pack menu reads (with each pack's name in every language it wrote one in). In the browser you can also open `?pack=<id>` directly.
+`--index` rewrites `mods/index.json`, the ordered list of built-in project directories. In the browser you can also open `?pack=<id>` directly.
 
 When a pack fails its checks the game starts without it, and the title screen's notice lists only the first 12 problems. Run `check_pack.mjs` above to see them all.
 
 Data packs are still experimental: since 0.3.7 the title screen shows the data pack button only with `?packs` in the address, or while a pack is installed (so you can switch back to the base game).
 
-The desktop build reads packs from "Documents/Three Kingdoms HD-2D/mods/", but cannot select them while the button is hidden. The Android build only has the packs shipped with the game.
+The desktop build reads packs from "Documents/Three Kingdoms HD-2D/mods/", but cannot select them while the button is hidden. Android also loads installed ZIP bundles.
 
 ## Symbols and names
 
@@ -60,7 +62,7 @@ The names go in `locales/<locale>.json`, for `zh-Hans`, `en` and `ja`:
 
 ## References: a key or a number
 
-Wherever a city, an officer or a house is meant, write its key (`"luo_yang"`, `"guan_yu"`, `"liu_bei"`) or its number. The original game's keys are in `database/locales/en/` (`city.json`, `officer.json`, `scenarios/vanilla-189/locales/en/faction.json`: the entry `city.luo_yang` is the key `luo_yang`). The original houses are keyed by their opening ruler: `dong_zhuo` 0, `yuan_shao` 1, `cao_cao` 2, `sun_ce` 3, `liu_bei` 4, `liu_zhang` 5, `ma_teng` 6.
+Wherever a city, an officer or a house is meant, write its key (`"luo_yang"`, `"guan_yu"`, `"liu_bei"`) or its number. The original game's keys are in `database/locales/en/` (`city.json`, `officer.json`, `mods/vanilla/scenarios/vanilla-189/locales/en/faction.json`: the entry `city.luo_yang` is the key `luo_yang`). The original houses are keyed by their opening ruler: `dong_zhuo` 0, `yuan_shao` 1, `cao_cao` 2, `sun_ce` 3, `liu_bei` 4, `liu_zhang` 5, `ma_teng` 6.
 
 New cities, officers and houses are numbered in the order they appear: cities from 30, officers from 237, houses from 8 (7 is "no ruler" and stays empty).
 
@@ -200,7 +202,7 @@ A format-1 pack writes Simplified Chinese names straight into its data files (`"
 To rewrite one as format 2:
 
 ```bash
-node tools/mods/pack_upgrade.mjs mods/<id>
+node tools/mods/pack_upgrade.mjs mods/<project>/packs/<id>
 ```
 
 It rewrites the data files in place and moves the names to `locales/zh-Hans.json`. References to original cities, officers and houses become their keys; new things get keys like `my_pack_c0`, `my_pack_o0`, `my_pack_f0` (the pack id with `-` as `_`; cities, officers and houses each counted from 0; a name that is already one of the game's symbols' names gets that symbol, e.g. the historical name 寿春 becomes `shou_chun`). Rename the keys to something readable if you like (in the data files and the locales alike), and add `locales/en.json`. Cities, officers and houses keep their order, so their numbers do not change.
