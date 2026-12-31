@@ -19,5 +19,8 @@
   ],
   "maps": [
     "vanilla-30"
+  ],
+  "scenarios": [
+    "vanilla-189"
   ]
 }
