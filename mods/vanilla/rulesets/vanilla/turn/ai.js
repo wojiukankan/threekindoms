@@ -1,3 +1,4 @@
+import { rule } from '../../../../../engine/core/ruleset.js';
 import { canInvade, debutYear } from '../balance.js';
 import { aiAttempt, endDiplomacy, relationship, treaty } from '../relations.js';
 import { successRate } from '../command-hooks.js';
@@ -22,13 +23,16 @@ const basePolicy = {
   recruitLoyalty:(_game, loyalty) => loyalty,
   rewardThreshold:() => 70,
 };
-const policy = game => mods.rule('ai.policy', game, basePolicy);
+// Resolve the faction's policy before optional providers (including warlike AI).
+const aiPolicy = rule('aiPolicy', () => basePolicy);
+const policy = (game,faction) => mods.rule('ai.policy', game, aiPolicy(game,faction), {faction});
 
 const KEEP = [[30, 60, 90], [20, 50, 80], [10, 40, 70]]; // cumulative cut-offs for keeping 4/3/2 (else 1)
 const REAR = [2, 3, 3, 2, 3, 3, 2], FRONT = [4, 5, 4, 3, 4, 5, 4]; // A303 thresholds by faction
 // A pack's faction (8 on) takes the AI rows of the original house it names (core/entity/pack.js `like`); the originals their own.
 import { aiProfile } from '../realm.js';
 
+// Keep lifecycle hooks outside the replacement: even a fully custom turn emits each once.
 export async function aiTurn(g, f, io) {
   if (mods.has('ai.turnStart')) mods.emit('ai.turnStart',g,{faction:f});
   if (!mods.has('ai.turnEnd')) return playTurn(g,f,io);
@@ -36,9 +40,9 @@ export async function aiTurn(g, f, io) {
   mods.emit('ai.turnEnd',g,{faction:f});
 }
 
-async function playTurn(g,f,io) {
+const playTurn = rule('aiTurn', async function playTurn(g,f,io) {
   const r = rng(g);
-  const plan = policy(g);
+  const plan = policy(g, f);
   let pts = books(g, f) * 10 + plan.extraPoints;
   const spend = (n) => (pts -= n) > 0;
   // A war on the player hands over the points left at that moment: a war suspended on the field (战场中断, engine/core/save/suspend.js)
@@ -72,11 +76,11 @@ async function playTurn(g,f,io) {
     } else if ((!mods.has('ai.defenseDecision') || mods.rule('ai.defenseDecision',g,true,{faction:f})) && redeploy(g, f, spend) && pts > 0) reinforce(g, f, spend);
   }
   aiDomestic(g, f, pts, r);
-}
+});
 
 // BEC7's domestic loop with `pts` points left: the end of every AI turn (aiTurn), and the rest of one whose war on the
 // player was suspended and resumed (engine/app.js). Its draws come from g.seed, so a resumed turn draws as the unbroken one.
-export function aiDomestic(g, f, pts, r = rng(g)) {
+export const aiDomestic = rule('aiDomestic', function aiDomestic(g, f, pts, r = rng(g)) {
   const spend = (n) => (pts -= n) > 0;
   let wraps = 0;
   while (pts > 0 && !g.over) {
@@ -94,9 +98,9 @@ export function aiDomestic(g, f, pts, r = rng(g)) {
     // Failed work returns to BEC7 without a debit. Successful actions charge their own five points.
     domestic(g, f, g.cities[cur], r, spend);
   }
-}
+});
 
-function weights(g, f) {
+const weights = rule('aiWeights', function weights(g, f) {
   const D = data();
   // A0D3 situation bucket: over every city and road, count own/neutral neighbours; numerator when the city has <4 officers.
   let den = 0, num = 0;
@@ -108,7 +112,7 @@ function weights(g, f) {
   const personality=aiProfile(g,D,f);
   const e = D.rules.ai_dispatch.find((d) => d.difficulty_index === g.level && d.faction_id === personality && d.ratio_bucket === bucket);
   return e ? e.weights : [6, 4, 6];
-}
+});
 
 // Frontier = a road to a city owned by another faction (allies included); neutral cities do not count.
 const isFront = (g, f, c) => roads(c.id).some((n) => ![f, NONE].includes(g.cities[n].faction));
@@ -154,8 +158,8 @@ const moveTo = (g, f, from, to, id) => {
 };
 
 // A00F prelude: ruler retreat (C50E), talent search (C5D2/C6CC), medical (C79A), governor (C9A5), rice sale (CC12).
-export function housekeeping(g, f, r, spend) {
-  const D = data(), ruler = g.factions[f].ruler, aff = preferLost(g, f) ? [] : D.rules.search_preference[String(f)] || [], odds = policy(g).searchOdds;
+export const housekeeping = rule('housekeeping', function housekeeping(g, f, r, spend) {
+  const D = data(), ruler = g.factions[f].ruler, aff = preferLost(g, f) ? [] : D.rules.search_preference[String(f)] || [], odds = policy(g, f).searchOdds;
   evade(g, f, spend);
   for (const c of citiesOf(g, f)) {
     if (r(100) < odds.search && c.officers.length < 10) {
@@ -174,7 +178,7 @@ export function housekeeping(g, f, r, spend) {
       // C6CC (好战 odds.ronin/roninMiss): every ronin spends its affinity draw (C66F 10/90) before the here-or-adjacent check.
       const near = [c.id, ...roads(c.id)];
       const o = g.officers.find((x) => x.status === RONIN && r(100) < (aff.includes(x.id) ? 90 : odds.roninMiss) && near.includes(x.loc));
-      if (o && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; o.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[ruler],'virtue'), o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); }
+      if (o && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; o.loyalty = policy(g, f).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[ruler],'virtue'), o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); }
     }
   }
   medical(g, f, r, spend);
@@ -197,7 +201,7 @@ export function housekeeping(g, f, r, spend) {
       spend(2); // charged even when the sale is 0
     }
   }
-}
+});
 
 // C50E: a ruler whose city borders an enemy moves to the most-garrisoned safe own city (later city on ties).
 function evade(g, f, spend) {
@@ -257,7 +261,7 @@ function outCount(g, n, r, eager = 0) {
 function gather(g, f, dst, need, mode, spend) {
   const ruler = g.factions[f].ruler, home = capitalOf(g, f), link = linker(g, f);
   for (const pass of [0, 1]) {
-    const th = Math.max(2, (pass ? FRONT : REAR)[aiProfile(g,data(),f)] - policy(g).giveDrop);
+    const th = Math.max(2, (pass ? FRONT : REAR)[aiProfile(g,data(),f)] - policy(g, f).giveDrop);
     for (const c of g.cities) {
       if (c === dst || c.faction !== f || (c === home || isFront(g, f, c)) !== (pass === 1) || !link(dst.id, c.id)) continue;
       while (c.officers.length >= th) {
@@ -320,10 +324,14 @@ function marchers(g, src, n) {
 
 async function attackBranch(g, f, r, io, spend, gate) {
   if (mods.has('ai.attackDecision') && !mods.rule('ai.attackDecision',g,true,{faction:f})) return false;
+  return attack(g, f, r, io, spend, gate);
+}
+
+const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) {
   if (gate < (g.level === 2 ? 30 : 20)) return vacant(g, f, r, spend); // A1C5, drawn with the dispatch above
   const open = canInvade(g);
   if (!open) return false;
-  const plan = policy(g);
+  const plan = policy(g, f);
   let target = null, source = null;
   if (mods.has('ai.targetScore')) {
     const preferred = plan.pickTarget?.(g,f);
@@ -391,7 +399,7 @@ async function attackBranch(g, f, r, io, spend, gate) {
   await io.event({ type: 'autobattle', war, res });
   await io.afterWar(war);
   return 'war'; // one expedition per turn
-}
+});
 
 function vacant(g, f, r, spend) {
   // B10E: average officers over own frontier cities (else all); <2 → abandon a city, 2–3 → domestic,
@@ -493,7 +501,7 @@ function reinforce(g, f, spend) {
 // The BEC7 jobs, each (g, c, r) → true when done, false (gold or rice short, nobody to train) before any debit except
 // charity's gold. Bodies are the original sub-branches verbatim: same draws in the same order, same caps (gov 100 for
 // development, 99 for charity). Exported for tests; custom domestic policies call the same bodies.
-const devGain = (g, cost) => Math.floor((cost * (policy(g).development ?? data().rules.ai_domestic.development_multiplier_tenths[g.level])) / 10);
+const devGain = (g, c, cost) => Math.floor((cost * (policy(g, c.faction).development ?? data().rules.ai_domestic.development_multiplier_tenths[g.level])) / 10);
 // x < 40: land or industry, the field chosen by month (3–7 land) in the original draw; gov +2 on a gain of 31 or more.
 function developed(g, city, action, cost, before, rice = 0) {
   mods.emit('city.developed', g, { city, action, cost, rice, gain:city[action] - before, executor:city.officers[0], source:'ai' });
@@ -502,7 +510,7 @@ function develop(field) {
   return (g, c, r) => {
     const cost = 10 + r(14);
     if (c.gold < cost) return false;
-    const gain = devGain(g, cost);
+    const gain = devGain(g, c, cost);
     c.gold -= cost;
     c.gov = Math.min(cityCap(g,c,'gov'), c.gov + (gain >= 31 ? 2 : 1));
     const before = c[field];
@@ -513,7 +521,7 @@ function develop(field) {
 }
 // Lowest loyalty first; officers tied for lowest keep their city order.
 function rewardTarget(g, c) {
-  const threshold = policy(g).rewardThreshold(g, c);
+  const threshold = policy(g, c.faction).rewardThreshold(g, c);
   return [...c.officers].sort((a, b) => g.officers[a].loyalty - g.officers[b].loyalty).find((id) => g.officers[id].loyalty < threshold);
 }
 export const DO = {
@@ -524,7 +532,7 @@ export const DO = {
     const before = c.pop;
     const cost = 10 + r(14);
     if (c.gold < cost) return false;
-    const gain = devGain(g, cost);
+    const gain = devGain(g, c, cost);
     c.gold -= cost;
     c.gov = Math.min(cityCap(g,c,'gov'), c.gov + 1);
     c.pop = Math.min(cityCap(g,c,'pop'), c.pop + population(g,c,Math.floor(gain/2),'ai',c.officers[0]));
@@ -555,7 +563,7 @@ export const DO = {
     if (id == null) return false;
     const cost = 20 + r(10); if (c.gold < cost) return false;
     c.gold -= cost;
-    const cap = policy(g).rewardCap;
+    const cap = policy(g, c.faction).rewardCap;
     changeLoyalty(g, id, data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5), cap);
     return true;
   },
@@ -573,8 +581,8 @@ export const DO = {
 
 // One BEC7 action in the selected city: faction threshold out of 80, then the sub-draw. A custom policy can replace both draws
 // with its own choice; the chosen job, its cost draws and the five-point charge are unchanged.
-function domestic(g, f, c, r, spend) {
-  const pick = policy(g).domestic;
+const domestic = rule('aiDomesticAction', function domestic(g, f, c, r, spend) {
+  const pick = policy(g, f).domestic;
   if (pick) {
     const k = pick(g, f, c, equipPick(g, c)?.price ?? null);
     if (k == null) return false;
@@ -592,11 +600,11 @@ function domestic(g, f, c, r, spend) {
     return DO.reward(g, c, r) ? (spend(5) || true) : false;
   }
   return DO.study(g, c, r) ? (spend(5) || true) : false;
-}
+});
 
 // C337's choice: highest-war officer (the later one on a tie) with an upgrade in the AI stock, and its item and price;
 // armour always charged 240. null with no weapons shop, no candidate, or gold short of that price. Draws nothing.
-export function equipPick(g, c) {
+export const equipPick = rule('equipPick', function equipPick(g, c) {
   const D = data();
   if (!D.cities[c.id].facilities.weapons) return null;
   const stock = D.cities[c.id].ai_shop; // its own table (0x164FE), not the player's shop with 关王刀 and 蛇矛
@@ -610,10 +618,10 @@ export function equipPick(g, c) {
   if (best == null) return null;
   const price = item < 24 ? D.equipment[item].price : 240;
   return c.gold < price ? null : { id: best, item, price };
-}
+});
 
 // C337 equipment: repeats equipPick (the same officer may upgrade again) until no candidate, short of gold, or out of budget.
-export function equip(g, c, r, spend) {
+export const equip = rule('equip', function equip(g, c, r, spend) {
   for (let bought = false; ;) {
     const p = equipPick(g, c);
     if (p == null) return bought;
@@ -623,18 +631,18 @@ export function equip(g, c, r, spend) {
     bought = true;
     if (!spend(5)) return true;
   }
-}
+});
 
 // ---------- AI diplomacy (6.5 第七批: 10:BBB2 / B98B / B619) ----------
 const maxBy = (arr, f) => arr.reduce((best, x) => (best == null || f(x) >= f(best) ? x : best), null);
 // Who brings the news to the faction an AI 离间 or 引拔 struck (the E6 window's portrait, $3D): that faction's sharpest mind,
 // its ruler left out, the later city and slot on a tie, as 10:$BD40 scans every city of the struck faction (10:BB12 after the
 // lured man has left, 10:BD07 for 离间) from $3E=0 with >=. null when the ruler stands alone ($3D stays FF): no portrait.
-export function informant(g, f) {
+export const informant = rule('informant', function informant(g, f) {
   const ruler = g.factions[f]?.ruler; let best = null, top = 0;
   for (const c of g.cities) if (c.faction === f) for (const id of c.officers) if (id !== ruler && stat(g,g.officers[id],'int') >= top) { top = stat(g,g.officers[id],'int'); best = id; }
   return best;
-}
+});
 async function incite(g, f, r, io) {
   const actor = maxBy(citiesOf(g, f).flatMap((c) => c.officers), (id) => stat(g,g.officers[id],'int'));
   const city = maxBy(g.cities.filter((c) => c.faction !== f && c.faction !== NONE && !g.factions[c.faction].ai && c.officers.length >= 6), (c) => c.officers.length);
@@ -670,7 +678,7 @@ async function recruit(g, f, r, io) {
   const from = officerCity(g, target), lostF = from.faction;
   mods.emit('officer.beforeRecruit',g,{officer:t,city:dest,from,source:'ai'});
   from.officers = from.officers.filter((x) => x !== target); if (!from.officers.length) from.faction = NONE;
-  dest.officers.push(target); t.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[g.factions[f].ruler],'virtue'), t.loyalty));
+  dest.officers.push(target); t.loyalty = policy(g, f).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[g.factions[f].ruler],'virtue'), t.loyalty));
   mods.emit('officer.defected',g,{officer:t,previous:lostF,city:dest,source:'ai'});
   mods.emit('officer.recruited', g, { officer:t, city:dest });
   mods.emit('mission.success', g, { executor:dest.officers[0], action:'lure', source:'ai' });

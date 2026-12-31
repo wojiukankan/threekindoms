@@ -58,3 +58,28 @@ export const rules = {
 ```
 
 示例会同时改变书馆的批量预估和实际扣费。玩家、军团和 MOD 共用 `develop`、`study`、`conscript` 等动作。电脑好战征兵也走同一套 `draftRate` 和 `conscript`。原版 AI 独有的内政公式仍按 AI 规则计算。批量动作（如 `studyRun`、`sowRun`）逐次调用已选规则集的单次动作。覆盖动作时用 `base(...args)` 调用原实现，可保留其内部资源结算、随机顺序和事件。直接再调同名公开接口会递归。
+
+## P05 · 按势力替换 AI
+
+规则集使用 `ai.strategy` 能力。下面的覆写只给势力 4 增加 5 点行动预算，其他势力沿用原方案。规则集在 `ai.policy` 玩法钩子之前给出基础策略。好战 AI 等玩法仍可调整它。
+
+```js
+aiPolicy(base, game, faction) {
+  const policy = base(game, faction);
+  return faction === 4 ? { ...policy, extraPoints: policy.extraPoints + 5 } : policy;
+}
+```
+
+默认策略由各势力共用。调整时返回副本，别在原对象上改。下表省略所有覆写的首个参数 `base`。
+
+| 入口 | 作用 |
+| --- | --- |
+| `aiProfile(g, data, f)` | 选择原版势力模板编号 0～6，影响调度、征调和内政倾向。 |
+| `aiWeights(g, f)` | 返回出征、其他、内政三项权重，再交给策略和 `ai.commandScore`。 |
+| `aiTurn(g, f, io)` | 替换完整 AI 回合，可异步。引擎在外层派发 `ai.turnStart` 和 `ai.turnEnd`，无需手工补发。 |
+| `housekeeping(g, f, r, spend)` | 回合准备。原版在权重计算前后各执行一次，第二次需有剩余预算。 |
+| `aiAttack(g, f, r, io, spend, gate)` | 出征分支，可异步。已有 `ai.attackDecision` 钩子先执行。`gate` 是已抽出的空城判定值。 |
+| `aiDomestic(g, f, pts, r)` | 内政循环。恢复被中断的防守战时也会调用，只有剩余点数，随机函数可省略。 |
+| `aiDomesticAction(g, f, city, r, spend)` | 单城内政。成功后用 `spend(点数)` 扣减预算，返回值表示是否还有余额。 |
+
+还可分别覆写 `equipPick`、`equip`、`informant` 和原版漏洞模式的 `phantomWar`。保留原版结算时调用一次 `base` 即可。若完全替换某分支，原分支内部的钩子也会随之跳过。使用传入的随机函数 `r(n)`，避免额外抽数改变后续结果。

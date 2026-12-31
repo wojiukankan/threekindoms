@@ -1,3 +1,4 @@
+import { rule } from '../../../../../engine/core/ruleset.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // 阿会喃 bug (原版漏洞 mode, off unless a record sets g.bugs.ahuinan in the save editor). research/ahuinan-bug-evidence.md:
 // when A240 finds no enemy neighbour that is not allied, the original does not give up the attack. Source and target
@@ -46,7 +47,7 @@ function settle(g, r, f, id) {
 // attackers who stay loyal go home to the marching faction). Units captured, dead or on the winning side stay in
 // 王莆 and are gone. Returns false when the supplies cannot be raised (domestic work instead), null when the
 // command budget ran out, else the outcome.
-export function phantomWar(g, f, r, { cover, outCount, spend }) {
+export const phantomWar = rule('phantomWar', function phantomWar(g, f, r, { cover, outCount, spend }) {
   const ph = phantomOf(g), owner = ph.owner;
   const n = outCount(g, 10, r);
   const src = { gold: 0, rice: 0 };
@@ -73,4 +74,4 @@ export function phantomWar(g, f, r, { cover, outCount, spend }) {
   });
   if (attWins) ph.owner = f;
   return { attWins, days, attacker: f, defender: owner, att: n, def: 10 - n, to: goTo, placed };
-}
+});
