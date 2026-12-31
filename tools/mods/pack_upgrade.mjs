@@ -3,13 +3,13 @@
 // locales/zh-Hans.json. The same conversion the game makes when it loads a format-1 pack (engine/core/entity/pack.js fromLegacy); a new
 // thing gets the symbol `<pack>_<kind><n>` unless its name is one the base game already has a symbol for. Rename the symbols
 // to something readable afterwards if you like (every file of the pack, and its locales), and add locales/en.json.
-//   node tools/mods/pack_upgrade.mjs mods/<id>
+//   node tools/mods/pack_upgrade.mjs mods/<project>/packs/<id>
 import fs from 'node:fs';
 import path from 'node:path';
 import { fromLegacy, legacySymbol, PACK_FILES } from '../../engine/core/entity/pack.js';
 
 const dir = process.argv[2];
-if (!dir) { console.log('usage: node tools/mods/pack_upgrade.mjs mods/<id>'); process.exit(2); }
+if (!dir) { console.log('usage: node tools/mods/pack_upgrade.mjs mods/<project>/packs/<id>'); process.exit(2); }
 const read = (f) => { const p = path.join(dir, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : undefined; };
 const pack = { meta: read('pack.json') };
 if (pack.meta?.game !== 1) { console.log(`${dir}: not a format-1 pack (game: ${pack.meta?.game})`); process.exit(1); }

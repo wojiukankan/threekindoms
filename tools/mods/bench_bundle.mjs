@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {unpack} from '../../engine/mod/archive.js';
 import {activeComponents} from '../../engine/mod/library.js';
 
-const bytes=readFileSync(new URL('../../docs/mod/examples/ten-cities/ten-cities.zip',import.meta.url));
+const bytes=readFileSync(new URL('../../tests/fixtures/b-series-ten-cities.zip',import.meta.url));
 const bundles=Array.from({length:20},(_,i)=>({...unpack(bytes),id:'copy-'+i}));
 function profile(label,run) {
   for(let i=0;i<30;i++) run();

@@ -1,12 +1,17 @@
-import {readFileSync, readdirSync, writeFileSync, mkdirSync} from 'node:fs';
-import {dirname, join, resolve, relative, sep} from 'node:path';
-import {pathToFileURL} from 'node:url';
-import {components} from '../../engine/mod/bundle.js';
+import {readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
+import {basename, dirname, join, resolve, relative, sep} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {components, validId} from '../../engine/mod/bundle.js';
 import {unpack} from '../../engine/mod/archive.js';
+import {activeComponents} from '../../engine/mod/library.js';
 import {zipOf} from './zip.mjs';
 
-// Source directories can be the author's project or the game checkout.
-// Only include listed components. Never execute scripts during validation.
+const modsRoot=fileURLToPath(new URL('../../mods/',import.meta.url));
+const read=file=>JSON.parse(readFileSync(file));
+const output=id=>join('dist','mods',id+'.zip');
+const folderFor={mod:'gameplay',map:'maps',scenario:'scenarios',pack:'packs',ruleset:'rulesets'};
+
+// Only include listed component directories. Never execute scripts during validation.
 export function buildBundle(meta,root,out,locate=dir=>join(root,dir)) {
   const files={'bundle.json':Buffer.from(JSON.stringify(meta,null,2))};
   for (const {root:path} of components(meta)) {
@@ -29,21 +34,67 @@ export function buildBundle(meta,root,out,locate=dir=>join(root,dir)) {
 }
 
 export function singleBundle(folder,id,root,out) {
-  const kind=folder.slice(0,-1);
-  const meta=JSON.parse(readFileSync(join(root,id,kind+'.json')));
+  const kind=folder==='gameplay' || folder==='rulesets' ? 'mod' : folder.slice(0,-1);
+  const meta=read(join(root,id,kind+'.json'));
   const bundleId=kind+'-'+id;
   return buildBundle({id:bundleId.length<=64?bundleId:id,version:meta.version,[folder]:[id]},root,out,()=>join(root,id));
 }
 
-function main([command,file,out,root]) {
-  if (!file || !['pack','check'].includes(command)) {
-    console.log('node tools/mods/bundle.mjs pack bundle.json output.zip [source-root]\nnode tools/mods/bundle.mjs check output.zip');
+function project(path) {
+  const base=existsSync(join(modsRoot,path,'bundle.json')) ? join(modsRoot,path) : resolve(path);
+  const file=base.endsWith('.json') ? base : join(base,'bundle.json');
+  return {dir:dirname(file),meta:read(file)};
+}
+
+// Use the game's version and tie-break rules when projects share a component.
+// Keep the order of otherwise independent components supplied by the author.
+export function combineBundles(paths,out,options={}) {
+  const sources=paths.map(path=>{
+    const {meta,dir}=project(path);
+    const items=components(meta).map(({id,kind,root})=>({
+      id,kind,dir:join(dir,dirname(root)),version:read(join(dir,root)).version,
+    }));
+    return {id:meta.id,items};
+  });
+  const stem=out && basename(out,'.zip');
+  const id=options.id || (validId(stem) ? stem : 'gameplay');
+  const meta={id,version:options.version??'1.0.0',name:options.name??id};
+  const active=new Set(activeComponents(sources)), dirs=new Map();
+  for (const {items} of sources) for (const item of items) {
+    if (!active.has(item)) continue;
+    const folder=folderFor[item.kind];
+    (meta[folder]??=[]).push(item.id);
+    dirs.set(join(folder,item.id),item.dir);
+  }
+  return buildBundle(meta,null,out,dir=>dirs.get(dir));
+}
+
+function main([command,...args]) {
+  const option=key=>{
+    const i=args.indexOf(key);
+    if (i>=0) return args.splice(i,2)[1];
+  };
+  const dest=option('--out'), id=option('--id'), name=option('--name'), version=option('--version');
+  const [file,out,root]=args;
+  if (!file || !['pack','combine','check'].includes(command)) {
+    console.log('node tools/mods/bundle.mjs pack <project|bundle.json> [output.zip] [source-root]\n'+
+      'node tools/mods/bundle.mjs combine <projects...> [--out output.zip] [--id id] [--name title] [--version version]\n'+
+      'node tools/mods/bundle.mjs check output.zip');
     return;
   }
-  const bytes=command==='check' ? readFileSync(file) :
-    buildBundle(JSON.parse(readFileSync(file)),root??dirname(file),out??'bundle.zip');
+  let bytes, target;
+  if (command==='check') bytes=readFileSync(file);
+  if (command==='pack') {
+    const {dir,meta}=project(file);
+    target=dest??out??output(basename(dir));
+    bytes=buildBundle(meta,root??dir,target);
+  }
+  if (command==='combine') {
+    target=dest??output(id??'gameplay');
+    bytes=combineBundles(args,target,{id,name,version});
+  }
   const b=unpack(bytes);
-  console.log(b.id,b.version,bytes.length,'bytes');
+  console.log(target??file,b.id,b.version,bytes.length,'bytes');
   const mods=new Set(b.items.filter(p=>p.kind==='mod').map(p=>p.id));
   for (const p of b.items) {
     console.log(' ',p.kind,p.id,p.version);

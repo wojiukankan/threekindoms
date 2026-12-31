@@ -1,15 +1,16 @@
 // 数据包校验 (docs/战略地图数据包扩展设计_2026-11-17.md §5.6): the same merge and checks the game makes when it loads a pack
 // (engine/core/entity/pack.js), plus the geography only the board can tell: every new seat on land of the original sand table or of a
 // region the pack declares, its town's footprint clear of the water.
-//   node tools/mods/check_pack.mjs mods/<id>      one pack; exit 1 and every problem listed
-//   node tools/mods/check_pack.mjs --all [--index]         every pack under mods/; --index rewrites mods/index.json (the
-//                                                               list the title screen offers, as a static server cannot list a folder)
+//   node tools/mods/check_pack.mjs mods/<project>[/packs/<id>]   one project or pack
+//   node tools/mods/check_pack.mjs --all [--index]                all declared packs, shared project index
 //   --lang <locale> (zh-Hans, en, ja): the language of the report, zh-Hans when not given (i18n/i18n.js, locales pack.*)
 // Only the pack's fixed files are read (pack.json, cities.json, roads.json, factions.json, officers.json, locales/<locale>.json):
 // nothing else in or out of it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { components } from '../../engine/mod/bundle.js';
+import { scanBundles, updateIndex } from './check_mod.mjs';
 import { readBase } from '../database/read_base.mjs';
 import { mergePack, PACK_FILES, PACK_LOCALES, HEROINE_LOOKS, weaponClassOf } from '../../engine/core/entity/pack.js';
 import { setExtra, nameOf, setLocale, t, tn } from '../../engine/i18n/i18n.js';
@@ -117,7 +118,7 @@ const run = (dir) => {
   for (const w of warnings) console.log(t('pack.cli_warning', { id, w }));
   if (errors.length) { console.log(tn('pack.cli_failed', errors.length, { id })); for (const e of errors) console.log(`  ${e}`); return null; }
   console.log(t('pack.cli_ok', { id, cities: data.cities.length, added: data.cities.length - base.cities.length, factions: data.factions.filter((f) => !f.placeholder).length, officers: data.officers.length }));
-  return { ...data.pack, names: Object.fromEntries(Object.entries(data.strings).filter(([, m]) => m['pack.name'] != null).map(([l, m]) => [l, m['pack.name']])) };
+  return true;
 };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
@@ -125,17 +126,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const li = args.findIndex((a) => a === '--lang' || a.startsWith('--lang='));
   if (li >= 0) { const [a] = args.splice(li, 1), l = a.includes('=') ? a.slice(7) : args.splice(li, 1)[0]; setLocale(l); }
   if (args.includes('--all')) {
-    const ids = fs.existsSync(MODS) ? fs.readdirSync(MODS).filter((f) => f !== 'official' && fs.statSync(path.join(MODS, f)).isDirectory()
-      && (!fs.existsSync(path.join(MODS, f, 'mod.json')) || fs.existsSync(path.join(MODS, f, 'pack.json')))).sort() : [];
-    const ok = ids.map((id) => [id, run(path.join(MODS, id))]);
-    if (args.includes('--index')) {
-      // The title screen lists the packs before loading any: each one's name in every language it wrote one in.
-      const list = ok.filter(([, p]) => p).map(([id, p]) => ({ id, name: p.names, version: p.version, author: p.author }));
-      fs.writeFileSync(path.join(MODS, 'index.json'), `${JSON.stringify(list, null, 2)}\n`);
-      console.log(tn('pack.cli_index', list.length));
-    }
-    process.exit(ok.every(([, p]) => p) ? 0 : 1);
+    const bundles = scanBundles();
+    const dirs = bundles.flatMap(({folder,items}) => items.filter(c=>c.kind==='pack')
+      .map(c=>path.join(MODS,folder,path.dirname(c.root))));
+    const ok = dirs.map(run).every(Boolean);
+    if (ok && args.includes('--index')) updateIndex(bundles,true);
+    process.exit(ok ? 0 : 1);
   }
   if (!args[0]) { console.log(t('pack.cli_usage')); process.exit(2); }
-  process.exit(run(path.resolve(args[0])) ? 0 : 1);
+  const dir = path.resolve(args[0]), file = path.join(dir,'bundle.json');
+  const dirs = fs.existsSync(file) ? components(json(file)).filter(c=>c.kind==='pack')
+    .map(c=>path.join(dir,path.dirname(c.root))) : [dir];
+  if (!dirs.length) console.log(t('pack.cli_usage'));
+  process.exit(dirs.length && dirs.map(run).every(Boolean) ? 0 : 1);
 }

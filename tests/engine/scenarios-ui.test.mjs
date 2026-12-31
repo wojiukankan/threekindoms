@@ -197,7 +197,7 @@ test('existing ZIP records stay untouched while two bundles share a gameplay com
       ['mods/'+id+'/main.js',Buffer.from('export function register(){}')],
     ])),
   })};
-  const sample={name:'ten.zip',mimeType:'application/zip',buffer:readFileSync('docs/mod/examples/ten-cities/ten-cities.zip')};
+  const sample={name:'ten.zip',mimeType:'application/zip',buffer:readFileSync('tests/fixtures/b-series-ten-cities.zip')};
   const manager=p.locator('[data-modal="mod-manager"]');
   await manager.locator('input[type=file]').setInputFiles([sample,extra]);
   await manager.locator('[data-bundle="extra"]').waitFor();

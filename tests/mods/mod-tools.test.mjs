@@ -4,7 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { unpack } from '../../engine/mod/archive.js';
 import { Runtime } from '../../engine/mod/runtime.js';
 import { discover, loadPlugins } from '../../engine/mod/loader.js';
 
@@ -13,7 +14,8 @@ test('create, check, index and play a mod without touching the project catalog',
   t.after(() => rmSync(root,{recursive:true,force:true}));
   const file = path => join(root,'mods',path);
   mkdirSync(file(''));
-  for (const path of ['tools/mods/create_mod.mjs','tools/mods/check_mod.mjs','engine/mod/vendor/zip.js']) {
+  for (const path of ['tools/mods/create_mod.mjs','tools/mods/check_mod.mjs',
+    'tools/database/content.mjs','engine/mod/bundle.js','engine/mod/vendor/zip.js']) {
     const dest = join(root,path);
     mkdirSync(dirname(dest),{recursive:true});
     copyFileSync(new URL('../../'+path,import.meta.url),dest);
@@ -25,12 +27,13 @@ test('create, check, index and play a mod without touching the project catalog',
   ok(run('create','z-mod','次数'));
   assert.notEqual(run('create','z-mod').status,0);
   assert.notEqual(run('create','../oops').status,0);
-  assert.equal(json('z-mod/locales/strings.json')['zh-Hans'].name,'次数');
+  assert.equal(json('z-mod/gameplay/z-mod/locales/strings.json')['zh-Hans'].name,'次数');
+  assert.deepEqual(json('z-mod/bundle.json'),{id:'z-mod',name:'次数',version:'1.0.0',gameplay:['z-mod']});
   ok(run('check','z-mod'));
   ok(run('check','--all','--index'));
   ok(run('create','a-mod'));
   ok(run('check','--all','--index'));
-  assert.deepEqual(json('plugins.json'),['z-mod','a-mod']);
+  assert.deepEqual(json('index.json'),['z-mod','a-mod']);
 
   const runtime = new Runtime(), catalog = await discover(runtime,url => json(url.pathname.split('/mods/').pop()));
   await loadPlugins(catalog,{'z-mod':{enabled:true}},runtime,url => import(pathToFileURL(file(url.pathname.split('/mods/').pop()))));
@@ -42,15 +45,40 @@ test('create, check, index and play a mod without touching the project catalog',
   runtime.start(g,true);
   assert.match(open(),/2/);
 
-  const meta = json('a-mod/mod.json');
-  write('a-mod/mod.json',{...meta,dependencies:['missing']});
+  const meta = json('a-mod/gameplay/a-mod/mod.json');
+  write('a-mod/gameplay/a-mod/mod.json',{...meta,dependencies:['missing']});
   assert.match(run('check','a-mod').stderr,/missing/);
-  write('a-mod/mod.json',{...meta,dependencies:['z-mod']});
-  write('z-mod/mod.json',{...json('z-mod/mod.json'),dependencies:['a-mod']});
+  write('a-mod/gameplay/a-mod/mod.json',{...meta,dependencies:['z-mod']});
+  write('z-mod/gameplay/z-mod/mod.json',{...json('z-mod/gameplay/z-mod/mod.json'),dependencies:['a-mod']});
   assert.match(run('check','--all').stderr,/循环/);
+  // An existing map project may receive gameplay without losing its metadata.
+  mkdirSync(file('next/maps/next'),{recursive:true});
+  const next={id:'published-next',version:'3.0.0',maps:['next']};
+  write('next/bundle.json',next);
+  write('next/maps/next/map.json',{id:'next',version:'1.0.0'});
   ok(run('create','next'));
-  write('a-mod/mod.json',meta);
-  writeFileSync(file('a-mod/main.js'),'export function register(');
+  assert.deepEqual(json('next/bundle.json'),{...next,gameplay:['next']});
+  write('a-mod/gameplay/a-mod/mod.json',meta);
+  writeFileSync(file('a-mod/gameplay/a-mod/main.js'),'export function register(');
   assert.notEqual(run('check','--all','--index').status,0);
-  assert.deepEqual(json('plugins.json'),['z-mod','a-mod']);
+  assert.deepEqual(json('index.json'),['z-mod','a-mod']);
+});
+
+test('pack and combine from real source directories into a separate output tree', t=>{
+  const root=mkdtempSync(join(tmpdir(),'hd2d-pack-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const script=new URL('../../tools/mods/bundle.mjs',import.meta.url);
+  const run=(...args)=>{
+    const result=spawnSync(process.execPath,[fileURLToPath(script),...args],{cwd:root,encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+  };
+  const load=name=>unpack(readFileSync(join(root,'dist/mods',name+'.zip')));
+  run('pack','corps');
+  assert.equal(load('corps').id,'mod-corps');
+  run('combine','sample-10','corps','sample-cities','corps','--out','dist/mods/mixed.zip','--name','组合测试');
+  run('check','dist/mods/mixed.zip');
+  const archive=load('mixed');
+  assert.equal(archive.name,'组合测试');
+  assert.deepEqual(archive.items.map(p=>p.kind+'/'+p.id).sort(),
+    ['map/sample-10','mod/corps','pack/sample-cities','scenario/sample-10']);
 });

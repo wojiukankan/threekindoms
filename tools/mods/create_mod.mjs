@@ -2,19 +2,21 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addComponent } from '../database/content.mjs';
+import { validId } from '../../engine/mod/bundle.js';
 
 const root = fileURLToPath(new URL('../../mods/', import.meta.url));
 const [id, name = id, ...extra] = process.argv.slice(2);
 const help = '用法：node tools/mods/create_mod.mjs my-mod "模组名称"';
 function create() {
   if (id === '--help') return console.log(help);
-  if (!id || extra.length || !/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(id) || Object.hasOwn(Object.prototype,id))
+  if (extra.length || !validId(id))
     throw Error(help + '\nID 以字母或数字开头，最多 64 位，可含短横线和下划线。');
-  const dir = join(root,id);
-  if (existsSync(dir) || existsSync(join(root,'official',id,'mod.json')))
-    throw Error('已有同名目录或原版模组，未修改任何文件：' + id);
-  mkdirSync(dir);
-  mkdirSync(join(dir,'locales'));
+  const project = join(root,id), dir = join(project,'gameplay',id);
+  if (existsSync(dir) || existsSync(join(root,'vanilla','gameplay',id)))
+    throw Error('已有同名玩法，未修改任何文件：' + id);
+  mkdirSync(join(dir,'locales'),{recursive:true});
+  addComponent(project,'gameplay',id,name);
   const write = (file,content) => writeFileSync(join(dir,file),content,{flag:'wx'});
   const json = (file,data) => write(file,JSON.stringify(data,null,2)+'\n');
   json('mod.json',{
@@ -37,12 +39,13 @@ function create() {
   });
 }
 `);
-  write('readme.md',`# ${name}
+  const readme = join(project,'README.md');
+  if (!existsSync(readme)) writeFileSync(readme,`# ${name}
 
 这个示例在战略地图上增加一个按钮，按存档记录点击次数。
 
 在标题画面打开「模组管理」，启用「${name}」，应用并重新加载。开新局或读档后，点战略地图顶部的「${name}」。记录游戏并重新读档，计数会保留。
-`);
+`,{flag:'wx'});
   console.log('已创建 mods/'+id+'。检查并加入模组管理：node tools/mods/check_mod.mjs --all --index');
 }
 try { create(); } catch (error) { console.error(error.message); process.exitCode = 1; }
