@@ -1,22 +1,22 @@
 // Export geography only. Pack-specific officers and holdings belong to a scenario.
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {writeFileSync,mkdirSync} from 'node:fs';
 import {resolve,join} from 'node:path';
-import {fileURLToPath,pathToFileURL} from 'node:url';
-import {readContent} from '../database/read_base.mjs';
+import {pathToFileURL} from 'node:url';
+import {read as json,root,readContent} from '../database/read_base.mjs';
 import {DEFAULT_MAP} from '../../engine/resources/maps.js';
+import {addComponent} from '../database/content.mjs';
 
-const root=fileURLToPath(new URL('../../',import.meta.url));
-const json=file=>JSON.parse(readFileSync(join(root,file)));
 const pick=(row,keys)=>Object.fromEntries(keys.filter(k=>row[k]!==undefined).map(k=>[k,row[k]]));
 
-export async function exportMap({scenario='vanilla-189',pack,id,out=root}) {
+export async function exportMap({scenario='vanilla-189',pack,id,out}) {
   const regions=json('assets/maps/sandtable/regions/index.json');
   const {data:d,errors}=await readContent({scenario,pack,regions});
   if (errors.length) throw Error(errors.join('\n'));
   const base=d.geography??json('maps/'+DEFAULT_MAP+'/map.json');
   const templates=base.files.bindings ? json(base.files.bindings) : {};
   const files=pick(base.files,['battles','fields']);
-  const dir=join(out,'maps',id);
+  const project=out??join(root,'mods',id);
+  const dir=join(project,'maps',id);
   mkdirSync(dir,{recursive:true});
   function put(key,value) {
     const file=key+'.json';
@@ -40,6 +40,7 @@ export async function exportMap({scenario='vanilla-189',pack,id,out=root}) {
   put('locales',locales);
   put('map',{id,version:'1.0.0',files,resources:base.resources,boards:d.pack?.boards??base.boards??[],
     includes:[...new Set([...(base.includes??[]),...(pack?[pack]:[])])]});
+  if (!out) addComponent(project,'maps',id);
   return d;
 }
 

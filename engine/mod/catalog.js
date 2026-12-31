@@ -46,7 +46,7 @@ export async function readCatalog(read,report=console.warn) {
 }
 
 // Temporary path table while the source folders move in C05–C12.
-export const moves = {'mods/sample-cities':'mods/sample-cities/packs/sample-cities'};
+export const moves = {'maps/vanilla-30':'mods/vanilla/maps/vanilla-30','mods/sample-cities':'mods/sample-cities/packs/sample-cities'};
 export function movingCatalog() {
   const resolve=path=>path.replace(/^[^/]+\/[^/]+/,dir=>moves[dir]??dir);
   return {resolve,reader:read=>path=>read(resolve(path))};

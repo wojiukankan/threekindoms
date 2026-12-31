@@ -14,7 +14,7 @@ import { setLocale, nameOf } from '../../engine/i18n/i18n.js';
 
 const MVP = fileURLToPath(new URL('../..', import.meta.url));
 const json = (f) => JSON.parse(fs.readFileSync(MVP + f));
-const BASE = P.withBaseMap(json('tools/legacy/game-data.json'), json('maps/vanilla-30/base-map.json'));
+const BASE = P.withBaseMap(json('tools/legacy/game-data.json'), json('mods/vanilla/maps/vanilla-30/base-map.json'));
 // A pack folder as the game reads it (core/entity/pack.js readPack): the data files, and locales/<locale>.json for format 2.
 const readDir = (dir) => {
   const rd = (f) => (fs.existsSync(MVP + dir + f) ? json(dir + f) : undefined);

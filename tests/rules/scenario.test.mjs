@@ -6,7 +6,7 @@ import * as G from '../../engine/core/game/game.js';
 import { withBaseMap } from '../../engine/core/entity/pack.js';
 import { readScenario } from '../../engine/core/entity/scenario.js';
 
-const read = path => JSON.parse(readFileSync(new URL('../../' + path, import.meta.url)));
+import {read} from '../../tools/database/read_base.mjs';
 const legacy = () => withBaseMap(read('tools/legacy/game-data.json'), read('maps/vanilla-30/base-map.json'));
 
 test('default opening matches the legacy export for every ruler and level', async t => {

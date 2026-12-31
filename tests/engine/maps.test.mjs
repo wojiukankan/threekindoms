@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {readMap,mapCatalog} from '../../engine/resources/maps.js';
-const read = path => JSON.parse(readFileSync(new URL('../../'+path,import.meta.url)));
+import {read} from '../../tools/database/read_base.mjs';
 
 test('map catalog contains only geography, templates and resource references',async()=>{
   assert.ok((await mapCatalog(read)).includes('vanilla-30'));

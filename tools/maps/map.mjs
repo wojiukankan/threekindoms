@@ -1,13 +1,13 @@
 // Author-side checks only. The game never invokes these diagnostics.
-import {readFileSync,writeFileSync,existsSync,mkdirSync,copyFileSync} from 'node:fs';
+import {writeFileSync,existsSync,mkdirSync,copyFileSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
-import {fileURLToPath,pathToFileURL} from 'node:url';
+import {pathToFileURL} from 'node:url';
 import {singleBundle} from '../mods/bundle.mjs';
 import {BASE_BOX,TIERS} from '../../engine/core/entity/pack.js';
 import {readMap} from '../../engine/resources/maps.js';
+import {read as json,root,componentDir,resolvePath} from '../database/read_base.mjs';
+import {addComponent} from '../database/content.mjs';
 
-const root=fileURLToPath(new URL('../../',import.meta.url));
-const json=path=>JSON.parse(readFileSync(join(root,path)));
 const write=(path,d)=>writeFileSync(path,JSON.stringify(d,null,2)+'\n');
 const inside=(v,[lo,hi])=>Number.isFinite(v)&&v>=lo&&v<=hi;
 
@@ -54,25 +54,26 @@ export function inspect(layout,exists=path=>existsSync(join(root,path))) {
 }
 
 // Fork author-owned data. Large shared templates and artwork remain references.
-export function createMap(id,from='sample-10',out=root) {
-  const m=json('maps/'+from+'/map.json'),dir=join(out,'maps',id);
-  mkdirSync(join(out,'maps'),{recursive:true});
+export function createMap(id,from='sample-10',out) {
+  const project=out??join(root,'mods',id);
+  const m=json('maps/'+from+'/map.json'),dir=join(project,'maps',id);
+  mkdirSync(join(project,'maps'),{recursive:true});
   mkdirSync(dir);
   for(const [k,path] of Object.entries(m.files)) {
     if(['battles','fields'].includes(k)) continue;
     const dest='maps/'+id+'/'+k+'.json';
-    copyFileSync(join(root,path),join(out,dest));
+    copyFileSync(join(root,resolvePath(path)),join(project,dest));
     m.files[k]=dest;
   }
   m.resources.terrain ??= 'assets/maps/sandtable/flat/terrain';
   m.id=id; m.version='1.0.0';
   write(join(dir,'map.json'),m);
+  if (!out) addComponent(project,'maps',id);
   return dir;
 }
 
 export function bundleMap(id,path) {
-  return singleBundle('maps',id,join(root,'maps'),path);
-
+  return singleBundle('maps',id,dirname(componentDir('maps',id)),path);
 }
 
 if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {
@@ -87,7 +88,11 @@ if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta
         if(errors.length) process.exitCode=1;
         else {
           console.log(key,layout.cities.length,'cities OK');
-          if(cmd==='pack') bundleMap(key,id==='--all'?join(arg??'.',key+'.zip'):arg??key+'.zip');
+          if(cmd==='pack') {
+            const output=id==='--all'&&arg ? join(arg,key+'.zip') : arg??join('dist/mods','map-'+key+'.zip');
+            bundleMap(key,output);
+            console.log(output);
+          }
         }
       } catch(e) { console.error(key,e.message); process.exitCode=1; }
     }

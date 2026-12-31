@@ -16,5 +16,8 @@
   ],
   "rulesets": [
     "vanilla"
+  ],
+  "maps": [
+    "vanilla-30"
   ]
 }

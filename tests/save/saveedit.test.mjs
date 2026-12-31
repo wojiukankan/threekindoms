@@ -73,7 +73,7 @@ test('on a pack that allows 100, the editor sets, keeps and restores 100', () =>
   const MVP = new URL('../..', import.meta.url), json = (f) => JSON.parse(readFileSync(new URL(f, MVP)));
   const rd = (f) => { try { return json(`tools/fixtures/packs/test-faction/${f}`); } catch { return undefined; } };
   const pack = { meta: rd('pack.json'), cities: rd('cities.json'), roads: rd('roads.json'), factions: rd('factions.json'), officers: rd('officers.json'), locales: { 'zh-Hans': rd('locales/zh-Hans.json'), en: rd('locales/en.json') } };
-  const { data: PD, errors } = mergePack(withBaseMap(json('tools/legacy/game-data.json'), json('maps/vanilla-30/base-map.json')), pack);
+  const { data: PD, errors } = mergePack(withBaseMap(json('tools/legacy/game-data.json'), json('mods/vanilla/maps/vanilla-30/base-map.json')), pack);
   assert.deepEqual(errors, []);
   G.setData(PD);
   try {

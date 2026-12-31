@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {scenarioCatalog,readScenario} from '../../engine/core/entity/scenario.js';
 import * as G from '../../engine/core/game/game.js';
 
-const read=path=>JSON.parse(readFileSync(new URL('../../'+path,import.meta.url)));
+import {read} from '../../tools/database/read_base.mjs';
 test('default catalog leaves test openings opt-in',async()=>{
   const [original,...rest]=await scenarioCatalog(read);
   assert.deepEqual(rest,[]);
