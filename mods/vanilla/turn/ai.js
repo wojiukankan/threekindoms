@@ -65,9 +65,10 @@ async function playTurn(g,f,io) {
     await attackBranch(g, f, r, io, spend, td(100));
   } else if (x < w[0] + w[1]) {
     // B49C/B5FC: 10 of 50 → diplomacy, otherwise B4AC → BD7A; both then enter BEC7.
-    if (mods.rule('ai.diplomacyDecision',g,r(50)<10,{faction:f})) {
+    const diplomacy = r(50)<10;
+    if (mods.has('ai.diplomacyDecision') ? mods.rule('ai.diplomacyDecision',g,diplomacy,{faction:f}) : diplomacy) {
       const y = r(90); await (y < 30 ? incite : y < 60 ? recruit : ally)(g, f, r, io);
-    } else if (mods.rule('ai.defenseDecision',g,true,{faction:f}) && redeploy(g, f, spend) && pts > 0) reinforce(g, f, spend);
+    } else if ((!mods.has('ai.defenseDecision') || mods.rule('ai.defenseDecision',g,true,{faction:f})) && redeploy(g, f, spend) && pts > 0) reinforce(g, f, spend);
   }
   aiDomestic(g, f, pts, r);
 }
@@ -117,11 +118,31 @@ const capitalOf = (g, f) => officerCity(g, g.factions[f].ruler);
 // The rows are ceil(n/8) bytes and the scan runs to n−1 / n: for the original 30 cities, 4 bytes and d < 29, v < 30 as the ROM.
 function linker(g, f) {
   const n = g.cities.length, w = Math.ceil(n / 8);
-  const rows = g.cities.map(() => new Array(w).fill(0));
-  for (const c of g.cities) if (c.faction === f) for (const x of roads(c.id)) if (g.cities[x].faction === f) rows[c.id][x >> 3] |= 1 << (x & 7);
-  for (let d = 0; d < n - 1; d += 2) for (let v = Math.max(1, d - 1); v < n; v++) for (let k = 0; k < w; k++) if (rows[d][k] & rows[v][k]) rows[v][k] |= rows[d][k];
-  const has = (row, x) => row[x >> 3] & (1 << (x & 7));
-  return (a, b) => rows.some((row) => has(row, a) && has(row, b));
+  // A zero row can never acquire bits: every merge requires a shared bit.
+  // Scan only rows with own neighbours, preserving the original id order.
+  const rows = new Uint8Array(n*w), active = [];
+  for (const city of g.cities) {
+    if (city.faction !== f) continue;
+    const offset = city.id*w;
+    let used = false;
+    for (const x of roads(city.id)) if (g.cities[x].faction === f) {
+      rows[offset+(x>>3)] |= 1 << (x&7);
+      used = true;
+    }
+    if (used) active.push(city.id);
+  }
+  for (const d of active) {
+    if (d%2 || d>=n-1) continue;
+    for (const v of active) {
+      if (v<1 || v<d-1) continue;
+      for (let k=0;k<w;k++) {
+        const bits = rows[d*w+k], i = v*w+k;
+        if (bits & rows[i]) rows[i] |= bits;
+      }
+    }
+  }
+  const has = (row,x) => rows[row*w+(x>>3)] & (1<<(x&7));
+  return (a,b) => active.some(row=>has(row,a) && has(row,b));
 }
 
 const moveTo = (g, f, from, to, id) => {
@@ -397,7 +418,9 @@ function vacant(g, f, r, spend) {
     ids.push(left.splice(best, 1)[0]);
   }
   if (!ids.length) return false;
-  occupyEmpty(g, { from: source, to: target, ids, gold, rice });
+  const args = {from:source,to:target,ids,gold,rice};
+  if (!canMarch(g,{...args,commander:ids[0]},'ai')) return false;
+  occupyEmpty(g,args);
   return true;
 }
 

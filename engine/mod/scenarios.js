@@ -7,7 +7,10 @@ export function openingFor(base,spec) {
     const changes=new Map((spec[type] ?? []).map(row=>[row.id,row]));
     result[type]=base[type].map(row=>({...row,...changes.get(row.id)}));
   }
-  for (const o of result.officers) if (o.appear === "initial") o.appear = "later";
+  // The opening roster decides which officers are in service. Rebuild it only
+  // when a scenario moves officers, so a date-only overlay preserves pack data.
+  if (!spec.cities?.some(city=>city.officers)) return result;
+  for (const o of result.officers) if (o.appear === 'initial') o.appear = 'later';
   for (const city of result.cities) for (const id of city.officers) {
     const o=result.officers[id];
     if (o) { o.city=city.id; o.appear='initial'; }

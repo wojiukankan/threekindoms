@@ -114,3 +114,31 @@ test('H11 debug traces ordered values only when requested',async()=>{
   mods.reindex();
   assert.equal(mods.entries('modify:test.n')[0].stats,undefined);
 });
+
+test('H12 combat modifiers change actual losses and action points without leaking to base stats',async()=>{
+  const {Duel}=await import('../../engine/core/battle/skirmish.js');
+  const g=await game(m=>{
+    m.modify('duel.winChance',()=>100);
+    m.modify('duel.damage',()=>4);
+    m.modify('war.attackRange',()=>3);
+    m.modify('war.strategyChance',()=>100);
+    m.modify('war.strategyEffect',()=>7);
+    m.modify('war.strategyCost',()=>2);
+  });
+  const [a,b]=g.cities.filter(c=>c.officers.length);
+  const from=a.officers[0],to=b.officers[0];
+  const unit=id=>({id,hp:50,F:50,o:g.officers[id],eq:{atk:20,def:2,wgrp:0,weight:5}});
+  const duel=new Duel({a:unit(from),d:unit(to)},()=>0,g);
+  assert.equal(duel.act('a','attack').dmg,4);
+  assert.equal(duel.side.d.hp,46);
+  const f=new Field(g,setupWar(g,{from:a.id,to:b.id,ids:[from],commander:from,gold:0,rice:200}),'att');
+  const u=f.side('att')[0],target=f.side('def')[0];
+  Object.assign(target,{x:u.x+3,y:u.y});
+  assert.ok(f.adjacentEnemies(u).includes(target));
+  f.pool.att=10;
+  g.officers[target.id].soldiers=100;
+  assert.equal(f.cast(u,0,target,true).hit,true);
+  assert.equal(f.pool.att,8);
+  assert.equal(g.officers[target.id].soldiers,93);
+  assert.deepEqual(mods.errors,[]);
+});

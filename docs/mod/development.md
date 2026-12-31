@@ -13,6 +13,12 @@
 | 让不同城市有不同上限、运输有损耗 | [城市经济](hooks.md#h04)，区分预计增量和实际入账 |
 | 改每月命令书、停战期限、外交结果 | [势力与外交](hooks.md#h05)，查询剩余条约和签约通知分开处理 |
 | 控制多个 MOD 的先后顺序、收集其他 MOD 的数据 | [优先级和提供者](hooks.md#h01) |
+| 改行军耗粮、计策效果和单挑伤害 | [战争与单挑](hooks.md#h06) |
+| 改 AI 调防、选将和出兵目标 | [AI 决策](hooks.md#h07) |
+| 增加武将属性、城市面板和地图标记 | [界面扩展](hooks.md#h08) |
+| 定义特性、物品、建筑或历史事件 | [数据注册](hooks.md#h09) |
+| 开局时换一套君主、兵力和物资 | [剧本注册](hooks.md#h10)和[数据库说明](scenarios.md) |
+| 追踪叠加效果、耗时、错误和存档数据 | [开发者调试面板](hooks.md#h11) |
 | 查为什么列表里没出现、读档后没生效 | [挂载流程和排查方法](#mount) |
 
 ## 1. 跑通第一个模组
@@ -209,3 +215,44 @@ node tools/mods/bench_hooks.mjs compare
 - `listening` 在官方 MOD 基础上给 `city.turnStart`、`officer.stat`、`command.effect`、`command.after` 各加一个不改变结果的回调。只有实际触发的回调才计入开销。
 
 每轮用固定种子跑 12 局全电脑对战，交替运行两份代码，预热 45 轮后记录 15 轮。先核对双方回合数，再看每个势力回合耗时和逐轮配对差值的中位数。建议重复启动几次，观察不同进程之间的波动。这里没有渲染、玩家操作或手机 WebView，不能用来推算安卓帧率。
+
+## H12 · 改完 MOD 怎么验收
+
+下例把剧本、特性和界面串起来。把代码放进一个 MOD 的入口。只对所选剧本生效，改动限于开局粮食和指定城市每次开发土地的收益。界面读取同一个局内条件，选择原版开局看不到这个标记。
+
+```js
+export function register(mod) {
+  const key = mod.scenarios.register({
+    id:'harvest', name:'丰年试局',
+    cities:[{id:1, rice:2000}]
+  });
+  const active = ({game}) => game?.scenario === key;
+  mod.traits.register({
+    id:'farm', name:'屯田',
+    when:ctx => active(ctx) && ctx.cityId === 1 && ctx.action === 'land',
+    modifiers:{ 'city.developmentGain':n => Math.floor(n*1.3) }
+  });
+  mod.ui.city.fields(ctx => active(ctx) && ctx.cityId === 1
+    ? {label:'屯田',value:'+30%'} : null);
+}
+```
+
+1. 开原版新局，确认原有选项、城市和君主不变。重新开局切换剧本，核对君主卡片和实际入局数据。
+2. 选择有权限查看的城池，在调试面板看同一数值经过各 MOD 的顺序。开发接近上限的土地时，最终入账还受上限影响。
+3. 保存并读档，确认奖励没有重复结算。停用 MOD 后再读档，已写入的钱粮仍在，临时倍率和标记应消失。恢复启用后，检查已有进度。
+4. 战争类 MOD 还要对照面板预计值和实际扣费，保存战场中断档再恢复，确认当天的开始事件没有重复执行。
+
+### 自动对照
+
+在仓库根目录执行。下面以 H05 的最后一版作对照。日常测试换成要对比的提交即可。存档工具只操作内存里的测试数据，不读取玩家浏览器。
+
+```sh
+before=$(mktemp -d)
+git archive 341b6fd engine mods tools/legacy/game-data.json | tar -x -C "$before"
+node tools/simulation/pack_parity.mjs --before "$before"
+node tools/mods/check_saves.mjs "$before"
+node --test tests/mods/extensions.test.mjs
+node --test tests/mods/extensions-ui.test.mjs
+```
+
+[逐回合对照](../../tools/simulation/pack_parity.mjs)比较固定种子的整局状态。[存档对照](../../tools/mods/check_saves.mjs)覆盖原版和 sample-cities 两套地图，各跑七位君主和三个难度，双向检查手动存档和自动存档。最后一项是浏览器测试，需要项目测试环境中的 Playwright 和 Chrome。

@@ -93,11 +93,12 @@ export class Field {
     return Math.max(0,Math.floor(mods.modify(name,this.g,value,{field:this,war:this.war,unit,...detail})));
   }
   strategyCost(u,id,ai=false) {
-    return Math.max(1,this.adjust('war.strategyCost',ai ? STRATS[id].ai : STRATS[id].cost,u,{id,ai}));
+    const cost = ai ? STRATS[id].ai : STRATS[id].cost;
+    return mods.has('war.strategyCost') ? Math.max(1,this.adjust('war.strategyCost',cost,u,{id,ai})) : cost;
   }
   strategyChance(u,id,target) {
     const raw = id === 8 ? this.lureChance(u,target) : this.hitChance(u,target);
-    return this.adjust('war.strategyChance',raw,u,{id,target});
+    return mods.has('war.strategyChance') ? this.adjust('war.strategyChance',raw,u,{id,target}) : raw;
   }
   // 战场中断 (engine/core/save/suspend.js): the whole field as plain data, taken on the player's own idle turn (nothing pending:
   // no 十面埋伏 still to tell, no 白兵 open). The set ambushes name their general by his place in `units`.
@@ -446,21 +447,21 @@ export class Field {
     switch (id) {
       case 0: case 6: fire(t); break;
       case 1: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); break;
-      case 2: t.stop = u.side === 'def' ? 2 : 3; t.stopBy = 2; lines.push(tr('field.line_decoy', { who: nm(t) })); break;
+      case 2: t.stop = effect(t,'stop',u.side === 'def' ? 2 : 3); t.stopBy = 2; lines.push(tr('field.line_decoy', { who: nm(t) })); break;
       case 3: loss(t, Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10)); break;
       case 4: loss(t, Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7); break;
-      case 5: { const ch = this.chest(t.side), d = Math.min(ch.rice, Math.floor((ch.rice * (10 + U(5))) / 100) + Math.floor(stat(this.g,a,'int') / 5)); ch.rice -= d; hits.push({ u: t, rice: -d }); lines.push(tr('field.line_rice_burnt', { n: d })); break; }
+      case 5: { const ch = this.chest(t.side), d = Math.min(ch.rice, effect(t,'rice',Math.floor((ch.rice * (10 + U(5))) / 100) + Math.floor(stat(this.g,a,'int') / 5))); ch.rice -= d; hits.push({ u: t, rice: -d }); lines.push(tr('field.line_rice_burnt', { n: d })); break; }
       case 7: fire(t); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const n = this.unitAt(t.x + dx, t.y + dy); if (n && n.side === t.side) fire(n); } break;
       case 8: {
         this.defect(t, u.side);
         lines.push(tr('field.line_defect', { who: nm(t) })); break;
       }
       case 9: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); if (!t.gone) loss(t, Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10)); break;
-      case 10: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) { v.stop = 3 + U(2) + (u.side === 'att' ? 1 : 0); v.stopBy = 10; lines.push(tr('field.line_chained', { who: nm(v) })); } break;
+      case 10: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) { v.stop = effect(v,'stop',3 + U(2) + (u.side === 'att' ? 1 : 0)); v.stopBy = 10; lines.push(tr('field.line_chained', { who: nm(v) })); } break;
       case 12: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) loss(v, Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7); break;
       case 13: loss(t, 150 + U(200) + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 2)); break;
       case 14: for (const v of this.component(t)) loss(v, Math.floor((stat(this.g,a,'int') * (30 + U(6))) / 10)); break;
-      case 15: t.qimen = 5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0); lines.push(tr('field.line_qimen', { who: nm(t) })); break;
+      case 15: t.qimen = effect(t,'qimen',5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0)); lines.push(tr('field.line_qimen', { who: nm(t) })); break;
     }
     this.checkCommanders();
     return { ok: true, hit: true, name: S.name, lines, hits };

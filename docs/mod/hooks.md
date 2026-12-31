@@ -4,6 +4,8 @@
 
 [优先级和提供者](#h01) · [指令](#h02) · [武将扩展](#h03) · [经济、征兵和运输](#h04) · [势力和外交](#h05)
 
+[战争与单挑](#h06) · [AI](#h07) · [界面扩展](#h08) · [数据注册](#h09) · [剧本](#h10) · [调试](#h11)
+
 钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **53 个事件**（4 个按顺序等待、49 个同步通知）、**41 个数值修改点**和 **21 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
 
 | 注册方式 | 什么时候用 | 返回值 |
@@ -277,20 +279,26 @@ mod.modify('alliance.duration', (months, { source }) =>
   source === 'player' ? 18 : months);
 ```
 
+<a id="h06"></a>
+
 ## H06 · 战争地图与单挑
 
 - `war.beforeStart` 规则在玩家、军团或电脑准备出征时收到 from、to、ids、commander、gold、rice 和 source，返回 false 可放弃本次出征。AI 之前的调兵筹粮仍保留。
 - `war.dayStart` 和 `war.dayEnd` 事件提供 field、war、day。第一天部署完触发开始，守方结束行动换日时触发结束。读战场中断档不会重复发。
 - 数值 `war.foodCost` 按 side 调整每日耗粮，`war.moveCost` 按 unit、x、y、terrain 调整移动消耗，`war.attackRange` 调整普通攻击的横纵格数之和。
-- `war.strategyCost` 调整行动力（最低 1，ai=true 为电脑实扣），`war.strategyChance` 改命中门槛，`war.strategyEffect` 改兵力或体力伤害（key 为 soldiers 或 hp）。提供 unit、计策 id，命中和效果另有 target。
+- `war.strategyCost` 调整行动力（最低 1，ai=true 为电脑实扣），`war.strategyChance` 改命中门槛，`war.strategyEffect` 改兵力、体力、军粮损失或持续时间（key 为 soldiers、hp、rice、stop、qimen）。提供 unit、计策 id，命中和效果另有 target。
 - 自动战斗用 `war.autoResolve` 规则调整攻方是否获胜，默认值为原判定，`war.captureChance` 数值调整败方幸存武将被俘几率。
 - 单挑按每招结算。数值 `duel.winChance` 改逐招命中门槛，`duel.damage` 改命中后的伤害，提供 duel、side、cmd。原版查表抽签的门槛不等于百分比。
+
+<a id="h07"></a>
 
 ## H07 · 电脑决策
 
 - 事件 `ai.turnStart`、`ai.turnEnd` 传入 faction。中断档接着结算内政时只补结束事件，带 resumed。
 - 数值 `ai.commandScore` 在 ai.policy 之后依次调整 attack、other、domestic 三个权重，全为零则只处理内政。`ai.targetScore` 给邻接敌城打分（city 为出发城，target 为目标编号），`ai.officerScore` 调整出征武将排序。高分优先。
 - 规则 `ai.attackDecision`、`ai.defenseDecision`、`ai.recruitDecision` 分别决定是否执行进攻分支、调防增援、搜索录用。`ai.diplomacyDecision` 在 other 分支决定走外交还是调防。`ai.strategyDecision` 收到 field、unit、special 和 previous，可返回重新排列或删减的计策编号列表，保留 'rnd' 表示随机选招。
+
+<a id="h08"></a>
 
 ## H08 · 界面扩展
 
@@ -299,6 +307,8 @@ mod.modify('alliance.duration', (months, { source }) =>
 `mod.ui.map.markers` 返回 [{cityId,label}]，`mod.ui.map.overlays` 返回不拦截点击的地图覆盖节点。`mod.ui.hud.widgets` 在顶栏显示节点。`mod.ui.settings` 给管理页增加节点，收到 draft 设置草稿。`mod.ui.scenarioSelect` 给开局页增加节点。界面重绘时会再次调用，避免在里面发奖励。标题页的 game 可以为空。
 
 `mod.ui.notifications(({text})=>…)` 订阅 `ui.notifications` 日志事件，避免在此回调里再次写日志。
+
+<a id="h09"></a>
 
 ## H09 · 数据注册
 
@@ -315,6 +325,8 @@ mod.traits.register({
 
 when 决定该条目的 modifiers 和 on 是否生效，不写则全局生效。历史事件可挂到 month.start。除剧本有内置选择入口，其余类别由 MOD 用这些回调和界面扩展实现实际行为。单独注册名称不会自动增加装备栏、兵种动画、武将编号或势力席位。新增地图实体仍可使用数据包。
 
+<a id="h10"></a>
+
 ## H10 · 剧本注册与切换
 
 ```js
@@ -327,6 +339,8 @@ mod.scenarios.register({
 启用后在“新的征程”选择剧本，再选君主。没注册剧本时保持原界面。开局以当前地图包为底，start.month 从 0 开始，cities、officers、factions 按现有 id 覆盖开局字段。调整名单时请同步修改相关城市的 officers 数组和势力 ruler，武将只放进一座城。选君主时会预览变化。剧本只覆盖开局，不替换地图、历史事件表和武将姓名库。
 
 游戏用 game.scenario 保存条目键，原版没有此字段。可在其他定义的 when 中按键判断。读取旧档不重放开局。使用同一地图包的剧本共用存档槽，卸载剧本后仍可读已有局面，专属回调随 MOD 停用。
+
+<a id="h11"></a>
 
 ## H11 · 调试面板
 

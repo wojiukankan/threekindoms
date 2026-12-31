@@ -57,6 +57,9 @@ export class Runtime {
   has(name) { return this.names.has(name); }
 
   api(register) {
+    const slots = (group,keys) => Object.fromEntries(keys.map(key=>[
+      key,(fn,opts)=>register('provider:'+group+'.'+key,fn,opts),
+    ]));
     const bind = kind => (name, fn, options) => register(kind + ':' + name, fn, options);
     return {
       rules: { register:bind('rule'), toggle:bind('rule') },
@@ -68,9 +71,11 @@ export class Runtime {
       commands: { register: (spec,opts) => register('menu:' + (spec.category ?? 'city'), spec,opts) },
       ui: {
         menu:bind('menu'), slot:bind('provider'),
-        ...Object.fromEntries(['officer','city','faction','map','hud'].map(group=>[group,
-          Object.fromEntries(({officer:['fields','tabs'],city:['fields','tabs'],faction:['tabs'],map:['markers','overlays'],hud:['widgets']})[group]
-            .map(key=>[key,(fn,opts)=>register('provider:'+group+'.'+key,fn,opts)]))])),
+        officer:slots('officer',['fields','tabs']),
+        city:slots('city',['fields','tabs']),
+        faction:slots('faction',['tabs']),
+        map:slots('map',['markers','overlays']),
+        hud:slots('hud',['widgets']),
         settings:(fn,opts)=>register('provider:settings',fn,opts),
         scenarioSelect:(fn,opts)=>register('provider:scenarioSelect',fn,opts),
         notifications:(fn,opts)=>register('on:ui.notifications',fn,opts),
