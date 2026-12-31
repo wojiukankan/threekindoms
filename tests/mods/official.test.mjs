@@ -11,6 +11,10 @@ const flags = ['ageless','noWarDeath','sangu','warlike','noStudy','freeSave'];
 test('default catalog registers original switches, preserves legacy fields and never enables them implicitly', async () => {
   await loadPlugins(catalog, {}, runtime);
   assert.deepEqual(runtime.errors, []);
+  const original = catalog.filter(p => p.official);
+  assert.equal(original.length, 7);
+  for (const p of original) assert.match(p.name, /^tianlin · .+/);
+  for (const {value} of runtime.entries('secret')) assert.doesNotMatch(value.name, /^tianlin · /);
   assert.deepEqual(runtime.entries('secret').map(e => e.value.id), flags);
   const old = { visits:{ 7:2 }, warlikeFought:[1,2], preferLost:[3], noStudy:true };
   const before = structuredClone(old);

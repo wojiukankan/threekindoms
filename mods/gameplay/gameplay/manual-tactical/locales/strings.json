@@ -1,6 +1,6 @@
 {
  "zh-Hans": {
-  "name": "手动白兵",
+  "name": "我就看看 · 手动白兵",
   "description": "白兵战中切换到手动，点黄色格移动，点红色格攻击。",
   "author": "我就看看",
   "button": "手动",
@@ -10,7 +10,7 @@
   "wait": "待机"
  },
  "en": {
-  "name": "Manual control",
+  "name": "我就看看 · Manual control",
   "description": "Choose Manual during combat. Select gold cells to move and red cells to attack.",
   "author": "我就看看",
   "button": "Manual",

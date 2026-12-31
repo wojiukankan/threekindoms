@@ -1,6 +1,6 @@
 {
  "zh-Hans": {
-  "name": "成长强化",
+  "name": "我就看看 · 成长强化",
   "description": "加载即生效，升级增加体力，读书增加人德。已有存档保留原上限。",
   "author": "我就看看",
   "hpCap": "体力上限",
@@ -8,7 +8,7 @@
   "study": "{name} 智力 +{n}、人德 +{v}（花费{cost}金）"
  },
  "en": {
-  "name": "Officer growth",
+  "name": "我就看看 · Officer growth",
   "description": "Active when loaded. Gain HP on level-up and Virtue through study. Existing saves keep their caps.",
   "author": "我就看看",
   "hpCap": "HP cap",

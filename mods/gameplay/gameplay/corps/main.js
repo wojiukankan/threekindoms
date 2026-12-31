@@ -30,7 +30,7 @@ async function step(ctx,a) {
 
 export function register(mod) {
   const t = mod.t;
-  mod.secrets.register({id:'autonomy',default:false,name:t('name'),description:t('description'),refresh:'hud'});
+  mod.secrets.register({id:'autonomy',default:false,name:t('shortName'),description:t('description'),refresh:'hud'});
   mod.ui.menu('faction',{id:'manage',label:t('menu'),visible:ctx => ctx.secrets.autonomy,
     onClick:ctx => manage({...ctx,t})});
   mod.modify('city.developmentGain',efficiency);
