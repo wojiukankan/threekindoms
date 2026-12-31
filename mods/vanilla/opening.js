@@ -1,3 +1,4 @@
+import { defaults, setupBalance } from './balance.js';
 import { rotation, setupRealm } from './realm.js';
 import { openingFor } from '../../engine/mod/scenarios.js';
 import { D, rng, citiesOf, SERVING, UNAPPEARED } from '../../engine/core/game/context.js';
@@ -8,7 +9,7 @@ import { SAVE_VERSION } from '../../engine/core/save/version.js';
 export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, scenarioKey) {
   const scenario = scenarioKey && mods.definition('scenarios',scenarioKey);
   const opening = openingFor(D,scenario);
-  const g = { version: SAVE_VERSION, level, player: playerFaction, year: opening.start?.year ?? 189, month: opening.start?.month ?? 0, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
+  const g = { version: SAVE_VERSION, level, player: playerFaction, year: opening.start?.year ?? defaults.year, month: opening.start?.month ?? defaults.month, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
   if (scenario) g.scenario = scenario.key;
   const r = rng(g);
   const orders=rotation(opening,scenario);
@@ -23,6 +24,7 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
   }));
   const n = opening.factions.length; // 7, or with a pack's factions their last number + 1 (NONE's slot stays empty: core/entity/pack.js)
   g.factions = opening.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : opening.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
+  setupBalance(g,scenario);
   setupRealm(g,opening,orders,scenario);
   g.aiCursor = new Array(n).fill(0);
   if (D.pack) g.pack = { id: D.pack.id, version: D.pack.version };
@@ -37,7 +39,8 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
 // The table ends at 30 cities (13 books); a pack's realm past that keeps the last entry.
 export const books = (g, f) => {
   const count = mods.modify('faction.directCities', g, citiesOf(g, f).length, { faction:f });
-  const base = D.rules.books[Math.max(0,Math.min(Math.floor(count), D.rules.books.length - 1))];
+  const table=g.balance?.books?.length ? g.balance.books : D.rules.books;
+  const base = table[Math.max(0,Math.min(Math.floor(count),table.length-1))];
   if (!mods.has('faction.bookCount')) return base;
   return Math.max(0,Math.floor(mods.modify('faction.bookCount',g,base,{faction:f,count})));
 };

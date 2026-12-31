@@ -1,3 +1,4 @@
+import { canInvade, debutYear } from '../balance.js';
 import { aiAttempt, endDiplomacy, relationship, treaty } from '../relations.js';
 import { successRate } from '../command-hooks.js';
 import { draftRate, cityCap, resourceGain, delivered, population } from '../city-hooks.js';
@@ -163,7 +164,7 @@ export function housekeeping(g, f, r, spend) {
       // to the head (`$B964`, core/game/game.js), the original's own asymmetry.
       for (const id of searchQueue(c.id)) {
         const o = g.officers[id];
-        if (D.officers[id].year > g.year) break;
+        if (debutYear(g,id) > g.year) break;
         if (o.status !== UNAPPEARED) continue;
         if (r(100) < (aff.includes(id) ? 90 : odds.miss) && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
       }
@@ -319,7 +320,7 @@ function marchers(g, src, n) {
 async function attackBranch(g, f, r, io, spend, gate) {
   if (mods.has('ai.attackDecision') && !mods.rule('ai.attackDecision',g,true,{faction:f})) return false;
   if (gate < (g.level === 2 ? 30 : 20)) return vacant(g, f, r, spend); // A1C5, drawn with the dispatch above
-  const open = g.level === 2 || g.year >= 190 || (g.level === 1 && g.month >= 6);
+  const open = canInvade(g);
   if (!open) return false;
   const plan = policy(g);
   let target = null, source = null;

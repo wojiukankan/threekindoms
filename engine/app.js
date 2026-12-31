@@ -2334,7 +2334,7 @@ function talentNote(cid) {
   if (talentMode === 'all') {
     if (tal.head) {
       const pf = G.preferOf(g, tal.head.id), lean = pf != null && pf !== c.faction ? t('game.talent_lean', { house: factionName(pf) }) : '';
-      parts.push(tal.head.ready ? t('game.talent_ready', { name: name(tal.head.id), lean }) : t('game.talent_later', { name: name(tal.head.id), y: D.officers[tal.head.id].year, lean }));
+      parts.push(tal.head.ready ? t('game.talent_ready', { name: name(tal.head.id), lean }) : t('game.talent_later', { name: name(tal.head.id), y: G.debutYear(g,tal.head.id), lean }));
       if (tal.left > 1) parts.push(t('game.talent_left', { n: tal.left - 1 }));
     } else parts.push(t('game.talent_none'));
   } else parts.push(!tal.head ? t('game.talent_none') : tal.head.ready ? t('game.talent_hint') : t('game.talent_not_now'));
@@ -2360,7 +2360,7 @@ async function roster({ city = null } = {}) {
     [t('game.abbr_war'), (id) => g.officers[id].war], [t('game.abbr_int'), (id) => g.officers[id].int], [t('game.abbr_virtue'), (id) => g.officers[id].virtue],
     // 体 is the 体力上限, not this month's 体力 (真真@devblog, 2026-11-25): the list compares officers, the card shows the rest.
     [t('game.abbr_hp'), (id) => G.maxHp(g.officers[id], id)],
-    [t('game.col_debut'), (id) => -D.officers[id].year, (id) => (debutShown(id) ? t('game.year', { y: D.officers[id].year }) : '—'), () => talentMode !== 'off'],
+    [t('game.col_debut'), (id) => -G.debutYear(g,id), (id) => (debutShown(id) ? t('game.year', { y: G.debutYear(g,id) }) : '—'), () => talentMode !== 'off'],
   ];
   const visible = (id) => statusOf(id) !== G.UNAPPEARED || talentMode === 'all';
   const all = g.officers.map((o) => o.id).filter(visible); // the record's cast, 阿会喃 copies included
@@ -2378,7 +2378,7 @@ async function roster({ city = null } = {}) {
       && (f.fac === 'all' || (statusOf(id) === G.SERVING && G.factionOf(g, id) === Number(f.fac)) || (statusOf(id) === G.UNAPPEARED && G.debutInfo(id).faction === Number(f.fac)))
       && (f.city === 'all' || placeOf(id) === f.city || (debutShown(id) && debutCity(id) === f.city))
       && (!f.q || G.nameMatches(id, f.q) || G.nameMatches(id, f.typed)));
-    ids = sortBy == null ? ids.sort((a, b) => rank(a) - rank(b) || D.officers[a].year - D.officers[b].year || a - b)
+    ids = sortBy == null ? ids.sort((a, b) => rank(a) - rank(b) || G.debutYear(g,a) - G.debutYear(g,b) || a - b)
       : ids.sort((a, b) => COLS[sortBy][1](b) - COLS[sortBy][1](a) || a - b);
     const cols = COLS.filter((c) => !c[3] || c[3]());
     table.replaceChildren(
@@ -2520,7 +2520,7 @@ function officerSheet(id, { live = null, history = null } = {}) {
         h('div', {}, h('span', {}, t('game.weapon')), h('b', {}, w ? h('img', { class: 'eqi', src: equipIcon(o.weapon), alt: '' }) : null, `${w ? G.equipName(o.weapon) : '—'}`, w ? h('small', {}, t('game.atk', { n: w.atk })) : null)),
         h('div', {}, h('span', {}, t('game.armor')), h('b', {}, a ? h('img', { class: 'eqi', src: equipIcon(24 + o.armor), alt: '' }) : null, `${a ? G.equipName(24 + o.armor) : '—'}`, a ? h('small', {}, t('game.dfn', { n: a.dfn })) : null))),
       live ? null : h('div', { class: 'ocard-meta' },
-        h('p', { class: 'hint' }, t('game.debut_year', { y: d.year }), debutShown(id) ? `${t('game.dot_sep')}${debutText(id)}` : '', o.status === G.UNAPPEARED && talentMode === 'all' ? `${t('game.dot_sep')}${waitText(id)[0]}` : ''),
+        h('p', { class: 'hint' }, t('game.debut_year', { y: G.debutYear(g,id) }), debutShown(id) ? `${t('game.dot_sep')}${debutText(id)}` : '', o.status === G.UNAPPEARED && talentMode === 'all' ? `${t('game.dot_sep')}${waitText(id)[0]}` : ''),
         history ? h('button', {
           class: 'btn mini history-toggle',
           'aria-expanded': 'false',

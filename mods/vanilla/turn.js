@@ -1,3 +1,4 @@
+import { defaults } from './balance.js';
 import { ageTreaties } from './relations.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { unified, DEAD, D, officerCity, citiesOf, alive, RONIN } from '../../engine/core/game/context.js';
@@ -14,7 +15,7 @@ export function unificationParts(g) {
   const ruler = g.factions[g.player].ruler;
   let n = 0, loy = 0, gov = 0;
   for (const c of g.cities) { gov += c.gov; for (const id of c.officers) if (id !== ruler) { n++; loy += g.officers[id].loyalty; } }
-  return { officers: n, loyalty: n ? Math.floor(loy / n) : 0, talent: Math.floor((n * 100) / 130), gov: Math.floor(gov / g.cities.length) };
+  return { officers: n, loyalty: n ? Math.floor(loy / n) : 0, talent: Math.floor((n * 100) / (g.balance?.talentScore??defaults.talentScore)), gov: Math.floor(gov / g.cities.length) };
 }
 export function unificationScore(g) {
   const { loyalty, talent, gov } = unificationParts(g);
@@ -88,7 +89,7 @@ async function rotate(g, io) {
     // A record saved while its ruler sat in his captor's city (0.3.4 and before) is put right here.
     if (rulerTaken(g, f) && !(await succession(g, io, f, g.factions[f].ruler, true))) { if (g.over) return; continue; }
     g.current = f;
-    if (talentCount(g) < 30) { g.over = { type: 'talent' }; await io.event({ type: 'talent' }); return; }
+    if (talentCount(g) < (g.balance?.talentFloor??defaults.talentFloor)) { g.over = { type: 'talent' }; await io.event({ type: 'talent' }); return; }
     g.turnBooks = g.books = books(g, f);
     if (!g.monthDone) {
       g.monthDone = true;

@@ -1,3 +1,4 @@
+import { riotProtected } from './balance.js';
 import { cityCap, resourceGain } from './city-hooks.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { NONE, D, rng } from '../../engine/core/game/context.js';
@@ -41,7 +42,7 @@ export function disaster(g, kind) {
     const chance = c && mods.has('city.disasterChance') ? mods.modify('city.disasterChance',g,base,{city:c,kind}) : base;
     // Preserve the original draw, including the sentinel at the end of the table.
     if ((chance === base ? r(6) !== 0 : r(10000) >= chance*100) || cid == null) continue;
-    if (c.faction === NONE) continue;
+    if (!c || c.faction === NONE) continue;
     const k = disasterK(c, r);
     // 防灾 99 holds: no loss, and the event says so with k = 10 (0 is 防灾 0, the worst loss; tests/rules/disaster.test.mjs).
     if (k === 10) { hit.push([cid, 10]); continue; }
@@ -57,10 +58,10 @@ export function disaster(g, kind) {
   return hit;
 }
 export function riots(g) {
-  if (g.year === 189 && g.month < 4) return [];
+  if (riotProtected(g)) return [];
   const r = rng(g), out = [];
   for (const c of g.cities) {
-    if (c.faction === NONE) continue;
+    if (!c || c.faction === NONE) continue;
     if (c.riot > 0) { c.riot--; continue; }
     const p = c.gov >= 50 ? 0 : c.gov >= 40 ? 5 : c.gov >= 30 ? 10 : c.gov >= 20 ? 30 : 50;
     const chance = mods.has('city.riotChance') ? mods.modify('city.riotChance',g,p,{city:c}) : p;

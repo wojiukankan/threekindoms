@@ -1,5 +1,6 @@
 // Default rules, loaded before optional plugins.
 export * from './opening.js';
+export { debutYear } from './balance.js';
 export * from './economy.js';
 export { cityCap, draftRate } from './city-hooks.js';
 export {

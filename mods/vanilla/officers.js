@@ -5,21 +5,22 @@ import { stat, NONE, DEAD, D, maxHp, rng, officerCity, citiesOf, SERVING, UNAPPE
 // 登场队列: a city's 搜索 table and a faction's 自动出仕 table are read in order; only the first officer
 // not yet appeared counts, and until his year comes the queue waits (搜索 then finds nearby ronin instead).
 // An AI faction's 搜索 reads the same table its own way (C5D2, core/turn/ai.js housekeeping).
+import { defaults, debutYear } from './balance.js';
 import { heirsOf } from './realm.js';
 export const searchQueue = (cid) => D.search_table[String(cid)] || [];
 export const joinQueue = (f) => D.join_table[String(f)] || [];
 export function queueHead(g, list) {
   const id = list.find((i) => g.officers[i].status === UNAPPEARED);
-  return id == null ? null : { id, ready: D.officers[id].year <= g.year };
+  return id == null ? null : { id, ready: debutYear(g,id) <= g.year };
 }
 // How and where an officer enters play: kind 'initial' (in a city at the start), 'search' (city's 搜索 queue,
 // order = place in it), 'auto' (joins the faction's ruler city by himself) or 'phantom' (an 阿会喃 copy that came
 // out of 王莆, core/turn/ahuinan.js); prefer = faction he favours when found.
-export function debutInfo(id) {
+export function debutInfo(id,g=mods.current) {
   const o = D.officers[id];
   if (o.clone) return { year: o.year, prefer: null, kind: 'phantom' };
   const prefer = Object.entries(D.rules.search_preference).find(([, ids]) => ids.includes(id))?.[0];
-  const base = { year: o.year, prefer: prefer == null ? null : Number(prefer) };
+  const base = { year: debutYear(g,id), prefer: prefer == null ? null : Number(prefer) };
   for (const [k, list] of Object.entries(D.search_table)) { const i = list.indexOf(id); if (i >= 0) return { ...base, kind: 'search', city: Number(k), order: i + 1 }; }
   for (const [k, list] of Object.entries(D.join_table)) { const i = list.indexOf(id); if (i >= 0) return { ...base, kind: 'auto', faction: Number(k), order: i + 1 }; }
   return { ...base, kind: 'initial', city: o.city };
@@ -75,7 +76,7 @@ export function followJoin(g, f) {
   return { id: head.id, city: c.id, faction: c.faction, lord };
 }
 
-const DEATH_P = [5, 10, 20, 37, 80, 160, 201];
+
 // 武将不战死 (war.lethalFate; playtest of 2026-10-30, T16/T17):
 // a general brought to 0 HP in war is taken prisoner by the other side instead of slain, coming out with SPARED_HP.
 // A ruler too since 2026-11-26 (the mode is there to gather officers): taken, he leaves the field, so he no longer
@@ -94,7 +95,7 @@ const prefHouse = (id) => { const f = Object.entries(D.rules.search_preference).
 export const preferOf = (g, id) => { const f = prefHouse(id); return f == null || preferLost(g, f) ? null : f; };
 // 武将不老 (officer.aging): nobody dies of age; war deaths stay.
 export function naturalDeaths(g, f) {
-  if (!mods.rule('officer.aging', g, true, { faction:f })) return [];
+  if (!mods.rule('officer.aging', g, g.balance?.aging??defaults.aging, { faction:f })) return [];
   const r = rng(g), dead = [], ruler = g.factions[f].ruler;
   for (const c of citiesOf(g, f)) {
     for (let i = 0; i < c.officers.length; i++) { // the original advances the slot even after compaction (skip quirk kept)
@@ -106,8 +107,9 @@ export function naturalDeaths(g, f) {
   if (ruler != null && dies(ruler)) { kill(g, ruler); dead.push(ruler); }
   return dead;
   function dies(id) {
-    const d = g.year - D.officers[id].death;
-    return d >= 0 && r(200) < DEATH_P[Math.min(6, d)] && deathAllowed(g,id,'aging');
+    const d = g.year - (g.officers[id].death??D.officers[id].death);
+    const chances=g.balance?.deathChance??defaults.deathChance;
+    return d >= 0 && r(200) < chances[Math.min(chances.length-1,d)] && deathAllowed(g,id,'aging');
   }
 }
 export function kill(g, id) {
