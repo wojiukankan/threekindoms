@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {buildBundle,singleBundle} from '../../tools/mods/bundle.mjs';
 import {catalog} from '../../tools/mods/catalog.mjs';
@@ -9,7 +8,7 @@ import {skipIntro} from './game.mjs';
 export const officialOnly = ctx => ctx.route('**/mods/index.json', route =>
   route.fulfill({json:['vanilla']}));
 
-const manifest=id=>JSON.parse(readFileSync('mods/'+id+'/bundle.json'));
+const bundles=new Map(catalog.rows.map(row=>[row.meta.id,row]));
 export function release(id) {
   let buffer;
   if (id.startsWith('mod-')) {
@@ -18,8 +17,8 @@ export function release(id) {
     const path=catalog.index('mods/plugins.json').find(path=>path.endsWith('/'+key));
     buffer=singleBundle('gameplay',key,'mods/'+dirname(path));
   } else {
-    const dir='mods/'+id;
-    buffer=buildBundle(manifest(id),dir);
+    const {meta,folder}=bundles.get(id);
+    buffer=buildBundle(meta,'mods/'+folder);
   }
   return {name:id+'.zip',mimeType:'application/zip',buffer};
 }
@@ -32,7 +31,7 @@ export async function installBundles(page,ids) {
   await manager.locator('[data-bundle="'+ids.at(-1)+'"]').waitFor({timeout:10000});
   await Promise.all([page.waitForEvent('load'),page.getByText('应用并重新加载').click()]);
   await page.waitForFunction(()=>window.__game?.debug);
-  const expected=ids.flatMap(id=>id.startsWith('mod-')?[id.slice(4)]:manifest(id).gameplay??[]);
+  const expected=ids.flatMap(id=>id.startsWith('mod-')?[id.slice(4)]:bundles.get(id).meta.gameplay??[]);
   assert.deepEqual(await page.evaluate(async()=>{
     const {mods}=await import('./engine/mod/runtime.js');
     return [[...mods.plugins.values()].filter(m=>m.installed).map(m=>m.id).sort(),mods.errors];

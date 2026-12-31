@@ -32,7 +32,7 @@ test('a bundle and its components read their own README even in a wrapper direct
   assert.equal(await single.readme(),'单项说明');
 });
 test('publishing a collection includes its guide alongside the gameplay notes',async()=>{
-  const root='mods/gameplay';
+  const root='mods/wojiukankan';
   const bundle=unpack(buildBundle(JSON.parse(readFileSync(root+'/bundle.json')),root));
   assert.equal(await bundle.readme(),readFileSync(root+'/README.md','utf8'));
   assert.equal(await bundle.items.find(p=>p.id==='coalition').readme(),readFileSync(root+'/gameplay/coalition/readme.md','utf8'));

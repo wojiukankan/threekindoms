@@ -6,7 +6,7 @@ import { autoBattle, setupWar, fight } from '../../engine/core/battle/warcore.js
 import { Field } from '../../engine/core/battle/field.js';
 import { Tactical, GW, GH } from '../../engine/core/battle/tactical.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
-import { campaign } from '../../mods/gameplay/gameplay/corps/military.js';
+import { campaign } from '../../mods/wojiukankan/gameplay/corps/military.js';
 import { strongEnough } from '../../mods/vanilla/gameplay/warlike-ai/policy.js';
 import { mods } from '../../engine/mod/runtime.js';
 

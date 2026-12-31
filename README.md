@@ -22,9 +22,10 @@
     i18n/             显示文字、语言选择、繁体转换和生成的语言表
   mods/               内置 MOD 项目，见 mods/README.md
     vanilla/          原版基础规则、七项秘策、30 城地图与 189 年开局
-    gameplay/         我就看看 · 五项玩法合集，各自开关
+    wojiukankan/      我就看看 · 八项玩法合集，各自开关
+    jicki/            jicki · 君主列传，三个可选玩法
     examples/         关羽火攻、速战规则、两张地图、三个剧本和加城样例
-    ctxpilot-scenarios/ CtxPilot · 八剧本合集（英雄集结和七个历史开局）
+    ctxpilot/         CtxPilot · 八剧本合集（英雄集结和七个历史开局）
   dist/mods/          本地生成的发布 ZIP
   assets/             美术、3D 模型与音效（素材包，见下文）；manifest.json 列出可选资源
     characters/       立绘、表情与旧版画风
@@ -157,9 +158,9 @@ npm --prefix platforms/desktop start           # 直接用 Electron 运行游戏
 
 ## 开源项目与剧本鸣谢
 
-- 感谢 [jicki/threekindoms](https://github.com/jicki/threekindoms/tree/b875b18186eee56d106a831fa0baa1f6d9deae9d) 分享「君主列传」的玩法设计。该项目基于 tianlin 的原作，参考版本 [b875b18](https://github.com/jicki/threekindoms/commit/b875b18186eee56d106a831fa0baa1f6d9deae9d) 的提交署名为 zhihuanzhu。我们参考了武将特性、主辅兵种和战场天气等设计，详见[移植建议与许可说明](docs/mod/jicki.md)。
+- 感谢 [jicki/threekindoms](https://github.com/jicki/threekindoms/tree/b875b18186eee56d106a831fa0baa1f6d9deae9d) 分享「君主列传」的玩法设计。该项目基于 tianlin 的原作，参考版本 [b875b18](https://github.com/jicki/threekindoms/commit/b875b18186eee56d106a831fa0baa1f6d9deae9d) 的提交署名为 zhihuanzhu。[jicki · 君主列传](mods/jicki/README.md)收录电脑战斗强化、城池总览和电脑择城优化。详见[设计参考与许可说明](docs/mod/jicki.md)。
 
-- CtxPilot · [Late-Eastern-Han-Dynasty](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/tree/8170b22097bb4658960446d0909ca5b9a44cf284/server/src/data)，提交 `8170b22097bb4658960446d0909ca5b9a44cf284`，[MIT 许可](tools/scenarios/sources/ctxpilot/LICENSE)。本项目的[八剧本合集](mods/ctxpilot-scenarios/README.md)参考了 scenarios.json 中第 1～3、5～9 号开局及 officers.json 与 cities.json 的人名和地名编号。按本项目 30 城地图重新安排驻军、兵力、经济、搜索与继承，未使用该项目的美术或音乐。见[来源和对照说明](tools/scenarios/sources/README.md)。
+- CtxPilot · [Late-Eastern-Han-Dynasty](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/tree/8170b22097bb4658960446d0909ca5b9a44cf284/server/src/data)，提交 `8170b22097bb4658960446d0909ca5b9a44cf284`，[MIT 许可](tools/scenarios/sources/ctxpilot/LICENSE)。本项目的[八剧本合集](mods/ctxpilot/README.md)参考了 scenarios.json 中第 1～3、5～9 号开局及 officers.json 与 cities.json 的人名和地名编号。按本项目 30 城地图重新安排驻军、兵力、经济、搜索与继承，未使用该项目的美术或音乐。见[来源和对照说明](tools/scenarios/sources/README.md)。
 
 ## 特别鸣谢
 

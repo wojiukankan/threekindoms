@@ -5,10 +5,10 @@ import { readContent } from '../../tools/database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { ageTreaties } from '../../mods/vanilla/rulesets/vanilla/relations.js';
-import * as coalition from '../../mods/gameplay/gameplay/coalition/main.js';
+import * as coalition from '../../mods/wojiukankan/gameplay/coalition/main.js';
 
 const labels = JSON.parse(readFileSync(new URL(
-  '../../mods/gameplay/gameplay/coalition/locales/strings.json', import.meta.url)))['zh-Hans'];
+  '../../mods/wojiukankan/gameplay/coalition/locales/strings.json', import.meta.url)))['zh-Hans'];
 const notices = [], treaties = [];
 Object.assign(mods.services, { G, log:text => notices.push(text) });
 await mods.install({ id:'coalition', version:'1.0.0', labels }, coalition);

@@ -387,7 +387,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   recoverHp(s, amount, source) {
     const side = this.side[s], unit = this.gen(s);
-    if (!side || !unit || this.preview || this.over || unit.dead || unit.out || !Number.isFinite(amount)) return 0;
+    if (!side || !unit || this.preview || this.reportedEnd || (this.over && this.finishingSide !== s) ||
+        unit.dead || unit.out || !Number.isFinite(amount)) return 0;
     const before = side.hp;
     const gain = Math.max(0, Math.min(Math.floor(amount), maxHp(side.o,side.id,this.g) - before));
     if (gain) {
@@ -439,7 +440,11 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     if (critical) ev.critical=true;
     Object.assign(detail,{event:ev,damage:dealt,hit,critical,source:fire?'fire':ranged?'ranged':'melee'});
     mods.emit('unit.attack',this.g,detail);
+    // A final hit already set the loser's fate. Its attacker still resolves
+    // on-hit healing before the first read of the battle result.
+    if (this.over) this.finishingSide = u.side;
     mods.emit('unit.afterAttack',this.g,detail);
+    if (this.over) this.finishingSide = null;
     if (ev.kill) mods.emit('unit.killed',this.g,detail);
     // A response is a combat event, not a queued turn. Even a lethal one
     // must accompany the original event because the UI stops at battle.over.

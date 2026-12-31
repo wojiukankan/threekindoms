@@ -28,16 +28,24 @@ test('bundle controls, individual campaigns and growth settings survive apply bu
   await skipIntro(page);
   await open();
   assert.deepEqual(await manager.locator('[data-mod-group]').evaluateAll(groups =>
-    groups.map(g => g.dataset.modGroup).sort()), ['ctxpilot-scenarios', 'examples', 'gameplay', 'vanilla']);
+    groups.map(g => g.dataset.modGroup).sort()), ['ctxpilot-scenarios', 'examples', 'gameplay', 'jicki', 'vanilla']);
   assert.equal(await group('vanilla').locator('[data-mod="warlike-ai"]').count(), 1);
   assert.equal(await group('examples').locator('[data-mod="skill-demo"]').count(), 1);
-  assert.equal(await gameplay.locator('[data-mod]').count(), 5);
+  assert.equal(await gameplay.locator('[data-mod]').count(), 8);
   assert.equal(await campaigns.locator('[data-kind="scenario"]').count(), 8);
   await checkGroup('gameplay', 'false', 0);
   await toggle('gameplay').click();
-  await checkGroup('gameplay', 'true', 5);
+  await checkGroup('gameplay', 'true', 8);
   await toggle('gameplay').click();
   await checkGroup('gameplay', 'false', 0);
+  await checkGroup('jicki', 'false', 0);
+  await toggle('jicki').click();
+  await checkGroup('jicki', 'true', 3);
+  await group('jicki').locator('[data-mod="ai-combat"]').click();
+  await checkGroup('jicki', 'mixed', 2);
+  await toggle('jicki').click();
+  await toggle('jicki').click();
+  await checkGroup('jicki', 'false', 0);
   await growth.click();
   await checkGroup('gameplay', 'mixed', 1);
   await inputs.nth(0).fill('83');

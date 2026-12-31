@@ -1,0 +1,26 @@
+{
+  "id": "gameplay",
+  "version": "1.3.0",
+  "name": {
+    "zh-Hans": "我就看看 · 八项玩法合集",
+    "en": "我就看看 · Gameplay collection"
+  },
+  "author": "我就看看",
+  "description": {
+    "zh-Hans": "成长强化、手动白兵、内政经验、军团自治、讨伐联盟、无双名将、精锐兵种和武将封号，可分别开启。",
+    "en": "Toggle growth, manual control, civil experience, corps autonomy, coalitions, peerless officers, elite troops and officer titles independently."
+  },
+  "gameplay": [
+    "growth-stats",
+    "manual-tactical",
+    "domestic-exp",
+    "corps",
+    "coalition",
+    "peerless-officers",
+    "elite-troops",
+    "officer-titles"
+  ],
+  "i18n": {
+    "zh-Hant": "locales/zh-Hant.json"
+  }
+}

@@ -80,7 +80,7 @@ node tools/scenarios/build_scenario_zip.mjs my-189 /tmp/my-189.zip
 
 dependencies 列出剧本必需的玩法 MOD。按已有依赖顺序加载，临时启用范围限当前剧本页，缺失或循环项在预览中列出。recommended 仅作推荐。作者用 author，局部文字用 `"locales":{"zh-Hans":"locales/zh-Hans.json","en":"locales/en.json"}`。文件为扁平键值表，例如 `{"officer.guest":"客将"}`。同一个键优先使用剧本文字，再查地图及基础语言表。
 
-在[我就看看 · 五项玩法合集](../../mods/gameplay/README.md)中，成长强化（`growth-stats`）和讨伐联盟（`coalition`）启用后对新局和旧档都生效。军团自治（`corps`）和内政经验（`domestic-exp`）加载后仍按本局秘策选择。推荐列表不会自动勾选。
+在[我就看看 · 八项玩法合集](../../mods/wojiukankan/README.md)中，成长强化（`growth-stats`）和讨伐联盟（`coalition`）启用后对新局和旧档都生效。军团自治（`corps`）和内政经验（`domestic-exp`）加载后仍按本局秘策选择。推荐列表不会自动勾选。
 
 ## 安装
 
@@ -113,16 +113,16 @@ node --test tests/engine/scenarios-ui.test.mjs
 
 ## CtxPilot · 八剧本合集
 
-[合集清单](../../mods/ctxpilot-scenarios/bundle.json)登记八个剧本，各自的数据在 `mods/ctxpilot-scenarios/scenarios/<id>/`。它们共用内置的 `vanilla-30` 地图和 `vanilla` 规则集，显示名称带有「CtxPilot ·」前缀，保留各自的剧本 ID 和存档。以下命令打包并检查整个合集。单独发布时，把 `pack` 后的项目名换成剧本 ID 即可。
+[合集清单](../../mods/ctxpilot/bundle.json)登记八个剧本，各自的数据在 `mods/ctxpilot/scenarios/<id>/`。它们共用内置的 `vanilla-30` 地图和 `vanilla` 规则集，显示名称带有「CtxPilot ·」前缀，保留各自的剧本 ID 和存档。以下命令打包并检查整个合集。单独发布时，把 `pack` 后的项目名换成剧本 ID 即可。
 
 ```sh
-node tools/mods/bundle.mjs pack ctxpilot-scenarios
-node tools/mods/bundle.mjs check dist/mods/ctxpilot-scenarios.zip
+node tools/mods/bundle.mjs pack ctxpilot
+node tools/mods/bundle.mjs check dist/mods/ctxpilot.zip
 ```
 
 ### 英雄集结
 
-[英雄集结](../../mods/ctxpilot-scenarios/scenarios/heroes-gathering/README.md)使用原版地图。四家为曹操、刘备、孙权和吕布，寿命规则只在这个剧本中关闭。预览使用 `?scenarios`，发布使用以下命令。玩家导入生成的 ZIP 后在「新的征程」选择，未导入时保留原有直接开局流程。
+[英雄集结](../../mods/ctxpilot/scenarios/heroes-gathering/README.md)使用原版地图。四家为曹操、刘备、孙权和吕布，寿命规则只在这个剧本中关闭。预览使用 `?scenarios`，发布使用以下命令。玩家导入生成的 ZIP 后在「新的征程」选择，未导入时保留原有直接开局流程。
 
 ```sh
 node tools/scenarios/build_opening.mjs heroes-gathering
@@ -135,7 +135,7 @@ node tools/simulation/check_opening.mjs heroes-gathering --months 120 --seeds 3
 
 ### 190 关东义兵
 
-[关东义兵](../../mods/ctxpilot-scenarios/scenarios/coalition-190/README.md)是四方开局。曹操、袁绍、孙坚的营地用兖州、冀州和新野作为补给点，都能直达洛阳。三家开局同盟 12 个月。董卓据洛阳、长安、安定、凉州。保留自然寿命和战死判定，孙策为孙坚的首位继承人。
+[关东义兵](../../mods/ctxpilot/scenarios/coalition-190/README.md)是四方开局。曹操、袁绍、孙坚的营地用兖州、冀州和新野作为补给点，都能直达洛阳。三家开局同盟 12 个月。董卓据洛阳、长安、安定、凉州。保留自然寿命和战死判定，孙策为孙坚的首位继承人。
 
 ```sh
 node tools/scenarios/build_opening.mjs coalition-190
@@ -151,9 +151,9 @@ node --test tests/engine/{convert-openings,campaign-releases-ui}.test.mjs
 
 [其余六个剧本](../../tools/scenarios/sources/README.md#直接维护的剧本)直接维护各自目录中的 JSON 文件，无需运行生成器。
 
-- 参考[群雄逐鹿](../../mods/ctxpilot-scenarios/scenarios/rivals-194/)，先在 `scenario.json` 设定势力和同盟，再按 `cities.json` 中的名单顺序安排太守。君主放在所在城市的首位，`officers.json` 中的驻地和势力要一致。
-- 参考[官渡对峙](../../mods/ctxpilot-scenarios/scenarios/guandu-200/)，把自动投奔和搜索队列按年份从早到晚排列。首位继承人尚未登场时，电脑会选名单中下一位在任者。
-- 参考[五丈原对峙](../../mods/ctxpilot-scenarios/scenarios/wuzhang-234/)，若原版模板寿命早于开局年份，可在 `addOfficers` 中以新 key 建立剧本专用条目。只把新 key 放入驻军或登场队列，并同步调整继承人和语言表。
+- 参考[群雄逐鹿](../../mods/ctxpilot/scenarios/rivals-194/)，先在 `scenario.json` 设定势力和同盟，再按 `cities.json` 中的名单顺序安排太守。君主放在所在城市的首位，`officers.json` 中的驻地和势力要一致。
+- 参考[官渡对峙](../../mods/ctxpilot/scenarios/guandu-200/)，把自动投奔和搜索队列按年份从早到晚排列。首位继承人尚未登场时，电脑会选名单中下一位在任者。
+- 参考[五丈原对峙](../../mods/ctxpilot/scenarios/wuzhang-234/)，若原版模板寿命早于开局年份，可在 `addOfficers` 中以新 key 建立剧本专用条目。只把新 key 放入驻军或登场队列，并同步调整继承人和语言表。
 
 以 194 年为例，在源码页面加 `?scenario=rivals-194` 可以直接预览。发布前从仓库根目录执行以下命令。
 

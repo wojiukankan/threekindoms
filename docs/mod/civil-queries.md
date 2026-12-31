@@ -46,7 +46,7 @@ const credited = quote.gain;    // 仓库实际可增加的数量
 - `ctx.cityKnown(cityId)` 返回原版城市面板此时能否展示详情。敌城需要在侦察有效期内。制作城市列表时，可以据此决定是否显示兵粮等信息。
 - `ctx.focusCity(cityId)` 用现有地图选城流程选中并移动镜头，成功返回 true，不扣命令书，也不改变侦察状态。原流程未完成选城时返回 false，即使该城之前已选中。弹窗中选城可以先关闭弹窗，再用返回的编号定位。不要在重绘时调用。
 
-用 `mod.providers.get('office.corps', game, {}).flat()` 读取[军团自治](../../mods/gameplay/gameplay/corps/main.js)提供的军团列表。每项有 `id`、军团长编号 `leader`、当前所属城市编号数组 `ids` 和方针键 `policy`。不包括君主城和已失去的城市。查询得到副本，不会分配行动额度或写回军团命令。模组未安装或自治未开启时得到空数组。
+用 `mod.providers.get('office.corps', game, {}).flat()` 读取[军团自治](../../mods/wojiukankan/gameplay/corps/main.js)提供的军团列表。每项有 `id`、军团长编号 `leader`、当前所属城市编号数组 `ids` 和方针键 `policy`。不包括君主城和已失去的城市。查询得到副本，不会分配行动额度或写回军团命令。模组未安装或自治未开启时得到空数组。
 
 军团长离开辖区后，`office.corps` 按下次整理军团的规则预选辖区内首位驻将。统计实际任职时用 `office.corpsLeaders`，该接口只列出仍在辖区的在任军团长。
 

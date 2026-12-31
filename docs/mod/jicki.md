@@ -1,6 +1,8 @@
-# jicki · 君主列传玩法精选（移植建议）
+# jicki · 君主列传玩法精选
 
-参考 [jicki/threekindoms 的 b875b18 版本](https://github.com/jicki/threekindoms/tree/b875b18186eee56d106a831fa0baa1f6d9deae9d)，原项目为 [tianlin/threekindoms](https://github.com/tianlin/threekindoms)。下文是选项和技术评估，尚未加入游戏。建议整合包 ID 用 `jicki`，各玩法独立开关，作者栏填写实际适配者，说明里标明原作和参考来源。
+参考 [jicki/threekindoms 的 b875b18 版本](https://github.com/jicki/threekindoms/tree/b875b18186eee56d106a831fa0baa1f6d9deae9d)，原项目为 [tianlin/threekindoms](https://github.com/tianlin/threekindoms)。[jicki 整合包](../../mods/jicki/README.md)包含电脑战斗强化、城池总览和电脑择城优化。三个玩法由我就看看独立实现，可分别开关。武将特性、兵种和封号采用单独设计，放在[我就看看的合集](../../mods/wojiukankan/README.md)里。
+
+下文保留早期的选项和技术评估。实际已开放的接口见[白兵布阵与战斗](combat.md)、[兵种编成](troops.md)和[城市查询与选城评分](civil-queries.md)。
 
 ## 第一批建议
 

@@ -24,8 +24,8 @@ test('built-in bundles preserve manifest order, gameplay metadata and same-ID en
   const requests = fixtures(ctx, 'zh-Hans');
   const plugins = await gameplay();
   const bundles = await builtinBundles(plugins);
-  assert.deepEqual(bundles.map(b => b.id), ['vanilla', 'gameplay', 'examples', 'ctxpilot-scenarios']);
-  const [base, collection, examples, campaigns] = bundles;
+  assert.deepEqual(bundles.map(b => b.id), ['vanilla', 'gameplay', 'jicki', 'examples', 'ctxpilot-scenarios']);
+  const [base, collection, jicki, examples, campaigns] = bundles;
   assert.deepEqual(base.items.slice(-3).map(p => p.id), ['vanilla-189', 'vanilla-30', 'vanilla']);
   assert.equal(base.items.at(-3).name, '群雄并起');
   assert.equal(base.items.at(-2).name, t('plugins.map.vanilla-30'));
@@ -39,8 +39,11 @@ test('built-in bundles preserve manifest order, gameplay metadata and same-ID en
   assert.equal(campaigns.items.length, 8);
   assert.equal(campaigns.items[0].meta.id, 'heroes-gathering');
   assert.equal(campaigns.items[0].version, '1.0.1');
-  assert.equal(collection.name['zh-Hans'], '我就看看 · 五项玩法合集');
-  assert.equal(collection.items.at(-1).name, '我就看看 · 讨伐联盟');
+  assert.equal(collection.name['zh-Hans'], '我就看看 · 八项玩法合集');
+  assert.deepEqual(collection.items.slice(-4).map(p=>p.name),['我就看看 · 讨伐联盟','我就看看 · 无双名将','我就看看 · 精锐兵种','我就看看 · 武将封号']);
+  assert.equal(jicki.name['zh-Hans'],'jicki · 君主列传');
+  assert.deepEqual(jicki.items.map(p=>p.name),['jicki · 电脑战斗强化','jicki · 城池总览','jicki · 电脑择城优化']);
+  for (const p of [...collection.items.slice(-3),...jicki.items]) assert.equal(p.enabledByDefault,false);
   assert.match(base.items[0].name, /^tianlin · /);
   const all = bundles.flatMap(b => b.items);
   for (const plugin of plugins) {
@@ -56,7 +59,7 @@ test('built-in bundles preserve manifest order, gameplay metadata and same-ID en
 
 test('English labels resolve from campaign summaries, ruleset labels and pack locales', async ctx => {
   fixtures(ctx, 'en');
-  const [, , examples, campaigns] = await builtinBundles(await gameplay());
+  const [, , , examples, campaigns] = await builtinBundles(await gameplay());
   assert.equal(examples.items[1].name, 'Ten Cities');
   assert.equal(examples.items[3].meta.ruleset.id, 'short-war');
   assert.equal(examples.items[4].name, t('plugins.map.sample-10'));
@@ -73,7 +76,7 @@ test('missing metadata leaves the rest of the directory available', async ctx =>
     'mods/examples/scenarios/five-cities/scenario.json',
     'mods/examples/packs/sample-cities/locales/en.json',
   ]);
-  const [, , examples] = await builtinBundles([]);
+  const [, , , examples] = await builtinBundles([]);
   assert.equal(examples.items[0].name, 'skill-demo');
   assert.equal(examples.items[1].name, 'sample-10');
   assert.equal(examples.items[2].name, 'Southern Expansion');
@@ -83,13 +86,14 @@ test('missing metadata leaves the rest of the directory available', async ctx =>
 });
 
 test('README links are lazy and use the case of each bundled document', async ctx => {
-  const requests = fixtures(ctx, 'zh-Hans', ['mods/gameplay/gameplay/corps/readme.md']);
+  const requests = fixtures(ctx, 'zh-Hans', ['mods/wojiukankan/gameplay/corps/readme.md']);
   const bundles = await builtinBundles(await gameplay());
   assert.ok(!requests.some(path => path.endsWith('.md')));
   for (const bundle of bundles) {
     const file = bundle.id === 'vanilla' ? 'readme.md' : 'README.md';
     assert.ok((await bundle.readme()).trim());
-    assert.equal(requests.at(-1), 'mods/' + bundle.id + '/' + file);
+    const folder = {gameplay:'wojiukankan','ctxpilot-scenarios':'ctxpilot'}[bundle.id] ?? bundle.id;
+    assert.equal(requests.at(-1), 'mods/' + folder + '/' + file);
     for (const item of bundle.items) {
       if (['map', 'ruleset'].includes(item.kind) || item.id === 'vanilla-189') {
         assert.equal(item.readme, undefined);

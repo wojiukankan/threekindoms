@@ -12,23 +12,23 @@
 
 ## 可选剧本
 
-[CtxPilot · 八剧本合集](ctxpilot-scenarios/README.md)使用原版 30 城地图。打开「模组管理 → 导入整合包 ZIP」，选择 `ctxpilot-scenarios.zip`，点「应用并重新加载」，再到「新的征程」选择剧本。八个剧本各自存档，从单包换成合集后仍可继续原来的记录。原版 189 年开局始终可用。运行源码时加 `?scenarios` 可以预览全部剧本。
+[CtxPilot · 八剧本合集](ctxpilot/README.md)使用原版 30 城地图。打开「模组管理 → 导入整合包 ZIP」，选择 `ctxpilot.zip`，点「应用并重新加载」，再到「新的征程」选择剧本。八个剧本各自存档，从单包换成合集后仍可继续原来的记录。原版 189 年开局始终可用。运行源码时加 `?scenarios` 可以预览全部剧本。
 
 | 剧本 | 势力 | 开局局势 |
 | --- | ---: | --- |
-| [CtxPilot · 英雄集结](ctxpilot-scenarios/scenarios/heroes-gathering/README.md) | 4 | 跨年代名将同场，关闭自然死亡 |
-| [CtxPilot · 184 黄巾之乱](ctxpilot-scenarios/scenarios/yellow-turbans-184/README.md) | 3 | 皇甫嵩两线用兵，张角兄弟南下，韩遂从西侧进攻 |
-| [CtxPilot · 190 关东义兵](ctxpilot-scenarios/scenarios/coalition-190/README.md) | 4 | 三家结盟一年，合攻董卓 |
-| [CtxPilot · 194 群雄逐鹿](ctxpilot-scenarios/scenarios/rivals-194/README.md) | 7 | 吕布与曹操隔路对峙，刘备在徐州辅佐陶谦 |
-| [CtxPilot · 200 官渡对峙](ctxpilot-scenarios/scenarios/guandu-200/README.md) | 7 | 刘备、张飞投袁绍，关羽随曹操守许都 |
-| [CtxPilot · 208 赤壁前夜](ctxpilot-scenarios/scenarios/chibi-208/README.md) | 6 | 刘备仅有江夏，孙刘结盟一年，刘表仍守荆州 |
-| [CtxPilot · 219 汉中与襄樊](ctxpilot-scenarios/scenarios/hanzhong-219/README.md) | 3 | 魏延守汉中，关羽与曹仁对峙，孙权可西进荆州 |
-| [CtxPilot · 234 五丈原对峙](ctxpilot-scenarios/scenarios/wuzhang-234/README.md) | 3 | 诸葛亮与司马懿隔关相望，蜀吴合力牵制魏军 |
+| [CtxPilot · 英雄集结](ctxpilot/scenarios/heroes-gathering/README.md) | 4 | 跨年代名将同场，关闭自然死亡 |
+| [CtxPilot · 184 黄巾之乱](ctxpilot/scenarios/yellow-turbans-184/README.md) | 3 | 皇甫嵩两线用兵，张角兄弟南下，韩遂从西侧进攻 |
+| [CtxPilot · 190 关东义兵](ctxpilot/scenarios/coalition-190/README.md) | 4 | 三家结盟一年，合攻董卓 |
+| [CtxPilot · 194 群雄逐鹿](ctxpilot/scenarios/rivals-194/README.md) | 7 | 吕布与曹操隔路对峙，刘备在徐州辅佐陶谦 |
+| [CtxPilot · 200 官渡对峙](ctxpilot/scenarios/guandu-200/README.md) | 7 | 刘备、张飞投袁绍，关羽随曹操守许都 |
+| [CtxPilot · 208 赤壁前夜](ctxpilot/scenarios/chibi-208/README.md) | 6 | 刘备仅有江夏，孙刘结盟一年，刘表仍守荆州 |
+| [CtxPilot · 219 汉中与襄樊](ctxpilot/scenarios/hanzhong-219/README.md) | 3 | 魏延守汉中，关羽与曹仁对峙，孙权可西进荆州 |
+| [CtxPilot · 234 五丈原对峙](ctxpilot/scenarios/wuzhang-234/README.md) | 3 | 诸葛亮与司马懿隔关相望，蜀吴合力牵制魏军 |
 
-在仓库根目录运行第一条命令生成 `dist/mods/ctxpilot-scenarios.zip`。只想发布某个剧本时，用它的 ID 单独打包，例如第二条命令会生成 `dist/mods/rivals-194.zip`。
+在仓库根目录运行第一条命令生成 `dist/mods/ctxpilot.zip`。只想发布某个剧本时，用它的 ID 单独打包，例如第二条命令会生成 `dist/mods/rivals-194.zip`。
 
 ```sh
-node tools/mods/bundle.mjs pack ctxpilot-scenarios
+node tools/mods/bundle.mjs pack ctxpilot
 node tools/mods/bundle.mjs pack rivals-194
 ```
 
@@ -40,13 +40,22 @@ node tools/mods/bundle.mjs pack rivals-194
 
 [武将不老](vanilla/gameplay/ageless/readme.md)、[武将不战死](vanilla/gameplay/no-war-death/readme.md)、[三顾模式](vanilla/gameplay/three-visits/readme.md)、[电脑好战](vanilla/gameplay/warlike-ai/readme.md)、[敌我武将不能读书](vanilla/gameplay/no-study/readme.md)、[记录免耗命令书](vanilla/gameplay/free-save/readme.md)、[君主城金米9999](vanilla/gameplay/max-ruler-city/readme.md)。
 
-[我就看看 · 五项玩法合集](gameplay/README.md)的内置版默认关闭，五项玩法可以分别启用。点击名称查看开启方法和具体规则。
+[我就看看 · 八项玩法合集](wojiukankan/README.md)的内置版默认关闭，八项玩法可以分别启用。点击名称查看开启方法和具体规则。
 
-- [我就看看 · 成长强化](gameplay/gameplay/growth-stats/readme.md) · 加载即生效，升级增加体力，读书增加人德。
-- [我就看看 · 手动白兵](gameplay/gameplay/manual-tactical/readme.md) · 在白兵战中点格移动、攻击或待机。
-- [我就看看 · 内政经验](gameplay/gameplay/domestic-exp/readme.md) · 通过内政、搜索和外交获得经验。
-- [我就看看 · 军团自治](gameplay/gameplay/corps/readme.md) · 划分辖区，委任军团长处理内政、运输和出征。
-- [我就看看 · 讨伐联盟](gameplay/gameplay/coalition/readme.md) · 一方占城达到三分之一时，与它接壤且没有盟约的电脑势力至少有两家，就会结盟讨伐 36 个月。
+- [我就看看 · 成长强化](wojiukankan/gameplay/growth-stats/readme.md) · 加载即生效，升级增加体力，读书增加人德。
+- [我就看看 · 手动白兵](wojiukankan/gameplay/manual-tactical/readme.md) · 在白兵战中点格移动、攻击或待机。
+- [我就看看 · 内政经验](wojiukankan/gameplay/domestic-exp/readme.md) · 通过内政、搜索和外交获得经验。
+- [我就看看 · 军团自治](wojiukankan/gameplay/corps/readme.md) · 划分辖区，委任军团长处理内政、运输和出征。
+- [我就看看 · 讨伐联盟](wojiukankan/gameplay/coalition/readme.md) · 一方占城达到三分之一时，与它接壤且没有盟约的电脑势力至少有两家，就会结盟讨伐 36 个月。
+- [我就看看 · 无双名将](wojiukankan/gameplay/peerless-officers/readme.md) · 十五位名将各有特性，玩家和电脑均可使用。
+- [我就看看 · 精锐兵种](wojiukankan/gameplay/elite-troops/readme.md) · 自动编入重步兵、弩兵和骑射兵，也可逐队设置。
+- [我就看看 · 武将封号](wojiukankan/gameplay/officer-titles/readme.md) · 八种可升级的封号，在武将资料中查看战绩进度。
+
+[jicki · 君主列传](jicki/README.md)包含三个独立开关。感谢 jicki 的玩法设计。
+
+- [jicki · 电脑战斗强化](jicki/gameplay/ai-combat/readme.md) · 提升电脑选敌能力，按需设置战斗加成。
+- [jicki · 城池总览](jicki/gameplay/city-overview/readme.md) · 在战略地图筛选城市、比较军政数据、查看异常和定位。
+- [jicki · 电脑择城优化](jicki/gameplay/ai-targeting/readme.md) · 综合守军、地理和补给判断进攻方向。
 
 另见[玩法 MOD 开发指南](../docs/mod/development.md)、[原版基础规则](vanilla/readme.md)、[加城样例](examples/packs/sample-cities/readme.md)、[ZIP 安装与制作](../docs/mod/zip.md)。
 

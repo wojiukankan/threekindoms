@@ -165,7 +165,7 @@
 
 - `mod.secrets.register({ id, name, description, default:false })` 注册开局和系统菜单的开关。回调中读取 `ctx.secrets[id]`。系统菜单切换时可用 `change(game, on)` 处理副作用。见[开局界面](../../engine/mod/ui/setup.js)。
 - `mod.register('setup:level', spec)` 注册与难度绑定的一次性选项。`level` 从 0 开始，`apply(game)` 修改新局。可选的 `sequence` 是按键序列，见[君主城秘技](../../mods/vanilla/gameplay/max-ruler-city/main.js)。
-- `mod.tactical.registerController(spec)` 加入白兵战控制模式。进入和退出时分别调用 `onEnter`、`onExit`。每次由 `onUnitTurn({ battle, view, kindName, unit, panel, signal, ...ctx })` 给出一个动作，可以等待玩家输入。移动返回 `{ type:'move', x, y }`，攻击返回 `{ type:'attack', target }`，待机返回 `{ type:'wait' }`。按 `signal` 清理输入监听。见[控制器调度](../../engine/mod/ui/controllers.js)与[手动白兵](../../mods/gameplay/gameplay/manual-tactical/main.js)。
+- `mod.tactical.registerController(spec)` 加入白兵战控制模式。进入和退出时分别调用 `onEnter`、`onExit`。每次由 `onUnitTurn({ battle, view, kindName, unit, panel, signal, ...ctx })` 给出一个动作，可以等待玩家输入。移动返回 `{ type:'move', x, y }`，攻击返回 `{ type:'attack', target }`，待机返回 `{ type:'wait' }`。按 `signal` 清理输入监听。见[控制器调度](../../engine/mod/ui/controllers.js)与[手动白兵](../../mods/wojiukankan/gameplay/manual-tactical/main.js)。
 
 <a id="custom"></a>
 
@@ -177,7 +177,7 @@
 
 | 事件 | 谁发送 | 谁使用 |
 | --- | --- | --- |
-| `corps.success` | [军团自治](../../mods/gameplay/gameplay/corps/main.js)在任务成功且军团长仍属己方时传入 `leader` | [内政经验](../../mods/gameplay/gameplay/domestic-exp/main.js)按月结算管理经验 |
+| `corps.success` | [军团自治](../../mods/wojiukankan/gameplay/corps/main.js)在任务成功且军团长仍属己方时传入 `leader` | [内政经验](../../mods/wojiukankan/gameplay/domestic-exp/main.js)按月结算管理经验 |
 | `corps.note` | 内政经验在军团获得经验时传入 `text` | 军团自治把文字放入本次月报 |
 
 这两个事件由模组主动发送。只加载接收方时，没有发送方就不会收到通知。若联动是可选的，可以直接订阅。若功能必须依赖另一个模组，在 `mod.json` 的 `dependencies` 里声明对方 ID。

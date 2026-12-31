@@ -1,0 +1,21 @@
+{
+  "id": "jicki",
+  "version": "1.0.0",
+  "name": {
+    "zh-Hans": "jicki · 君主列传",
+    "en": "jicki · Chronicles of the Rulers"
+  },
+  "author": "我就看看",
+  "description": {
+    "zh-Hans": "电脑战斗强化、城池总览和电脑择城优化。感谢 jicki 分享君主列传的玩法思路。",
+    "en": "AI combat, city overview and AI target selection. Inspired by jicki’s Chronicles of the Rulers."
+  },
+  "gameplay": [
+    "ai-combat",
+    "city-overview",
+    "ai-targeting"
+  ],
+  "i18n": {
+    "zh-Hant": "locales/zh-Hant.json"
+  }
+}
