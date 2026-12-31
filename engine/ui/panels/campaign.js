@@ -1,5 +1,6 @@
 import { h,modal } from '../components/ui.js';
 import { t,locale,table } from '../../i18n/i18n.js';
+import { campaignPlan } from '../../mod/order.js';
 import { assemble } from '../../core/entity/assembly.js';
 
 export const label=value=>typeof value==='string'?value:value?.[locale()]??value?.['zh-Hans']??value?.en??'';
@@ -39,7 +40,7 @@ function preview(data) {
   return h('div',{class:'campaign-preview'},canvas,h('div',{},legend));
 }
 
-export function chooseCampaign(rows,current,read) {
+export function chooseCampaign(rows,current,read,catalog,prefs) {
   let selected, pending;
   return modal(t('campaign.title'),close=>{
     const list=h('div',{class:'campaign-list'}),detail=h('div',{class:'campaign-detail'});
@@ -48,6 +49,12 @@ export function chooseCampaign(rows,current,read) {
       selected=row; go.disabled=true;
       for(const b of list.children) b.setAttribute('aria-pressed',String(b.dataset.campaign===row.id));
       detail.replaceChildren(h('h4',{},label(row.name)),h('p',{},label(row.description)));
+      const {required,recommended,missing}=campaignPlan(row,catalog,prefs);
+      if (row.author) detail.append(h('small',{},t('campaign.author',{who:label(row.author)})));
+      const describe=id=>label(catalog.find(p=>p.id===id)?.name)||id;
+      for(const [kind,ids] of Object.entries({required,recommended,missing})) {
+        if(ids.length) detail.append(h('div',{},t('campaign.'+kind,{list:ids.map(describe).join(' · ')})));
+      }
       const job=pending=assemble(read,{scenario:row.id});
       try {
         const {data}=await job;

@@ -12,3 +12,18 @@ export function plan(catalog, prefs) {
   }
   return { ordered: [...ready.values()], unresolved: [...pending] };
 }
+
+// Required gameplay is scoped to this page. Never modify the player's preferences.
+export function campaignPlan(row,catalog,prefs) {
+  const byId=new Map(catalog.map(p=>[p.id,p]));
+  const required=new Set(row?.dependencies??[]);
+  const effective={...prefs};
+  for(const id of required) {
+    effective[id]={...prefs[id],enabled:true};
+    for(const child of byId.get(id)?.dependencies??[]) required.add(child);
+  }
+  const {ordered}=plan(catalog,effective);
+  const ready=new Set(ordered.map(p=>p.id));
+  return {effective,required:[...required],missing:[...required].filter(id=>!ready.has(id)),
+    recommended:(row?.recommended??[]).filter(id=>!required.has(id))};
+}

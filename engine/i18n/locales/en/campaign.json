@@ -6,5 +6,9 @@
  "campaign.error": "Opening unavailable",
  "campaign.records": "Campaign records",
  "campaign.battle": "Suspended battle",
- "campaign.slots": "Records: {n}"
+ "campaign.slots": "Records: {n}",
+ "campaign.author": "By {who}",
+ "campaign.required": "Required · {list}",
+ "campaign.recommended": "Recommended · {list}",
+ "campaign.missing": "Unavailable dependencies · {list}"
 }

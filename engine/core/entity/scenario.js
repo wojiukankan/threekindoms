@@ -54,6 +54,11 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
     }
   }
   if (layout.locales) data.strings = layout.locales;
+  for (const [lang,file] of Object.entries(scenario.locales??{})) {
+    const labels=typeof file==='string' ? await read(dir+'/'+file) : file;
+    data.strings??={};
+    data.strings[lang]={...data.strings[lang],...labels};
+  }
   if (scenario.balance) data.rules.balance=scenario.balance;
   if (scenario.houseOrder) data.rules.houseOrder=scenario.houseOrder;
   const {version,ruleset}=scenario;

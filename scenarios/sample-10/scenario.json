@@ -53,5 +53,10 @@
   },
   "author": "Three Kingdoms HD-2D",
   "cityCount": 10,
-  "sample": true
+  "sample": true,
+  "recommended": [
+    "growth-stats",
+    "domestic-exp",
+    "corps"
+  ]
 }

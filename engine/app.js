@@ -58,6 +58,7 @@ import { slot, mapLayer } from './mod/ui/slots.js';
 import { ui as modUI, buttons as modButtons } from './mod/ui/components.js';
 import { actions } from './mod/actions.js';
 import { mods } from './mod/runtime.js';
+import { campaignPlan } from './mod/order.js';
 import { discover, loadPlugins } from './mod/loader.js';
 import { preferences } from './mod/storage.js';
 import { scenarioCatalog } from './core/entity/scenario.js';
@@ -92,7 +93,8 @@ const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundle
   optional(json('assets/sprites/march/index.json')), optional(json('assets/sprites/troops/index.json')), discover(),
 ]);
 const catalog = overlay(bundled, installed.filter(p => !p.pack));
-const pluginPrefs = preferences();
+const activeCampaign=allCampaigns.find(row=>row.id===G.contentSource().scenario);
+const {effective:pluginPrefs}=campaignPlan(activeCampaign,catalog,preferences());
 mods.services.G = G;
 mods.services.battle = { canMarch, setupWar, occupyEmpty, autoBattle, command:w => fieldWar(w, 'att') };
 mods.services.selectDistrict = async (title, ids, end, describe, color, toggle) => {
@@ -1872,7 +1874,7 @@ async function title() {
 async function newCampaign() {
   if (campaigns.length>1) {
     const current=G.contentSource().scenario;
-    const choice=await chooseCampaign(campaigns,current,campaignRead);
+    const choice=await chooseCampaign(campaigns,current,campaignRead,catalog,preferences());
     if (!choice) return;
     if (choice!==current) return switchCampaign(choice,'setup');
   }

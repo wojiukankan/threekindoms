@@ -5,7 +5,7 @@ import {read} from '../database/read_base.mjs';
 import {readMap} from '../../engine/resources/maps.js';
 import {inspect} from '../maps/map.mjs';
 import {reference} from '../../engine/core/entity/roster.js';
-import {plan} from '../../engine/mod/order.js';
+import {campaignPlan} from '../../engine/mod/order.js';
 
 export async function checkScenario(id,get=read) {
   const issues=[], fail=(file,message)=>issues.push(file+'.json: '+message);
@@ -76,10 +76,8 @@ export async function checkScenario(id,get=read) {
     if(order.length!==houses.length||houses.some(f=>!ids.has(f.id))) fail('strategy','turn_orders '+order);
   }
   const mods=get('mods/plugins.json').map(p=>get('mods/'+p+'/mod.json'));
-  const requested=new Set(meta.dependencies??[]);
-  for(const key of requested) for(const dep of mods.find(p=>p.id===key)?.dependencies??[]) requested.add(dep);
-  const {ordered}=plan(mods,Object.fromEntries(mods.map(p=>[p.id,{enabled:requested.has(p.id)}])));
-  for(const key of requested) if(!ordered.some(p=>p.id===key)) fail('scenario','dependencies '+key);
+  for(const key of campaignPlan(meta,mods,{}).missing) fail('scenario','dependencies '+key);
+  for(const file of Object.values(meta.locales??{})) if(typeof file==='string') get(dir+file);
   return issues;
 }
 

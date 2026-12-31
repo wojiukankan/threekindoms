@@ -76,3 +76,24 @@ test('record discovery uses only storage keys, including an unconsumed battle',a
   assert.deepEqual(campaignRecords(rows,{length:list.length,key:i=>list[i]}).map(x=>[x.row.id,x.count,x.battle]),
     [['vanilla-189',1,false],['sample-10',1,true]]);
 });
+
+import {campaignPlan,plan} from '../../engine/mod/order.js';
+test('required dependencies are ordered for one campaign, recommendations stay optional',()=>{
+  const catalog=[{id:'a',dependencies:['b']},{id:'b'},{id:'c'}],prefs={b:{enabled:false}};
+  const {effective,missing}=campaignPlan({dependencies:['a','absent'],recommended:['c']},catalog,prefs);
+  assert.deepEqual(plan(catalog,effective).ordered.map(p=>p.id),['b','a']);
+  assert.deepEqual(missing,['absent']);
+  assert.deepEqual(prefs,{b:{enabled:false}});
+});
+
+test('local names do not leak into a later vanilla campaign',async()=>{
+  const {data}=await readScenario(path=>{
+    const obj=read(path);
+    if(path.endsWith('/scenario.json')) obj.locales={'zh-Hans':{'officer.guan_yu':'客将'}};
+    return obj;
+  },'sample-10');
+  G.setData(data);
+  assert.equal(G.name(38),'客将');
+  G.setData((await readScenario(read)).data);
+  assert.equal(G.name(38),'关羽');
+});

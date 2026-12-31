@@ -6,5 +6,9 @@
  "campaign.error": "开局资料未能读取",
  "campaign.records": "剧本存档",
  "campaign.battle": "中断战斗",
- "campaign.slots": "{n} 份记录"
+ "campaign.slots": "{n} 份记录",
+ "campaign.author": "作者　{who}",
+ "campaign.required": "必需　{list}",
+ "campaign.recommended": "推荐　{list}",
+ "campaign.missing": "未安装或依赖不完整　{list}"
 }
