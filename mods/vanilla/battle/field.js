@@ -33,23 +33,9 @@ export const STRATS = [
 export const STRAT_INFO = STRAT_KEYS.map((k) => ({ get does() { return t(`field.does_${k}`); }, get where() { return t(`field.where_${k}`); } }));
 // The condition on the target alone, for the two whose `where` starts with one on the caster (whyNot names only the target's).
 const TARGET_WHERE = { 9: 'field.target_rockfall', 13: 'field.target_repeater' };
-// Named strategists: how many 计略, from 0, a level opens (6.3 §1). The one list for the player and the AI: the original keeps the
-// same 21 names in the same order twice (file 0x133E8 and 0x10C75) with the same steps, and a second copy here had 马良 out of place (D221).
-const SPECIAL = [
-  [['cheng_yu', 'xun_yu', 'tian_feng', 'jia_xu', 'fa_zheng', 'li_ru', 'lv_meng', 'zhuge_jin', 'yang_xiu', 'lu_su', 'ma_liang'], [[4, 12]]],
-  [['guo_jia', 'jiang_wei', 'xu_shu', 'lu_xun', 'zhuge_ke', 'zhong_hui'], [[4, 12], [5, 14]]],
-  [['pang_tong', 'sima_yi', 'zhou_yu'], [[4, 12], [5, 14], [6, 15]]],
-  [['zhuge_liang'], [[4, 12], [5, 14], [6, 15], [7, 16]]],
-];
-function specialCount(id, level) { // 0: not a named strategist, or below the first level
-  let n = 0;
-  const key=entityKey('officers',id);
-  for (const [ids, steps] of SPECIAL) if (ids.includes(key)) for (const [lv, k] of steps) if (level >= lv) n = k;
-  return n;
-}
-export function stratCount(id, o, g = mods.current) {
-  return specialCount(id, o.level) || (stat(g,o,'int') < 40 ? 2 : stat(g,o,'int') < 60 ? 4 : stat(g,o,'int') < 75 ? 6 : stat(g,o,'int') < 85 ? 8 : 10);
-}
+import { stratCount, specialCount, normalCount, grantedStrategies } from '../skills.js';
+import { aiSpecialInt } from '../data/strategist-levels.js';
+export { stratCount };
 const ARMY_IDX = { plain: 0, mountain: 1, water: 2 };
 
 // Role counts a/b/c/d for team sizes 2..10 (6.8 §2), by side and faction group.
@@ -350,6 +336,7 @@ export class Field {
   enemyNeighbours(t, pred = () => true) { return DIRS.map(([dx, dy]) => this.unitAt(t.x + dx, t.y + dy)).filter((e) => e && e.side === t.side && pred(e)); }
   strategies(u) {
     const list = STRATS.slice(0, stratCount(u.id, this.O(u.id),this.g));
+    for (const id of grantedStrategies(u.id)) if (STRATS[id] && !list.includes(STRATS[id])) list.push(STRATS[id]);
     return mods.has('war.strategyCost') ? list.map(s=>({...s,cost:this.strategyCost(u,s.id)})) : list;
   }
   // Terrain/adjacency gate `$AD80` plus distance <6; target null for 十面埋伏.
@@ -667,11 +654,11 @@ export class Field {
     const o = this.O(u.id), s = u.side, foe = s === 'att' ? 'def' : 'att';
     let order;
     if (special) {
-      const n = stat(this.g,o,'int') < 92 ? 0 : specialCount(u.id, o.level); // the AI alone asks for 知力 92
+      const n = stat(this.g,o,'int') < aiSpecialInt ? 0 : specialCount(u.id, o.level); // the AI alone asks for 知力 92
       if (!n) return null;
       order = [10, 11, 12, 13, 14, 15].filter((x) => x < n);
     } else {
-      const n = stat(this.g,o,'int') < 40 ? 2 : stat(this.g,o,'int') < 60 ? 4 : stat(this.g,o,'int') < 75 ? 6 : stat(this.g,o,'int') < 85 ? 8 : 10;
+      const n = normalCount(this.g,o);
       order = [6, 5, 8, 9, 7, 'rnd', 4, 0].filter((x) => x === 'rnd' || x < n);
     }
     if (mods.has('ai.strategyDecision')) {

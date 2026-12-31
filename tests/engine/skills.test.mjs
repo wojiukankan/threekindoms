@@ -65,3 +65,17 @@ test('E11 skill ownership, cross-MOD grants, reload and H09 behavior',async t=>{
   mods.dispose();
   assert.equal(G.hasSkill(id,'a/heat'),false);
 });
+
+test('E12 individual grants do not unlock unrelated skills',async t=>{
+  t.after(()=>mods.dispose());
+  const {field,casters:[u]}=battlefield();
+  u.id=G.entityId('officers','guan_yu');
+  field.O(u.id).level=1;
+  const before=field.strategies(u).map(s=>s.id);
+  await mods.install({id:'teacher'},{register:m=>m.skills.assign('guan_yu','qimen')});
+  assert.deepEqual(field.strategies(u).map(s=>s.id),[...before,15]);
+  assert.equal(G.hasSkill(109,'qimen'),true);
+  assert.equal(G.hasSkill(u.id,'qimen'),true);
+  mods.dispose();
+  assert.deepEqual(field.strategies(u).map(s=>s.id),before);
+});

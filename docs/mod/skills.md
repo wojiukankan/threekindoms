@@ -20,3 +20,7 @@
 - `mod.skills.has(人物,技能)`、`mod.skills.of(人物)` 查询持有情况和完整键列表。`G.hasSkill(id,'作者ID/heat')` 和 `G.skillsOf(id)` 供游戏或其他回调使用。
 - 技能短名先找本 MOD，再查原版。跨 MOD 使用完整键。声明分配随 MOD 加载，停用后消失，不写入旧存档。
 - 分配后技能自带的 modifiers 和 on 按 unit.id、executor、officerId、attacker.id 顺序确定持有人。特殊场景用 `actor:ctx=>…` 指定武将。未分配的 H09 条目继续按原有 when 工作。
+
+## E12 · 军师档位
+
+[人物分配](../../mods/vanilla/data/officer-skills.js)与[解锁条件](../../mods/vanilla/data/strategist-levels.js)用普通数据模块提供，浏览器和 Node 同步读取。原版档位为 advisor、scholar、expert、master。可用 `mod.skills.assign('guan_yu','vanilla/master')` 按等级学习一组计略，或 `mod.skills.assign('guan_yu','qimen')` 单独授予奇门。单独授予立即生效。原版孔明按原等级表解锁。持有技能和当前等级可以使用的计策分别用 G.hasSkill 和 field.strategies 查询。
