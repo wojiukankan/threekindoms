@@ -3,6 +3,7 @@
 // for every command on its own. Each time here is still the command itself — game.js's own function, so its own roll in the
 // same order as when given one by one, its own gold and its own 命令书 — and only the telling is joined into one. A run stops
 // where the next one could not be given (the gold, the books, a cap), and says where and why. Rules only: no rendering.
+import { rule } from '../../../../engine/core/ruleset.js';
 import { name, maxHp } from '../../../../engine/core/game/context.js';
 import { commandCost } from './command-hooks.js';
 import { studyFee, heal, study, reward, charity, search } from './commands.js';
@@ -37,32 +38,32 @@ function runOfficers(ids, { until, books, step, full, done, what }) {
   return { ok: true, books: used, lines, stop, msg: stop ? t('batch.stopped', { msg, why: stop.msg }) : msg };
 }
 
-export function healRun(g, cid, ids, { until = false, books = g.books } = {}) {
+export const healRun = rule('healRun', function healRun(g, cid, ids, { until = false, books = g.books } = {}) {
   return runOfficers(ids, { until, books, step: (id) => heal(g, cid, id), full: (r) => r.code === 'full',
     done: (id) => g.officers[id].hp >= maxHp(g.officers[id]), what: (l) => t('batch.hp_gain', { n: l.gain }) });
-}
-export function studyRun(g, cid, ids, { until = false, books = g.books } = {}) {
+});
+export const studyRun = rule('studyRun', function studyRun(g, cid, ids, { until = false, books = g.books } = {}) {
   let spent = 0;
   const step = (id) => { const r = study(g, cid, id); if (r.ok) spent += r.cost; return r; };
   const res = runOfficers(ids, { until, books, step, full: (r) => r.code === 'full', done: (id) => g.officers[id].int >= 80, what: (l) => t('batch.int_gain', { n: l.gain }) });
   return res?.ok && res.books > 1 ? { ...res, msg: t('batch.study_total', { msg: res.msg, gold: spent }) } : res;
-}
+});
 // gold: the 赏金 of each time (10–100); treasure: one 宝物 each time instead.
-export function rewardRun(g, cid, ids, { gold = 0, treasure = false, until = false, books = g.books } = {}) {
+export const rewardRun = rule('rewardRun', function rewardRun(g, cid, ids, { gold = 0, treasure = false, until = false, books = g.books } = {}) {
   return runOfficers(ids, { until, books, step: (id) => reward(g, cid, id, gold, treasure), full: (r) => r.code === 'full',
     done: (id) => g.officers[id].loyalty >= 90, what: (l) => t('batch.loyalty_gain', { n: l.gain }) });
-}
+});
 
 // n times in a row, stopping at the first that cannot be given (统治度已满, 金米不足).
-export function charityRun(g, cid, gold, rice, n) {
+export const charityRun = rule('charityRun', function charityRun(g, cid, gold, rice, n) {
   let done = 0, gain = 0, stop = null, one = null;
   for (let i = 0; i < n; i++) { const r = charity(g, cid, gold, rice); if (!r.ok) { stop = r; break; } one ??= r; done++; gain += r.gain; }
   if (!done) return stop;
   if (n === 1) return one;
   return { ok: true, books: done, gain, msg: stop ? t('batch.charity_stopped', { n: gain, times: done, why: stop.msg }) : t('batch.charity', { n: gain, times: done }) };
-}
+});
 // The same rumour n times; one that fails does not stop the run, a target at 忠诚 0 does.
-export function sowRun(g, actor, id, n) {
+export const sowRun = rule('sowRun', function sowRun(g, actor, id, n) {
   const before = g.officers[id].loyalty; let done = 0, hit = 0, one = null;
   for (let i = 0; i < n; i++) {
     if (done && g.officers[id].loyalty <= 0) break;
@@ -74,9 +75,9 @@ export function sowRun(g, actor, id, n) {
   return hit
     ? { ok: true, books: done, gain: before - now, msg: t(done < n ? 'batch.sow_hits_zero' : 'batch.sow_hits', vars) }
     : { ok: true, books: done, failed: true, msg: t('batch.sow_all_failed', vars) };
-}
+});
 // Until he comes over, at most n times.
-export function lureRun(g, cid, actor, id, n) {
+export const lureRun = rule('lureRun', function lureRun(g, cid, actor, id, n) {
   let done = 0, last = null;
   for (let i = 0; i < n; i++) {
     const r = lure(g, cid, actor, id); if (!r.ok) { if (!done) return r; break; }
@@ -86,10 +87,10 @@ export function lureRun(g, cid, actor, id, n) {
   return last.joined != null
     ? { ...last, books: done, msg: t('batch.lure_joined', { msg: last.msg, n: done }) }
     : { ...last, books: done, msg: t(done < n ? 'batch.lure_failed_more' : 'batch.lure_failed', { who: name(id), times: done, msg: last.msg }) };
-}
+});
 // At most n times by the same officer. Coin, rice and 宝物 are added up; the first time that turns up someone (who joins, names
 // a price or says no) ends the run, so whether to pay him is still the player's to answer. Resolves { books, steps, last, found }.
-export function searchRun(g, cid, id, n) {
+export const searchRun = rule('searchRun', function searchRun(g, cid, id, n) {
   const steps = [], found = { gold: 0, rice: 0, treasure: 0, none: 0 };
   for (let i = 0; i < n; i++) {
     const c = g.cities[cid], had = { gold: c.gold, rice: c.rice, treasure: c.treasure };
@@ -99,7 +100,7 @@ export function searchRun(g, cid, id, n) {
     if (c.gold === had.gold && c.rice === had.rice && c.treasure === had.treasure) found.none++;
   }
   return { books: steps.length, steps, last: steps.at(-1), found };
-}
+});
 // What the coin, rice and 宝物 found came to: '金 73、米 64', or null for nothing.
 export const foundText = (f) => [f.gold && t('batch.found_gold', { n: f.gold }), f.rice && t('batch.found_rice', { n: f.rice }), f.treasure && tn('batch.found_treasure', f.treasure)]
   .filter(Boolean).join(t('rules.list_sep')) || null;
@@ -158,15 +159,15 @@ export function castRun(field, u, id, t, n) {
 }
 
 // The most a run could need, for the confirmation: in books (times) and gold, the dice falling as low as they can.
-export function healNeed(g, id, until) { const o = g.officers[id]; return until ? Math.ceil((maxHp(o) - o.hp) / 35) : 1; }
-export function studyNeed(g, id, until, city) {
+export const healNeed = rule('healNeed', function healNeed(g, id, until) { const o = g.officers[id]; return until ? Math.ceil((maxHp(o) - o.hp) / 35) : 1; });
+export const studyNeed = rule('studyNeed', function studyNeed(g, id, until, city) {
   let int = g.officers[id].int, n = 0, gold = 0;
   while (int < 80) { const [cost, base] = studyFee(int); n++; gold += city ? commandCost(g,cost,'school',city,id) : cost; int += base; if (!until) break; }
   return { n, gold };
-}
+});
 // Infinity: the least a gift can raise 忠诚 is 0 (a ruler of little 人德 giving little), so only the books bound it.
-export function rewardNeed(g, cid, id, { gold = 0, treasure = false, until = false } = {}) {
+export const rewardNeed = rule('rewardNeed', function rewardNeed(g, cid, id, { gold = 0, treasure = false, until = false } = {}) {
   if (!until) return 1;
   const V = g.officers[g.factions[g.cities[cid].faction].ruler].virtue, low = treasure ? Math.floor(V / 10) + 3 : Math.floor(((Math.floor(V / 10) + Math.floor(gold / 20)) * 7) / 10);
   return low > 0 ? Math.ceil((90 - g.officers[id].loyalty) / low) : Infinity;
-}
+});

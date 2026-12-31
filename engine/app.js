@@ -81,7 +81,7 @@ const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 import { activeComponents, contentReader, library, overlay, packReader } from './mod/library.js';
 import { builtins } from './mod/catalog.js';
 import { discoverRulesets, activateRuleset } from './mod/rulesets.js';
-import { rulesetId } from './core/ruleset.js';
+import { hasRule, rulesetId } from './core/ruleset.js';
 const [bundles, shipped] = await Promise.all([
   library(error => mods.report('ZIP', error)), builtins(),
 ]);
@@ -2740,7 +2740,7 @@ function blocked(cid, act) {
   const c = g.cities[cid], f = D.cities[cid].facilities, [sell, buy] = D.cities[cid].rice_rate;
   const near = (pred) => G.roads(cid).some((n) => pred(g.cities[n]));
   if (g.books < bookPrice(cid,act)) return t('cmdmenu.no_books');
-  if (mods.has('command.available')) {
+  if (mods.has('command.available') || hasRule('commandAvailable')) {
     const enabled = G.commandAvailable(g,{action:act,city:c,source:'player',preview:true});
     if (enabled === false || typeof enabled === 'string') return enabled || t('plugins.unavailable');
   }
@@ -3096,7 +3096,7 @@ function confirmBatch(act, first, { pool, tag, until: untilLabel, plan, what }) 
     const most = plan(ids, until), books = Math.min(most.books, runLimit()) * unitBooks, cost = [most.gold ? t('cmd.cost_gold', { n: most.gold }) : null, most.treasure ? tn('cmd.cost_treasure', most.treasure) : null].filter(Boolean).join(t('cmd.list_sep'));
     // Once each, the books are known; until full, only the most it could take.
     const single = ids.length === 1 && !until;
-    const customFees = !single && (act === 'hospital' || act === 'school') && mods.has('command.cost');
+    const customFees = !single && (act === 'hospital' || act === 'school') && (mods.has('command.cost') || hasRule('commandCost'));
     const description = customFees ? ids.map(name).join(t('act.sep')) : what(ids,until);
     say.replaceChildren(description, single ? (unitBooks === 1 ? t('cmd.uses_one_book') : t('cmd.uses_books',{n:unitBooks})) : '',
       ...(books >= g.books ? [h('em', { class: 'runout' }, until && most.books >= runLimit() ? t('cmd.runout_maybe') : t('cmd.runout'))] : []));

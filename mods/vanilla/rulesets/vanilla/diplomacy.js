@@ -1,3 +1,4 @@
+import { rule } from '../../../../engine/core/ruleset.js';
 import { treaty } from './relations.js';
 import { command, successRate, effect } from './command-hooks.js';
 import { mods } from '../../../../engine/mod/runtime.js';
@@ -69,12 +70,12 @@ function sowImpl(g, actor, id) {
   return { ok: true, gain: loss, msg: t('rules.sow_done', { who: name(id), n: loss, now: o.loyalty }) };
 }
 
-export const allianceOffer = command('alliance', (g, cid, executor, target) => ({ city:g.cities[cid], executor, target }), allianceOfferImpl,true);
+export const allianceOffer = command('alliance', (g, cid, executor, target) => ({ city:g.cities[cid], executor, target }), rule('allianceOffer', allianceOfferImpl),true);
 
-export const payAlliance = command('payAlliance', (g, cid, target, kind, cost, executor) => ({ city:g.cities[cid], target, kind, cost, executor }), payAllianceImpl,true);
+export const payAlliance = command('payAlliance', (g, cid, target, kind, cost, executor) => ({ city:g.cities[cid], target, kind, cost, executor }), rule('payAlliance', payAllianceImpl),true);
 
-export const breakAlliance = command('breakAlliance', (g, faction, target) => ({ faction, target }), breakAllianceImpl,true);
+export const breakAlliance = command('breakAlliance', (g, faction, target) => ({ faction, target }), rule('breakAlliance', breakAllianceImpl),true);
 
-export const sow = command('sow', (g, executor, target) => ({ city:officerCity(g,executor), executor, target }), sowImpl,true);
+export const sow = command('sow', (g, executor, target) => ({ city:officerCity(g,executor), executor, target }), rule('sow', sowImpl),true);
 
-export const lure = command('lure', (g, cid, executor, target) => ({ city:g.cities[cid], executor, target }), lureImpl,true);
+export const lure = command('lure', (g, cid, executor, target) => ({ city:g.cities[cid], executor, target }), rule('lure', lureImpl),true);

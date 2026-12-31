@@ -1,3 +1,4 @@
+import { rule, hasRule } from '../../../../engine/core/ruleset.js';
 import { mods } from '../../../../engine/mod/runtime.js';
 import { commandCost } from './command-hooks.js';
 
@@ -26,12 +27,12 @@ export function delivered(g,city,to,resource,amount,source) {
 }
 
 const original = Object.freeze({cost:20,gain:100});
-export function draftRate(g,city,source = 'player') {
-  if (!mods.has('city.conscriptCost') && !mods.has('city.conscriptGain') && !mods.has('command.cost')) return original;
+export const draftRate = rule('draftRate', function draftRate(g,city,source = 'player') {
+  if (!mods.has('city.conscriptCost') && !mods.has('city.conscriptGain') && !mods.has('command.cost') && !hasRule('commandCost')) return original;
   const detail = {city,source,action:'conscript'};
   const cost = commandCost(g,20,'conscript',city,undefined,source);
   return {
     cost:Math.max(0,Math.floor(mods.modify('city.conscriptCost',g,cost,detail))),
     gain:Math.max(0,Math.floor(mods.modify('city.conscriptGain',g,100,detail))),
   };
-}
+});

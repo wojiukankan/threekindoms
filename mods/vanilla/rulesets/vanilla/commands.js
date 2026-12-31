@@ -1,3 +1,4 @@
+import { rule } from '../../../../engine/core/ruleset.js';
 import { cityCap, population, resourceGain, draftRate, delivered } from './city-hooks.js';
 import { command, commandCost, effect } from './command-hooks.js';
 import { mods } from '../../../../engine/mod/runtime.js';
@@ -8,23 +9,23 @@ import { searchQueue, queueHead, preferOf, recruitLoyalty } from './officers.js'
 // ---------- Player commands (5.3, 5.7, 5.9) ----------
 // Each returns { ok, msg, ... }; the caller spends one command book on success unless noBook.
 const bandI = (i) => (i <= 50 ? 0 : i <= 80 ? 1 : 2);
-export function devCost(g, executor) { const r = rng(g); return [10, 12, 14, 16, 18, 20, 22, 24, 26][bandI(stat(g,g.officers[executor],'int')) * 2 + r(5)]; }
+export const devCost = rule('devCost', function devCost(g, executor) { const r = rng(g); return [10, 12, 14, 16, 18, 20, 22, 24, 26][bandI(stat(g,g.officers[executor],'int')) * 2 + r(5)]; });
 // What one 开发 / 防灾 by this officer can cost, [least, most]: the tables above without their roll (for a run of several, whose later
 // costs are not rolled until each is carried out).
-export const devCostRange = (g, executor) => { const b = bandI(stat(g,g.officers[executor],'int')) * 4; return [10 + b, 18 + b]; };
-export const disasterCostRange = (g, executor) => { const b = [10, 13, 16][bandI(stat(g,g.officers[executor],'int'))]; return [b, b + 3]; };
+export const devCostRange = rule('devCostRange', (g, executor) => { const b = bandI(stat(g,g.officers[executor],'int')) * 4; return [10 + b, 18 + b]; });
+export const disasterCostRange = rule('disasterCostRange', (g, executor) => { const b = [10, 13, 16][bandI(stat(g,g.officers[executor],'int'))]; return [b, b + 3]; });
 // Where 开发, 防灾 and 赈济 stop (人口 in hundreds). statFull is >=: the 秘技 city's 土地 is 9999 (maxRulerCity).
-export const statFull = (c, k, g = mods.current) => c[k] >= cityCap(g,c,k);
-export function officerStat(g, id, key) {
+export const statFull = rule('statFull', (c, k, g = mods.current) => c[k] >= cityCap(g,c,k));
+export const officerStat = rule('officerStat', function officerStat(g, id, key) {
   return stat(g,g.officers[id],key);
-}
-export function changeLoyalty(g, id, delta, cap = 100) {
+});
+export const changeLoyalty = rule('changeLoyalty', function changeLoyalty(g, id, delta, cap = 100) {
   const officer = g.officers[id], before = officer.loyalty;
   if (mods.has('officer.loyaltyGain')) delta = Math.trunc(mods.modify('officer.loyaltyGain',g,delta,{officer,before,cap}));
   officer.loyalty = Math.min(cap, Math.max(0, before + delta));
   mods.emit('officer.loyaltyChange', g, { officer, before, gain:officer.loyalty - before });
   return officer.loyalty;
-}
+});
 function developImpl(g, cid, executor, field, cost, source = 'player') {
   const c = g.cities[cid], r = rng(g);
   const cap = cityCap(g,c,field);
@@ -43,7 +44,7 @@ function developImpl(g, cid, executor, field, cost, source = 'player') {
   mods.emit('city.developed', g, { city:c, executor, action:field, cost:paid, gain:a, source });
   return { ok: true, gain: a, msg: t(`rules.dev_${field}`, { n: field === 'pop' ? a * 100 : a }) };
 }
-export function disasterCost(g, executor) { const r = rng(g); return [10, 13, 16][bandI(stat(g,g.officers[executor],'int'))] + r(4); }
+export const disasterCost = rule('disasterCost', function disasterCost(g, executor) { const r = rng(g); return [10, 13, 16][bandI(stat(g,g.officers[executor],'int'))] + r(4); });
 function preventImpl(g, cid, executor, cost, source = 'player') {
   const c = g.cities[cid], r = rng(g);
   if (statFull(c, 'disaster',g)) return { ok: false, code: 'full', msg: t('rules.prevent_full') };
@@ -85,8 +86,9 @@ function charityImpl(g, cid, gold, rice, source = 'player') {
 // (ai.js domestic) finds no one, as when every officer is outside 50–79.
 // Its refusal reads t('rules.no_study') (study() below, and the dock).
 // 书馆's fee and the least it raises 智力 (+0–4 on top), by the 智力 before (`0x386AD`: 80, then 30 / 60).
-export const studyAllowed = g => mods.rule('officer.study', g, true);
-export const studyFee = (int) => (int <= 30 ? [30, 5] : int <= 60 ? [20, 8] : [10, 6]);
+const canStudy = rule('studyAllowed', () => true);
+export const studyAllowed = g => mods.rule('officer.study', g, canStudy(g));
+export const studyFee = rule('studyFee', (int) => (int <= 30 ? [30, 5] : int <= 60 ? [20, 8] : [10, 6]));
 function studyImpl(g, cid, id, source = 'player') {
   const c = g.cities[cid], o = g.officers[id], r = rng(g);
   if (!studyAllowed(g)) return { ok: false, code: 'off', msg: t('rules.no_study') };
@@ -110,20 +112,20 @@ function healImpl(g, cid, id, source = 'player') {
   if (o.hp > before) mods.emit('officer.healed',g,{officer:o,city:c,before,gain:o.hp-before,source});
   return { ok: true, gain: o.hp - before, cost, msg: t('rules.heal_done', { who: name(id), n: o.hp - before }) };
 }
-export function conscriptMax(c,g = mods.current,source = 'player') {
+export const conscriptMax = rule('conscriptMax', function conscriptMax(c,g = mods.current,source = 'player') {
   const {cost,gain} = draftRate(g,c,source);
   if (!gain) return 0;
   return Math.max(0,Math.min(Math.floor((cityCap(g,c,'reserve')-c.reserve)/gain),cost ? Math.floor(c.gold/cost) : Infinity));
-}
+});
 // What the city's officers can still lead (1000 each, as 分兵 fills them) beyond the soldiers they have and the
 // reserve: the shortfall 征兵 tells the player of (阿拉神丁@qq, 2026-11-18). cap: what they can lead in all;
 // have: their soldiers (each counted to 1000) and the reserve; need: cap − have, never below 0.
 export const PER_OFFICER = 1000;
-export function conscriptNeed(g, c) {
+export const conscriptNeed = rule('conscriptNeed', function conscriptNeed(g, c) {
   const led = c.officers.reduce((a, id) => a + Math.min(PER_OFFICER, g.officers[id].soldiers), 0);
   const cap = c.officers.length * PER_OFFICER, have = led + c.reserve;
   return { cap, have, need: Math.max(0, cap - have) };
-}
+});
 function conscriptImpl(g, cid, hundreds, source = 'player') {
   const c = g.cities[cid];
   if (hundreds < 1 || hundreds > conscriptMax(c,g,source)) return { ok: false, msg: t('rules.cannot_conscript') };
@@ -132,14 +134,14 @@ function conscriptImpl(g, cid, hundreds, source = 'player') {
   return { ok: true, msg: t('rules.conscript_done', { n: hundreds * gain }) };
 }
 // 分兵 (5.9 §8): round to 100, +100 while ≤999 (so 1000 max), −100 keeps reserve ≤10000. No book.
-export function assignTroops(g, cid, id, delta) {
+export const assignTroops = rule('assignTroops', function assignTroops(g, cid, id, delta) {
   const c = g.cities[cid], o = g.officers[id];
   const limit = cityCap(g,c,'reserve');
   const rem = o.soldiers % 100; o.soldiers -= rem; c.reserve += rem;
   if (c.reserve > limit) { o.soldiers += c.reserve - limit; c.reserve = limit; }
   if (delta > 0 && o.soldiers <= 900 && c.reserve > 0) { const n = Math.min(100, c.reserve); o.soldiers += n; c.reserve -= n; }
   if (delta < 0 && o.soldiers > 0 && !rem && c.reserve + 100 <= limit) { o.soldiers -= 100; c.reserve += 100; }
-}
+});
 function moveOfficersImpl(g, from, to, ids, source = 'player') {
   const a = g.cities[from], b = g.cities[to];
   if (!roads(from).includes(to)) return { ok: false, msg: t('rules.move_road') };
@@ -210,20 +212,20 @@ const SPECIAL = { 15: exclusive(0x02, 38), 23: exclusive(0x04, 153),
   22: { bit: 0x08, ok: (o,g) => stat(g,o,'war') >= 91, need: ['rules.need_war', { n: 91 }] }, 30: { bit: 0x10, ok: (o,g) => stat(g,o,'virtue') >= 91, need: ['rules.need_virtue', { n: 91 }] } };
 // The battlefield shop entry (file 0x1274B) compares 武力/人德 with 90 (BCC on #$5A); the city entry uses 91.
 const FIELD_SPECIAL = { 22: { ok: (o,g) => stat(g,o,'war') >= 90, need: ['rules.need_war', { n: 90 }] }, 30: { ok: (o,g) => stat(g,o,'virtue') >= 90, need: ['rules.need_virtue', { n: 90 }] } };
-export function equipBlock(g, id, eq, { field = false } = {}) {
+export const equipBlock = rule('equipBlock', function equipBlock(g, id, eq, { field = false } = {}) {
   const sp = SPECIAL[eq]; if (!sp) return null;
   if ((g.specialBought || 0) & sp.bit) return t('rules.sold_out');
   const test = (field && FIELD_SPECIAL[eq]) || sp;
   return test.ok(g.officers[id],g) ? null : t(...test.need);
-}
+});
 // Put a bought item on (no refund for the old one) and mark a special piece as sold for the rest of the game.
-export function wearEquip(g, id, eq, source = 'player') {
+export const wearEquip = rule('wearEquip', function wearEquip(g, id, eq, source = 'player') {
   const e = D.equipment[eq], o = g.officers[id];
   if (SPECIAL[eq]) g.specialBought = (g.specialBought || 0) | SPECIAL[eq].bit;
   if (e.kind === 'weapon') o.weapon = eq; else o.armor = eq - 24;
   mods.emit('officer.equipped',g,{officer:o,item:eq,source});
   return t('rules.wear_done', { who: name(id), item: equipName(eq) });
-}
+});
 function buyEquipImpl(g, cid, id, eq, source = 'player') {
   const c = g.cities[cid], e = D.equipment[eq];
   if (!D.cities[cid].facilities.weapons || !D.cities[cid].shop.includes(eq)) return { ok: false, msg: t('rules.not_sold') };
@@ -301,34 +303,34 @@ function join(g, cid, id, source) {
   mods.emit('officer.recruited', g, { officer:g.officers[id], city:c });
 }
 
-export const develop = command('develop', (g, cid, executor, field, cost, source = "player") => ({ city:g.cities[cid], executor, field, cost, source }), developImpl);
+export const develop = command('develop', (g, cid, executor, field, cost, source = "player") => ({ city:g.cities[cid], executor, field, cost, source }), rule('develop', developImpl));
 
-export const prevent = command('prevent', (g, cid, executor, cost, source = "player") => ({ city:g.cities[cid], executor, cost, source }), preventImpl);
+export const prevent = command('prevent', (g, cid, executor, cost, source = "player") => ({ city:g.cities[cid], executor, cost, source }), rule('prevent', preventImpl));
 
-export const reward = command('reward', (g, cid, target, gold, treasure, source = "player") => ({ city:g.cities[cid], target, gold, treasure, source }), rewardImpl);
+export const reward = command('reward', (g, cid, target, gold, treasure, source = "player") => ({ city:g.cities[cid], target, gold, treasure, source }), rule('reward', rewardImpl));
 
-export const charity = command('alms', (g, cid, gold, rice, source = "player") => ({ city:g.cities[cid], executor:g.cities[cid].officers[0], gold, rice, source }), charityImpl);
+export const charity = command('alms', (g, cid, gold, rice, source = "player") => ({ city:g.cities[cid], executor:g.cities[cid].officers[0], gold, rice, source }), rule('charity', charityImpl));
 
-export const study = command('school', (g, cid, executor, source = "player") => ({ city:g.cities[cid], executor, source }), studyImpl);
+export const study = command('school', (g, cid, executor, source = "player") => ({ city:g.cities[cid], executor, source }), rule('study', studyImpl));
 
-export const heal = command('hospital', (g, cid, executor, source = "player") => ({ city:g.cities[cid], executor, source }), healImpl);
+export const heal = command('hospital', (g, cid, executor, source = "player") => ({ city:g.cities[cid], executor, source }), rule('heal', healImpl));
 
-export const conscript = command('conscript', (g, cid, hundreds, source = "player") => ({ city:g.cities[cid], hundreds, source }), conscriptImpl);
+export const conscript = command('conscript', (g, cid, hundreds, source = "player") => ({ city:g.cities[cid], hundreds, source }), rule('conscript', conscriptImpl));
 
-export const moveOfficers = command('move', (g, cid, to, ids, source = "player") => ({ city:g.cities[cid], to, ids, source }), moveOfficersImpl);
+export const moveOfficers = command('move', (g, cid, to, ids, source = "player") => ({ city:g.cities[cid], to, ids, source }), rule('moveOfficers', moveOfficersImpl));
 
-export const transport = command('transport', (g, cid, to, gold, rice, treasure, source = "player") => ({ city:g.cities[cid], to, gold, rice, treasure, source }), transportImpl);
+export const transport = command('transport', (g, cid, to, gold, rice, treasure, source = "player") => ({ city:g.cities[cid], to, gold, rice, treasure, source }), rule('transport', transportImpl));
 
-export const appoint = command('appoint', (g, cid, target) => ({ city:g.cities[cid], target }), appointImpl);
+export const appoint = command('appoint', (g, cid, target) => ({ city:g.cities[cid], target }), rule('appoint', appointImpl));
 
-export const buyRice = command('buy_rice', (g, cid, rice, source = "player") => ({ city:g.cities[cid], rice, source }), buyRiceImpl);
+export const buyRice = command('buy_rice', (g, cid, rice, source = "player") => ({ city:g.cities[cid], rice, source }), rule('buyRice', buyRiceImpl));
 
-export const sellRice = command('sell_rice', (g, cid, rice) => ({ city:g.cities[cid], rice }), sellRiceImpl);
+export const sellRice = command('sell_rice', (g, cid, rice) => ({ city:g.cities[cid], rice }), rule('sellRice', sellRiceImpl));
 
-export const sellTreasure = command('sell_treasure', (g, cid, amount) => ({ city:g.cities[cid], amount }), sellTreasureImpl);
+export const sellTreasure = command('sell_treasure', (g, cid, amount) => ({ city:g.cities[cid], amount }), rule('sellTreasure', sellTreasureImpl));
 
-export const buyEquip = command('smithy', (g, cid, executor, item, source = "player") => ({ city:g.cities[cid], executor, item, source }), buyEquipImpl);
+export const buyEquip = command('smithy', (g, cid, executor, item, source = "player") => ({ city:g.cities[cid], executor, item, source }), rule('buyEquip', buyEquipImpl));
 
-export const search = command('search', (g, cid, executor, source = "player") => ({ city:g.cities[cid], executor, source }), searchImpl);
+export const search = command('search', (g, cid, executor, source = "player") => ({ city:g.cities[cid], executor, source }), rule('search', searchImpl));
 
-export const hire = command('hire', (g, cid, target, cost, executor, source = "player") => ({ city:g.cities[cid], target, cost, executor, source }), hireImpl);
+export const hire = command('hire', (g, cid, target, cost, executor, source = "player") => ({ city:g.cities[cid], target, cost, executor, source }), rule('hire', hireImpl));

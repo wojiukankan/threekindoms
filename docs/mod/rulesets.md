@@ -43,3 +43,18 @@ Node 工具可先调用 `registerRuleset(meta,rules,state)`，再用 `selectRule
 - `income`、`disaster`、`riots` 负责月初结算。调用原版函数会直接修改本局城市并返回结果列表。
 - `autoJoin`、`naturalDeaths`、`heirCandidates`、`autoHeir`、`crown`、`destroyFaction`、`succession` 和 `checkFactions` 管理人物和势力更替。
 - `unified(base,game,faction)` 判断胜利。未传 faction 时使用 game.player。计分可替换 unificationParts、unificationScore、evaluator，人才结局可替换 talentCount。见[最小测试](../../tests/mods/p03-turn.test.mjs)。
+
+## P04 · 指令预览、费用与执行
+
+规则集可以覆盖 `commandAvailable(base, g, detail)`、`commandBookCost`、`commandCost`、`commandEffect`、`commandSuccessRate`。先算规则集的值，再走同名用途的 MOD 钩子。界面预览带 `detail.preview`，预览和费用计算应保持无副作用，不消耗随机数。修改开发和防灾的随机价格时，同时调整 `devCostRange` 和 `disasterCostRange`。
+
+```js
+export const rules = {
+  commandCost(base, g, amount, action, ...rest) {
+    const price = base(g, amount, action, ...rest);
+    return action === 'school' ? Math.floor(price / 2) : price;
+  },
+};
+```
+
+示例会同时改变书馆的批量预估和实际扣费。玩家、军团和 MOD 共用 `develop`、`study`、`conscript` 等动作。电脑好战征兵也走同一套 `draftRate` 和 `conscript`。原版 AI 独有的内政公式仍按 AI 规则计算。批量动作（如 `studyRun`、`sowRun`）逐次调用已选规则集的单次动作。覆盖动作时用 `base(...args)` 调用原实现，可保留其内部资源结算、随机顺序和事件。直接再调同名公开接口会递归。
