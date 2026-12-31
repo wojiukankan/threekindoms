@@ -362,12 +362,13 @@ export const Field = ruleClass('Field', class Field {
     for (const extra of grantedStrategies(id)) if (STRATS[extra] && !list.includes(STRATS[extra])) list.push(STRATS[extra]);
     return list;
   }
-  strategies(u) {
+  strategies(u, prices = true) {
     const list=this.originalStrategies(u.id,this.O(u.id));
     for (const {value} of mods.entries('definition:strategies')) {
       if (this.knows(u,value)) list.push(strategy(value.key));
     }
-    return mods.has('war.strategyCost') ? list.map(s=>({...s,cost:this.strategyCost(u,s.id)})) : list;
+    const custom = this.strategyCost !== Field.prototype.strategyCost || mods.has('war.strategyCost');
+    return prices && custom ? list.map(s=>({...s,cost:this.strategyCost(u,s.id)})) : list;
   }
   // Terrain/adjacency gate `$AD80` plus distance <6; target null for 十面埋伏.
   legal(u, id, t) {
@@ -403,7 +404,8 @@ export const Field = ruleClass('Field', class Field {
   whyNotInfo(u, id) {
     const T = this.terr(u.x, u.y), o = this.O(u.id);
     const why = (code, vars) => ({ code, text: t(`field.why_${code}`, vars) });
-    if (this.pool[u.side] < this.strategyCost(u,id)) return why('mobility', { need: this.strategyCost(u,id), left: this.pool[u.side] });
+    const need = this.strategyCost(u,id);
+    if (this.pool[u.side] < need) return why('mobility', { need, left: this.pool[u.side] });
     if (id === 11) return T !== FOREST ? why('need_forest') : o.soldiers < 100 ? why('need_soldiers') : this.ambush?.[u.side] ? why('ambush_set') : this.legal(u, 11) ? null : why('cannot');
     if (id === 9 && T !== MOUNT && T !== CASTLE) return why('need_mount_castle');
     if (id === 13 && T !== CASTLE) return why('need_castle');
@@ -436,15 +438,17 @@ export const Field = ruleClass('Field', class Field {
   }
   // Whether the side to move may cast this 计略 now: one the unit knows, the mobility it costs still in the pool,
   // a legal target. The original admits a 计略 by its cost before it runs; a menu opened earlier does not count.
-  canCast(u, id, t) {
-    return !!u && !u.gone && !this.over && u.side === this.turn && this.pool[u.side] >= this.strategyCost(u,id)
-      && this.strategies(u).some((s) => s.id === id) && (id === 11 ? this.legal(u, 11) : this.legal(u, id, t));
+  canCast(u, id, t, cost) {
+    return !!u && !u.gone && !this.over && u.side === this.turn && this.pool[u.side] >= (cost ?? this.strategyCost(u,id))
+      && this.strategies(u,false).some((s) => s.id === id) && (id === 11 ? this.legal(u, 11) : this.legal(u, id, t));
   }
-  cast(u, id, t, ai = false) {
+  cast(u, id, t, ai = false, quoted) {
     const S = strategy(id), r = this.r, a = this.O(u.id), U = (n) => r(n), lines = [], hits = [];
     if (!S) return {ok:false,hit:false,name:id,lines,hits};
-    if ((!ai || typeof id==='string') && !this.canCast(u, id, t)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < this.strategyCost(u,id) ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
-    this.pool[u.side] = Math.max(0, this.pool[u.side] - this.strategyCost(u,id,ai));
+    // As before, AI plugin tactics are checked at the player rate, then charged at the AI rate.
+    const cost = quoted ?? this.strategyCost(u,id,ai && typeof id !== 'string');
+    if ((!ai || typeof id==='string') && !this.canCast(u, id, t, cost)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < cost ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
+    this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
     // Each general hurt pays at once: `$B68B` adds his loss to the cast's running total and hands that total to `$D7FB`, which
     // halves it into the caster's experience and checks his level, one level a call. So a cast on several may raise him more than
     // once, and the effects read his level anew for every target (`$B070`, `$B1E3`: record byte 0B), as L() does.

@@ -4,7 +4,7 @@ Each project under `mods/` declares components in `bundle.json`. Put scripts in 
 
 [简体中文](README.md)
 
-[Gameplay](gameplay/README.md) contains four separately switchable mods. [Examples](examples/README.md) includes one skill, two maps with campaigns and a data pack. Build them with `node tools/mods/bundle.mjs pack gameplay` and `node tools/mods/bundle.mjs pack examples`.
+[Gameplay](gameplay/README.md) contains four separately switchable mods. [Examples](examples/README.md) includes one skill, two maps, three campaigns, a ruleset and a data pack. Build them with `node tools/mods/bundle.mjs pack gameplay` and `node tools/mods/bundle.mjs pack examples`.
 
 A data pack is JSON only. It adds cities, roads, houses (factions) and officers, or changes the opening state of the original cities and officers. It cannot run scripts or change the rules' formulas, and it needs no art pipeline.
 

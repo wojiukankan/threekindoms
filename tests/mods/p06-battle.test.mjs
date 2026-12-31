@@ -4,7 +4,8 @@ import { readOpening } from '../../tools/database/read_base.mjs';
 import { registerRuleset, selectRuleset } from '../../engine/core/ruleset.js';
 import * as G from '../../engine/core/game/game.js';
 import * as battle from '../../engine/core/battle/warcore.js';
-import { Field } from '../../engine/core/battle/field.js';
+import { castRun } from '../../engine/core/game/batch.js';
+import { Field, FOREST } from '../../engine/core/battle/field.js';
 import { Tactical } from '../../engine/core/battle/tactical.js';
 import { Duel } from '../../engine/core/battle/skirmish.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
@@ -123,4 +124,25 @@ test('P06: AI and corps expeditions use the selected battle rules through cached
     assert.equal(group.books,0);
     assert.deepEqual(trace.splice(0),mode==='auto'?expected:['canMarch','setupWar','resolveWar']);
   }
+});
+
+test('P06: strategy menu, charge and batch stop use the same custom cost',async()=>{
+  selectRuleset('test-battle');
+  const g=G.newGame(1,1,7), field=new Field(g,start(g),'att');
+  const u=field.side('att')[0], target=field.side('def')[0];
+  field.bonus=3;
+  field.turn='att'; field.pool.att=26;
+  field.terr=()=>FOREST; field.hitChance=()=>0;
+  Object.assign(u,{x:10,y:10});
+  Object.assign(target,{x:12,y:10});
+  assert.equal(field.strategies(u).find(s=>s.id===0).cost,9);
+  let calls=0;
+  await mods.install({id:'price',version:'1'},{register(m){
+    m.modify('war.strategyCost',cost=>{calls++; return cost+1;});
+  }});
+  const run=castRun(field,u,0,target,3);
+  assert.equal(field.pool.att,6);
+  assert.equal(run.steps.length,2);
+  assert.equal(run.stop.why,'pool');
+  assert.equal(calls,3);
 });

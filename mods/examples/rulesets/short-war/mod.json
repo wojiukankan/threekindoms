@@ -1,0 +1,17 @@
+{
+  "id": "short-war",
+  "version": "1.0.0",
+  "type": "ruleset",
+  "entry": "main.js",
+  "name": "name",
+  "apiVersion": 1,
+  "capabilities": [
+    "city.management",
+    "faction.orders",
+    "war.expedition",
+    "war.tactical",
+    "ai.strategy",
+    "officer.succession"
+  ],
+  "labels": "locales/strings.json"
+}

@@ -140,6 +140,7 @@ export function castRun(field, u, id, t, n) {
   const who = () => (t ? name(t.id) : '');
   let stop = null;
   for (let i = 0; i < n; i++) {
+    let cost;
     if (i) {
       const last = steps[i - 1];
       if (field.over) stop = { why: 'over', msg: tr('batch.war_over') };
@@ -148,10 +149,13 @@ export function castRun(field, u, id, t, n) {
       else if (last.hit && last.hits.length && !last.hits.some((h) => h.soldiers || h.hp || h.rice)) stop = { why: 'nothing', msg: last.hits.some((h) => h.rice != null) ? tr('batch.no_enemy_rice') : last.hits.every((h) => h.soldiers != null && !field.O(h.u.id).soldiers) ? tr('batch.no_troops', { who: [...new Set(last.hits.map((h) => name(h.u.id)))].join(tr('rules.list_sep')) }) : tr('batch.no_loss') };
       else if (t && LONE_LOSS.includes(id) && !field.O(t.id).soldiers) stop = { why: 'nothing', msg: tr('batch.no_troops', { who: who() }) };
       else if (t && id === 5 && !field.chest(t.side).rice) stop = { why: 'nothing', msg: tr('batch.no_enemy_rice') };
-      else if (!field.canCast(u, id, t)) stop = field.pool[u.side] < S.cost ? { why: 'pool', msg: tr('field.no_mobility') } : { why: 'illegal', msg: tr('batch.illegal', { who: who(), name: S.name }) };
+      else {
+        cost = field.strategyCost(u,id);
+        if (!field.canCast(u,id,t,cost)) stop = field.pool[u.side] < cost ? { why: 'pool', msg: tr('field.no_mobility') } : { why: 'illegal', msg: tr('batch.illegal', { who: who(), name: S.name }) };
+      }
       if (stop) break;
     }
-    const r = field.cast(u, id, t); // checks canCast itself before it rolls anything
+    const r = field.cast(u, id, t, false, cost); // checks canCast itself before it rolls anything
     if (!r.ok) { if (!steps.length) return { steps: [r], n, stop: null }; stop = { why: 'refused', msg: r.lines[0] }; break; }
     steps.push(r);
   }

@@ -139,13 +139,14 @@ test('localized house names are scoped to an independent campaign',async t=>{
 });
 
 import {buildBundle} from '../../tools/mods/bundle.mjs';
-test('one examples ZIP supplies both campaigns, their maps, a skill and the city pack',async()=>{
+test('one examples ZIP supplies three campaigns, two maps, a skill, a ruleset and the city pack',async()=>{
   const dir='mods/examples';
   const zip=buildBundle(JSON.parse(readFileSync(dir+'/bundle.json')),dir);
   const {id,items}=unpack(zip);
   assert.equal(id,'examples');
   assert.deepEqual(items.map(p=>p.kind+'/'+p.id).sort(),[
-    'map/sample-10','map/sample-32','mod/skill-demo','pack/sample-cities','scenario/sample-10','scenario/sample-32',
+    'map/sample-10','map/sample-32','mod/skill-demo','pack/sample-cities',
+    'ruleset/short-war','scenario/five-cities','scenario/sample-10','scenario/sample-32',
   ]);
   const reader=contentReader(items,path=>{
     if(path==='maps/index.json') return ['vanilla-30'];

@@ -4,6 +4,7 @@ export const vanilla = Object.freeze({id:'vanilla',version:'1.0.0',
   capabilities:['city.management','faction.orders','war.expedition','war.tactical','ai.strategy','officer.succession']});
 const registry = new Map([[vanilla.id,{meta:vanilla,rules:{}}]]);
 let current=registry.get(vanilla.id);
+const bindings=[];
 export const activeRuleset=()=>current.meta;
 export const rulesetId=ref=>typeof ref==='string' ? ref : ref?.id ?? vanilla.id;
 export const hasRule=key=>typeof current.rules[key]==='function';
@@ -13,17 +14,23 @@ export function registerRuleset(meta,rules,state) {
 export function selectRuleset(ref) {
   const next=registry.get(rulesetId(ref));
   if (!next) return false;
+  if (current===next) return true;
   current=next;
+  for (const bind of bindings) bind();
   return true;
 }
 
 // Keep imported bindings stable, including calls made inside the vanilla modules.
 // There is no asynchronous work or plugin event in this dispatch.
+export function bindRule(key,base,assign) {
+  const bind=()=>assign(hasRule(key) ? current.rules[key].bind(undefined,base) : base);
+  bindings.push(bind);
+  bind();
+}
 export function rule(key,base) {
-  return function() {
-    const fn=current.rules[key];
-    return typeof fn==='function' ? fn(base,...arguments) : base.apply(this,arguments);
-  };
+  let run;
+  bindRule(key,base,fn=>{ run=fn; });
+  return function() { return run.apply(this,arguments); };
 }
 
 export function ruleClass(key,Base) {

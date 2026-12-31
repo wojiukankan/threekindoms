@@ -23,7 +23,7 @@
   mods/               内置 MOD 项目，见 mods/README.md
     vanilla/          原版基础规则、七项秘策、30 城地图与 189 年开局
     gameplay/         四项自研玩法，各自开关
-    examples/         关羽火攻、十城和 32 城地图与剧本、加城样例
+    examples/         关羽火攻、速战规则、两张地图、三个剧本和加城样例
     heroes-gathering/ 英雄集结
     coalition-190/    190 关东义兵
   dist/mods/          本地生成的发布 ZIP

@@ -3072,11 +3072,26 @@ async function executor(c, title, ids = c.officers) {
   if (got?.[0] != null) lastWho.set(k, got[0]);
   return got?.[0];
 }
+// Quotes are local to one dialog. Pass nominal amounts to the command itself:
+// its own settlement applies the ruleset and gameplay modifiers exactly once.
+function quoteCost(city, action, executor, resource = 'gold') {
+  const prices = new Map();
+  return amount => {
+    if (!prices.has(amount)) prices.set(amount, G.commandCost(g,amount,action,city,executor,'player',resource));
+    return prices.get(amount);
+  };
+}
+// Rewards and alms use nominal steps of ten. Discounts can make a larger amount affordable.
+function giftLimit(balance, price) {
+  if (!hasRule('commandCost') && !mods.has('command.cost')) return Math.min(100, Math.floor(balance / 10) * 10);
+  for (let n=100; n>0; n-=10) if (price(n)<=balance) return n;
+  return 0;
+}
 // The 是/否 before 开发 and 防灾, with how many times in a row to carry it out: each is a command of its own (its own cost and gain
 // rolled when its turn comes, its own 命令书), told in one picture. cost: this first one's, already rolled; [lo, hi]: what a later one
 // can cost. The most offered is what the books and the gold surely cover. Resolves the count, or null.
 function confirmRun(act, what, cost, [lo, hi], gold, city, executor) {
-  const price = value => G.commandCost(g,value,act,city,executor);
+  const price = quoteCost(city,act,executor);
   cost = price(cost); lo = price(lo); hi = price(hi);
   const max = Math.max(1, Math.min(g.books, hi ? 1 + Math.floor((gold - cost) / hi) : g.books));
   return confirmCount(act, max, (n) => (n === 1 ? t('cmd.run_one', { what, cost }) : t('cmd.run_many', { what, n, cost, lo, hi, books:n*unitBooks })));
@@ -3122,7 +3137,7 @@ function confirmBatch(act, first, { pool, tag, until: untilLabel, plan, what }) 
     // Once each, the books are known; until full, only the most it could take.
     const single = ids.length === 1 && !until;
     const customFees = !single && (act === 'hospital' || act === 'school') && (mods.has('command.cost') || hasRule('commandCost'));
-    const description = customFees ? ids.map(name).join(t('act.sep')) : what(ids,until);
+    const description = customFees || most.varied ? ids.map(name).join(t('act.sep')) : what(ids,until,most);
     say.replaceChildren(description, single ? (unitBooks === 1 ? t('cmd.uses_one_book') : t('cmd.uses_books',{n:unitBooks})) : '',
       ...(books >= g.books ? [h('em', { class: 'runout' }, until && most.books >= runLimit() ? t('cmd.runout_maybe') : t('cmd.runout'))] : []));
     note.textContent = single ? '' : tn('cmd.batch_note', books, { cost: cost ? t('cmd.batch_note_cost', { cost }) : '', short: most.books > runLimit() ? t('cmd.batch_note_short') : '' });
@@ -3275,7 +3290,7 @@ async function command(cid, act) {
         g.books -= run.books * unitBooks; strategy.refresh(g); hud();
         if (before) addLog(t('act.search_visitor_log', { city: cityName(cid), before, who: name(res.offer) }));
         await message(actName(act), t('act.search_offer', { before, who: name(res.offer) }), id, 'joy');
-        const ok = await confirmBox(t('act.offer_title'), t('act.offer_confirm', { who: name(res.offer), price: res.price }));
+        const ok = await confirmBox(t('act.offer_title'), t('act.offer_confirm', { who: name(res.offer), price: G.commandCost(g,res.price,'hire',c,id) }));
         const r2 = ok ? G.hire(g, cid, res.offer, res.price, id) : null;
         noteSearch(cid, { kind: r2?.ok ? 'joined' : 'left', who: res.offer });
         if (ok) { await spend({ ...r2, noBook: true }, cid); if (r2.ok) await message(t('act.joined_title'), t('act.joined_text', { who: name(res.offer) }), res.offer, 'joy'); }
@@ -3381,23 +3396,41 @@ async function command(cid, act) {
       // Only those below 90 are listed: no one higher can be rewarded (poacherg@bilibili).
       const low = c.officers.filter((x) => g.officers[x].loyalty < 90); if (!low.length) return toast(t('act.reward_needless'));
       const id = await executor(c, t('act.reward_who'), low); if (id == null) return;
-      const kind = await modal(actName(act), (close) => [h('div', { class: 'cities' }, h('button', { class: 'btn', disabled: c.gold < 10, onclick: () => close('gold') }, t('act.reward_gold')), h('button', { class: 'btn', disabled: c.treasure < 1, onclick: () => close('t') }, t('act.reward_treasure')))]); if (!kind) return;
+      const firstQuote = quoteCost(c,act,id), max = giftLimit(c.gold,firstQuote);
+      const kind = await modal(actName(act), (close) => [h('div', { class: 'cities' }, h('button', { class: 'btn', disabled: max < 10, onclick: () => close('gold') }, t('act.reward_gold')), h('button', { class: 'btn', disabled: c.treasure < 1, onclick: () => close('t') }, t('act.reward_treasure')))]); if (!kind) return;
       const treasure = kind === 't';
-      const v = treasure ? { gold: 0 } : await sliders(t('act.reward_gold'), [{ key: 'gold', label: t('act.gold'), min: 10, max: Math.min(100, Math.floor(c.gold / 10) * 10), step: 10, value: 50 }], c.gold < 20 ? { note: t('act.reward_gold_note') } : {}); if (!v) return;
-      const gift = treasure ? t('act.gift_treasure') : t('act.gold_n', { n: v.gold });
+      const v = treasure ? { gold: 0 } : await sliders(t('act.reward_gold'), [{ key: 'gold', label: t('act.gold'), min: 10, max, step: 10, value: 50 }], max === 10 && c.gold >= 10 && c.gold < 20 ? { note: t('act.reward_gold_note') } : {}); if (!v) return;
+      const fees = new Map([[id, treasure ? 0 : firstQuote(v.gold)]]);
+      const gift = treasure ? t('act.gift_treasure') : t('act.gold_n', { n: fees.get(id) });
       // Who else is below 90 (a ruler is never rewarded): the same gift to each, once or until 90.
       const pool = c.officers.filter((x) => x !== id && !G.isRuler(g, x) && g.officers[x].loyalty < 90);
       const run = await confirmBatch(t(treasure ? 'act.reward_treasure' : 'act.reward_gold'), id, { pool, tag: (x) => t('act.tag_loyalty', { n: g.officers[x].loyalty }), until: t('act.reward_until'),
-        plan: (ids, until) => { const n = ids.reduce((a, x) => a + Math.min(g.books, B.rewardNeed(g, cid, x, { gold: v.gold, treasure, until })), 0); return treasure ? { books: n, treasure: n } : { books: n, gold: n * v.gold }; },
+        plan: (ids, until) => {
+          let books = 0, gold = 0, varied = false;
+          for (const target of ids) {
+            const n = Math.min(g.books, B.rewardNeed(g,cid,target,{gold:v.gold,treasure,until}));
+            books += n;
+            if (treasure) continue;
+            if (!fees.has(target)) fees.set(target,G.commandCost(g,v.gold,act,c,target));
+            gold += n * fees.get(target);
+            varied ||= fees.get(target) !== fees.get(id);
+          }
+          return treasure ? {books,treasure:books} : {books,gold,varied};
+        },
         what: (ids, until) => (ids.length === 1 && !until ? t('act.reward_what', { gift, who: name(id) }) : t(until ? 'act.reward_what_until' : 'act.reward_what_each', { who: ids.map(name).join(t('act.sep')), gift })) });
       if (!run) return;
       const res = B.rewardRun(g, cid, run.ids, { gold: v.gold, treasure, until: run.until, books:runLimit() });
       return spend(res, cid, undefined, { title: actName(act), who: res?.lines?.[0]?.id ?? id, mood: 'joy' }); // the one rewarded, 喜 (bank 27 $BD4C)
     }
     case 'alms': {
-      const v = await sliders(actName(act), [{ key: 'gold', label: t('act.gold'), min: 0, max: Math.min(100, Math.floor(c.gold / 10) * 10), step: 10 }, { key: 'rice', label: t('act.rice'), min: 0, max: Math.min(100, Math.floor(c.rice / 10) * 10), step: 10 }], { note: t('act.alms_note'), validate: (x) => x.gold + x.rice > 0 }); if (!v) return;
-      const each = [v.gold && t('act.gold_n', { n: v.gold }), v.rice && t('act.rice_n', { n: v.rice })].filter(Boolean).join(t('act.sep'));
-      const max = Math.min(v.gold ? Math.floor(c.gold / v.gold) : Infinity, v.rice ? Math.floor(c.rice / v.rice) : Infinity);
+      const price = quoteCost(c,act,c.officers[0]), food = quoteCost(c,act,c.officers[0],'rice');
+      const v = await sliders(actName(act), [
+        { key: 'gold', label: t('act.gold'), min: 0, max: giftLimit(c.gold,price), step: 10 },
+        { key: 'rice', label: t('act.rice'), min: 0, max: giftLimit(c.rice,food), step: 10 },
+      ], { note: t('act.alms_note'), validate: (x) => x.gold + x.rice > 0 }); if (!v) return;
+      const gold = price(v.gold), rice = food(v.rice);
+      const each = [(gold || v.gold) && t('act.gold_n', { n: gold }), (rice || v.rice) && t('act.rice_n', { n: rice })].filter(Boolean).join(t('act.sep'));
+      const max = Math.min(gold ? Math.floor(c.gold / gold) : Infinity, rice ? Math.floor(c.rice / rice) : Infinity);
       const n = await confirmCount(act, max, (k) => (k === 1 ? t('act.alms_once', { each }) : t('act.alms_many', { n: k, each }))); if (!n) return;
       return spend(B.charityRun(g, cid, v.gold, v.rice, n), cid);
     }
@@ -3423,7 +3456,7 @@ async function command(cid, act) {
           const n = B.healNeed(g,id,until);
           sum.books += n; sum.gold += G.commandCost(g,50,act,c,id)*n; return sum;
         }, {books:0,gold:0}),
-        what: (ids, until) => (ids.length === 1 && !until ? t('act.hospital_what', { who: name(who), fee:G.commandCost(g,50,act,c,who) }) : t(until ? 'act.hospital_what_until' : 'act.hospital_what_each', { who: ids.map(name).join(t('act.sep')) })) });
+        what: (ids, until, most) => (ids.length === 1 && !until ? t('act.hospital_what', { who: name(who), fee:most.gold }) : t(until ? 'act.hospital_what_until' : 'act.hospital_what_each', { who: ids.map(name).join(t('act.sep')) })) });
       if (!run) return;
       return spend(B.healRun(g, cid, run.ids, { until: run.until, books:runLimit() }), cid);
     }
@@ -3434,7 +3467,7 @@ async function command(cid, act) {
       const who = await executor(c, t('act.school_who'), ok); if (who == null) return;
       const run = await confirmBatch(act, who, { pool: ok.filter((id) => id !== who), tag: (id) => t('act.tag_int', { n: g.officers[id].int }), until: t('act.school_until'),
         plan: (ids, until) => ids.map((id) => B.studyNeed(g, id, until, c)).reduce((a, x) => ({ books: a.books + x.n, gold: a.gold + x.gold }), { books: 0, gold: 0 }),
-        what: (ids, until) => (ids.length === 1 && !until ? t('act.school_what', { who: name(who), fee: G.commandCost(g,G.studyFee(g.officers[who].int)[0],act,c,who) })
+        what: (ids, until, most) => (ids.length === 1 && !until ? t('act.school_what', { who: name(who), fee:most.gold })
           : t(until ? 'act.school_what_until' : 'act.school_what_each', { who: ids.map(name).join(t('act.sep')) })) });
       if (!run) return;
       return spend(B.studyRun(g, cid, run.ids, { until: run.until, books:runLimit() }), cid);
@@ -3484,9 +3517,10 @@ async function command(cid, act) {
       const cols = [[t('act.col_weapon'), (o) => D.equipment[o.weapon]?.atk ?? 0, (o) => gear(D.equipment[o.weapon], 'atk', t('act.stat_atk'))],
         [t('act.col_armor'), (o) => D.equipment[24 + o.armor]?.dfn ?? 0, (o) => gear(D.equipment[24 + o.armor], 'dfn', t('act.stat_def'))]];
       const ids = await pickOfficers(g, t('act.smithy_who'), c.officers, { cols }); if (!ids?.length) return;
-      const id = ids[0], item = await equipShop(id, D.cities[cid].shop, { gold: c.gold, purse: t('act.city_gold'), block: (e) => G.equipBlock(g, id, e) });
+      const id = ids[0], price = quoteCost(c,act,id);
+      const item = await equipShop(id, D.cities[cid].shop, { gold: c.gold, price, purse: t('act.city_gold'), block: (e) => G.equipBlock(g, id, e) });
       if (item == null) return;
-      if (!(await sure(act, t('act.smithy_confirm', { who: name(id), item: G.equipName(item), price: D.equipment[item].price })))) return;
+      if (!(await sure(act, t('act.smithy_confirm', { who: name(id), item: G.equipName(item), price: price(D.equipment[item].price) })))) return;
       return spend(G.buyEquip(g, cid, id, item), cid);
     }
   }
@@ -3744,7 +3778,7 @@ async function settleMenu(w, res, side) {
 
 // 铁铺 / 战场武器店: weapons and armour in their own tables, each with its stat set against what he
 // carries now. Resolves to the chosen equipment id, or null.
-function equipShop(id, stock, { gold, purse, block, title = t('warui.smithy') }) {
+function equipShop(id, stock, { gold, purse, block, price = value => value, title = t('warui.smithy') }) {
   const eq = stock.map((e) => D.equipment[e]), o = g.officers[id];
   const now = { weapon: D.equipment[o.weapon], armor: D.equipment[24 + o.armor] };
   return modal(title, (close) => [h('p', { class: 'hint' }, t('warui.shop_now', { who: name(id), weapon: now.weapon ? G.equipName(now.weapon.id) : '—', atk: now.weapon?.atk ?? 0, armor: now.armor ? G.equipName(now.armor.id) : '—', dfn: now.armor?.dfn ?? 0, purse, gold })),
@@ -3753,9 +3787,9 @@ function equipShop(id, stock, { gold, purse, block, title = t('warui.smithy') })
       if (!list.length) return null;
       return h('div', { class: 'shop' }, h('h4', {}, title),
         h('div', { class: 'shop-row head' }, h('span', {}, t('warui.shop_col_name')), h('span', {}, label), h('span', {}, t('warui.shop_col_cmp')), h('span', {}, t('warui.shop_col_weight')), h('span', {}, t('warui.shop_col_price')), h('span', {})),
-        ...list.map((e) => { const why = block(e.id), dv = e[k] - (now[kind]?.[k] ?? 0);
-          return h('button', { class: 'shop-row', disabled: gold < e.price || !!why, title: why || null, onclick: () => close(e.id) },
-            h('span', { class: 'nm' }, h('img', { class: 'eqi', src: equipIcon(e.id), alt: '' }), G.equipName(e.id)), h('span', {}, e[k]), h('span', { class: dv > 0 ? 'up' : dv < 0 ? 'down' : '' }, dv > 0 ? `+${dv}` : dv || '—'), h('span', {}, e.weight), h('span', {}, t('warui.gold_n', { n: e.price })), h('small', {}, why || (gold < e.price ? t('warui.shop_no_gold') : ''))); }));
+        ...list.map((e) => { const why = block(e.id), cost = price(e.price), dv = e[k] - (now[kind]?.[k] ?? 0);
+          return h('button', { class: 'shop-row', disabled: gold < cost || !!why, title: why || null, onclick: () => close(e.id) },
+            h('span', { class: 'nm' }, h('img', { class: 'eqi', src: equipIcon(e.id), alt: '' }), G.equipName(e.id)), h('span', {}, e[k]), h('span', { class: dv > 0 ? 'up' : dv < 0 ? 'down' : '' }, dv > 0 ? `+${dv}` : dv || '—'), h('span', {}, e.weight), h('span', {}, t('warui.gold_n', { n: cost })), h('small', {}, why || (gold < cost ? t('warui.shop_no_gold') : ''))); }));
     }),
     h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: () => close(null) }, t('warui.cancel')))], { wide: true });
 }

@@ -1,4 +1,4 @@
-import { rule } from '../../../../engine/core/ruleset.js';
+import { bindRule } from '../../../../engine/core/ruleset.js';
 import { NONE, playableFactions } from '../../../../engine/core/game/context.js';
 
 const original = ['dong_zhuo','yuan_shao','cao_cao','sun_ce','liu_bei','liu_zhang','ma_teng'];
@@ -33,5 +33,6 @@ export function setupRealm(g,opening,orders,spec) {
   }
   if (Object.keys(realm).length) g.realm=realm;
 }
-export const aiProfile=rule('aiProfile',(g,data,f)=>g.realm?.profiles?.[f] ?? data.factions[f]?.like ?? (f<7?f:0));
+export let aiProfile;
+bindRule('aiProfile',(g,data,f)=>g.realm?.profiles?.[f] ?? data.factions[f]?.like ?? (f<7?f:0),fn=>{ aiProfile=fn; });
 export const heirsOf=(g,data,f)=>g.realm?.succession?.[f] ?? data.succession?.[f] ?? [];

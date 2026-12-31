@@ -1,4 +1,4 @@
-import { rule } from '../../../../../engine/core/ruleset.js';
+import { bindRule, rule } from '../../../../../engine/core/ruleset.js';
 import { canInvade, debutYear } from '../balance.js';
 import { aiAttempt, endDiplomacy, relationship, treaty } from '../relations.js';
 import { successRate } from '../command-hooks.js';
@@ -24,7 +24,8 @@ const basePolicy = {
   rewardThreshold:() => 70,
 };
 // Resolve the faction's policy before optional providers (including warlike AI).
-const aiPolicy = rule('aiPolicy', () => basePolicy);
+let aiPolicy;
+bindRule('aiPolicy', () => basePolicy, fn=>{ aiPolicy=fn; });
 const policy = (game,faction) => mods.rule('ai.policy', game, aiPolicy(game,faction), {faction});
 
 const KEEP = [[30, 60, 90], [20, 50, 80], [10, 40, 70]]; // cumulative cut-offs for keeping 4/3/2 (else 1)
@@ -54,8 +55,10 @@ const playTurn = rule('aiTurn', async function playTurn(g,f,io) {
   let w = plan.weights(g, weights(g, f));
   if (mods.has('ai.commandScore')) {
     w = w.map((n,i)=>Math.max(0,Math.floor(mods.modify('ai.commandScore',g,n,{faction:f,action:['attack','other','domestic'][i]}))));
-    if (!w.some(Boolean)) w[2]=1;
   }
+  // An empty draw range would never terminate. Keep a custom table immutable.
+  const total=w[0]+w[1]+w[2];
+  if (!Number.isFinite(total) || total<=0) w=[0,0,1];
   if (pts > 0) housekeeping(g, f, r, spend);
   if (pts > 0) plan.prelude?.(g, f, spend);
   if (pts <= 0 || g.over) return;
@@ -581,7 +584,8 @@ export const DO = {
 
 // One BEC7 action in the selected city: faction threshold out of 80, then the sub-draw. A custom policy can replace both draws
 // with its own choice; the chosen job, its cost draws and the five-point charge are unchanged.
-const domestic = rule('aiDomesticAction', function domestic(g, f, c, r, spend) {
+let domestic;
+bindRule('aiDomesticAction', function domestic(g, f, c, r, spend) {
   const pick = policy(g, f).domestic;
   if (pick) {
     const k = pick(g, f, c, equipPick(g, c)?.price ?? null);
@@ -600,7 +604,7 @@ const domestic = rule('aiDomesticAction', function domestic(g, f, c, r, spend) {
     return DO.reward(g, c, r) ? (spend(5) || true) : false;
   }
   return DO.study(g, c, r) ? (spend(5) || true) : false;
-});
+},fn=>{ domestic=fn; });
 
 // C337's choice: highest-war officer (the later one on a tie) with an upgrade in the AI stock, and its item and price;
 // armour always charged 240. null with no weapons shop, no candidate, or gold short of that price. Draws nothing.

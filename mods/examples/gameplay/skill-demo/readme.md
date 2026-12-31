@@ -6,4 +6,6 @@
 
 停用并重新加载后关羽失去这项额外技能，已造成的兵损和已获得的经验保留。
 
+在 [mod.json](mod.json) 的 requires.capabilities 里声明战场能力 `war.expedition`。如果当前规则集没有声明支持，管理页会提示缺项。
+
 [入口脚本](main.js)演示技能注册、武将分配、计策和特效。[接口说明](../../../../docs/mod/skills.md)列出了更多选项。

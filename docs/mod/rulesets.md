@@ -30,9 +30,9 @@
 }
 ```
 
-入口模块具名导出 `rules` 对象。普通函数接收原版函数 base，再接收原有参数。调用一次 base 可以沿用原结算，省略调用则自行实现。未声明的接口沿用原版。使用相对路径导入包内模块。规则集脚本与玩法脚本权限相同，只导入信任的文件。
+入口模块具名导出 `rules` 对象。普通函数接收原版函数 base，再接收原有参数。调用一次 base 可以沿用原结算，省略调用则自行实现。未声明的接口沿用原版。使用相对路径导入包内模块。内置 vanilla 随引擎同步提供，自制规则集请使用自己的 ID。规则集脚本与玩法脚本权限相同，只导入信任的文件。
 
-普通玩法可以在自己的 mod.json 写入 `"requires": {"capabilities":["faction.orders"]}`。模组管理、剧本预览和 `node tools/mods/check_mod.mjs --all` 提示缺项，旧玩法继续按原有开关和依赖加载。能力名称是双方约定，作者应列出实际支持的能力，参考[原版清单](../../mods/vanilla/rulesets/vanilla/mod.json)。
+普通玩法可以参考[关羽火攻](../../mods/examples/gameplay/skill-demo/mod.json)，在自己的 mod.json 写入 `"requires": {"capabilities":["faction.orders"]}`。模组管理、剧本预览和 `node tools/mods/check_mod.mjs --all` 提示缺项，旧玩法继续按原有开关和依赖加载。能力名称是双方约定，作者应列出实际支持的能力，参考[原版清单](../../mods/vanilla/rulesets/vanilla/mod.json)。
 
 Node 工具从 [engine/core/ruleset.js](../../engine/core/ruleset.js) 导入注册与选择函数。先调用 `registerRuleset(meta,rules,state)`，再用 `selectRuleset(id)` 选择。切换前先结束上一局，按剧本重新设置数据。浏览器切换剧本会重新加载页面。
 
@@ -75,7 +75,7 @@ aiPolicy(base, game, faction) {
 | 入口 | 作用 |
 | --- | --- |
 | `aiProfile(g, data, f)` | 选择原版势力模板编号 0～6，影响调度、征调和内政倾向。 |
-| `aiWeights(g, f)` | 返回出征、其他、内政三项权重，再交给策略和 `ai.commandScore`。 |
+| `aiWeights(g, f)` | 返回出征、其他、内政三项权重，再交给策略和 `ai.commandScore`。权重全为零时转入内政。 |
 | `aiTurn(g, f, io)` | 替换完整 AI 回合，可异步。引擎在外层派发 `ai.turnStart` 和 `ai.turnEnd`，无需手工补发。 |
 | `housekeeping(g, f, r, spend)` | 回合准备。原版在权重计算前后各执行一次，第二次需有剩余预算。 |
 | `aiAttack(g, f, r, io, spend, gate)` | 出征分支，可异步。已有 `ai.attackDecision` 钩子先执行。`gate` 是已抽出的空城判定值。 |
@@ -116,3 +116,19 @@ export const state = {
 ```
 
 迁移只处理规则集私有数据的副本，普通玩法仍使用 game.mods。只看档位或打开编辑器不会触发迁移。规则集丢失、入口加载失败或无法迁移时，恢复提供原 ID 的兼容版本并重新加载，原档保留。Node 调用方可在开始游玩前调用 `restoreRules(game)`，成功时返回 null，失败时返回含 ID 和原因的对象。
+
+## P08 · 五城决胜
+
+[示例合集](../../mods/examples/README.md)同时提供地图、剧本、规则集、玩法与数据包。查看[剧本清单](../../mods/examples/scenarios/five-cities/scenario.json)和[速战脚本](../../mods/examples/rulesets/short-war/main.js)。十城试局与五城决胜共用同一张地图。速战只替换两个决定，每个势力在原额度上多拿两本命令书，玩家占领五城即可获胜。其他接口沿用原版。
+
+```sh
+node tools/mods/bundle.mjs pack examples
+node tools/mods/bundle.mjs check dist/mods/examples.zip
+node tools/mods/bench_rulesets.mjs
+```
+
+在标题页导入 examples.zip，应用后从「新的征程」选择「五城决胜」。直接运行源码可使用 `?scenarios`，也可用 `?scenario=five-cities` 选定剧本。规则集跟随剧本，无需单独勾选。把它移动到其他 ZIP 时保留组件 ID，补装后原档依然可用。
+
+只想发布速战示例时，运行 `node tools/mods/bundle.mjs combine five-cities sample-10 short-war --id short-demo --name 五城决胜`。这样会同时带上地图、共享的十城剧本资料和规则集。只打包 five-cities 时工具会列出需要另行提供的内容。
+
+[回归测试](../../tests/mods/p08-short-war.test.mjs)覆盖内置、ZIP、缺少规则集、跨包恢复和普通玩法数据。性能数据和复测步骤见[测试报告](ruleset-performance.md)。

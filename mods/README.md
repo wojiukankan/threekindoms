@@ -8,7 +8,7 @@
 - [地图与剧本制作](../docs/mod/map-scenario-tools.md) · [十城试局](examples/scenarios/sample-10/README.md) · [32 城示例](examples/scenarios/sample-32/README.md)
 - [单包与合集打包](../docs/mod/author-tools.md) · [游戏内安装](../docs/mod/zip.md)
 
-[示例合集](examples/README.md)把关羽火攻、两个测试剧本和各自的地图、加城数据包放在同一项目。运行 `node tools/mods/bundle.mjs pack examples` 可打成一个 ZIP。
+[示例合集](examples/README.md)把关羽火攻、三个测试剧本、两张地图、速战规则、加城数据包放在同一项目。运行 `node tools/mods/bundle.mjs pack examples` 可打成一个 ZIP。
 
 ## 首批可选剧本
 

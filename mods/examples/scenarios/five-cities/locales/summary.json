@@ -1,0 +1,10 @@
+{
+  "name": {
+    "zh-Hans": "五城决胜",
+    "en": "Five Cities to Win"
+  },
+  "description": {
+    "zh-Hans": "沿用十城试局的地图和阵容。各势力每回合多两本命令书，玩家控制五座城即可获胜。",
+    "en": "Same map and cast as Ten Cities. Each faction gets two extra orders per turn. Hold five cities to win."
+  }
+}

@@ -72,3 +72,15 @@ test('faction policy, march, domestic resume and lifecycle use one dispatch per 
   assert.equal(g.seed,before);
   assert.deepEqual(mods.errors,[]);
 });
+
+test('an all-zero ruleset weight table falls back to domestic work without mutating it',async t=>{
+  t.after(()=>selectRuleset('vanilla'));
+  const weights=Object.freeze([0,0,0]);
+  let actions=0;
+  registerRuleset({id:'peaceful',version:'1'},{
+    aiWeights:()=>weights,housekeeping(){},aiDomestic(){actions++;},
+  });
+  selectRuleset('peaceful');
+  await aiTurn(G.newGame(-1,1,42),4,{});
+  assert.equal(actions,1);
+});

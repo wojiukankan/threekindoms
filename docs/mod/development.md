@@ -48,7 +48,7 @@ node tools/mods/check_mod.mjs --all --index
 
 ## 2. 目录和清单
 
-[示例合集](../../mods/examples/README.md)演示如何把技能、地图、剧本和增量数据包放进同一项目。查看[清单](../../mods/examples/bundle.json)和各组件目录，使用 `node tools/mods/bundle.mjs pack examples` 打包。
+[示例合集](../../mods/examples/README.md)演示如何把[规则集](rulesets.md)、技能、地图、剧本和增量数据包放进同一项目。查看[清单](../../mods/examples/bundle.json)和各组件目录，使用 `node tools/mods/bundle.mjs pack examples` 打包。
 
 [四项玩法合集](../../mods/gameplay/README.md)是多玩法项目示例。`mods/gameplay/bundle.json` 的 gameplay 数组列出四个组件。目录中的第一个 gameplay 是项目名，第二个是组件类型。每个组件保留自己的 mod.json、入口和语言表。添加新玩法只需追加组件目录和清单项，不必在总入口手动注册。运行 `node tools/mods/bundle.mjs pack gameplay` 即可发布。
 

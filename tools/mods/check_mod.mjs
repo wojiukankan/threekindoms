@@ -131,7 +131,7 @@ function main(args) {
     try {
       const meta = json(path);
       check(meta.id===id,'id 应为 '+id);
-      if (kind==='ruleset') check(meta.type==='ruleset' && statSync(join(dirname(path),meta.entry)).isFile(),'基础规则入口无效');
+      if (kind==='ruleset') check(meta.type==='ruleset' && statSync(join(dirname(path),meta.entry || 'main.js')).isFile(),'基础规则入口无效');
     } catch (error) { errors.add(path+'：'+error.message); }
   }
   if (errors.size) throw Error([...errors].join('\n'));

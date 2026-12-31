@@ -8,8 +8,12 @@ export async function discoverRulesets(catalog,installed,read,report) {
     const path=catalog.resolve('rulesets/'+id+'/mod.json');
     try {
       const meta=await read(path);
+      if (meta.labels) {
+        const labels=await read(path.slice(0,path.lastIndexOf('/')+1)+meta.labels);
+        meta.name=Object.fromEntries(Object.entries(labels).map(([lang,table])=>[lang,table[meta.name]??meta.id]));
+      }
       const base=new URL('../../'+path,import.meta.url);
-      return {...meta,kind:'ruleset',load:()=>import(new URL(meta.entry,base).href)};
+      return {...meta,kind:'ruleset',load:()=>import(new URL(meta.entry || 'main.js',base).href)};
     } catch (error) { report(error,id); }
   }));
   const found=new Map([[vanilla.id,vanilla]]);

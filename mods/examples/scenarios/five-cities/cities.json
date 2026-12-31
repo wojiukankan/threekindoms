@@ -1,0 +1,12 @@
+[
+  {"id":0,"faction":4,"gold":190,"rice":280,"pop":210,"land":30,"disaster":40,"gov":45,"reserve":100,"industry":35,"treasure":0,"officers":[222,38,153]},
+  {"id":1,"faction":1,"gold":270,"rice":390,"pop":350,"land":40,"disaster":45,"gov":50,"reserve":100,"industry":45,"treasure":0,"officers":[8,51,191,167]},
+  {"id":2,"faction":2,"gold":220,"rice":330,"pop":210,"land":25,"disaster":40,"gov":50,"reserve":100,"industry":30,"treasure":0,"officers":[131,5,30]},
+  {"id":3,"faction":0,"gold":450,"rice":640,"pop":380,"land":35,"disaster":45,"gov":20,"reserve":100,"industry":40,"treasure":0,"officers":[173,219,218,106,143]},
+  {"id":4,"faction":0,"gold":500,"rice":700,"pop":400,"land":30,"disaster":50,"gov":20,"reserve":100,"industry":40,"treasure":0,"officers":[22,211,23,37,186]},
+  {"id":5,"faction":6,"gold":170,"rice":250,"pop":140,"land":15,"disaster":40,"gov":45,"reserve":100,"industry":20,"treasure":0,"officers":[182,44]},
+  {"id":6,"faction":6,"gold":190,"rice":280,"pop":160,"land":20,"disaster":35,"gov":40,"reserve":100,"industry":25,"treasure":0,"officers":[162,146,148]},
+  {"id":7,"faction":5,"gold":240,"rice":360,"pop":210,"land":25,"disaster":45,"gov":40,"reserve":100,"industry":20,"treasure":0,"officers":[220,16,70,209]},
+  {"id":8,"faction":2,"gold":250,"rice":360,"pop":220,"land":20,"disaster":50,"gov":50,"reserve":100,"industry":25,"treasure":0,"officers":[130,29,126,26]},
+  {"id":9,"faction":3,"gold":290,"rice":420,"pop":200,"land":25,"disaster":45,"gov":45,"reserve":100,"industry":25,"treasure":0,"officers":[138,45,141]}
+]

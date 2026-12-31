@@ -117,6 +117,9 @@ function main([command,...args]) {
     const rules=p.meta?.ruleset?.id??p.meta?.ruleset;
     if (p.kind==='scenario' && rules && rules!=='vanilla' && !b.items.some(x=>x.kind==='ruleset'&&x.id===rules))
       console.log('  外部规则集',rules);
+    const shared=p.meta?.shared;
+    if (p.kind==='scenario' && shared && shared!=='vanilla-189' && !b.items.some(x=>x.kind==='scenario'&&x.id===shared))
+      console.log('  外部剧本资料',shared);
     const map=p.meta?.map?.id??p.meta?.map;
     if (p.kind==='scenario' && map && !b.items.some(x=>x.kind==='map'&&x.id===map))
       console.log('  外部地图',map);
