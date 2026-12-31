@@ -505,7 +505,7 @@ function createWindow() {
   const archiveDir = path.join(app.getPath('userData'), 'mods');
   ipcMain.handle('mods:read', e => {
     if (e.sender !== wc || !existsSync(archiveDir)) return [];
-    return readdirSync(archiveDir).filter(name => /^(?:(?:map|scenario|pack)\.)?[a-z0-9_-]+\.zip$/i.test(name))
+    return readdirSync(archiveDir).filter(name => /^(?:(?:map|scenario|pack|mod)\.)?[a-z0-9_-]+\.zip$/i.test(name))
       .map(name => path.join(archiveDir, name)).filter(file => lstatSync(file).isFile())
       .map(file => ({key:path.basename(file,'.zip'),bytes:readFileSync(file)}));
   });
@@ -513,7 +513,7 @@ function createWindow() {
     if (e.sender !== wc) return;
     mkdirSync(archiveDir, { recursive:true });
     for (const [id, bytes] of changes) {
-      if (typeof id !== 'string' || !/^(?:(?:map|scenario|pack)\.)?[a-z0-9_-]+$/i.test(id)) throw Error('Invalid ZIP id');
+      if (typeof id !== 'string' || !/^(?:(?:map|scenario|pack|mod)\.)?[a-z0-9_-]+$/i.test(id)) throw Error('Invalid ZIP id');
       const file = path.join(archiveDir, id + '.zip');
       if (!bytes) require('node:fs').rmSync(file, { force:true });
       else {

@@ -43,14 +43,8 @@
     }
   ],
   "version": "1.0.0",
-  "name": {
-    "zh-Hans": "十城试局",
-    "en": "Ten Cities"
-  },
-  "description": {
-    "zh-Hans": "十座城池组成的紧凑战场，用于测试行军与战斗。",
-    "en": "A compact test campaign for marches and battles."
-  },
+  "name": "name",
+  "description": "description",
   "author": "Three Kingdoms HD-2D",
   "cityCount": 10,
   "sample": true,
@@ -62,5 +56,6 @@
   "locales": {
     "zh-Hans": "locales/zh-Hans/faction.json",
     "en": "locales/en/faction.json"
-  }
+  },
+  "labels": "locales/summary.json"
 }

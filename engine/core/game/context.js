@@ -183,8 +183,8 @@ export const seatName = (cid) => { const c = D.cities[cid]; return c.seat != nul
 export const factionName = (g, f) => {
   if (f == null || f === NONE) return t('rules.no_owner');
   const override='faction.'+D.factions[f]?.key;
-  if (D.strings && origin?.scenario!==DEFAULT_SCENARIO && (D.strings[locale()]?.[override]??D.strings['zh-Hans']?.[override]))
-    return D.strings[locale()]?.[override]??D.strings['zh-Hans'][override];
+  const local=D.strings?.[locale()]?.[override]??D.strings?.['zh-Hans']?.[override];
+  if (origin?.scenario!==DEFAULT_SCENARIO && local) return local;
   const who = g.factions[f].ruler ?? g.factions[f].fallen;
   return who != null ? name(who) : nameOf('faction', D.factions[f].key);
 };

@@ -329,6 +329,8 @@ when 决定该条目的 modifiers 和 on 是否生效。已分配的技能还会
 
 ## H10 · 剧本注册与切换
 
+以下接口用于在当前地图和剧本上调整开局。需要绑定独立地图、追加武将或使用独立存档时，见[独立剧本制作](scenarios.md)。
+
 ```js
 mod.scenarios.register({
   id:'harvest', name:'丰年试局', start:{year:189,month:0},

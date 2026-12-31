@@ -1,6 +1,6 @@
 # 数据库与剧本
 
-游戏和存档编辑器共用 `engine/core/entity/scenario.js`。当前默认剧本为 `vanilla-189`，沿用原版的开局和胜负规则。仅当启用提供剧本的 MOD 时，“新的征程”才显示剧本选择框。参见[注册示例](hooks.md#h10)。
+游戏和存档编辑器共用 `engine/core/entity/scenario.js`。当前默认剧本为 `vanilla-189`，沿用原版的开局和胜负规则。安装独立剧本后，「新的征程」先显示剧本预览。原有 H10 玩法 MOD 剧本保留难度页面的下拉框。参见[注册示例](hooks.md#h10)。
 
 ## 改哪份文件
 
@@ -17,7 +17,7 @@
 
 ## 加载与存档
 
-游戏先合并公共资料与开局，再加入城址，最后叠加玩家选择的数据包。每次切换数据包都从干净的基础数据开始。选择 MOD 剧本后，仅在新开局时按编号覆盖城市、势力和武将数据。模组剧本与同一地图包内的其他剧本共用存档栏位。开局年月只在新建游戏时使用。读档沿用存档内的年月、归属和武将状态，保留版本 2 的格式和版本 1 的迁移流程。旧档无需补写剧本编号。
+游戏先合并公共资料与开局，再加入城址，最后叠加玩家选择的数据包。每次切换数据包都从干净的基础数据开始。H10 的脚本剧本仅在新开局时覆盖城市、势力和武将数据，同一底层开局的 H10 选项共用存档栏位。独立剧本按自己的来源区分存档。开局年月只在新建游戏时使用。读档沿用存档内的年月、归属和武将状态，保留版本 2 的格式和版本 1 的迁移流程。旧档无需补写剧本编号。
 
 ## 维护旧工具
 
@@ -33,7 +33,7 @@ node tools/mods/check_pack.mjs --all
 
 ## S01 · 独立剧本
 
-scenarios/index.json 按展示顺序列出目录名。每个目录保留 scenario.json、cities.json、officers.json、events.json、strategy.json 五份开局文件。清单包括 id、version、name、description、author、start、map、ruleset、cityCount 和 factions。名称和简介可以使用 zh-Hans 和 en。一个剧本固定绑定一张地图。
+scenarios/index.json 按展示顺序列出目录名。每个目录保留 scenario.json、cities.json、officers.json、events.json、strategy.json 五份开局文件。清单包括 id、version、name、description、author、start、map、ruleset、cityCount 和 factions。名称和简介可在 labels 指向的 locales/summary.json 中配置 zh-Hans 和 en，清单里的 name、description 对应语言表的键。一个剧本固定绑定一张地图。
 
 vanilla-189 默认可见。sample 标记内置测试剧本，通常隐藏；开发时用 ?scenarios 查看全部。旧 H10 登记的剧本继续叠加到原来的开局。
 
@@ -85,3 +85,17 @@ node tools/simulation/sim_core.mjs 10 42 --scenario sample-10
 node tools/simulation/sim_game.mjs 4 1 10 42 --scenario sample-10
 node tools/simulation/sim_field.mjs 12 --scenario sample-10
 ```
+
+## S09 · 复测流程
+
+标题选「模组管理」，导入 sample-10 的剧本 ZIP 并应用。测试地图已在本版内置，另发地图时可同时导入。进入「新的征程」选择「十城试局」，确认地图和势力，再选难度与君主。未安装额外剧本时仍直接进入原版难度选择。
+
+```sh
+node tools/scenarios/check_scenario.mjs --all
+node --test tests/engine/scenarios.test.mjs
+node --test tests/engine/scenarios-ui.test.mjs
+```
+
+浏览器用例需 Playwright。测试临时生成同 ID 的地图和剧本 ZIP，给刘备增加一座城作为运输起点。验证同主版本更新、军团运金、秘策状态、原版与测试剧本同槽独立、第三天中断战斗、卸载、重新安装和继续战斗。测试局与用户存档隔离。
+
+对照版本为 6818925。原版固定种子对照共 48 局、32,599 个回合，未发现状态差异。原版和旧加城包各 21 组手动、自动存档往返通过。离线检查从桌面构建目录及解包后的 APK 读取资源，覆盖原版、两张独立测试地图和旧加城包。本机浏览器检查未覆盖安卓真机和 Electron 原生窗口。

@@ -10,6 +10,7 @@ import {campaignPlan} from '../../engine/mod/order.js';
 export async function checkScenario(id,get=read) {
   const issues=[], fail=(file,message)=>issues.push(file+'.json: '+message);
   const dir='scenarios/'+id+'/', meta=get(dir+'scenario.json');
+  if(meta.labels) get(dir+meta.labels);
   const common=meta.shared?'scenarios/'+meta.shared+'/':dir;
   const map=meta.map?.id??meta.map, layout=await readMap(get,map);
   for(const issue of inspect(layout)) fail('map',issue);
@@ -21,6 +22,7 @@ export async function checkScenario(id,get=read) {
   const people=get('database/officers/index.json'), template=reference(people);
   for(const extra of meta.addOfficers??[]) {
     const like=people[template(extra.like)];
+    if(extra.art!=null && !people[template(extra.art)]) fail('scenario','art '+extra.art);
     if(!like||people.some(o=>o.key===extra.key)) fail('scenario','addOfficers '+extra.key+' like '+extra.like);
     people.push({...like,...extra,id:people.length});
   }
@@ -71,7 +73,8 @@ export async function checkScenario(id,get=read) {
   const events=get(common+'events.json'), strategy=get(common+'strategy.json');
   for(const kind of ['search_table','join_table','succession']) checkLists('events',kind,events[kind]);
   checkLists('strategy','search_preference',strategy.search_preference);
-  for(const order of strategy.turn_orders) {
+  if(!strategy.turn_orders?.length) fail('strategy','turn_orders empty');
+  for(const order of strategy.turn_orders??[]) {
     const ids=new Set(order.map(house));
     if(order.length!==houses.length||houses.some(f=>!ids.has(f.id))) fail('strategy','turn_orders '+order);
   }

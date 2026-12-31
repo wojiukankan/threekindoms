@@ -13,7 +13,9 @@ export function unpack(bytes) {
     if (size > 128 * 1024 * 1024) throw Error(t('plugins.large'));
     return true;
   } });
-  const roots = Object.keys(files).filter(k => /^(?:[^/]+\/)?(?:mod|pack|map|scenario)\.json$|^(?:maps\/[^/]+\/map|scenarios\/[^/]+\/scenario)\.json$/.test(k));
+  // A nested JSON asset in an existing plugin is not another archive root.
+  const manifests=Object.keys(files).filter(k=>/^(?:[^/]+\/)?(?:mod|pack|map|scenario)\.json$|^(?:maps\/[^/]+\/map|scenarios\/[^/]+\/scenario)\.json$/.test(k));
+  const roots=manifests.filter(k=>!manifests.some(parent=>!parent.includes('/') && k.includes('/')));
   if (roots.length !== 1) throw Error(t('plugins.manifest'));
   const root = roots[0], dir = root.slice(0, root.lastIndexOf('/') + 1);
   const get = path => files[dir + relative(path)];
@@ -26,8 +28,9 @@ export function unpack(bytes) {
       (meta.dependencies != null && !Array.isArray(meta.dependencies)) ||
       (pack && !/^[a-z0-9][a-z0-9-]{0,39}$/.test(meta.id)) || (kind==='mod' && (!get(meta.entry || 'main.js') || meta.type === 'ruleset'))) throw Error(t('plugins.manifest'));
   if (kind==='scenario'||kind==='map') {
+    const labels=meta.labels?json(meta.labels):{};
     return {id:meta.id,version:meta.version,kind,installed:true,meta,json,
-      name:meta.name??meta.id,description:meta.description,author:meta.author,
+      name:labels?.[meta.name]??meta.name??meta.id,description:labels?.[meta.description]??meta.description,author:meta.author,
       dependencies:meta.dependencies};
   }
   const tables = meta.labels ? json(meta.labels) : {};

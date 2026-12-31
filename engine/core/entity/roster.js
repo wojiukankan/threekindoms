@@ -18,7 +18,7 @@ export function prepareRoster({scenario,people,places,holdings,roster,events,str
     o.city=city(o.city);
     o.faction=house(o.faction);
   }
-  const active=new Set(roster.filter(o=>o.appear!=='absent').map(o=>o.id));
+  const active=new Set(roster.filter(o=>o.appear && o.appear!=='absent').map(o=>o.id));
   const members=list=>list.map(person).filter(id=>active.has(id));
   for(const c of holdings) {
     c.id=city(c.key??c.id);

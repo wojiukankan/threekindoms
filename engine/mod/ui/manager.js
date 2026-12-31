@@ -21,16 +21,19 @@ export async function manage(bundled, installed = []) {
       try {
         const bytes = await file.arrayBuffer(), p = unpack(bytes);
         const key=contentKey(p);
-        const i = list.findIndex(x => contentKey(x) === contentKey(p));
+        const i = list.findIndex(x => contentKey(x) === key);
         if (i < 0) list.push(p);
         else {
           p.storageKey=list[i].storageKey;
           list[i]=p;
         }
-        draft[contentKey(p)] = { enabled:true, settings:draft[contentKey(p)]?.settings ?? {} };
-        changes.set(key,bytes);
-        if (p.storageKey && p.storageKey!==key) changes.set(p.storageKey,null);
-        p.storageKey=key;
+        draft[key] = { enabled:true, settings:draft[key]?.settings ?? {} };
+        // Legacy archives used the bare id for either a pack or a script.
+        // Preferences stay keyed by script id, but new disk keys always carry the type.
+        const storageKey=p.kind+'.'+p.id;
+        changes.set(storageKey,bytes);
+        if (p.storageKey && p.storageKey!==storageKey) changes.set(p.storageKey,null);
+        p.storageKey=storageKey;
         notes.push(local(p.name) + ' · ' + p.version);
         draw();
         box.children[i < 0 ? list.length-1 : i].scrollIntoView({block:'nearest'});
@@ -93,9 +96,10 @@ export async function manage(bundled, installed = []) {
   if (!apply) return;
   try {
     await updateLibrary(changes);
-    for (const [id, bytes] of changes) if (!bytes) {
-      delete prefs[id];
-      if (installed.some(p=>p.pack && (p.storageKey??contentKey(p))===id && localStorage.getItem('haou-hd2d-pack')===p.id)) localStorage.removeItem('haou-hd2d-pack');
+    for (const p of installed) {
+      if (changes.get(p.storageKey)!==null || list.some(row=>row.installed && contentKey(row)===contentKey(p))) continue;
+      delete prefs[contentKey(p)];
+      if (p.pack && localStorage.getItem('haou-hd2d-pack')===p.id) localStorage.removeItem('haou-hd2d-pack');
     }
     localStorage.setItem(PREF_KEY, JSON.stringify({ ...prefs, ...draft })); }
   catch { return toast(t('plugins.failed')); }

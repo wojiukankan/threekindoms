@@ -68,6 +68,11 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
 // Only read summaries here. Opening a preview must never change the active database.
 export async function scenarioCatalog(read,{samples=false,active}={}) {
   const ids=await read('scenarios/index.json');
-  const rows=await Promise.all(ids.map(id=>read('scenarios/'+id+'/scenario.json')));
+  const rows=await Promise.all(ids.map(async id=>{
+    const dir='scenarios/'+id+'/';
+    const row=await read(dir+'scenario.json');
+    const labels=row.labels ? await read(dir+row.labels) : {};
+    return {...row,name:labels?.[row.name]??row.name,description:labels?.[row.description]??row.description};
+  }));
   return rows.filter(row=>!row.sample || samples || row.id===active);
 }

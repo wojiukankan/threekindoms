@@ -11,7 +11,12 @@ export function createScenario(id,from='vanilla-189',out=base) {
   if(m.shared) for(const f of ['events.json','officers.json','strategy.json'])
     cpSync(join(base,m.shared,f),join(dir,f));
   delete m.shared; delete m.sample;
-  writeFileSync(file,JSON.stringify({...m,id,name:id,author:'',version:'1.0.0'},null,2)+'\n');
+  if(m.labels) {
+    const path=join(dir,m.labels), labels=JSON.parse(readFileSync(path));
+    labels[m.name]={'zh-Hans':id,en:id};
+    writeFileSync(path,JSON.stringify(labels,null,2)+'\n');
+  }
+  writeFileSync(file,JSON.stringify({...m,id,name:m.labels?m.name:id,author:'',version:'1.0.0'},null,2)+'\n');
   return dir;
 }
 if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {
