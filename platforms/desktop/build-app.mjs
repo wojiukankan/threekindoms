@@ -1,5 +1,6 @@
 // Snapshot the playable game into platforms/desktop/app/ for the Electron shell, fully offline.
 //   node platforms/desktop/build-app.mjs
+//   node platforms/desktop/build-app.mjs --debug               # include the examples bundle for testing
 //   node platforms/desktop/build-app.mjs --generated-music     # no local audio: chiptune BGM stand-ins, committed SFX
 //   node platforms/desktop/build-app.mjs --no-original-music   # leave the original-game BGM out (SFX stay original)
 //   node platforms/desktop/build-app.mjs --official            # the release build: online updates on, and its snapshot (see build.json below)
@@ -46,9 +47,11 @@ const mods = join(here, 'node_modules');
 // retired waist-up set (assets/characters/halfbody/, engine/ui/components/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
 const SKIP = [/^(?:engine|database|mods\/vanilla\/(?:gameplay|rulesets))\/.*locales\/[^/]+\/[^/]+\.json$/, /^engine\/i18n\/GLOSSARY\.md$/, /(^|\/)source(\/|$)/, /^assets\/ui\/title-source/, /^assets\/characters\/halfbody\//, /^assets\/characters\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
 const KEEP = [/^index\.html$/, /^tools\/editor\/save-editor\.html$/, /^engine\//, /^database\//, /^mods\//, /^assets\//];
-// The distribution ships indexed source bundles once. ZIP releases are separate downloads.
-const shipped = new Set(JSON.parse(readFileSync(join(game, 'mods/index.json'), 'utf8')));
-SKIP.push({ test: f => f.startsWith('mods/') && f !== 'mods/index.json' && !shipped.has(f.split('/')[1]) });
+// Use the same selection for the packaged index and the directories it names.
+const modIndex = 'mods/index.json';
+const shipped = new Set(JSON.parse(readFileSync(join(game, modIndex), 'utf8')));
+if (!process.argv.includes('--debug')) shipped.delete('examples');
+SKIP.push({ test: f => f.startsWith('mods/') && f !== modIndex && !shipped.has(f.split('/')[1]) });
 // An extension region of the 战略地图 ships only once it is open to packs (listed in its regions/index.json): until then no pack can
 // declare it, and its pictures would only weigh the package (docs/战略地图数据包_交接_2026-11-17.md).
 const REGIONS = 'assets/maps/sandtable/regions', regionIndex = join(game, REGIONS, 'index.json');
@@ -72,9 +75,11 @@ for (const f of listed) {
   if (!f || !KEEP.some((r) => r.test(f)) || SKIP.some((r) => r.test(f))) continue;
   const src = join(game, f);
   if (!existsSync(src)) continue; // tracked but deleted in the working tree
-  mkdirSync(dirname(join(out, f)), { recursive: true });
-  cpSync(src, join(out, f));
-  files++; bytes += statSync(src).size;
+  const dst = join(out, f);
+  mkdirSync(dirname(dst), { recursive: true });
+  if (f === modIndex) writeFileSync(dst, JSON.stringify([...shipped], null, 2) + '\n');
+  else cpSync(src, dst);
+  files++; bytes += statSync(dst).size;
 }
 // Generate the ending roll before collecting the characters needed by the fonts.
 const credits = readThanks(game);
