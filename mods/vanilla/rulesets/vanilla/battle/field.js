@@ -486,7 +486,15 @@ export const Field = ruleClass('Field', class Field {
   }
   // What the player is told: the chance the cast really has. hitChance / lureChance are the numbers the roll is
   // compared with; the original's roll (core/random/origrng.js) comes under them more often than that many times in 100.
-  odds(u, id, t) { return Math.round(realChance(this.strategyChance(u,id,t))); }
+  strategyProbability(unit,id,target,threshold = this.strategyChance(unit,id,target)) {
+    const base = realChance(threshold);
+    if (!mods.has('war.strategyProbability') || id === 11) return base;
+    const percent = mods.modify('war.strategyProbability',this.g,base,{
+      field:this, war:this.war, unit, id, target, threshold,
+    });
+    return Math.max(0, Math.min(100,percent));
+  }
+  odds(u, id, t) { return Math.round(this.strategyProbability(u,id,t)); }
   // Connected enemy component from t (right,left,down,up), castles excluded (`$B8A1`).
   component(t, diagonal = false) {
     const dirs = diagonal ? CHAIN_DIAGONALS : CHAIN_DIRS;
@@ -527,10 +535,20 @@ export const Field = ruleClass('Field', class Field {
   }
   cast(u, id, t, ai = false, quoted) {
     const result=this.resolveStrategy(u,id,t,ai,quoted);
-    if (result.ok) mods.emit('war.strategyUsed',this.g,{field:this,war:this.war,unit:u,id,target:t,ai,result});
-    return result;
+    if (!result.ok) return result;
+    const ctx = {field:this,war:this.war,unit:u,id,target:t,ai,result,repeat:false};
+    mods.emit('war.strategyUsed',this.g,ctx);
+    if (!mods.has('war.strategyRepeatChance') || !result.hit || !t || this.over || u.gone || t.gone) return result;
+    const chance = mods.modify('war.strategyRepeatChance',this.g,0,ctx);
+    if (chance <= 0 || !this.canCast(u,id,t,0) || (chance < 100 && this.r(10000) >= Math.round(chance*100))) return result;
+    // The second attempt is part of this one command. Roll and notify
+    // separately, but keep the batch length and total payment unchanged.
+    const repeat = this.resolveStrategy(u,id,t,ai,0,true);
+    if (!repeat.ok) return result;
+    mods.emit('war.strategyUsed',this.g,{...ctx,result:repeat,repeat:true});
+    return {...result, repeat, hits:result.hits.concat(repeat.hits), lines:result.lines.concat(repeat.lines)};
   }
-  resolveStrategy(u,id,t,ai,quoted) {
+  resolveStrategy(u,id,t,ai,quoted,repeat=false) {
     const S = strategy(id), r = this.r, a = this.O(u.id), U = (n) => r(n), lines = [], hits = [];
     if (!S) return {ok:false,hit:false,name:id,lines,hits};
     // As before, AI plugin tactics are checked at the player rate, then charged at the AI rate.
@@ -538,13 +556,13 @@ export const Field = ruleClass('Field', class Field {
     if ((!ai || typeof id==='string') && !this.canCast(u, id, t, cost)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < cost ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
     // Project before spending, just as the target preview sees the board.
     const area = mods.has('war.strategyTargets') && DIRECT_DAMAGE.has(id) ? this.strategyTargets(u,id,t) : null;
-    this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
+    if (!repeat) this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
     // Each general hurt pays at once: `$B68B` adds his loss to the cast's running total and hands that total to `$D7FB`, which
     // halves it into the caster's experience and checks his level, one level a call. So a cast on several may raise him more than
     // once, and the effects read his level anew for every target (`$B070`, `$B1E3`: record byte 0B), as L() does.
     let acc = 0;
     const L = () => a.level - 1;
-    const effect = (target,key,n) => this.adjust('war.strategyEffect',n,u,{id,target,key});
+    const effect = (target,key,n) => this.adjust('war.strategyEffect',n,u,{id,target,key,repeat});
     const loss = (v, n) => { const o = this.O(v.id), d = Math.min(o.soldiers, Math.max(0, effect(v,'soldiers',n))); o.soldiers -= d; acc += d; addExp(this.g, u.id, Math.floor(acc / 2)); hits.push({ u: v, soldiers: -d }); lines.push(tr('field.line_loss', { who: nm(v), n: d })); };
     const hp = (v, n) => { const o = this.O(v.id), d = Math.min(o.hp, Math.max(0, effect(v,'hp',n))); o.hp -= d;
       if (d) mods.emit('officer.injured',this.g,{officer:o,before:o.hp+d,loss:d,source:'strategy',war:this.war});
@@ -560,13 +578,18 @@ export const Field = ruleClass('Field', class Field {
       a.soldiers -= 100; (this.ambush ||= {})[u.side] = { u, x: u.x, y: u.y, days: 5 };
       return { ok: true, hit: true, name: S.name, lines: [tr('field.line_ambush_set', { who: nm(u) })], hits };
     }
+    // Observing the probability preserves the original table draw. A changed
+    // percentage still consumes a single draw and can use fractional values.
     const p = this.strategyChance(u,id,t);
-    if (roll100(r) >= p) return { ok: true, hit: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
+    const percent = mods.has('war.strategyProbability') ? this.strategyProbability(u,id,t,p) : null;
+    if (percent !== null && percent !== realChance(p)
+      ? r(65536) >= Math.round(percent*65536/100) : roll100(r) >= p)
+      return { ok: true, hit: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
     if (typeof id==='string') {
       const sustain=(days,data={})=>{
         (t.effects??=[]).push({id,caster:u.id,days:Math.floor(days),data});
       };
-      invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,loss,hp,effect,lines,hits,sustain},null);
+      invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,repeat,loss,hp,effect,lines,hits,sustain},null);
     } else if (DIRECT_DAMAGE.has(id)) {
       const strike = (v,scale=1) => {
         if (id === 1 || id === 9) {
@@ -607,8 +630,9 @@ export const Field = ruleClass('Field', class Field {
     const a = this.O(am.u.id), raw = (((a.level - 1) << 4) | (ARMY_IDX[a.army] << 2)) & 255;
     const x = (raw * 8) & 255, b = x + raw, offset = (b + raw + (b >= 256 ? 1 : 0)) & 255;
     this.r(101);
-    const d = Math.min(this.O(mover.id).soldiers, Math.floor((stat(this.g,a,'int') * (30 + this.r(11))) / 10) + offset);
-    this.O(mover.id).soldiers -= d; this.ambush[foe] = null; addExp(this.g, am.u.id, Math.floor(d / 2));
+    const amount = Math.floor((stat(this.g,a,'int') * (30 + this.r(11))) / 10) + offset;
+    const d = this.tickDamage(am.u,mover,11,amount);
+    this.ambush[foe] = null; addExp(this.g, am.u.id, Math.floor(d / 2));
     mods.emit('war.ambushHit',this.g,{field:this,war:this.war,unit:am.u,target:mover,damage:d});
     return { by: am.u, damage: d };
   }
@@ -634,7 +658,7 @@ export const Field = ruleClass('Field', class Field {
       if (u.qimen && this.qimenActive(u)) {
         const caster=this.qimenSource(u);
         u.qimen--; let v; do v = this.r(256); while (v >= 71);
-        const o = this.O(u.id), d = Math.min(o.soldiers, 80 + v); o.soldiers -= d;
+        const o = this.O(u.id), d = this.tickDamage(this.units.find(v=>v.id===caster),u,15,80+v);
         if (d) mods.emit('war.strategyTick',this.g,{field:this,war:this.war,officerId:caster,target:u,id:15,damage:d});
         qimen.push({ u, loss: d }); totals.set(caster,(totals.get(caster)??0)+(o.soldiers & 255));
         if (!u.qimen) delete u.qimenCaster;
@@ -646,6 +670,14 @@ export const Field = ruleClass('Field', class Field {
     return { qimen };
   }
   qimenSource(u) { return u.qimenCaster??entityId('officers',legacyCaster); }
+  tickDamage(unit,target,id,amount) {
+    const o = this.O(target.id);
+    const loss = mods.has('war.strategyTickDamage')
+      ? this.adjust('war.strategyTickDamage',amount,unit,{id,target,key:'soldiers'}) : amount;
+    const damage = Number.isFinite(loss) ? Math.min(o.soldiers,Math.max(0,Math.floor(loss))) : 0;
+    o.soldiers -= damage;
+    return damage;
+  }
   legacyQimen(u) { return u.qimenCaster==null || u.qimenCaster===entityId('officers',legacyCaster); }
   kongmingOn() { return this.alive.some(u=>u.id===entityId('officers',legacyCaster)); }
   qimenActive(u) {
@@ -660,6 +692,7 @@ export const Field = ruleClass('Field', class Field {
         const before=this.O(target.id).soldiers;
         invoke(spec,'onDay',this,unit,target,{
           data:record.data,remaining:record.days,experience:n=>addExp(this.g,unit.id,n),
+          loss:n=>this.tickDamage(unit,target,record.id,n),
         },null);
         const damage=before-this.O(target.id).soldiers;
         if (damage>0) mods.emit('war.strategyTick',this.g,{field:this,war:this.war,officerId:unit.id,target,id:record.id,damage});

@@ -72,3 +72,28 @@ node --test tests/engine/skills.test.mjs tests/battle/qimen.test.mjs
 node --test tests/mods/skills-ui.test.mjs
 node tools/mods/check_mod.mjs --all
 ```
+
+## 实际命中率
+
+原版随机表的门槛和实际百分比不同。`war.strategyChance` 仍调整抽签门槛。其后数值钩子 `war.strategyProbability` 收到由随机表换算的百分比（0 到 100，保留小数）和上下文 `field, war, unit, target, id, threshold`。要按比例改变成功率，在这里调。显示和结算使用同一个函数。
+
+- `field.strategyChance(unit,id,target)` 返回门槛。例如 50 对应约 55.08%。
+- `field.strategyProbability(unit,id,target)` 返回修正后的百分比。`field.odds(unit,id,target)` 将其四舍五入给界面显示。目标是否合法仍用 `field.legal`。
+- 概率不变时仍抽原版随机表，变化后以 65536 档判定，仍只抽一次。十面埋伏在原地设置，不做命中抽签。上述查询不消耗行动力或随机数，请勿在回调中改变状态。
+
+## 免费追加施计
+
+数值钩子 `war.strategyRepeatChance` 的初值为 0，单位为百分数。首次命中且双方仍在场、战斗未结束、有目标时才询问一次。参数包括 `field, war, unit, target, id, ai, result`。用 id 或首次 result.hits 选择哪些计策需要追加。0 和 100 不为追加机会抽签，其余按万分之一判定。
+
+1. 先正常结算并发 `war.strategyUsed`，再询问追加概率。追加时按当前战场重新检查能否施放，行动力费用为 0，玩家和电脑都不重复付费。
+2. 追加使用同一施计者、计策和主目标，重新判断命中、作用目标和伤害。追加本身不会继续触发追加。
+3. 两次尝试分别发 `war.strategyUsed`，各自的 result 只含本次损失。追加的事件、`war.strategyEffect` 和自定义计策的 cast 都带 `repeat:true`。战绩按实际出手次数和实际损兵计算。
+4. 调用 `field.cast` 返回的总结果保留首次 hit，将两次的 lines、hits 合并用于战报。发生追加时，另可读 `result.repeat` 取得第二次的结果。批量施计的 steps 仍按付费指令计数。
+
+## 延迟生效的伤害
+
+`war.strategyTickDamage` 在十面埋伏触发、奇门每日结算及自定义持续计策调用下方 loss 时调整损兵量，收到 `field, war, unit, target, id, key`。unit 为原施计者，key 为 soldiers。调整后向下取整，损失不超过现有兵力。战报、经验和战绩使用实际结算结果。即时施法仍走 `war.strategyEffect`，两处不会对同一笔损失重复调整。
+
+`onDay` 可以用 `loss(amount)` 扣兵并取得实扣量。直接改存档兵力的旧脚本仍按原逻辑执行，只有使用 loss 才会经过新数值钩子。一天结束时按实际兵力差记录一次 `war.strategyTick`。中断档仍只保存持续效果的普通数据。
+
+[命中、追加、延迟伤害与读档测试](../../tests/mods/s05-casting.test.mjs)
