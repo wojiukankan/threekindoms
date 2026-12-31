@@ -48,3 +48,13 @@ test('H07 AI weights, turn lifecycle and original policy coexist',async()=>{
   assert.deepEqual(trace,[2,'attack','other','domestic',-2]);
   assert.deepEqual(mods.errors,[]);
 });
+
+test('H08 UI slots reuse provider order and current game',async()=>{
+  const g=await game(m=>{
+    m.ui.city.fields(({cityId})=>cityId);
+    m.ui.slot('city.fields',()=>42,{priority:-2});
+    m.ui.map.markers(()=>({cityId:0,label:'X'}));
+  });
+  assert.deepEqual(mods.provide('city.fields',g,{city:g.cities[1]}),[42,1]);
+  assert.equal(mods.provide('map.markers',g)[0].label,'X');
+});

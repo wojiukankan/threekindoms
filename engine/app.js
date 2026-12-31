@@ -53,6 +53,7 @@ import { createPad, sendKey, walk, focusFirst, firstIn, focusables, isControl, s
 import { fresh as freshInput, padPressed, GUARD } from './ui/components/commitguard.js';
 import { PREF, readFlag, writeFlag, readPref, writePref } from './ui/prefs.js';
 
+import { slot, mapLayer } from './mod/ui/slots.js';
 import { ui as modUI, buttons as modButtons } from './mod/ui/components.js';
 import { actions } from './mod/actions.js';
 import { mods } from './mod/runtime.js';
@@ -1899,7 +1900,7 @@ async function setup() {
         h('small', {}, `${tn('setup.n_cities', cs.length)} · ${tn('setup.n_officers', offs)}`), h('small', { class: 'towns' }, cs.map((c) => cityName(c.id)).join(' · '))));
   }));
   drawRulers();
-  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? levelExtras.buttons : null, ...extraOpts, ...modButtons('setup', null)), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
+  root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? levelExtras.buttons : null, ...extraOpts, ...modButtons('setup', null), ...slot('scenarioSelect',null)), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
     h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), start)));
 }
 
@@ -1978,14 +1979,16 @@ function hud() {
   // Once the player's faction has fallen (its ruler cleared) there is no realm to show; ending() takes over.
   if (g.factions[g.player].ruler == null) { clear(); root().append(sysButtons()); return; }
   const pf = g.player, mine = G.citiesOf(g, pf);
+  const layer = mapLayer(g,strategy);
   const bookTotal = bookAllowance();
   const sum = (k) => mine.reduce((a, c) => a + c[k], 0);
   const troops = mine.reduce((a, c) => a + G.troopsOf(g, c), 0);
   const turnF = g.current;
   clear();
   root().append(
-    sysButtons(),
+    ...(layer ? [layer] : []), sysButtons(),
     h('div', { class: 'panel topbar' },
+      ...slot('hud.widgets',g,{faction:pf}),
       h('span', { class: 'date' }, t('game.date_bar', { y: g.year, m: g.month + 1 }), h('span', { class: `season s${Math.floor(g.month / 3)}`, title: t('game.season_tip', { month: MONTH_NAMES[g.month], weather: WEATHER_OF(g.month) }) }, SEASON_OF(g.month), h('small', {}, WEATHER_OF(g.month)))),
       // the words sit in their own spans: a phone puts them away (engine/ui/layout/phone.css), which it cannot do to bare text (D88)
       h('span', { class: 'who turn' }, h('i', { class: 'dot', style: { background: colorOf(turnF ?? pf) } }), h('span', {}, turnF === pf ? t('game.turn_mine', { ruler: name(g.factions[pf].ruler) }) : turnF == null ? t('game.turn_wait') : t('game.turn_other', { house: factionName(turnF) }))),
@@ -1994,7 +1997,7 @@ function hud() {
       // data-k: which number it is (showDeltas badges it), not text
       h('span', { class: 'res' }, h('span', { class: 'resg' }, h('span', {}, `${t('game.res_cities')} `, h('b', {}, mine.length)), h('span', {}, `${t('game.res_officers')} `, h('b', {}, mine.reduce((a, c) => a + c.officers.length, 0))),
         h('span', { 'data-k': 'troops' }, `${t('game.res_troops')} `, h('b', {}, troops))), h('span', { class: 'resg' }, h('span', { 'data-k': 'gold' }, `${t('game.res_gold')} `, h('b', {}, sum('gold'))), h('span', { 'data-k': 'rice' }, `${t('game.res_rice')} `, h('b', {}, sum('rice'))))),
-      h('span', { class: 'tbtns' }, ...modButtons('faction', g, { faction:pf }), h('button', { class: `btn roadsbtn ${strategy.roadsOn ? 'on' : ''}`, 'aria-pressed': String(strategy.roadsOn), title: t('game.roads_tip'), 'data-pad': 'view', onclick: toggleRoads }, t('game.roads'), h('kbd', { class: 'pad-only' })),
+      h('span', { class: 'tbtns' }, ...slot('faction.tabs',g,{faction:pf}), ...modButtons('faction', g, { faction:pf }), h('button', { class: `btn roadsbtn ${strategy.roadsOn ? 'on' : ''}`, 'aria-pressed': String(strategy.roadsOn), title: t('game.roads_tip'), 'data-pad': 'view', onclick: toggleRoads }, t('game.roads'), h('kbd', { class: 'pad-only' })),
       h('button', { class: `btn terrbtn ${strategy.territoryOn && strategy.territoryOnly == null ? 'on' : ''}`, 'aria-pressed': String(strategy.territoryOn && strategy.territoryOnly == null), title: t('game.territory_tip'), onclick: toggleTerritory }, t('game.territory')),
       h('button', { class: 'btn wikibtn', title: t('game.roster_tip'), 'data-pad': 'x', onclick: () => roster() }, t('game.roster'), h('kbd', { class: 'pad-only' }))),
     ),
@@ -2144,7 +2147,7 @@ function fitTopbar(bar, GAP, EDGE) {
   apply(MIN_ZOOM);
 }
 hud.log = [];
-function addLog(x) { hud.log.push(x); if (hud.log.length > 80) hud.log.shift(); log(x); }
+function addLog(x) { hud.log.push(x); if (hud.log.length > 80) hud.log.shift(); log(x); if (mods.has('ui.notifications')) mods.emit('ui.notifications',g,{text:x}); }
 
 // 欣赏模式 (feedback F07, 2026-11-02: to listen to the music over the map): the HUD, the city tags and the hover tip go,
 // the map still turns, zooms and pans. Only on the player's own turn on the 战略地图 with nothing open, where nothing
@@ -2400,6 +2403,7 @@ function cityPanel(cid) {
   const ruler = c.faction !== NONE ? g.factions[c.faction].ruler : null;
   const details = [
     // A rival's numbers wait for 侦察, on the phone too: the map no longer gives his officer count (citytags.js tagHtml).
+    ...(showDetail ? [...slot('city.fields',g,{city:c}), ...slot('city.tabs',g,{city:c})] : []),
     showDetail ? cityStats(c) : h('p', { class: 'hint', style: { padding: '8px 14px' } }, t('game.need_scout')),
     // 市集 is the original's 商店 (rice and treasure are traded there); its prices are in the 买米 / 卖米 window, and on the tag's
     // tooltip for comparing towns without opening it (阿拉神丁@qq, 2026-11-19: the panel's own 米价 line said it twice).
@@ -2484,6 +2488,7 @@ function officerSheet(id, { live = null, history = null } = {}) {
         o.status === G.SERVING ? h('span', { class: 'owner', style: { background: colorOf(f) } }, factionName(f)) : h('span', { class: 'owner' }, { [G.RONIN]: t('game.state_ronin'), [G.UNAPPEARED]: t('game.state_unseen'), [G.DEAD]: t('game.state_dead') }[o.status]),
         G.isRuler(g, id) ? h('span', { class: 'tagc' }, t('game.ruler')) : null, h('span', { class: 'tagc' }, t('game.army_tag', { army: G.armyName(o.army) })), h('span', { class: 'tagc' }, t('game.level_tag', { n: o.level }))),
       ...modButtons('officer', g, { officer:o, live }),
+      ...slot('officer.fields',g,{officer:o,live}), ...slot('officer.tabs',g,{officer:o,live}),
       live ? meters : h('div', { class: 'ocard-ability' }, officerRadar(id), h('div', { class: 'ocard-meters' }, ...meters)),
       h('div', { class: 'stats ocard-gear' },
         h('div', {}, h('span', {}, t('game.troops')), h('b', {}, soldiers)), h('div', {}, h('span', {}, t('game.exp')), h('b', {}, expText(o))),

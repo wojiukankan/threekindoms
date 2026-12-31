@@ -57,7 +57,15 @@ export class Runtime {
       },
       tactical: { registerController: (spec,opts) => register('controller', spec,opts) },
       commands: { register: (spec,opts) => register('menu:' + (spec.category ?? 'city'), spec,opts) },
-      ui: { menu:bind('menu') },
+      ui: {
+        menu:bind('menu'), slot:bind('provider'),
+        ...Object.fromEntries(['officer','city','faction','map','hud'].map(group=>[group,
+          Object.fromEntries(({officer:['fields','tabs'],city:['fields','tabs'],faction:['tabs'],map:['markers','overlays'],hud:['widgets']})[group]
+            .map(key=>[key,(fn,opts)=>register('provider:'+group+'.'+key,fn,opts)]))])),
+        settings:(fn,opts)=>register('provider:settings',fn,opts),
+        scenarioSelect:(fn,opts)=>register('provider:scenarioSelect',fn,opts),
+        notifications:(fn,opts)=>register('on:ui.notifications',fn,opts),
+      },
       secrets: { register: (spec,opts) => register('secret', spec,opts) },
       on:bind('on'), modify:bind('modify'),
     };

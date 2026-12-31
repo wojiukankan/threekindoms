@@ -4,7 +4,7 @@
 
 [优先级和提供者](#h01) · [指令](#h02) · [武将扩展](#h03) · [经济、征兵和运输](#h04) · [势力和外交](#h05)
 
-钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **52 个事件**（4 个按顺序等待、48 个同步通知）、**41 个数值修改点**和 **21 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
+钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **53 个事件**（4 个按顺序等待、49 个同步通知）、**41 个数值修改点**和 **21 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
 
 | 注册方式 | 什么时候用 | 返回值 |
 | --- | --- | --- |
@@ -291,3 +291,11 @@ mod.modify('alliance.duration', (months, { source }) =>
 - 事件 `ai.turnStart`、`ai.turnEnd` 传入 faction。中断档接着结算内政时只补结束事件，带 resumed。
 - 数值 `ai.commandScore` 在 ai.policy 之后依次调整 attack、other、domestic 三个权重，全为零则只处理内政。`ai.targetScore` 给邻接敌城打分（city 为出发城，target 为目标编号），`ai.officerScore` 调整出征武将排序。高分优先。
 - 规则 `ai.attackDecision`、`ai.defenseDecision`、`ai.recruitDecision` 分别决定是否执行进攻分支、调防增援、搜索录用。`ai.diplomacyDecision` 在 other 分支决定走外交还是调防。`ai.strategyDecision` 收到 field、unit、special 和 previous，可返回重新排列或删减的计策编号列表，保留 'rnd' 表示随机选招。
+
+## H08 · 界面扩展
+
+在 register 中调用 `mod.ui.officer.fields(fn)`、`mod.ui.city.fields(fn)`，返回 {label,value} 或 DOM 节点。`mod.ui.officer.tabs`、`mod.ui.city.tabs`、`mod.ui.faction.tabs` 返回 {label,render(close)}，点击后在独立面板展示 render 返回的节点。城市详情沿用侦察限制。也可用 `mod.ui.slot('city.fields', fn, {priority:10})`。
+
+`mod.ui.map.markers` 返回 [{cityId,label}]，`mod.ui.map.overlays` 返回不拦截点击的地图覆盖节点。`mod.ui.hud.widgets` 在顶栏显示节点。`mod.ui.settings` 给管理页增加节点，收到 draft 设置草稿。`mod.ui.scenarioSelect` 给开局页增加节点。界面重绘时会再次调用，避免在里面发奖励。标题页的 game 可以为空。
+
+`mod.ui.notifications(({text})=>…)` 订阅 `ui.notifications` 日志事件，避免在此回调里再次写日志。

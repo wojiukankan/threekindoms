@@ -1,3 +1,4 @@
+import { slot } from './slots.js';
 import { h, modal, toast } from '../../ui/components/ui.js';
 import { english } from '../../i18n/lang.js';
 import { mods } from '../runtime.js';
@@ -80,7 +81,7 @@ export async function manage(bundled, installed = []) {
   draw();
   const apply = await modal(managerTitle, close => [
     h('div', {}, input, h('button', { class:'btn', onclick:() => input.click() }, t('plugins.import')), status),
-    h('small', {}, t('plugins.trust')), box, h('div', { class:'foot' },
+    h('small', {}, t('plugins.trust')), box, ...slot('settings',mods.current,{draft}), h('div', { class:'foot' },
     h('button', { class:'btn', onclick:() => close(true) }, t('plugins.apply')),
     h('button', { class:'btn', onclick:() => close(null) }, t('plugins.back')))], { id:'mod-manager' });
   if (!apply) return;
