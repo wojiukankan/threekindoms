@@ -13,8 +13,8 @@
  "plugins.failed": "设置未能保存",
  "plugins.cycle": "依赖未启用或存在循环依赖",
  "plugins.missing": "依赖加载失败 ",
- "plugins.import": "导入 ZIP 模组",
- "plugins.remove": "卸载 ZIP",
+ "plugins.import": "导入整合包 ZIP",
+ "plugins.remove": "卸载整合包",
  "plugins.trust": "剧本在「新的征程」选择，地图随剧本加载，玩法在下方开关。数据包在标题画面选择。脚本可读写存档，请只导入可信来源。",
  "plugins.pack": "数据包 · ",
  "plugins.large": "解压后超过 128 MB",
@@ -23,6 +23,8 @@
  "plugins.unavailable": "当前不可用",
  "plugins.scenario": "剧本 · ",
  "plugins.map": "地图 · ",
- "plugins.types": "剧本、地图、玩法均可导入，支持多选。",
- "plugins.mod": "玩法 · "
+ "plugins.types": "一包可含剧本、地图和玩法，支持多选。",
+ "plugins.mod": "玩法 · ",
+ "plugins.enableAll": "开启包内玩法",
+ "plugins.disableAll": "关闭包内玩法"
 }

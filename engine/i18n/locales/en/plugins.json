@@ -13,8 +13,8 @@
  "plugins.failed": "Could not save preferences",
  "plugins.cycle": "Missing or cyclic dependency",
  "plugins.missing": "Dependency failed to load ",
- "plugins.import": "Import ZIP",
- "plugins.remove": "Remove ZIP",
+ "plugins.import": "Import bundle ZIP",
+ "plugins.remove": "Remove bundle",
  "plugins.trust": "Choose campaigns in New Game. Maps load with campaigns. Toggle gameplay below. Select data packs on the title screen. Scripts can access saves. Import trusted files only.",
  "plugins.pack": "Data · ",
  "plugins.large": "Over 128 MB unpacked",
@@ -23,6 +23,8 @@
  "plugins.unavailable": "Unavailable",
  "plugins.scenario": "Campaign · ",
  "plugins.map": "Map · ",
- "plugins.types": "Select one or more campaign, map or gameplay ZIPs.",
- "plugins.mod": "Gameplay · "
+ "plugins.types": "One or more bundles with campaigns, maps and gameplay.",
+ "plugins.mod": "Gameplay · ",
+ "plugins.enableAll": "Enable gameplay",
+ "plugins.disableAll": "Disable gameplay"
 }
