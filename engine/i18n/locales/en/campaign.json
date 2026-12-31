@@ -1,0 +1,7 @@
+{
+ "campaign.title": "Choose a campaign",
+ "campaign.next": "Choose difficulty",
+ "campaign.detail": "{year} · {map} · {houses} houses · {cities} cities",
+ "campaign.troops": "Cities {cities} · Officers {people}",
+ "campaign.error": "Opening unavailable"
+}

@@ -1,0 +1,7 @@
+{
+ "campaign.title": "选择剧本",
+ "campaign.next": "选择难度",
+ "campaign.detail": "{year} 年 · {map} · {houses} 个势力 · {cities} 城",
+ "campaign.troops": "{cities} 城 · {people} 将",
+ "campaign.error": "开局资料未能读取"
+}

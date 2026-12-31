@@ -60,6 +60,8 @@ import { actions } from './mod/actions.js';
 import { mods } from './mod/runtime.js';
 import { discover, loadPlugins } from './mod/loader.js';
 import { preferences } from './mod/storage.js';
+import { scenarioCatalog } from './core/entity/scenario.js';
+import { chooseCampaign,switchCampaign } from './ui/panels/campaign.js';
 import { openingFor } from './mod/scenarios.js';
 import { manage, managerTitle, local as modLabel } from './mod/ui/manager.js';
 import { secretButtons, secretRows, secretNames, applyOptions, levelOptions } from './mod/ui/setup.js';
@@ -75,6 +77,9 @@ const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 // The data pack in play (core/entity/pack.js, ?pack= or the title screen's choice): { pack, errors }, errors when it would not load.
 import { library, overlay, packReader } from './mod/library.js';
 const installed = await library(error => mods.report('ZIP', error));
+const campaignRead=json;
+const campaignParams=new URLSearchParams(location.search);
+const campaigns=await scenarioCatalog(campaignRead,{samples:campaignParams.has('scenarios')});
 const localPacks = installed.filter(p => p.pack);
 let packLoad = null;
 // Officers' pictures (engine/assets/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
@@ -1840,7 +1845,7 @@ async function title() {
         if (!current || JSON.stringify(current) !== JSON.stringify(pick.record)) return toast(`<em>${t('records.changed')}</em>`, 3500);
         begin(pick.record, true);
       } }, t('setup.load')) : null,
-      h('button', { class: 'btn', onclick: () => { audio.unlock(); setup(); } }, t('setup.new_game')),
+      h('button', { class: 'btn', onclick: () => { audio.unlock(); newCampaign(); } }, t('setup.new_game')),
       // 数据包 is still exploration (not in 0.3.7's notes): the button shows only with ?packs, or while a pack is on so it can be turned off.
       h('button', { class:'btn', 'data-mod-manager':'1', onclick:() => manage(bundled, installed) }, managerTitle),
       ...modButtons('title', null),
@@ -1856,6 +1861,15 @@ async function title() {
   packNotice(screen.el);
 }
 
+async function newCampaign() {
+  if (campaigns.length>1) {
+    const current=G.contentSource().scenario;
+    const choice=await chooseCampaign(campaigns,current,campaignRead);
+    if (!choice) return;
+    if (choice!==current) return switchCampaign(choice,'setup');
+  }
+  setup();
+}
 async function setup() {
   clear(); document.body.dataset.screen = 'setup'; audio.playBgm('bgm-select');
   // The rule switches start as the player left them last time (engine/ui/prefs.js), each shown pressed or not; the 难度 and the 秘技 do not.
@@ -4463,8 +4477,15 @@ if (new URLSearchParams(location.search).has('mapStats')) {
 // when it is over. Pages driven by Playwright (navigator.webdriver: the tests and capture tools, which go straight to their
 // scene through the debug hooks) start at the title unless they ask for the splash with window.__splash = true.
 {
+  const action=campaignParams.get('campaignAction');
+  if (action) {
+    const url=new URL(location.href);
+    url.searchParams.delete('campaignAction');
+    history.replaceState(null,'',url);
+  }
   const pending = await pendingLoad();
-  if (pending) begin(pending.state, true, null, pending);
+  if (action==='setup') setup();
+  else if (pending) begin(pending.state, true, null, pending);
   else if (!(await backFromRelayout())) {
     if (!titleSeen && (window.__splash ?? !navigator.webdriver)) { document.body.dataset.screen = 'boot'; await bootSplash({ audio }).done; }
     if (artUnchosen()) await chooseArtFirst();

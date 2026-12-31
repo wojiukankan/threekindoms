@@ -1643,3 +1643,15 @@ body:not(.phone) .setup .rulers.many-houses {
   grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); align-content:start;
 }
 .legend.many-houses { max-height:40vh; overflow-y:auto; }
+
+/* Independent campaign preview. Each pane scrolls separately on short screens. */
+.campaign-columns {display:grid;grid-template-columns:29% minmax(0,1fr);gap:14px;height:min(360px,53vh);text-align:left}
+.campaign-list,.campaign-detail {overflow:auto;min-width:0;padding:3px}
+.campaign-list .btn {width:100%;margin-bottom:6px;white-space:normal}
+.campaign-list [aria-pressed=true] {border-color:#e4ba6a;background:#65401e}
+.campaign-list small,.campaign-preview small {display:block;opacity:.8}
+.campaign-detail h4 {font-size:1.16em;color:#ffdf9c;margin:0}
+.campaign-detail p {margin:.35em 0}
+.campaign-preview {display:grid;grid-template-columns:58% 1fr;gap:10px;margin-top:10px}
+.campaign-preview canvas {width:100%;background:#181711;border:1px solid #896f48}
+.campaign-preview small {margin-bottom:4px}
