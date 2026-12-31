@@ -6,12 +6,18 @@
 
 标题画面打开「模组管理」，选择模组后应用并重新加载。原版秘策和新增玩法可以配合一个地图数据包使用。
 
-[原版秘策](official/) 默认加载。武将不老、武将不战死、三顾模式、电脑好战、敌我武将不能读书、记录免耗命令书仍在开局或系统菜单中切换。君主城秘技仍可在选君主时按 ↑↓←→ 三遍触发。关闭某个原版模组后，该项不显示也不生效，旧记录里的选择会保留。
+原版秘策默认加载，在开局或游戏内「系统」菜单切换。君主城秘技只在开局时使用。
 
-以下两个新增模组默认关闭。
+[武将不老](official/ageless/readme.md)、[武将不战死](official/no-war-death/readme.md)、[三顾模式](official/three-visits/readme.md)、[电脑好战](official/warlike-ai/readme.md)、[敌我武将不能读书](official/no-study/readme.md)、[记录免耗命令书](official/free-save/readme.md)、[君主城金米9999](official/max-ruler-city/readme.md)。
 
-- [成长强化](growth-stats/) 还需在开局秘策或游戏内规则里开启。体力和人德上限随存档保存。调整默认值只影响新局。
-- [手动白兵](manual-tactical/) 在白兵战选择「手动」，点黄色格移动，点红色格攻击，也可以待机。选「将令」或「自动」可切回原版控制。
+以下四个玩法默认关闭，点击名称查看开启方法和具体规则。
+
+- [成长强化](growth-stats/readme.md) · 升级增加体力，读书增加人德。
+- [手动白兵](manual-tactical/readme.md) · 在白兵战中点格移动、攻击或待机。
+- [内政经验](domestic-exp/readme.md) · 通过内政、搜索和外交获得经验。
+- [军团自治](corps/readme.md) · 划分辖区，委任军团长处理内政、运输和出征。
+
+另见[原版基础规则](vanilla/readme.md)、[加城样例](sample-cities/readme.md)、[ZIP 安装与制作](../docs/mod/zip.md)。
 
 随游戏分发的脚本在 [plugins.json](plugins.json) 登记。每个目录的 mod.json 指定入口和文字表，入口导出 register(mod)。脚本与游戏在同一页面运行，只加载信任的代码。关闭模组会保留已有存档数据。
 
@@ -47,7 +53,7 @@ node tools/mods/check_pack.mjs --all --index
 
 包校验不过时，游戏按本体开始，标题画面的「数据包未能载入」只列前 12 处问题。全部问题用上面的 `check_pack.mjs` 查看。
 
-数据包还在探索阶段，0.3.7 起标题画面默认不显示「数据包」按钮：地址带 `?packs` 时才显示；已经装着包时也显示，好换回本体。
+标题画面默认隐藏「数据包」按钮。网页版可在地址后加 `?packs` 显示它。导入本地数据包并重载后，或当前已有数据包生效时，也能看到这个按钮。选择「本体」可以切回原版地图。
 
 桌面版会读「文稿/Three Kingdoms HD-2D/mods/」里的包，但按钮隐藏期间桌面版选不到它们。安卓版只能用随游戏发布的包。
 
