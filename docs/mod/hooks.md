@@ -231,7 +231,7 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `command.before` | 事件。在进入指令函数前通知，返回值不影响执行。 |
 | `command.failed` | 事件。不可执行、判定失败、招募被拒、搜索落空等情况，传入 `result`。 |
 | `command.after` | 事件。执行结束时传入 `result, success`，失败也会通知。实际开发收益仍看 `city.developed.gain`。 |
-| `command.cost` | 数值。按 `resource` 分金、米，修改开发、防灾、施舍、赏金、读书、治疗、购买装备、雇用的实付消耗。开发的原投入仍用于计算效果。 |
+| `command.cost` | 数值。按 `resource` 分金、米，修改开发、防灾、施舍、赏金、读书、治疗、购买装备、雇用的实付消耗。开发的原投入仍用于计算效果。搜索到付费录用时，报价和扣费都会查询 `hire` 费用。回调应保持无副作用，调用 `G.hire` 仍传搜索结果的原价 `price`，避免重复打折。 |
 | `command.bookCost` | 数值。玩家指令栏每次的书本消耗，非负整数，0 为免费。批量按次数累计，军团和电脑自行管理行动预算。 |
 | `command.successRate` | 数值。修改同盟报价、诱纳、离间的随机判定阈值。原版仍按原有随机表抽取。 |
 | `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。 |
@@ -325,7 +325,7 @@ mod.modify('alliance.duration', (months, { source }) =>
 - [计策射程](strategy-range.md)用 `war.strategyRange` 调整，选敌、电脑、命中预览和结算共用。
 - `war.dayStart` 和 `war.dayEnd` 事件提供 field、war、day。第一天部署完触发开始，守方结束行动换日时触发结束。读战场中断档不会重复发。
 - 数值 `war.foodCost` 按 side 调整每日耗粮，`war.moveCost` 按 unit、x、y、terrain 调整移动消耗，`war.attackRange` 调整普通攻击的横纵格数之和。
-- `war.strategyCost` 调整行动力（最低 1，ai=true 为电脑实扣），`war.strategyChance` 改命中门槛，`war.strategyEffect` 改兵力、体力、军粮损失或持续时间（key 为 soldiers、hp、rice、stop、qimen）。提供 unit、计策 id，命中和效果另有 target。
+- `war.strategyCost` 调整行动力（最低 1，ai=true 为电脑实扣），`war.strategyChance` 改命中门槛，`war.strategyEffect` 改兵力、体力、军粮损失或持续时间（key 为 soldiers、hp、rice、stop、qimen）。提供 unit、计策 id，命中和效果另有 target。效果回调中 `primaryTarget` 是施计时选中的主目标，`target` 是当前结算的单位。
 - 自动战斗用 `war.autoResolve` 规则调整攻方是否获胜，默认值为原判定，`war.captureChance` 数值调整败方幸存武将被俘几率。
 - 单挑按每招结算。数值 `duel.winChance` 改逐招命中门槛，`duel.damage` 改命中后的伤害，提供 duel、side、cmd。原版查表抽签的门槛不等于百分比。
 

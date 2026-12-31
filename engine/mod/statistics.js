@@ -90,11 +90,14 @@ export function recordStats(runtime,game,name,d) {
     }
     case 'war.strategyUsed':
       add(d.unit.id,'strategy.uses');
-      if (d.result.hit) add(d.unit.id,'strategy.hits');
+      if (d.result.hit && d.result.effective !== false) add(d.unit.id,'strategy.hits');
       if (d.result.hits.length) add(d.unit.id,'strategy.damage',soldierLoss(d.result.hits));
       break;
     case 'war.strategyTick': add(d.officerId,'strategy.damage',d.damage); break;
-    case 'war.ambushHit': add(d.unit.id,'strategy.damage',d.damage); break;
+    case 'war.ambushHit':
+      if (d.damage>0) add(d.unit.id,'strategy.hits');
+      add(d.unit.id,'strategy.damage',d.damage);
+      break;
     case 'city.developed':
       if (d.gain>0) add(d.executor,'civil.'+d.action);
       break;

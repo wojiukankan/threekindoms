@@ -19,7 +19,7 @@ test('both installed bundles expose actual traits, title progress, troop editor 
     });
     return [before,G.troopCap(g,id),mods.errors];
   });
-  assert.deepEqual(status,[1500,1550,[]]);
+  assert.deepEqual(status,[1500,1600,[]]);
   await page.locator('[data-plugin-action="city-overview/open"]').waitFor();
   await page.locator('.citypanel .roster .off',{hasText:'关羽'}).click();
   const card=page.locator('.ocard');
@@ -34,8 +34,10 @@ test('both installed bundles expose actual traits, title progress, troop editor 
   assert.equal(await list.locator('section').count(),8);
   const text=await list.locator('[data-title="leader"]').innerText();
   assert.match(text,/常胜将军/);
-  assert.match(text,/3 \/ 10/);
-  assert.match(text,/带兵上限 \+50/);
+  assert.match(text,/3 \/ 5/);
+  assert.match(text,/带兵上限 \+100/);
+  const envoy=await list.locator('[data-title="envoy"] small').innerText();
+  assert.match(envoy,/人德 \+2.*诱纳判定 \+3.*−15%/);
   assert.deepEqual(await page.evaluate(async()=>(await import('./engine/mod/runtime.js')).mods.errors),[]);
   assert.deepEqual(page.errors,[]);
 });

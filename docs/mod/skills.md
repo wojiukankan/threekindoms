@@ -75,6 +75,8 @@ node tools/mods/check_mod.mjs --all
 
 ## 实际命中率
 
+普通计策先用距离、智力差、等级差和难度计算基础门槛，再限制在 5 到 95 之间。封号等加成让总和达到 128 或更高时，基础门槛仍为 95。笼络另算忠诚条件，十面埋伏布置时不抽签。
+
 原版随机表的门槛和实际百分比不同。`war.strategyChance` 仍调整抽签门槛。其后数值钩子 `war.strategyProbability` 收到由随机表换算的百分比（0 到 100，保留小数）和上下文 `field, war, unit, target, id, threshold`。要按比例改变成功率，在这里调。显示和结算使用同一个函数。
 
 - `field.strategyChance(unit,id,target)` 返回门槛。例如 50 对应约 55.08%。

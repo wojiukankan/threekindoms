@@ -25,15 +25,15 @@ function row(n) {
   return { g, f, me, foes: foes.slice(0, n), o: f.O(me.id) };
 }
 
-test('劫火 across four generals crosses two levels in the one cast', () => {
+test('劫火 pays only for the soldiers each general actually loses', () => {
   const { g, f, me, foes, o } = row(4);
   o.exp = 990;
   const res = f.cast(me, 14, foes[0], true);
   assert.ok(res.hit);
   assert.deepEqual(res.hits.map((h) => -h.soldiers), [270, 270, 270, 270]); // floor(90×30/10), 知力 only
-  assert.equal(o.exp, 990 + 135 + 270 + 405 + 540, 'floor(a/2) + floor((a+b)/2) + …');
-  assert.equal(o.level, 3, 'level 2 after the first general, level 3 after the fourth');
-  assert.deepEqual(G.takeLevelUps(g).map((l) => [l.from, l.to]), [[1, 3]], 'told once, with the whole gain');
+  assert.equal(o.exp, 990 + 4 * 135);
+  assert.equal(o.level, 2);
+  assert.deepEqual(G.takeLevelUps(g).map((l) => [l.from, l.to]), [[1, 2]]);
 });
 
 test('共杀: a level gained on one general raises the loss of the next', () => {
@@ -41,9 +41,9 @@ test('共杀: a level gained on one general raises the loss of the next', () => 
   o.exp = 900;
   // The target in the middle, then its neighbours left and right: 111 each at level 1, +10 for each level above it.
   const res = f.cast(me, 7, foes[1], true);
-  assert.deepEqual(res.hits.map((h) => -h.soldiers), [111, 111, 121], '55 then 111 experience pass 1000 before the third general');
+  assert.deepEqual(res.hits.map((h) => -h.soldiers), [111, 111, 121], 'two gains of 55 pass 1000 before the third general');
   assert.equal(o.level, 2);
-  assert.equal(o.exp, 900 + 55 + 111 + 171);
+  assert.equal(o.exp, 900 + 55 + 55 + 60);
 });
 
 test('a 计略 on one general is paid as before', () => {

@@ -475,8 +475,10 @@ export const Field = ruleClass('Field', class Field {
     // entry so custom chance callbacks can still use this base formula.
     const d = Math.min(STRATEGY_RANGE,this.dist(u,t));
     const a = this.O(u.id), b = this.O(t.id), D = u.side === this.human || !this.human ? 10 : [5, 10, 20][this.g.level];
-    let s = ([15, 10, 5, 0, -5, -10][d] + Math.max(stat(this.g,a,'int') - stat(this.g,b,'int'), 0) + 2 * Math.max(a.level - b.level, 0) + D) & 255;
-    if (s & 128) s = 0;
+    // Clamp the signed sum directly. Title bonuses can push a good roll
+    // past 127, where interpreting the low byte as signed used to invert it.
+    const s = [15, 10, 5, 0, -5, -10][d] + Math.max(stat(this.g,a,'int') - stat(this.g,b,'int'), 0)
+      + 2 * Math.max(a.level - b.level, 0) + D;
     return Math.min(95, Math.max(5, s));
   }
   lureChance(u, t) {
@@ -570,15 +572,23 @@ export const Field = ruleClass('Field', class Field {
     const p = id === 11 ? 100 : this.strategyChance(u,id,t);
     const percent = id !== 11 && mods.has('war.strategyProbability') ? this.strategyProbability(u,id,t,p) : null;
     if (!repeat) this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
-    // Each general hurt pays at once: `$B68B` adds his loss to the cast's running total and hands that total to `$D7FB`, which
-    // halves it into the caster's experience and checks his level, one level a call. So a cast on several may raise him more than
-    // once, and the effects read his level anew for every target (`$B070`, `$B1E3`: record byte 0B), as L() does.
-    let acc = 0;
+    // Keep the hit roll separate from whether this cast changed the battle.
+    let effective = false;
     const L = () => a.level - 1;
-    const effect = (target,key,n) => this.adjust('war.strategyEffect',n,u,{id,target,key,repeat});
-    const loss = (v, n) => { const o = this.O(v.id), d = Math.min(o.soldiers, Math.max(0, effect(v,'soldiers',n))); o.soldiers -= d; acc += d; addExp(this.g, u.id, Math.floor(acc / 2)); hits.push({ u: v, soldiers: -d }); lines.push(tr('field.line_loss', { who: nm(v), n: d })); };
+    const effect = (target,key,n) => this.adjust('war.strategyEffect',n,u,{id,target,primaryTarget:t,key,repeat});
+    const loss = (v, n) => {
+      const o = this.O(v.id), d = Math.min(o.soldiers, effect(v,'soldiers',n));
+      o.soldiers -= d;
+      // Level up between targets, paying only for this target's actual loss.
+      if (d) { effective = true; addExp(this.g, u.id, Math.floor(d / 2)); }
+      hits.push({ u: v, soldiers: -d });
+      lines.push(tr('field.line_loss', { who: nm(v), n: d }));
+    };
     const hp = (v, n) => { const o = this.O(v.id), d = Math.min(o.hp, Math.max(0, effect(v,'hp',n))); o.hp -= d;
-      if (d) mods.emit('officer.injured',this.g,{officer:o,before:o.hp+d,loss:d,source:'strategy',war:this.war});
+      if (d) {
+        effective = true;
+        mods.emit('officer.injured',this.g,{officer:o,before:o.hp+d,loss:d,source:'strategy',war:this.war});
+      }
       hits.push({ u: v, hp: -d }); lines.push(tr('field.line_hp', { who: nm(v), n: d })); if (o.hp <= 0) fall(v); };
     // 0 HP: slain, or under 武将不战死 taken by the caster's side at SPARED_HP (a ruler too).
     const fall = (v) => {
@@ -589,15 +599,22 @@ export const Field = ruleClass('Field', class Field {
     const nm = (v) => name(v.id);
     if (id === 11) {
       a.soldiers -= 100; (this.ambush ||= {})[u.side] = { u, x: u.x, y: u.y, days: 5 };
-      return { ok: true, hit: true, name: S.name, lines: [tr('field.line_ambush_set', { who: nm(u) })], hits };
+      return { ok: true, hit: true, effective: false, name: S.name, lines: [tr('field.line_ambush_set', { who: nm(u) })], hits };
     }
     // Observing the probability preserves the original table draw. A changed
     // percentage still consumes a single draw and can use fractional values.
     if (percent !== null && percent !== realChance(p)
       ? r(65536) >= Math.round(percent*65536/100) : roll100(r) >= p)
-      return { ok: true, hit: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
+      return { ok: true, hit: false, effective: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
+    const stop = (v,days) => {
+      const duration = effect(v,'stop',days);
+      if (duration > Math.max(v.stop || 0,v.qimen || 0)) effective = true;
+      v.stop = duration;
+      v.stopBy = id;
+    };
     if (typeof id==='string') {
       const sustain=(days,data={})=>{
+        if (days >= 1) effective = true;
         (t.effects??=[]).push({id,caster:u.id,days:Math.floor(days),data});
       };
       invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,repeat,loss,hp,effect,lines,hits,sustain},null);
@@ -622,17 +639,32 @@ export const Field = ruleClass('Field', class Field {
       if (area) for (const {unit,scale} of area) strike(unit,scale);
       else visitTargets(this,id,t,strike);
     } else switch (id) {
-      case 2: t.stop = effect(t,'stop',u.side === 'def' ? 2 : 3); t.stopBy = 2; lines.push(tr('field.line_decoy', { who: nm(t) })); break;
-      case 5: { const ch = this.chest(t.side), d = Math.min(ch.rice, effect(t,'rice',Math.floor((ch.rice * (10 + U(5))) / 100) + Math.floor(stat(this.g,a,'int') / 5))); ch.rice -= d; hits.push({ u: t, rice: -d }); lines.push(tr('field.line_rice_burnt', { n: d })); break; }
+      case 2: stop(t,u.side === 'def' ? 2 : 3); lines.push(tr('field.line_decoy', { who: nm(t) })); break;
+      case 5: {
+        const ch = this.chest(t.side), d = Math.min(ch.rice, effect(t,'rice',Math.floor((ch.rice * (10 + U(5))) / 100) + Math.floor(stat(this.g,a,'int') / 5)));
+        ch.rice -= d;
+        effective = d > 0;
+        hits.push({ u: t, rice: -d });
+        lines.push(tr('field.line_rice_burnt', { n: d })); break;
+      }
       case 8: {
         this.defect(t, u.side);
+        effective = true;
         lines.push(tr('field.line_defect', { who: nm(t) })); break;
       }
-      case 10: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) { v.stop = effect(v,'stop',3 + U(2) + (u.side === 'att' ? 1 : 0)); v.stopBy = 10; lines.push(tr('field.line_chained', { who: nm(v) })); } break;
-      case 15: t.qimenCaster=u.id; t.qimen = effect(t,'qimen',5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0)); lines.push(tr('field.line_qimen', { who: nm(t) })); break;
+      case 10: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) {
+        stop(v,3 + U(2) + (u.side === 'att' ? 1 : 0));
+        lines.push(tr('field.line_chained', { who: nm(v) }));
+      } break;
+      case 15: {
+        const days = effect(t,'qimen',5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0));
+        effective = days > 0 && (days > (t.qimen || 0) || !this.qimenActive(t));
+        t.qimenCaster = u.id; t.qimen = days;
+        lines.push(tr('field.line_qimen', { who: nm(t) })); break;
+      }
     }
     this.checkCommanders();
-    return { ok: true, hit: true, name: S.name, lines, hits };
+    return { ok: true, hit: true, effective, name: S.name, lines, hits };
   }
   // 十面埋伏 trigger after a move ends (`$B933`): radius 2 around the ambush, target on forest.
   ambushCheck(mover) {

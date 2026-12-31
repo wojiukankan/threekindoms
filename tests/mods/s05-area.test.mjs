@@ -59,7 +59,7 @@ test('scaled area keeps one primary, deduplicates live enemies and reports each 
   assert.deepEqual(effects,[[t.id,111],[b.id,55],[c.id,111]]);
   assert.deepEqual(result.hits.map(h=>-h.soldiers),[111,55,2]);
   assert.equal(f.pool.att,34);
-  assert.equal(f.O(u.id).exp,55+83+84);
+  assert.equal(f.O(u.id).exp,55+27+1);
   const stats = g.officerStats[u.id];
   assert.equal(stats['strategy.damage'],168);
   assert.equal(stats['strategy.uses'],1);

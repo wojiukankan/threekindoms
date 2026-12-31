@@ -6,7 +6,16 @@ const owners = {
   phoenix:'pang_tong', foresight:'sima_yi', steward:'xun_yu',
 };
 const fire = new Set([0,5,7,14]);
-const damage = new Set([0,1,3,4,6,7,9,12,13,14]);
+
+function protectedByForesight(field,unit,traits) {
+  return field.units.some(v=>!v.gone && v.side===unit.side &&
+    field.dist(v,unit)<=2 && traits.has(v.id,'foresight'));
+}
+
+function damageScale(field,traits,phoenix,primary,unit) {
+  if (unit===primary) return phoenix ? 2 : 1;
+  return protectedByForesight(field,unit,traits) ? 0.5 : 1;
+}
 
 function extendFire({id,field,target,previous,officerId,traits}) {
   if (![0,7,14].includes(id) || !traits.has(officerId,'blaze')) return;
@@ -18,8 +27,8 @@ function extendFire({id,field,target,previous,officerId,traits}) {
 }
 
 export function register(mod) {
-  // A commander and all their squads share one healing budget. Army and unit
-  // objects belong to one skirmish, so no counters go into campaign saves.
+  // Only the soldiers share a healing budget. The commander's own hits
+  // still go through recoverHp for the health cap and actual gain.
   const healing = new WeakMap();
   const struck = new WeakSet();
   const special = {
@@ -31,10 +40,16 @@ export function register(mod) {
       'battle.damage':n=>n*115/100,
     } },
     menace:{ on:{'unit.afterAttack':({battle,attacker,damage,trait})=>{
+      const heal=Math.floor(damage/5);
+      if (!heal) return;
+      if (attacker.kind==='gen') {
+        battle.recoverHp(attacker.side,heal,trait.key);
+        return;
+      }
       const side=battle.side[attacker.side];
       const prior=healing.get(side);
       const used=prior?.round===battle.round ? prior.used : 0;
-      const amount=Math.min(15-used,Math.floor(damage/5));
+      const amount=Math.min(15-used,heal);
       if (amount>0) {
         const gain=battle.recoverHp(attacker.side,amount,trait.key);
         healing.set(side,{round:battle.round,used:used+gain});
@@ -63,8 +78,6 @@ export function register(mod) {
     },
     insight:{ modifiers:{'war.strategyCost':n=>Math.ceil(n/2)} },
     blaze:{ modifiers:{'war.strategyRange':(n,{id})=>fire.has(id) ? n+3 : n} },
-    phoenix:{ modifiers:{'war.strategyRepeatChance':(n,{id})=>damage.has(id) ? n+40 : n} },
-    foresight:{ actor:ctx=>ctx.targetOfficerId, modifiers:{'war.strategyProbability':n=>n/2} },
     steward:{ modifiers:{'city.civilGain':n=>n*2} },
   };
   for (const [id,owner] of Object.entries(owners)) {
@@ -72,6 +85,28 @@ export function register(mod) {
     mod.traits.assign(owner,id);
   }
   mod.rules.register('war.strategyTargets',extendFire);
+  // Apply after the area is assembled so preview and resolution use the
+  // same multipliers. A single cast still rolls, pays and awards credit once.
+  mod.rules.register('war.strategyTargets',({field,traits,officerId,target,previous})=>{
+    const phoenix=traits.has(officerId,'phoenix');
+    if (!phoenix && previous.length===1 && previous[0]?.unit===target) return;
+    const rows=previous.map(row=>{
+      const unit=row?.unit ?? row;
+      if (!unit) return row;
+      const factor=damageScale(field,traits,phoenix,target,unit);
+      return factor===1 ? row : {unit,scale:(row.scale ?? 1)*factor};
+    });
+    // A preceding area rule may have left the mandatory primary implicit.
+    if (phoenix && !rows.some(row=>row?.unit===target)) rows.unshift({unit:target,scale:2});
+    return rows;
+  },{priority:10});
+  // Custom strategies choose their own targets and skip strategyTargets.
+  mod.modify('war.strategyEffect',(n,{id,key,field,traits,officerId,primaryTarget,target})=>{
+    if (typeof id!=='string' || (key!=='soldiers' && key!=='hp')) return;
+    return n*damageScale(field,traits,traits.has(officerId,'phoenix'),primaryTarget,target);
+  });
+  mod.modify('war.strategyProbability',(n,{field,target,traits})=>
+    target && protectedByForesight(field,target,traits) ? n/2 : n);
   mod.rules.register('unit.actionLimits',({previous,traits,officerId,unit})=>{
     if (unit.kind==='gen' && traits.has(officerId,'courage'))
       return {...previous,extraMoves:(previous.extraMoves ?? 0)+2};

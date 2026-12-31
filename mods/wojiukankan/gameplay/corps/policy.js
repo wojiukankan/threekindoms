@@ -29,7 +29,8 @@ function civil({game:g,G}, c, leader) {
   }
   const id = leader.virtue >= 70 ? [...c.officers].sort((x,y) => g.officers[y].virtue-g.officers[x].virtue)[0] : best;
   const result = G.search(g,c.id,id,'corps');
-  if (result.offer != null && c.gold >= result.price) return G.hire(g,c.id,result.offer,result.price,id,'corps');
+  if (result.offer != null && c.gold >= G.commandCost(g,result.price,'hire',c,id,'corps'))
+    return G.hire(g,c.id,result.offer,result.price,id,'corps');
   return result;
 }
 

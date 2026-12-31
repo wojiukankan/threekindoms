@@ -304,7 +304,12 @@ function searchOnce(g, cid, executor, source) {
   if (res === 8) return { ok: true, nothing: true, msg: t('rules.found_nothing') };
   const who = g.officers[cand];
   if (res === 5) { join(g, cid, cand,source); return { ok: true, msg: t('rules.will_serve', { who: name(cand) }), joined: cand }; }
-  if (res === 6) return { ok: true, offer: cand, price: Math.floor((who.hp + stat(g,who,'war') + stat(g,who,'int')) / 3), msg: t('rules.asks_price', { who: name(cand), n: Math.floor((who.hp + stat(g,who,'war') + stat(g,who,'int')) / 3) }) };
+  if (res === 6) {
+    // The quote shows the payable fee. Keep the base price for hire(), which applies discounts once.
+    const price = Math.floor((who.hp + stat(g,who,'war') + stat(g,who,'int')) / 3);
+    const fee = commandCost(g,price,'hire',c,executor,source);
+    return { ok: true, offer: cand, price, msg: t('rules.asks_price', { who: name(cand), n: fee }) };
+  }
   const pf = preferOf(g, cand);
   const accept = c.faction === pf ? r(16) >= 2 : r(16) >= 13;
   if (accept) { join(g, cid, cand,source); return { ok: true, msg: t('rules.virtue_join', { who: name(cand) }), joined: cand }; }

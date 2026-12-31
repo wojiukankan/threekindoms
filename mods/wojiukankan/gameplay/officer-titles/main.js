@@ -1,19 +1,20 @@
 // Goals are cumulative, never per rank. Only use records maintained by the game.
 const percent = (n,gain)=>n*(100+gain)/100;
+const lureBonus = 3, hireDiscount = 15;
 const titles = [
-  {id:'leader', keys:['war.victories'], goals:[3,10,25], gain:50,
+  {id:'leader', keys:['war.victories'], goals:[2,5,10], gain:100,
     hook:'officer.troopCap', apply:(n,gain)=>n+gain},
-  {id:'champion', keys:['duel.wins'], goals:[2,5,10], gain:2, stat:'war'},
+  {id:'champion', keys:['duel.wins'], goals:[1,3,6], gain:2, stat:'war'},
   {id:'vanguard', keys:['battle.kills'], goals:[1000,3000,8000], gain:5,
     hook:'battle.damage', apply:percent},
-  {id:'defender', keys:['war.defended'], goals:[2,5,10], gain:5,
+  {id:'defender', keys:['war.defended'], goals:[1,3,5], gain:8,
     actor:ctx=>ctx.targetOfficerId, hook:'battle.damage',
     apply:(n,gain,{battle,target})=>battle.castleDef && target.side==='d' ? percent(n,-gain) : n},
   {id:'advisor', keys:['strategy.hits'], goals:[5,15,40], gain:2, stat:'int'},
   {id:'minister', keys:['civil.land','civil.industry','civil.pop','civil.disaster','civil.gov'],
-    goals:[5,15,40], gain:10, hook:'city.civilGain', apply:percent},
-  {id:'envoy', keys:['mission.hire','mission.lure'], goals:[2,5,10], gain:2, stat:'virtue'},
-  {id:'governor', keys:['office.governor'], goals:[6,18,36], gain:5,
+    goals:[10,25,60], gain:10, hook:'city.civilGain', apply:percent},
+  {id:'envoy', keys:['mission.hire','mission.lure'], goals:[1,3,6], gain:2, stat:'virtue'},
+  {id:'governor', keys:['office.governor'], goals:[6,24,48], gain:5,
     actor:ctx=>ctx.governor, hook:'city.income', apply:percent},
 ];
 
@@ -26,14 +27,14 @@ function progress(ctx,t) {
   const rows=titles.map(item=>{
     const {id,goals,gain}=item, count=total(ctx,item);
     const rank=ctx.titles.getLevel(officerId,id);
-    const goal=goals[rank];
+    const goal=goals[rank], shown=rank || 1;
     return h('section',{'data-title':id,style:{padding:'8px 0',borderBottom:'1px solid #b89b633d'}},
       h('div',{style:{display:'flex',justifyContent:'space-between',gap:'1em'}},
         h('b',{},t(id)),h('span',{class:rank?'tagc':'hint'},rank?t('rank',{n:rank}):t('locked'))),
       h('div',{style:{margin:'4px 0'}},t(id+'.count')+' '+count+(goal?' / '+goal:' · '+t('full'))),
       h('div',{style:{height:'4px',background:'#95784142',marginBottom:'5px'}},
         h('div',{style:{height:'100%',background:'#ce9e47',width:(goal?Math.min(100,count*100/goal):100)+'%'}})),
-      h('small',{},t(id+'.gain',{n:gain*(rank || 1)})));
+      h('small',{},t(id+'.gain',{n:gain*shown,lure:lureBonus*shown,discount:hireDiscount*shown})));
   });
   return h('div',{'data-officer-titles':officerId,style:{width:'min(620px,75vw)'}},
     h('p',{class:'hint'},t('hint')),
@@ -58,6 +59,16 @@ export function register(mod) {
       }),
     },stat ? {keys:[stat]} : undefined);
   }
+  // Command selectors are separate from the virtue stat's key filter.
+  mod.modify('command.successRate',(rate,{game,executor,target,source,titles})=>{
+    // The player has no lure table row above 75. AI only considers targets below 70.
+    if (game.officers[target]?.loyalty <= (source==='ai' ? 69 : 75))
+      return rate + lureBonus*titles.getLevel(executor,'envoy');
+  },{actions:['lure']});
+  mod.modify('command.cost',(price,{executor,titles})=>{
+    const rank=titles.getLevel(executor,'envoy');
+    if (rank) return percent(price,-hireDiscount*rank);
+  },{actions:['hire']});
   // Revisit only the corresponding title. Other MODs own their own checks.
   mod.on('officer.statChanged',({officerId,key,titles})=>{
     titles.check(officerId,byStat.get(key));

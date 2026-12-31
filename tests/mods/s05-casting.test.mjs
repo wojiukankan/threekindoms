@@ -2,7 +2,7 @@ import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readOpening } from '../../tools/database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
-import { Field, FOREST } from '../../engine/core/battle/field.js';
+import { Field, FOREST, RIVER } from '../../engine/core/battle/field.js';
 import { setupWar } from '../../engine/core/battle/warcore.js';
 import { castRun } from '../../engine/core/game/batch.js';
 import { realChance } from '../../engine/core/random/origrng.js';
@@ -160,4 +160,46 @@ test('ambush, daily damage, saved custom effects use the active caster and cap r
   assert.equal(saved.O(t.id).soldiers,0);
   assert.deepEqual(ticks,[11,15,'probe/test'].map(id=>[id,u.id,t.id]));
   assert.equal(f.g.officerStats[u.id]['strategy.damage'],15);
+});
+
+test('ambush is credited on actual damage only, burning an empty store earns nothing',async()=>{
+  const {f,u,t}=await setup(m=>m.stats.track());
+  const land=()=>f.cast(u,11,null,true);
+  assert.equal(land().effective,false);
+  const stats=f.g.officerStats[u.id];
+  assert.equal(stats['strategy.uses'],1);
+  assert.equal(stats['strategy.hits'],undefined);
+  f.O(t.id).soldiers=0;
+  assert.equal(f.ambushCheck(t).damage,0);
+  assert.equal(stats['strategy.hits'],undefined);
+  f.O(t.id).soldiers=10;
+  assert.equal(land().effective,false);
+  assert.equal(f.ambushCheck(t).damage,10);
+  assert.equal(stats['strategy.hits'],1);
+  assert.equal(stats['strategy.damage'],10);
+  f.war.def.rice=1;
+  assert.equal(f.cast(u,5,t,true).effective,true);
+  assert.equal(f.cast(u,5,t,true).effective,false);
+  assert.equal(stats['strategy.hits'],2);
+  assert.equal(stats['strategy.uses'],4);
+});
+
+test('chain and qimen count a new or extended effect once, even on several targets',async()=>{
+  const {f,u,t}=await setup(m=>m.stats.track());
+  const other={...t,commander:false,id:f.g.officers.find(o=>o.id!==u.id && o.id!==t.id).id,y:t.y+1};
+  f.units.push(other);
+  f.terr=()=>RIVER;
+  const chain=()=>f.cast(u,10,t,true).effective;
+  assert.equal(chain(),true);
+  assert.equal(chain(),false);
+  other.stop--;
+  assert.equal(chain(),true);
+  assert.equal(f.g.officerStats[u.id]['strategy.hits'],2);
+  f.terr=()=>FOREST;
+  const trap=()=>f.cast(u,15,t,true).effective;
+  assert.equal(trap(),true);
+  assert.equal(trap(),false);
+  t.qimen--;
+  assert.equal(trap(),true);
+  assert.equal(f.g.officerStats[u.id]['strategy.hits'],4);
 });
