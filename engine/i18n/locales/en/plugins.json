@@ -14,5 +14,6 @@
  "plugins.pack": "Data · ",
  "plugins.large": "Over 128 MB unpacked",
  "plugins.manifest": "Check mod.json or pack.json and entry point",
- "plugins.resource": "Missing file or circular reference {path}"
+ "plugins.resource": "Missing file or circular reference {path}",
+ "plugins.unavailable": "Unavailable"
 }

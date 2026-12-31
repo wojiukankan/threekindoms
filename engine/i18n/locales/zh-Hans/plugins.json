@@ -14,5 +14,6 @@
  "plugins.pack": "数据包 · ",
  "plugins.large": "解压后超过 128 MB",
  "plugins.manifest": "请检查 mod.json 或 pack.json 及入口文件",
- "plugins.resource": "文件缺失或循环引用 {path}"
+ "plugins.resource": "文件缺失或循环引用 {path}",
+ "plugins.unavailable": "当前不可用"
 }

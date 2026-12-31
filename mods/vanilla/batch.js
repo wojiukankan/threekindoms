@@ -92,7 +92,7 @@ export function searchRun(g, cid, id, n) {
   const steps = [], found = { gold: 0, rice: 0, treasure: 0, none: 0 };
   for (let i = 0; i < n; i++) {
     const c = g.cities[cid], had = { gold: c.gold, rice: c.rice, treasure: c.treasure };
-    const r = search(g, cid, id); steps.push(r);
+    const r = search(g, cid, id); if (!r.ok && steps.length) break; steps.push(r);
     if (r.joined != null || r.offer != null || r.refused != null) break;
     found.gold += c.gold - had.gold; found.rice += c.rice - had.rice; found.treasure += c.treasure - had.treasure;
     if (c.gold === had.gold && c.rice === had.rice && c.treasure === had.treasure) found.none++;

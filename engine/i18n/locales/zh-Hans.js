@@ -1968,6 +1968,7 @@ export default {
 "plugins.resource":"文件缺失或循环引用 {path}",
 "plugins.title":"模组管理",
 "plugins.trust":"脚本可读写存档，请只导入可信来源。数据包请在标题画面选择。",
+"plugins.unavailable":"当前不可用",
 "records.blocked_ai":"电脑行动中：到己方回合再记录",
 "records.blocked_books":"本月命令书已用完：下月己方回合再记录",
 "records.blocked_busy":"请先完成当前命令",

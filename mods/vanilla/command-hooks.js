@@ -1,0 +1,49 @@
+import { mods } from '../../engine/mod/runtime.js';
+import { t } from '../../engine/i18n/i18n.js';
+
+// Only the command UI owns player books. An AI, a corps or a test calling the
+// same underlying action keeps its own budget.
+export function commandBookCost(g, city, action, base = 1) {
+  if (!mods.has('command.bookCost')) return base;
+  return Math.max(0, Math.floor(mods.modify('command.bookCost',g,base,{city,action,source:'player'})));
+}
+
+export function availability(g, detail) {
+  return mods.has('command.available') ? mods.rule('command.available',g,true,detail) : true;
+}
+
+export function command(action, describe, execute) {
+  return function run(g,...args) {
+    if (!mods.has('command.*') && !mods.has('diplomacy.*')) return execute(g,...args);
+    const detail = { action, source:'player', ...describe(g,...args) };
+    const allowed = availability(g,detail);
+    let result;
+    if (allowed === false || typeof allowed === 'string') {
+      result = {ok:false, code:'unavailable', msg:allowed || t('plugins.unavailable')};
+    } else {
+      mods.emit('command.before',g,detail);
+      result = execute(g,...args);
+    }
+    const failed = !result.ok || result.failed || result.nothing || result.refused != null ||
+      (action === 'alliance' && result.quote == null);
+    const settled = {...detail,result,success:!failed};
+    if (failed) mods.emit('command.failed',g,settled);
+    mods.emit('command.after',g,settled);
+    return result;
+  };
+}
+
+export function commandCost(g, amount, action, city, executor, source = 'player', resource = 'gold') {
+  if (!mods.has('command.cost')) return amount;
+  return Math.max(0,Math.floor(mods.modify('command.cost',g,amount,{action,city,executor,source,resource})));
+}
+
+export function effect(g, amount, action, city, executor, source = 'player', field) {
+  if (!mods.has('command.effect')) return amount;
+  return Math.max(0,Math.floor(mods.modify('command.effect',g,amount,{action,city,executor,source,field})));
+}
+
+export function successRate(g, rate, action, city, executor, target, source = 'player') {
+  return mods.has('command.successRate') ?
+    mods.modify('command.successRate',g,rate,{action,city,executor,target,source}) : rate;
+}

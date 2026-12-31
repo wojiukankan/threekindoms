@@ -2003,6 +2003,7 @@ export default {
 "plugins.resource":"Missing file or circular reference {path}",
 "plugins.title":"Mods",
 "plugins.trust":"Scripts can access saves. Import trusted files only. Select data packs on the title screen.",
+"plugins.unavailable":"Unavailable",
 "records.blocked_ai":"The AI is moving: save on your turn",
 "records.blocked_books":"No orders left this month: save on your turn next month",
 "records.blocked_busy":"Finish the current command first",

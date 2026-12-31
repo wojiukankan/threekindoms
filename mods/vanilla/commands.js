@@ -1,3 +1,4 @@
+import { command, commandCost, effect } from './command-hooks.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { t, tn } from '../../engine/i18n/i18n.js';
 import { NONE, D, maxHp, rng, roads, name, cityName, equipName, SERVING, UNAPPEARED, RONIN } from '../../engine/core/game/context.js';
@@ -24,51 +25,58 @@ export function changeLoyalty(g, id, delta, cap = 100) {
   mods.emit('officer.loyaltyChange', g, { officer, before, gain:officer.loyalty - before });
   return officer.loyalty;
 }
-export function develop(g, cid, executor, field, cost, source = 'player') {
+function developImpl(g, cid, executor, field, cost, source = 'player') {
   const c = g.cities[cid], r = rng(g);
   const cap = STAT_CAP[field];
   if (statFull(c, field)) return { ok: false, code: 'full', msg: t('rules.at_cap') };
-  if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
-  c.gold -= cost;
+  const paid = commandCost(g,cost,'develop',c,executor,source);
+  if (c.gold < paid) return { ok:false, code:'gold', msg:t('rules.no_gold') };
+  c.gold -= paid;
   const q = Math.floor((cost * officerStat(g, executor, 'int')) / 100);
   const d = Math.max(1, Math.floor((q * (r(8) + 10)) / 10));
   const want = field === 'pop' ? Math.max(1, Math.floor(d / 2)) : d;
-  const before = c[field]; c[field] = Math.min(cap, before + mods.modify('city.developmentGain', g, want, { city:c, source, action:field }));
+  const before = c[field]; c[field] = Math.min(cap, before + mods.modify('city.developmentGain', g,
+    effect(g,want,'develop',c,executor,source,field), { city:c, source, action:field, executor:executor }));
   const a = c[field] - before;
   c.gov = Math.min(100, c.gov + 1 + (a >= 31 ? 1 : 0));
-  mods.emit('city.developed', g, { city:c, executor, action:field, cost, gain:a, source });
+  mods.emit('city.developed', g, { city:c, executor, action:field, cost:paid, gain:a, source });
   return { ok: true, gain: a, msg: t(`rules.dev_${field}`, { n: field === 'pop' ? a * 100 : a }) };
 }
 export function disasterCost(g, executor) { const r = rng(g); return [10, 13, 16][bandI(g.officers[executor].int)] + r(4); }
-export function prevent(g, cid, executor, cost, source = 'player') {
+function preventImpl(g, cid, executor, cost, source = 'player') {
   const c = g.cities[cid], r = rng(g);
   if (statFull(c, 'disaster')) return { ok: false, code: 'full', msg: t('rules.prevent_full') };
-  if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
-  c.gold -= cost;
+  const paid = commandCost(g,cost,'prevent',c,executor,source);
+  if (c.gold < paid) return { ok:false, code:'gold', msg:t('rules.no_gold') };
+  c.gold -= paid;
   const q = Math.floor((cost * officerStat(g, executor, 'int')) / 100), d = Math.max(1, Math.floor((q * (6 + r(5))) / 10));
-  const before = c.disaster; c.disaster = Math.min(99, before + mods.modify('city.developmentGain', g, d, { city:c, source, action:'disaster' }));
-  mods.emit('city.developed', g, { city:c, executor, action:'disaster', cost, gain:c.disaster - before, source });
+  const before = c.disaster; c.disaster = Math.min(99, before + mods.modify('city.developmentGain', g,
+    effect(g,d,'prevent',c,executor,source,'disaster'), { city:c, source, action:'disaster', executor:executor }));
+  mods.emit('city.developed', g, { city:c, executor, action:'disaster', cost:paid, gain:c.disaster - before, source });
   return { ok: true, gain: c.disaster - before, msg: t('rules.prevent_done', { n: c.disaster - before }) };
 }
-export function reward(g, cid, target, gold, treasure = false) {
+function rewardImpl(g, cid, target, gold, treasure = false, source = 'player') {
   const c = g.cities[cid], o = g.officers[target], r = rng(g);
   if (o.loyalty >= 90) return { ok: false, code: 'full', msg: t('rules.loyalty_high') };
   const V = g.officers[g.factions[c.faction].ruler].virtue;
   let inc;
   if (treasure) { if (c.treasure < 1) return { ok: false, code: 'treasure', msg: t('rules.no_treasure') }; c.treasure--; inc = Math.floor(((Math.floor(V / 10) + 3) * (10 + r(7))) / 10); }
-  else { if (gold < 10 || c.gold < gold) return { ok: false, code: 'gold', msg: t('rules.no_gold') }; c.gold -= gold; inc = Math.floor(((Math.floor(V / 10) + Math.floor(gold / 20)) * (7 + r(4))) / 10); }
-  const before = o.loyalty; changeLoyalty(g, target, inc, 99);
+  else { const paid = commandCost(g,gold,'reward',c,target,source); if (gold < 10 || c.gold < paid) return { ok: false, code: 'gold', msg: t('rules.no_gold') }; c.gold -= paid; inc = Math.floor(((Math.floor(V / 10) + Math.floor(gold / 20)) * (7 + r(4))) / 10); }
+  const before = o.loyalty; changeLoyalty(g, target, effect(g,inc,'reward',c,target,source), 99);
   return { ok: true, gain: o.loyalty - before, msg: t('rules.reward_done', { who: name(target), n: o.loyalty - before }) };
 }
-export function charity(g, cid, gold, rice, source = 'player') {
+function charityImpl(g, cid, gold, rice, source = 'player') {
   const c = g.cities[cid], r = rng(g);
   if (statFull(c, 'gov')) return { ok: false, code: 'full', msg: t('rules.gov_full') };
-  if ((!gold && !rice) || c.gold < gold || c.rice < rice) return { ok: false, code: 'gold', msg: t('rules.no_gold_rice') };
-  c.gold -= gold; c.rice -= rice;
+  const paid = commandCost(g,gold,'alms',c,c.officers[0],source);
+  const food = commandCost(g,rice,'alms',c,c.officers[0],source,'rice');
+  if ((!gold && !rice) || c.gold < paid || c.rice < food) return { ok: false, code: 'gold', msg: t('rules.no_gold_rice') };
+  c.gold -= paid; c.rice -= food;
   const Vg = g.officers[c.officers[0]].virtue;
   const q = Math.floor(((gold + rice) * Vg) / 2000), d = Math.floor((q * (10 + r(7))) / 10);
-  const before = c.gov; c.gov = Math.min(100, before + mods.modify('city.developmentGain', g, d, { city:c, source, action:'gov' }));
-  mods.emit('city.developed', g, { city:c, executor:c.officers[0], action:'gov', cost:gold, rice, gain:c.gov - before, source });
+  const before = c.gov; c.gov = Math.min(100, before + mods.modify('city.developmentGain', g,
+    effect(g,d,'alms',c,c.officers[0],source,'gov'), { city:c, source, action:'gov', executor:c.officers[0] }));
+  mods.emit('city.developed', g, { city:c, executor:c.officers[0], action:'gov', cost:paid, rice:food, gain:c.gov - before, source });
   return { ok: true, gain: c.gov - before, msg: t('rules.gov_up', { n: c.gov - before }) };
 }
 // 武将不能读书 (officer.study): no officer, the
@@ -78,25 +86,27 @@ export function charity(g, cid, gold, rice, source = 'player') {
 // 书馆's fee and the least it raises 智力 (+0–4 on top), by the 智力 before (`0x386AD`: 80, then 30 / 60).
 export const studyAllowed = g => mods.rule('officer.study', g, true);
 export const studyFee = (int) => (int <= 30 ? [30, 5] : int <= 60 ? [20, 8] : [10, 6]);
-export function study(g, cid, id, source = 'player') {
+function studyImpl(g, cid, id, source = 'player') {
   const c = g.cities[cid], o = g.officers[id], r = rng(g);
   if (!studyAllowed(g)) return { ok: false, code: 'off', msg: t('rules.no_study') };
   if (!D.cities[cid].facilities.school) return { ok: false, code: 'facility', msg: t('rules.no_school') };
   if (o.int >= 80) return { ok: false, code: 'full', msg: t('rules.int_cap') };
-  const [cost, base] = studyFee(o.int);
+  const [fee, base] = studyFee(o.int);
+  const cost = commandCost(g,fee,'school',c,id,source);
   if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
-  c.gold -= cost; const inc = base + r(5); o.int += inc;
+  c.gold -= cost; const inc = effect(g,base+r(5),'school',c,id,source); o.int += inc;
   const result = { ok: true, gain: inc, cost, msg: t('rules.study_done', { who: name(id), n: inc, cost }) };
   mods.emit('officer.studySuccess', g, { officer:o, city:c, source, result, name:name(id) });
   return result;
 }
-export function heal(g, cid, id) {
+function healImpl(g, cid, id, source = 'player') {
   const c = g.cities[cid], o = g.officers[id], r = rng(g), max = maxHp(o);
   if (!D.cities[cid].facilities.hospital) return { ok: false, code: 'facility', msg: t('rules.no_hospital') };
   if (o.hp >= max) return { ok: false, code: 'full', msg: t('rules.hp_full') };
-  if (c.gold < 50) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
-  c.gold -= 50; const before = o.hp; o.hp = Math.min(max, o.hp + 35 + r(11));
-  return { ok: true, gain: o.hp - before, cost: 50, msg: t('rules.heal_done', { who: name(id), n: o.hp - before }) };
+  const cost = commandCost(g,50,'hospital',c,id,source);
+  if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
+  c.gold -= cost; const before = o.hp; o.hp = Math.min(max, o.hp + effect(g,35+r(11),'hospital',c,id,source));
+  return { ok: true, gain: o.hp - before, cost, msg: t('rules.heal_done', { who: name(id), n: o.hp - before }) };
 }
 export const conscriptMax = (c) => Math.floor(Math.min(Math.max(0, 10000 - c.reserve), Math.floor(c.gold / 20) * 100) / 100);
 // What the city's officers can still lead (1000 each, as 分兵 fills them) beyond the soldiers they have and the
@@ -108,7 +118,7 @@ export function conscriptNeed(g, c) {
   const cap = c.officers.length * PER_OFFICER, have = led + c.reserve;
   return { cap, have, need: Math.max(0, cap - have) };
 }
-export function conscript(g, cid, hundreds) {
+function conscriptImpl(g, cid, hundreds) {
   const c = g.cities[cid];
   if (hundreds < 1 || hundreds > conscriptMax(c)) return { ok: false, msg: t('rules.cannot_conscript') };
   c.gold -= 20 * hundreds; c.reserve += 100 * hundreds;
@@ -122,7 +132,7 @@ export function assignTroops(g, cid, id, delta) {
   if (delta > 0 && o.soldiers <= 900 && c.reserve > 0) { const n = Math.min(100, c.reserve); o.soldiers += n; c.reserve -= n; }
   if (delta < 0 && o.soldiers > 0 && !rem && c.reserve < 9901) { o.soldiers -= 100; c.reserve += 100; }
 }
-export function moveOfficers(g, from, to, ids) {
+function moveOfficersImpl(g, from, to, ids) {
   const a = g.cities[from], b = g.cities[to];
   if (!roads(from).includes(to)) return { ok: false, msg: t('rules.move_road') };
   if (b.faction !== a.faction && b.faction !== NONE) return { ok: false, msg: t('rules.move_own') };
@@ -135,7 +145,7 @@ export function moveOfficers(g, from, to, ids) {
   b.faction = f;
   return { ok: true, msg: t('rules.move_done', { who: ids.map(name).join(t('rules.list_sep')), city: cityName(to) }) };
 }
-export function transport(g, from, to, gold, rice, treasure) {
+function transportImpl(g, from, to, gold, rice, treasure) {
   const a = g.cities[from], b = g.cities[to];
   if (!roads(from).includes(to) || b.faction !== a.faction) return { ok: false, msg: t('rules.transport_road') };
   gold = Math.min(gold, a.gold, 9999 - b.gold); rice = Math.min(rice, a.rice, 9999 - b.rice); treasure = Math.min(treasure, a.treasure, 99 - b.treasure);
@@ -143,7 +153,7 @@ export function transport(g, from, to, gold, rice, treasure) {
   a.gold -= gold; b.gold += gold; a.rice -= rice; b.rice += rice; a.treasure -= treasure; b.treasure += treasure;
   return { ok: true, msg: t('rules.transport_done', { city: cityName(to), gold, rice, treasure: treasure ? t('rules.transport_treasure', { n: treasure }) : '' }) };
 }
-export function appoint(g, cid, id) {
+function appointImpl(g, cid, id) {
   const c = g.cities[cid];
   if (c.officers.includes(g.factions[c.faction].ruler)) return { ok: false, msg: t('rules.appoint_ruler') };
   const previous = c.officers[0];
@@ -151,7 +161,7 @@ export function appoint(g, cid, id) {
   if (previous !== id) mods.emit('city.governorChanged', g, { city:c, previous, id });
   return { ok: true, msg: t('rules.appoint_done', { who: name(id), city: cityName(cid) }), noBook: true };
 }
-export function buyRice(g, cid, rice) {
+function buyRiceImpl(g, cid, rice) {
   const c = g.cities[cid], [, buy] = D.cities[cid].rice_rate;
   if (!buy) return { ok: false, code: 'facility', msg: t('rules.no_market') };
   const max = Math.ceil((c.gold * buy) / 100); rice = Math.min(rice, max, 9999 - c.rice);
@@ -159,14 +169,14 @@ export function buyRice(g, cid, rice) {
   c.gold = Math.max(0, c.gold - Math.floor((rice * 100) / buy)); c.rice += rice;
   return { ok: true, msg: t('rules.buy_rice_done', { n: rice }) };
 }
-export function sellRice(g, cid, rice) {
+function sellRiceImpl(g, cid, rice) {
   const c = g.cities[cid], [sell] = D.cities[cid].rice_rate;
   if (!sell) return { ok: false, code: 'facility', msg: t('rules.no_market') };
   rice = Math.min(rice, c.rice); if (rice <= 0) return { ok: false, code: 'rice', msg: t('rules.no_rice') };
   c.rice -= rice; c.gold = Math.min(9999, c.gold + Math.floor((rice * sell) / 100));
   return { ok: true, msg: t('rules.sell_rice_done', { n: rice }) };
 }
-export function sellTreasure(g, cid, n) {
+function sellTreasureImpl(g, cid, n) {
   const c = g.cities[cid]; n = Math.min(n, c.treasure);
   if (n <= 0) return { ok: false, code: 'treasure', msg: t('rules.no_treasure') };
   c.treasure -= n; c.gold = Math.min(9999, c.gold + 100 * n);
@@ -192,18 +202,19 @@ export function wearEquip(g, id, eq) {
   if (e.kind === 'weapon') o.weapon = eq; else o.armor = eq - 24;
   return t('rules.wear_done', { who: name(id), item: equipName(eq) });
 }
-export function buyEquip(g, cid, id, eq) {
+function buyEquipImpl(g, cid, id, eq, source = 'player') {
   const c = g.cities[cid], e = D.equipment[eq];
   if (!D.cities[cid].facilities.weapons || !D.cities[cid].shop.includes(eq)) return { ok: false, msg: t('rules.not_sold') };
   const block = equipBlock(g, id, eq); if (block) return { ok: false, msg: t('rules.equip_block', { item: equipName(eq), why: block }) };
-  if (c.gold < e.price) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
-  c.gold -= e.price;
+  const cost = commandCost(g,e.price,'smithy',c,id,source);
+  if (c.gold < cost) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
+  c.gold -= cost;
   return { ok: true, msg: wearEquip(g, id, eq) };
 }
 
 // 搜索 (5.7): matrix row by roster/int/virtue band; candidates from the city's table, else ronin nearby.
 const band = (v) => (v <= 40 ? 40 : v <= 80 ? 80 : 99);
-export function search(g, cid, executor, source = 'player') {
+function searchImpl(g, cid, executor, source = 'player') {
   const city = g.cities[cid], total = () => city.gold + city.rice + city.treasure;
   const before = total(), result = searchOnce(g, cid, executor);
   if (result.joined != null || total() > before) mods.emit('mission.success', g, {
@@ -251,8 +262,9 @@ function searchCandidate(g, cid) {
   const near = [cid, ...roads(cid)];
   return g.officers.find((o) => o.status === RONIN && near.includes(o.loc))?.id ?? null;
 }
-export function hire(g, cid, id, price, executor, source = 'player') {
+function hireImpl(g, cid, id, price, executor, source = 'player') {
   const c = g.cities[cid];
+  price = commandCost(g,price,'hire',c,executor,source);
   if (c.gold < price) return { ok: false, code: 'gold', msg: t('rules.no_gold') };
   c.gold -= price; join(g, cid, id);
   mods.emit('mission.success', g, { executor, city:c, action:'hire', source });
@@ -265,3 +277,35 @@ function join(g, cid, id) {
   o.status = SERVING; c.officers.push(id);
   mods.emit('officer.recruited', g, { officer:g.officers[id], city:c });
 }
+
+export const develop = command('develop', (g, cid, executor, field, cost, source = "player") => ({ city:g.cities[cid], executor, field, cost, source }), developImpl);
+
+export const prevent = command('prevent', (g, cid, executor, cost, source = "player") => ({ city:g.cities[cid], executor, cost, source }), preventImpl);
+
+export const reward = command('reward', (g, cid, target, gold, treasure, source = "player") => ({ city:g.cities[cid], target, gold, treasure, source }), rewardImpl);
+
+export const charity = command('alms', (g, cid, gold, rice, source = "player") => ({ city:g.cities[cid], executor:g.cities[cid].officers[0], gold, rice, source }), charityImpl);
+
+export const study = command('school', (g, cid, executor, source = "player") => ({ city:g.cities[cid], executor, source }), studyImpl);
+
+export const heal = command('hospital', (g, cid, executor, source = "player") => ({ city:g.cities[cid], executor, source }), healImpl);
+
+export const conscript = command('conscript', (g, cid, hundreds, source = "player") => ({ city:g.cities[cid], hundreds, source }), conscriptImpl);
+
+export const moveOfficers = command('move', (g, cid, to, ids, source = "player") => ({ city:g.cities[cid], to, ids, source }), moveOfficersImpl);
+
+export const transport = command('transport', (g, cid, to, gold, rice, treasure, source = "player") => ({ city:g.cities[cid], to, gold, rice, treasure, source }), transportImpl);
+
+export const appoint = command('appoint', (g, cid, target) => ({ city:g.cities[cid], target }), appointImpl);
+
+export const buyRice = command('buy_rice', (g, cid, rice, source = "player") => ({ city:g.cities[cid], rice, source }), buyRiceImpl);
+
+export const sellRice = command('sell_rice', (g, cid, rice) => ({ city:g.cities[cid], rice }), sellRiceImpl);
+
+export const sellTreasure = command('sell_treasure', (g, cid, amount) => ({ city:g.cities[cid], amount }), sellTreasureImpl);
+
+export const buyEquip = command('smithy', (g, cid, executor, item, source = "player") => ({ city:g.cities[cid], executor, item, source }), buyEquipImpl);
+
+export const search = command('search', (g, cid, executor, source = "player") => ({ city:g.cities[cid], executor, source }), searchImpl);
+
+export const hire = command('hire', (g, cid, target, cost, executor, source = "player") => ({ city:g.cities[cid], target, cost, executor, source }), hireImpl);

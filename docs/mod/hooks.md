@@ -180,3 +180,20 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 在局内回调里用 `mod.providers.get('example.badges', game, { city })` 同步收集各提供者的结果，得到按优先级排序的数组，跳过 `undefined`。提供者用于合并多份数据，规则用于决定一个结果。需要有调用方读取提供者，才会运行。
 
 事件、规则、数值和提供者传入城市对象时，上下文补充 `cityId`、`governor`（太守编号）、`faction`。传入武将对象时补充 `officerId`。已有字段优先。没有监听的钩子不会创建模组上下文，回调列表只在加载模组时排序。
+
+## H02 · 指令
+
+[指令分发](../../mods/vanilla/command-hooks.js)按每次实际调用通知。批量执行会逐次触发。取消选择不会触发。上下文提供 `action, source, city` 及对应指令有的 `executor, field, target, to, ids` 等。命令名与界面键一致，例如开发用 `develop` 和 `field: 'land'`，读书用 `school`。
+
+| 钩子 | 类型和用法 |
+| --- | --- |
+| `command.available` | 规则。默认 true。模组可返回 false 或不可用原因。菜单预览有 `preview:true`，此时可能尚未选择执行人。保留原版条件检查。 |
+| `command.before` | 事件。在进入指令函数前通知，返回值不影响执行。 |
+| `command.failed` | 事件。不可执行、判定失败、招募被拒、搜索落空等情况，传入 `result`。 |
+| `command.after` | 事件。执行结束时传入 `result, success`，失败也会通知。实际开发收益仍看 `city.developed.gain`。 |
+| `command.cost` | 数值。按 `resource` 分金、米，修改开发、防灾、施舍、赏金、读书、治疗、购买装备、雇用的实付消耗。开发的原投入仍用于计算效果。 |
+| `command.bookCost` | 数值。玩家指令栏每次的书本消耗，非负整数，0 为免费。批量按次数累计，军团和电脑自行管理行动预算。 |
+| `command.successRate` | 数值。修改同盟报价、诱纳、离间的随机判定阈值。原版仍按原有随机表抽取。 |
+| `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。 |
+
+指令事件覆盖 [commands.js](../../mods/vanilla/commands.js) 的开发、防灾、赏赐、施舍、读书、治疗、征兵、调动、运输、任命、买卖、买装备、搜索和雇用，以及 [diplomacy.js](../../mods/vanilla/diplomacy.js) 的外交指令。搜索后付费是 `hire`，同盟付款是 `payAlliance`，均不会重复扣书。出征、侦察、记录等界面流程不经过这些指令函数。原版电脑独立行动也不模拟点击指令。查询类回调在预览和结算时可能多次执行，请保持无副作用。

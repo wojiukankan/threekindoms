@@ -8,6 +8,7 @@ export {
 } from './officers.js';
 export * from './turn.js';
 export * from './commands.js';
+export { availability as commandAvailable, commandBookCost, commandCost } from './command-hooks.js';
 export * from './diplomacy.js';
 export * from './batch.js';
 export * from './turn/ai.js';

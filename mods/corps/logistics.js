@@ -27,7 +27,7 @@ export function deliver(ctx, a, order) {
     if (c.id === to) { order.done = true; return; }
     const hop = next(ctx,c.id,to,b => b.officers.length < 10);
     if (hop == null) return;
-    const res = G.moveOfficers(g,c.id,hop,[id]);
+    const res = G.moveOfficers(g,c.id,hop,[id],'corps');
     if (!res.ok) return;
     order.officer = id;
     order.done = hop === to;
@@ -39,7 +39,7 @@ export function deliver(ctx, a, order) {
     const hop = next(ctx,c.id,to,b => b[kind] < 9999);
     if (hop == null) continue;
     const amount = Math.min(order.amount, order.cargo ?? order.amount, c[kind], 9999-g.cities[hop][kind]);
-    const res = G.transport(g,c.id,hop,kind === 'gold' ? amount : 0,kind === 'rice' ? amount : 0,0);
+    const res = G.transport(g,c.id,hop,kind === 'gold' ? amount : 0,kind === 'rice' ? amount : 0,0,'corps');
     if (!res.ok) continue;
     if (hop === to) {
       order.amount -= amount;

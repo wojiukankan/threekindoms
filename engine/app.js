@@ -1604,7 +1604,11 @@ function saveBlocked() {
   return null;
 }
 const saveIsFree = game => !mods.rule('save.consumesBook', game, true);
-const writeRecord = (n) => { if (saveIsFree(g)) return G.save(g, n); g.books--; const ok = G.save(g, n); g.books++; return ok; };
+function writeRecord(n, cost = bookPrice(saveCity(),'save')) {
+  if (cost > g.books) return false;
+  g.books -= cost;
+  try { return G.save(g,n); } finally { g.books += cost; }
+}
 // A slot's numeral, looked up when shown (记录三, Record 3).
 const slotNo = (n) => t(`records.slot_no_${n}`);
 const stamp = (at) => { if (!at) return t('records.old_record'); const d = new Date(at), p = (n) => String(n).padStart(2, '0'); return t('records.stamp', { mo: d.getMonth() + 1, d: d.getDate(), hh: p(d.getHours()), mm: p(d.getMinutes()) }); };
@@ -2555,7 +2559,11 @@ const NOTE = { march: 'cmdmenu.note_march', move: 'cmdmenu.note_dispatch', consc
   transport: 'cmdmenu.note_transport', reward: 'cmdmenu.note_reward', sell_treasure: 'cmdmenu.note_sell_treasure', hospital: 'cmdmenu.note_clinic', school: 'cmdmenu.note_school', alliance: 'cmdmenu.note_alliance' };
 const noteOf = (a) => (NOTE[a] ? t(NOTE[a]) : '');
 const FREE = new Set(['troops', 'appoint']);
-const freeAct = (a) => FREE.has(a) || (a === 'save' && saveIsFree(g));
+function bookPrice(cid, act) {
+  if (FREE.has(act) || ((act === 'save' || act === 'quick_save') && saveIsFree(g))) return 0;
+  return G.commandBookCost(g,g.cities[cid],act);
+}
+const freeAct = a => bookPrice(sel,a) === 0;
 // A command that spends no 命令书: 免令 on the row, read out in full.
 const freeMark = () => h('em', { class: 'free', role: 'img', 'aria-label': t('cmdmenu.free_aria') }, t('cmdmenu.free'));
 // Centre only a whole list of bare names. A live settings change can add a note or a free mark without redrawing the dock.
@@ -2588,7 +2596,11 @@ const DEV_FIELDS = ['land', 'industry', 'pop'];
 function blocked(cid, act) {
   const c = g.cities[cid], f = D.cities[cid].facilities, [sell, buy] = D.cities[cid].rice_rate;
   const near = (pred) => G.roads(cid).some((n) => pred(g.cities[n]));
-  if (!FREE.has(act) && g.books <= 0) return t('cmdmenu.no_books');
+  if (g.books < bookPrice(cid,act)) return t('cmdmenu.no_books');
+  if (mods.has('command.available')) {
+    const enabled = G.commandAvailable(g,{action:act,city:c,source:'player',preview:true});
+    if (enabled === false || typeof enabled === 'string') return enabled || t('plugins.unavailable');
+  }
   switch (act) {
     case 'develop': return DEV_FIELDS.every((k) => G.statFull(c, k)) ? t('rules.at_cap') : null;
     case 'prevent': return G.statFull(c, 'disaster') ? t('rules.prevent_full') : null;
@@ -2708,7 +2720,8 @@ function commandDock(cid) {
 
 let endPlayer = null, playerPose = null; // playerPose: the strategy view the player last left (strategy.pose()), restored on their next turn
 // The command being run (set by runCommand) picks the 命令演出 scene; 开发 passes its field as `sub`.
-let curAct = null;
+let curAct = null, unitBooks = 1;
+const runLimit = () => Math.floor(g.books / Math.max(1,unitBooks));
 // Book-spending commands play the 命令演出 in the middle of the screen before the HUD shows the new
 // numbers; onBook ticks the counter at the halfway beat, as the original does.
 // books: how many the command spends (a run of several 开发 or 防灾 spends one each, and shows one picture).
@@ -2743,16 +2756,17 @@ const caption = (res) => {
 async function spend(res, cid, sub, voice) {
   if (!res) return;
   const book = res.ok && !res.noBook;
+  const spent = (res.books ?? 1) * unitBooks;
   // Its phrase, then the theme from the top (T13), from the picture's first frame; with no picture, at once.
   const k = book ? cueFor(curAct, sub) : null, cue = () => { if (k) audio.cue(k); };
   // res.plain: no picture, as the original's 废除同盟.
   // res.part: how far the picture goes when the mission has not (yet) succeeded (engine/ui/panels/vignette.js story).
   // res.quiet: the next control appears immediately in the toast's place (侦察's city picker).
   if (book && !res.plain) commandDock.hide?.();
-  if (!(book && !res.plain && (await cmdVignette(caption(res), cid, sub, cue, res.part ?? (res.failed ? 'attempt' : undefined), res.books ?? 1)))) { cue(); if (!voice && !res.quiet) toast(res.ok ? `<strong>${res.msg}</strong>` : `<em>${res.msg}</em>`); }
+  if (!(book && !res.plain && (await cmdVignette(caption(res), cid, sub, cue, res.part ?? (res.failed ? 'attempt' : undefined), spent)))) { cue(); if (!voice && !res.quiet) toast(res.ok ? `<strong>${res.msg}</strong>` : `<em>${res.msg}</em>`); }
   else if (res.lines?.length > 3 && !voice) toast(`<strong>${res.msg}</strong>`, 6000); // the picture named only two of them
   addLog(t('cmd.log', { city: cityName(cid), msg: res.msg }));
-  if (book) g.books -= res.books ?? 1;
+  if (book) g.books -= spent;
   strategy.refresh(g); hud();
   if (voice) await message(voice.title, voice.text ?? res.msg, voice.who, voice.mood);
 }
@@ -2893,14 +2907,16 @@ async function executor(c, title, ids = c.officers) {
 // The 是/否 before 开发 and 防灾, with how many times in a row to carry it out: each is a command of its own (its own cost and gain
 // rolled when its turn comes, its own 命令书), told in one picture. cost: this first one's, already rolled; [lo, hi]: what a later one
 // can cost. The most offered is what the books and the gold surely cover. Resolves the count, or null.
-function confirmRun(act, what, cost, [lo, hi], gold) {
-  const max = Math.max(1, Math.min(g.books, 1 + Math.floor((gold - cost) / hi)));
+function confirmRun(act, what, cost, [lo, hi], gold, city, executor) {
+  const price = value => G.commandCost(g,value,act,city,executor);
+  cost = price(cost); lo = price(lo); hi = price(hi);
+  const max = Math.max(1, Math.min(g.books, hi ? 1 + Math.floor((gold - cost) / hi) : g.books));
   return confirmCount(act, max, (n) => (n === 1 ? t('cmd.run_one', { what, cost }) : t('cmd.run_many', { what, n, cost, lo, hi })));
 }
 // The 是/否 of a command that can be given 1 to max times in a row (开发, 防灾, 赈济, 离间, 诱纳, 搜索; 宙斯之刃@bilibili): ←／→ or
 // − ＋ set the count, 最多 jumps to the end, the last book is named. text(n) says what will be done. Resolves the count, or null.
 function confirmCount(act, max, text) {
-  max = Math.max(1, Math.min(g.books, max));
+  max = Math.max(1, Math.min(runLimit(), max));
   let n = 1;
   const step = (e) => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d && max > 1) { e.preventDefault(); set(n + d); } };
   const say = h('p', {}), num = h('b', {}, '1');
@@ -2911,7 +2927,7 @@ function confirmCount(act, max, text) {
     // ＋ pressed up to the most (− down to 1) goes out under the focus: it moves to the other one. Lost, the pad's next A would put it
     // on 确定 (focusFirst) and the one after would spend the books (D210).
     if (was === more && more.disabled) less.focus(); else if (was === less && less.disabled) more.focus();
-    say.replaceChildren(text(n), ...(n >= g.books ? [h('em', { class: 'runout' }, t('cmd.runout'))] : []));
+    say.replaceChildren(text(n), ...(n * unitBooks >= g.books ? [h('em', { class: 'runout' }, t('cmd.runout'))] : []));
   };
   set(1);
   return modal(actName(act), (close) => [say,
@@ -2934,7 +2950,7 @@ function confirmBatch(act, first, { pool, tag, until: untilLabel, plan, what }) 
   const fold = h('div', { class: 'batchwho', role: 'group', 'aria-label': t('cmd.batch_aria') });
   const tog = untilLabel ? h('button', { class: 'btn untilfull', onclick: () => { until = !until; draw(); } }, untilLabel) : null;
   const draw = () => {
-    const most = plan(ids, until), books = Math.min(most.books, g.books), cost = [most.gold ? t('cmd.cost_gold', { n: most.gold }) : null, most.treasure ? tn('cmd.cost_treasure', most.treasure) : null].filter(Boolean).join(t('cmd.list_sep'));
+    const most = plan(ids, until), books = Math.min(most.books, runLimit()) * unitBooks, cost = [most.gold ? t('cmd.cost_gold', { n: most.gold }) : null, most.treasure ? tn('cmd.cost_treasure', most.treasure) : null].filter(Boolean).join(t('cmd.list_sep'));
     // Once each, the books are known; until full, only the most it could take.
     say.replaceChildren(what(ids, until), ids.length === 1 && !until ? t('cmd.uses_one_book') : '',
       ...(books >= g.books ? [h('em', { class: 'runout' }, until && most.books >= g.books ? t('cmd.runout_maybe') : t('cmd.runout'))] : []));
@@ -3021,8 +3037,10 @@ async function runCommand(cid, act, extension = null) {
   busy = true;
   try {
     const before = snapshot(cid);
+    unitBooks = extension ? 1 : bookPrice(cid,act);
+    if (unitBooks > g.books) return toast(t('cmdmenu.no_books'));
     curAct = act;
-    try { if (extension) await extension(); else await command(cid, act); } finally { curAct = null; }
+    try { if (extension) await extension(); else await command(cid, act); } finally { curAct = null; unitBooks = 1; }
     if (g.over || G.citiesOf(g, g.player).length === 30) { const f = endPlayer; endPlayer = null; f?.(); return; }
     if (g.cities[cid]) showDeltas(cid, before);
     if (g.books <= 0 && endPlayer) {
@@ -3046,13 +3064,13 @@ async function command(cid, act) {
       if (!field) return;
       const id = await executor(c, t('act.develop_who')); if (id == null) return;
       const cost = G.devCost(g, id);
-      const n = await confirmRun(act, t('act.develop_what', { who: name(id), field: FIELD[field] }), cost, G.devCostRange(g, id), c.gold); if (!n) return;
+      const n = await confirmRun(act, t('act.develop_what', { who: name(id), field: FIELD[field] }), cost, G.devCostRange(g, id), c.gold, c, id); if (!n) return;
       return spend(runTimes(n, cost, () => G.devCost(g, id), (k) => G.develop(g, cid, id, field, k), (a) => `${FIELD[field]} +${field === 'pop' ? a * 100 : a}`), cid, field);
     }
     case 'prevent': {
       const id = await executor(c, t('act.pick_officer')); if (id == null) return;
       const cost = G.disasterCost(g, id);
-      const n = await confirmRun(act, t('act.prevent_what', { who: name(id) }), cost, G.disasterCostRange(g, id), c.gold); if (!n) return;
+      const n = await confirmRun(act, t('act.prevent_what', { who: name(id) }), cost, G.disasterCostRange(g, id), c.gold, c, id); if (!n) return;
       return spend(runTimes(n, cost, () => G.disasterCost(g, id), (k) => G.prevent(g, cid, id, k), (a) => t('act.prevent_gain', { n: a })), cid);
     }
     case 'move': {
@@ -3074,6 +3092,7 @@ async function command(cid, act) {
       // Several times (宙斯之刃@bilibili): the coin, rice and 宝物 of the times before are added up and told first; the last time
       // is told as a single 搜索 is, so one who names a price is still the player's to pay or not.
       const run = B.searchRun(g, cid, id, n), res = run.last, many = run.books > 1;
+      if (!res.ok) return spend(res,cid);
       const met = res.joined != null || res.offer != null || res.refused != null, got = B.foundText(run.found);
       const before = !many ? '' : met ? tn(got ? 'act.search_before_found' : 'act.search_before_none', run.books - 1, { got, k: run.books }) : '';
       if (res.offer != null) {
@@ -3081,8 +3100,8 @@ async function command(cid, act) {
         // a price has it too: from the picture's first frame, or at once with pictures off. Paying or not spends no book (noBook
         // below) and plays nothing more (82游戏电影圈的TONY老师@devblog #959, D208).
         const cue = () => audio.cue(cueFor(act));
-        if (!(await cmdVignette(t('act.search_visitor', { before, who: name(res.offer) }), cid, undefined, cue, 7, run.books))) cue(); // up to the talk: whether he joins is still to be asked
-        g.books -= run.books; strategy.refresh(g); hud();
+        if (!(await cmdVignette(t('act.search_visitor', { before, who: name(res.offer) }), cid, undefined, cue, 7, run.books * unitBooks))) cue(); // up to the talk: whether he joins is still to be asked
+        g.books -= run.books * unitBooks; strategy.refresh(g); hud();
         if (before) addLog(t('act.search_visitor_log', { city: cityName(cid), before, who: name(res.offer) }));
         await message(actName(act), t('act.search_offer', { before, who: name(res.offer) }), id, 'joy');
         const ok = await confirmBox(t('act.offer_title'), t('act.offer_confirm', { who: name(res.offer), price: res.price }));
@@ -3113,7 +3132,7 @@ async function command(cid, act) {
     }
     case 'save': {
       const n = await pickSlot('save', G.saves(), g.slot); if (!n) return;
-      const ok = writeRecord(n);
+      const ok = writeRecord(n,unitBooks);
       return spend({ ok, noBook: saveIsFree(g), msg: ok ? t('act.saved', { slot: recordName(n) }) : t('act.save_failed') }, cid);
     }
     case 'quick_save': {
@@ -3121,14 +3140,14 @@ async function command(cid, act) {
       if (token === undefined) return toast(t('act.save_unavailable'), 3500);
       const previous = G.loadQuick();
       const other = !!token && (!previous?.quickId || G.restored(previous) || !g.quickId || previous.quickId !== g.quickId);
-      const free = saveIsFree(g), lastBook = !free && g.books === 1;
+      const free = !unitBooks, lastBook = !free && g.books === unitBooks;
       const explainCost = !free && !quickCostExplained;
       if (other || lastBook || explainCost) {
         const old = previous && !G.restored(previous) ? t('act.quick_other', { line: recordLine(previous), when: stamp(previous.savedAt) }) : t('act.quick_broken');
         const cost = free ? t('act.quick_free') : t(lastBook ? 'act.quick_cost_last' : 'act.quick_cost');
         if (!(await confirmBox(t('act.quick_title'), t('act.quick_confirm', { old: other ? old : '', cost })))) return;
       }
-      const snapshot = { ...g, books: g.books - (free ? 0 : 1) };
+      const snapshot = { ...g, books: g.books - unitBooks };
       const result = await G.saveQuickChecked(snapshot, token);
       if (result === 'changed') return toast(t('act.quick_changed'), 3500);
       if (result === 'busy') return toast(t('act.quick_busy'), 3500);
@@ -3200,7 +3219,7 @@ async function command(cid, act) {
         plan: (ids, until) => { const n = ids.reduce((a, x) => a + Math.min(g.books, B.rewardNeed(g, cid, x, { gold: v.gold, treasure, until })), 0); return treasure ? { books: n, treasure: n } : { books: n, gold: n * v.gold }; },
         what: (ids, until) => (ids.length === 1 && !until ? t('act.reward_what', { gift, who: name(id) }) : t(until ? 'act.reward_what_until' : 'act.reward_what_each', { who: ids.map(name).join(t('act.sep')), gift })) });
       if (!run) return;
-      const res = B.rewardRun(g, cid, run.ids, { gold: v.gold, treasure, until: run.until });
+      const res = B.rewardRun(g, cid, run.ids, { gold: v.gold, treasure, until: run.until, books:runLimit() });
       return spend(res, cid, undefined, { title: actName(act), who: res?.lines?.[0]?.id ?? id, mood: 'joy' }); // the one rewarded, 喜 (bank 27 $BD4C)
     }
     case 'alms': {
@@ -3231,7 +3250,7 @@ async function command(cid, act) {
         plan: (ids, until) => { const n = ids.reduce((a, id) => a + B.healNeed(g, id, until), 0); return { books: n, gold: 50 * n }; },
         what: (ids, until) => (ids.length === 1 && !until ? t('act.hospital_what', { who: name(who) }) : t(until ? 'act.hospital_what_until' : 'act.hospital_what_each', { who: ids.map(name).join(t('act.sep')) })) });
       if (!run) return;
-      return spend(B.healRun(g, cid, run.ids, { until: run.until }), cid);
+      return spend(B.healRun(g, cid, run.ids, { until: run.until, books:runLimit() }), cid);
     }
     case 'school': {
       if (!G.studyAllowed(g)) return toast(`<em>${t('rules.no_study')}</em>`);
@@ -3243,7 +3262,7 @@ async function command(cid, act) {
         what: (ids, until) => (ids.length === 1 && !until ? t('act.school_what', { who: name(who), fee: G.studyFee(g.officers[who].int)[0] })
           : t(until ? 'act.school_what_until' : 'act.school_what_each', { who: ids.map(name).join(t('act.sep')) })) });
       if (!run) return;
-      return spend(B.studyRun(g, cid, run.ids, { until: run.until }), cid);
+      return spend(B.studyRun(g, cid, run.ids, { until: run.until, books:runLimit() }), cid);
     }
     case 'alliance': {
       const facs = g.factions.filter((x) => x.ruler != null && x.id !== g.player).map((x) => x.id);
@@ -3258,6 +3277,7 @@ async function command(cid, act) {
       const id = await executor(c, t('diplomacy.envoy_who')); if (id == null) return;
       if (!(await sure(act, t('diplomacy.envoy_confirm', { who: name(id), house: factionName(target) })))) return;
       const res = G.allianceOffer(g, cid, id, target);
+      if (!res.ok) return spend(res,cid);
       // The envoy reports a refusal with 忧 (bank 28 $CE35).
       // The picture stops at the letter: terms come next, and the treaty is sealed only when they are paid.
       await spend({ ...res, part: 'attempt' }, cid, undefined, res.quote != null ? null : { title: actName(act), text: t('diplomacy.refused', { house: factionName(target) }), who: id, mood: 'grief' });
@@ -3350,7 +3370,7 @@ async function expedition(cid) {
   const cue = () => audio.cue('cue-sortie');
   commandDock.hide?.();
   if (!(await cmdVignette(null, cid, undefined, cue))) cue();
-  g.books--; hud();
+  g.books -= unitBooks; hud();
   addLog(tn(byRuler ? 'sortie.log_ruler' : 'sortie.log', ids.length, { who: name(cmd), city: cityName(to) }));
   if (dest.faction === NONE && !dest.officers.length) {
     occupyEmpty(g, { from: cid, to, ids, gold: v.gold, rice: v.rice });

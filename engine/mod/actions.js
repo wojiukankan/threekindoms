@@ -5,7 +5,7 @@ export function actions(G, game) {
     city: {
       develop: (cid, id, field, cost, source = 'mod') => G.develop(game, cid, id, field, cost, source),
       prevent: (cid, id, cost, source = 'mod') => G.prevent(game, cid, id, cost, source),
-      recruit: (cid, hundreds) => G.conscript(game, cid, hundreds),
+      recruit: (cid, hundreds) => G.conscript(game, cid, hundreds, 'mod'),
       assignTroops: (cid, id, delta) => G.assignTroops(game, cid, id, delta),
       governor: cid => game.officers[game.cities[cid].officers[0]],
     },

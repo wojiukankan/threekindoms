@@ -37,7 +37,7 @@ function arm({game:g,G,t}, c) {
   const ids = [...c.officers].sort((x,y) => g.officers[y].war-g.officers[x].war);
   const need = G.conscriptNeed(g,c).need;
   const n = Math.min(5,G.conscriptMax(c),Math.ceil(need / 100));
-  const result = n ? G.conscript(g,c.id,n) : null;
+  const result = n ? G.conscript(g,c.id,n,'corps') : null;
   const reserve = c.reserve;
   for (const id of ids) {
     while (g.officers[id].soldiers < 1000 && c.reserve >= 100) G.assignTroops(g,c.id,id,100);
@@ -45,16 +45,16 @@ function arm({game:g,G,t}, c) {
   if (result || c.reserve < reserve) return result ?? {ok:true, msg:t('assign',{n:reserve-c.reserve})};
   for (const id of ids) {
     const o = g.officers[id];
-    if (o.hp < G.maxHp(o) && c.gold >= 50 && G.data().cities[c.id].facilities.hospital) return G.heal(g,c.id,id);
-    if (o.loyalty < 75 && c.gold >= 20) return G.reward(g,c.id,id,20);
+    if (o.hp < G.maxHp(o) && c.gold >= 50 && G.data().cities[c.id].facilities.hospital) return G.heal(g,c.id,id,'corps');
+    if (o.loyalty < 75 && c.gold >= 20) return G.reward(g,c.id,id,20,false,'corps');
     for (const eq of G.data().cities[c.id].shop ?? []) {
       const e = G.data().equipment[eq];
       if (!e || o[e.kind] || e.price > c.gold) continue;
-      const res = G.buyEquip(g,c.id,id,eq);
+      const res = G.buyEquip(g,c.id,id,eq,'corps');
       if (res.ok) return res;
     }
   }
-  if (c.rice < 250 && c.gold >= 80) return G.buyRice(g,c.id,100);
+  if (c.rice < 250 && c.gold >= 80) return G.buyRice(g,c.id,100,'corps');
 }
 
 export function emergency(ctx,a) {
@@ -100,7 +100,7 @@ export function govern(ctx,a) {
   for (const c of list) {
     if (a.policy === 'balanced' && c.gold >= 50 && G.data().cities[c.id].facilities.hospital) {
       const hurt = c.officers.find(id => g.officers[id].hp < G.maxHp(g.officers[id]));
-      if (hurt != null) return {city:c,msg:G.heal(g,c.id,hurt).msg};
+      if (hurt != null) return {city:c,msg:G.heal(g,c.id,hurt,'corps').msg};
     }
     if (military || a.policy === 'balanced' && c.gold >= 100 && c.rice >= 100) {
       const res = arm(ctx,c);
