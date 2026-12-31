@@ -7,7 +7,7 @@ import { mods } from '../../../engine/mod/runtime.js';
 // axis-greedy stepping with one alternate axis, four commands (前进/后退/待机/包围), six tactics with
 // their costs and effects, AI command schedule and tactic priorities, capture and AI withdrawal.
 // The engine is stepped by the UI (one event per call) or run to the end for AI-only battles.
-import { stat, data, isRuler } from '../../../engine/core/game/context.js';
+import { entityKey, stat, data, isRuler } from '../../../engine/core/game/context.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
 import { t } from '../../../engine/i18n/i18n.js';
@@ -34,9 +34,9 @@ const CASTLE = 5;
 // The four named officers match by id, ruler or not, ahead of the ruler rule: 曹操 倚天剑 30%, 董卓 七星剑 if the
 // winner is Lv1–2, 马腾 青釭剑, 刘备 龙鳞之铠. Any other ruler: 龙牙刀 50%, once a game ($6FE1 bit0, g.dragonFang).
 // The treasure replaces what the winner wore, better or not. Returns the equipment id, or null.
-const DUEL_LOOT = { 131: { eq: 6, p: 30 }, 173: { eq: 7, lv: 2 }, 182: { eq: 5 }, 222: { eq: 31 } };
+const DUEL_LOOT = { cao_cao: { eq: 6, p: 30 }, dong_zhuo: { eq: 7, lv: 2 }, ma_teng: { eq: 5 }, liu_bei: { eq: 31 } };
 export function duelLoot(g, winner, dead, r) {
-  const rule = DUEL_LOOT[dead], o = g.officers[winner];
+  const rule = DUEL_LOOT[entityKey('officers',dead)], o = g.officers[winner];
   let eq = null;
   if (rule) { if ((rule.p == null || r(100) < rule.p) && (rule.lv == null || o.level <= rule.lv)) eq = rule.eq; }
   else if (isRuler(g, dead) && !g.dragonFang && r(100) < 50) { g.dragonFang = true; eq = 14; }

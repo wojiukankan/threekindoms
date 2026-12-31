@@ -26,7 +26,7 @@ const policy = game => mods.rule('ai.policy', game, basePolicy);
 const KEEP = [[30, 60, 90], [20, 50, 80], [10, 40, 70]]; // cumulative cut-offs for keeping 4/3/2 (else 1)
 const REAR = [2, 3, 3, 2, 3, 3, 2], FRONT = [4, 5, 4, 3, 4, 5, 4]; // A303 thresholds by faction
 // A pack's faction (8 on) takes the AI rows of the original house it names (core/entity/pack.js `like`); the originals their own.
-const rowOf = (f) => data().factions[f]?.like ?? f;
+import { aiProfile } from '../realm.js';
 
 export async function aiTurn(g, f, io) {
   if (mods.has('ai.turnStart')) mods.emit('ai.turnStart',g,{faction:f});
@@ -104,7 +104,7 @@ function weights(g, f) {
     if (nc.faction === f || nc.faction === NONE) { den++; if (c.officers.length < 4) { num++; break; } }
   }
   const ratio = den ? Math.floor((100 * num) / den) : 0, bucket = ratio < 31 ? 0 : ratio < 71 ? 1 : 2;
-  const e = D.rules.ai_dispatch.find((d) => d.difficulty_index === g.level && d.faction_id === f && d.ratio_bucket === bucket);
+  const e = D.rules.ai_dispatch.find((d) => d.difficulty_index === g.level && d.faction_id === aiProfile(g,D,f) && d.ratio_bucket === bucket);
   return e ? e.weights : [6, 4, 6];
 }
 
@@ -255,7 +255,7 @@ function outCount(g, n, r, eager = 0) {
 function gather(g, f, dst, need, mode, spend) {
   const ruler = g.factions[f].ruler, home = capitalOf(g, f), link = linker(g, f);
   for (const pass of [0, 1]) {
-    const th = Math.max(2, (pass ? FRONT : REAR)[rowOf(f)] - policy(g).giveDrop);
+    const th = Math.max(2, (pass ? FRONT : REAR)[aiProfile(g,data(),f)] - policy(g).giveDrop);
     for (const c of g.cities) {
       if (c === dst || c.faction !== f || (c === home || isFront(g, f, c)) !== (pass === 1) || !link(dst.id, c.id)) continue;
       while (c.officers.length >= th) {
@@ -580,7 +580,7 @@ function domestic(g, f, c, r, spend) {
     return DO[k](g, c, r) ? (spend(5) || true) : false;
   }
   const D = data();
-  if (r(80) < D.rules.ai_domestic.faction_development_threshold_out_of_80[f]) {
+  if (r(80) < D.rules.ai_domestic.faction_development_threshold_out_of_80[aiProfile(g,D,f)]) {
     const x = r(100);
     const job = x < 40 ? (g.month >= 3 && g.month <= 7 ? 'land' : 'industry') : x < 70 ? 'pop' : x < 90 ? 'flood' : 'charity';
     return DO[job](g, c, r) ? (spend(5) || true) : false;

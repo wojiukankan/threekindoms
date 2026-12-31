@@ -3,7 +3,8 @@ import { mods } from '../../../engine/mod/runtime.js';
 // Ported: deployment blocks and AI role sub-lists, movement costs (600-troop split), shared daily
 // mobility, rice per day, 30-day limit, castle capture, commander loss, retreat thresholds, field
 // hospital/rice shop, AI roles 0–4 with their decision order. Strategies (计略) are not ported yet.
-import { stat, data, rng, NONE, DEAD, roads, maxHp, name, equipName } from '../../../engine/core/game/context.js';
+import { aiProfile } from '../realm.js';
+import { entityId, entityKey, stat, data, rng, NONE, DEAD, roads, maxHp, name, equipName } from '../../../engine/core/game/context.js';
 import { addExp, takeLevelUps, spared, SPARED_HP, recruitLoyalty } from '../officers.js';
 import { equipBlock, wearEquip } from '../commands.js';
 import { nameOf, t, t as tr, table } from '../../../engine/i18n/i18n.js'; // tr: where a target unit is called t
@@ -35,14 +36,15 @@ const TARGET_WHERE = { 9: 'field.target_rockfall', 13: 'field.target_repeater' }
 // Named strategists: how many 计略, from 0, a level opens (6.3 §1). The one list for the player and the AI: the original keeps the
 // same 21 names in the same order twice (file 0x133E8 and 0x10C75) with the same steps, and a second copy here had 马良 out of place (D221).
 const SPECIAL = [
-  [[161, 99, 167, 22, 196, 219, 234, 107, 206, 235, 183], [[4, 12]]],
-  [[24, 55, 112, 213, 110, 103], [[4, 12], [5, 14]]],
-  [[197, 86, 93], [[4, 12], [5, 14], [6, 15]]],
-  [[109], [[4, 12], [5, 14], [6, 15], [7, 16]]],
+  [['cheng_yu', 'xun_yu', 'tian_feng', 'jia_xu', 'fa_zheng', 'li_ru', 'lv_meng', 'zhuge_jin', 'yang_xiu', 'lu_su', 'ma_liang'], [[4, 12]]],
+  [['guo_jia', 'jiang_wei', 'xu_shu', 'lu_xun', 'zhuge_ke', 'zhong_hui'], [[4, 12], [5, 14]]],
+  [['pang_tong', 'sima_yi', 'zhou_yu'], [[4, 12], [5, 14], [6, 15]]],
+  [['zhuge_liang'], [[4, 12], [5, 14], [6, 15], [7, 16]]],
 ];
 function specialCount(id, level) { // 0: not a named strategist, or below the first level
   let n = 0;
-  for (const [ids, steps] of SPECIAL) if (ids.includes(id)) for (const [lv, k] of steps) if (level >= lv) n = k;
+  const key=entityKey('officers',id);
+  for (const [ids, steps] of SPECIAL) if (ids.includes(key)) for (const [lv, k] of steps) if (level >= lv) n = k;
   return n;
 }
 export function stratCount(id, o, g = mods.current) {
@@ -137,7 +139,7 @@ export class Field {
     const n = ids.length;
     if (n < 2) return [0];
     // A pack's house (core/entity/pack.js) takes the row of the original house it names as `like`.
-    const f = data().factions[this.faction(side)]?.like ?? this.faction(side), row = ROLE_TABLE[side].find(([, fs]) => fs.includes(f))[0].split(' ')[n - 2];
+    const f = aiProfile(this.g,data(),this.faction(side)), row = ROLE_TABLE[side].find(([, fs]) => fs.includes(f))[0].split(' ')[n - 2];
     const counts = [...row].map(Number);
     // sort non-commanders by war descending (bubble with swap on ≥, kept as an approximation)
     const rest = ids.slice(1).sort((a, b) => stat(this.g,this.O(b),'war') - stat(this.g,this.O(a),'war'));
@@ -503,11 +505,11 @@ export class Field {
         qimen.push({ u, loss: d }); sum += o.soldiers & 255;
       }
     }
-    if (qimen.length) addExp(this.g, 109, Math.floor(sum / 2));
+    if (qimen.length) addExp(this.g, entityId('officers','zhuge_liang'), Math.floor(sum / 2));
     for (const s of ['att', 'def']) { const am = this.ambush?.[s]; if (am && --am.days <= 0) this.ambush[s] = null; }
     return { qimen };
   }
-  kongmingOn() { return this.alive.some((u) => u.id === 109); }
+  kongmingOn() { return this.alive.some((u) => entityKey('officers',u.id) === 'zhuge_liang'); }
   end(loser, why) { if (!this.over) this.over = { loser, why }; }
 
   // Build the write-back record for warcore.resolveWar.

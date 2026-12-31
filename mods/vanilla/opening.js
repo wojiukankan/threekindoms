@@ -1,3 +1,4 @@
+import { rotation, setupRealm } from './realm.js';
 import { openingFor } from '../../engine/mod/scenarios.js';
 import { D, rng, citiesOf, SERVING, UNAPPEARED } from '../../engine/core/game/context.js';
 import { mods } from '../../engine/mod/runtime.js';
@@ -10,7 +11,8 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
   const g = { version: SAVE_VERSION, level, player: playerFaction, year: opening.start?.year ?? 189, month: opening.start?.month ?? 0, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
   if (scenario) g.scenario = scenario.key;
   const r = rng(g);
-  g.order = r(5); // 新游戏随机0–4 (5.2)
+  const orders=rotation(opening,scenario);
+  g.order = r(orders.length); // 新游戏随机0–4 (5.2)
   g.cities = opening.cities.map((c) => ({
     id: c.id, faction: c.faction, gold: c.gold, rice: c.rice, pop: c.pop, land: c.land, industry: c.industry,
     disaster: c.disaster, gov: c.gov, reserve: c.reserve, treasure: c.treasure, officers: [...c.officers], riot: 0,
@@ -21,6 +23,7 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
   }));
   const n = opening.factions.length; // 7, or with a pack's factions their last number + 1 (NONE's slot stays empty: core/entity/pack.js)
   g.factions = opening.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : opening.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
+  setupRealm(g,opening,orders,scenario);
   g.aiCursor = new Array(n).fill(0);
   if (D.pack) g.pack = { id: D.pack.id, version: D.pack.version };
   if (mods.has('faction.created')) for (const house of g.factions) {

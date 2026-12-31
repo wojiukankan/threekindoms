@@ -103,7 +103,7 @@ function quickUpgrade(g) {
   if (!originalOfficers || g.officers.length < originalOfficers
     || !Number.isInteger(g.month) || g.month < 0 || g.month >= 12
     || !Number.isInteger(g.level) || !D.rules.income_ab[g.level]
-    || !Number.isInteger(g.order) || !D.rules.turn_orders[g.order]
+    || !Number.isInteger(g.order) || !(g.realm?.turnOrder ?? D.rules.turn_orders?.[g.order])
     || !Number.isInteger(g.turnIdx) || g.turnIdx < -1 || g.turnIdx >= g.factions.length
     || (g.current != null && (!Number.isInteger(g.current) || !g.factions[g.current]))
     || !Number.isInteger(g.books) || g.books < 0

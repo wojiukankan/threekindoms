@@ -5,6 +5,7 @@ import { stat, NONE, DEAD, D, maxHp, rng, officerCity, citiesOf, SERVING, UNAPPE
 // 登场队列: a city's 搜索 table and a faction's 自动出仕 table are read in order; only the first officer
 // not yet appeared counts, and until his year comes the queue waits (搜索 then finds nearby ronin instead).
 // An AI faction's 搜索 reads the same table its own way (C5D2, core/turn/ai.js housekeeping).
+import { heirsOf } from './realm.js';
 export const searchQueue = (cid) => D.search_table[String(cid)] || [];
 export const joinQueue = (f) => D.join_table[String(f)] || [];
 export function queueHead(g, list) {
@@ -122,7 +123,7 @@ export function heirCandidates(g, f) {
 }
 export function autoHeir(g, f) {
   const cands = heirCandidates(g, f);
-  const pref = (D.succession[String(f)] || []).find((id) => cands.includes(id));
+  const pref = heirsOf(g,D,f).find((id) => cands.includes(id));
   if (pref != null) return pref;
   let best = null;
   for (const id of cands) if (best == null || stat(g,g.officers[id],'virtue') >= stat(g,g.officers[best],'virtue')) best = id;
@@ -132,7 +133,7 @@ export function crown(g, f, heir, oldRuler) {
   const r = rng(g), fac = g.factions[f], c = officerCity(g, heir), quit = [];
   fac.ruler = heir; fac.city = c.id;
   c.officers = [heir, ...c.officers.filter((x) => x !== heir)];
-  if (!(D.succession[String(f)] || []).includes(heir)) {
+  if (!heirsOf(g,D,f).includes(heir)) {
     const dv = Math.floor(stat(g,g.officers[heir],'virtue') / 5) - Math.floor(stat(g,g.officers[oldRuler],'virtue') / 5);
     for (const id of heirCandidates(g, f)) {
       if (id === heir) continue;

@@ -69,16 +69,17 @@ async function rotate(g, io) {
     await mods.sequence('faction.turnEnd', g, { faction:g.current, io });
     if (g.over || unified(g)) return;
   }
+  const order=g.realm?.turnOrder ?? D.rules.turn_orders[g.order];
   for (;;) {
     g.turnIdx++;
-    if (g.turnIdx >= D.rules.turn_orders[g.order].length) { // 7 houses, or with a pack's after them (core/entity/pack.js)
+    if (g.turnIdx >= order.length) { // 7 houses, or with a pack's after them (core/entity/pack.js)
       if (mods.has('city.turnEnd')) for (const city of g.cities)
         mods.emit('city.turnEnd',g,{city,year:g.year,month:g.month+1});
       g.turnIdx = 0; g.monthDone = false; g.month++;
       if (g.month >= 12) { g.month = 0; g.year++; }
       ageTreaties(g);
     }
-    const f = D.rules.turn_orders[g.order][g.turnIdx];
+    const f = order[g.turnIdx];
     if (!alive(g, f)) {
       const followed = followJoin(g, f);
       if (followed) await io.event({ type: 'join', ...followed });
