@@ -1,6 +1,6 @@
 # 玩法 MOD 开发指南
 
-[独立剧本制作](scenarios.md)介绍开局名册、依赖、语言表、存档和制作工具。打包后见 [ZIP 导入](zip.md)。
+[独立剧本制作](scenarios.md)介绍开局名册、依赖、语言表、存档和制作工具。发布时使用 [Bundle 整合包](bundle.md)，见 [ZIP 导入](zip.md)。
 
 [地图制作](maps.md)介绍独立地图、道路、战场和旧数据包的用法。
 
@@ -66,7 +66,7 @@ node tools/mods/check_mod.mjs --all --index
 ```text
 内置目录 → mods/plugins.json → mod.json 和语言表 ┐
                                                 ├→ 按 ID 合并 → 启用状态、依赖、顺序
-本地 ZIP → 读取已安装的压缩包 → mod.json 和语言表 ┘                    ↓
+本地 ZIP → 读取 bundle.json → 各组件清单和语言表 ┘                    ↓
                                                         导入入口并等待 register(mod)
                                                                       ↓
                                             注册事件、规则、菜单等，等待游戏调用
@@ -79,7 +79,7 @@ node tools/mods/check_mod.mjs --all --index
 1. **发现内置模组。** [启动代码](../../engine/app.js)调用 [discover](../../engine/mod/loader.js) 读取 `mods/plugins.json`。索引里填相对目录，如 `official/ageless`。加载器以路径最后一段作为 ID，再读取该目录的 `mod.json` 和可选语言表。只复制目录不会自动加入索引。
 2. **读取本地 ZIP。** [模组管理](../../engine/mod/ui/manager.js)里导入后，点「应用并重新加载」才会保存并刷新页面。网页和安卓从 IndexedDB 读取，桌面版通过桌面接口读取。脚本包由 [archive.js](../../engine/mod/archive.js) 在内存里解析，相对导入转成浏览器可加载的 Blob 地址。ZIP 不需要写入仓库索引。脚本和游戏共享页面权限，只安装可信来源。
 3. **按 ID 合并。** [overlay](../../engine/mod/library.js) 让本地 ZIP 覆盖同 ID 的内置项，两份代码不会同时注册。调试仓库里的代码时，先检查是否装了同名 ZIP。地图包 `pack.json` 走数据合并流程。[原版基础规则](vanilla.md)由 `engine/core/rules.js` 静态导入。这两者都不经过下面的插件注册流程。
-4. **选出要加载的模组。** [plan](../../engine/mod/order.js) 优先采用玩家保存的开关和排序。没有偏好时用 `enabledByDefault` 和 `priority`，默认优先级为 100，数值小的靠前。新导入的 ZIP 默认勾选。依赖要先加载，不会自动开启。缺依赖、循环依赖或依赖加载失败时，对应模组会在管理界面显示问题。
+4. **选出要加载的模组。** [plan](../../engine/mod/order.js) 优先采用玩家保存的开关和排序。没有偏好时用 `enabledByDefault` 和 `priority`，默认优先级为 100，数值小的靠前。整合包新装玩法默认勾选。更新保留开关和排序。依赖要先加载，不会自动开启。缺依赖、循环依赖或依赖加载失败时，对应模组会在管理界面显示问题。
 5. **导入并注册。** [loadPlugins](../../engine/mod/loader.js) 先清理旧运行时，再按顺序导入入口模块，逐个等待 [Runtime.install](../../engine/mod/runtime.js) 调用的 `register(mod)` 完成。这里登记回调，不要在模块顶层读取本局存档。某个入口导入或注册失败时，运行时记录模组 ID 和错误，继续处理其他独立模组。
 
 ### 从注册到执行

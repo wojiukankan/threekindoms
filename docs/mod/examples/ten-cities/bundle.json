@@ -1,0 +1,9 @@
+{
+  "id": "ten-cities",
+  "name": "十城试局 · 军团与内政",
+  "version": "1.0.0",
+  "description": "在十城地图上体验军团自治与内政经验，可分别开关。",
+  "scenarios": ["sample-10"],
+  "maps": ["sample-10"],
+  "mods": ["corps", "domestic-exp"]
+}

@@ -46,7 +46,7 @@ node tools/maps/export_map.mjs my-map vanilla-189 sample-cities /tmp/export
 
 ## MAP07 · 制作、检查和发布
 
-在项目根目录使用 Node 和系统 zip 工具。
+在项目根目录使用 Node。
 
 ```sh
 node tools/maps/map.mjs create my-map sample-10
@@ -57,7 +57,7 @@ node tools/maps/map.mjs pack my-map /tmp/my-map.zip
 
 1. create 从模板复制可编辑资料，默认用 sample-10。编辑城市、城址、道路、布阵引用和地名，新增地名可照 sample-32 的 locales.json 写。calamity 可选 drought 或 flood。
 2. check 报出重复编号、重复 key、坐标越界、断路、单向路、缺少战场、无效布阵与撤退方向、缺失资源。只在制作工具里检查，游戏加载流程不调用。
-3. pack 输出地图目录 ZIP。共享模板和已有美术按路径复用。接收方解压到游戏源码根目录，把 id 加入 maps/index.json，绑定剧本并登记到 scenarios/index.json，重新构建。游戏内也可[分别导入地图与剧本 ZIP](zip.md)。
+3. pack 输出地图整合包。共享模板和已有美术按路径复用。可[在游戏内导入](zip.md)，或将地图与绑定的剧本[一起发布](bundle.md)。
 
 ## MAP08 · 构建与离线检查
 
