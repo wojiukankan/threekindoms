@@ -35,3 +35,16 @@ test('H06 war days, cost and restore',async()=>{
   assert.equal(w.att.rice,191);
   assert.deepEqual(mods.errors,[]);
 });
+
+test('H07 AI weights, turn lifecycle and original policy coexist',async()=>{
+  const {aiTurn}=await import('../../engine/core/turn/ai.js');
+  const trace=[];
+  const g=await game(m=>{
+    m.on('ai.turnStart',ctx=>trace.push(ctx.faction));
+    m.modify('ai.commandScore',(v,{action})=>{trace.push(action);return 0;});
+    m.on('ai.turnEnd',ctx=>trace.push(-ctx.faction));
+  });
+  await aiTurn(g,2,{event:async()=>{}});
+  assert.deepEqual(trace,[2,'attack','other','domestic',-2]);
+  assert.deepEqual(mods.errors,[]);
+});

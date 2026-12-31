@@ -29,6 +29,13 @@ const REAR = [2, 3, 3, 2, 3, 3, 2], FRONT = [4, 5, 4, 3, 4, 5, 4]; // A303 thres
 const rowOf = (f) => data().factions[f]?.like ?? f;
 
 export async function aiTurn(g, f, io) {
+  if (mods.has('ai.turnStart')) mods.emit('ai.turnStart',g,{faction:f});
+  if (!mods.has('ai.turnEnd')) return playTurn(g,f,io);
+  await playTurn(g,f,io);
+  mods.emit('ai.turnEnd',g,{faction:f});
+}
+
+async function playTurn(g,f,io) {
   const r = rng(g);
   const plan = policy(g);
   let pts = books(g, f) * 10 + plan.extraPoints;
@@ -39,7 +46,11 @@ export async function aiTurn(g, f, io) {
   // A00F is entered twice per turn and runs the whole prelude each time: phase 0 then reads the weights (A043),
   // phase 1 draws from them (A19C), so the second pass does not change them.
   housekeeping(g, f, r, spend);
-  const w = plan.weights(g, weights(g, f));
+  let w = plan.weights(g, weights(g, f));
+  if (mods.has('ai.commandScore')) {
+    w = w.map((n,i)=>Math.max(0,Math.floor(mods.modify('ai.commandScore',g,n,{faction:f,action:['attack','other','domestic'][i]}))));
+    if (!w.some(Boolean)) w[2]=1;
+  }
   if (pts > 0) housekeeping(g, f, r, spend);
   if (pts > 0) plan.prelude?.(g, f, spend);
   if (pts <= 0 || g.over) return;
@@ -54,9 +65,9 @@ export async function aiTurn(g, f, io) {
     await attackBranch(g, f, r, io, spend, td(100));
   } else if (x < w[0] + w[1]) {
     // B49C/B5FC: 10 of 50 → diplomacy, otherwise B4AC → BD7A; both then enter BEC7.
-    if (r(50) < 10) {
+    if (mods.rule('ai.diplomacyDecision',g,r(50)<10,{faction:f})) {
       const y = r(90); await (y < 30 ? incite : y < 60 ? recruit : ally)(g, f, r, io);
-    } else if (redeploy(g, f, spend) && pts > 0) reinforce(g, f, spend);
+    } else if (mods.rule('ai.defenseDecision',g,true,{faction:f}) && redeploy(g, f, spend) && pts > 0) reinforce(g, f, spend);
   }
   aiDomestic(g, f, pts, r);
 }
@@ -133,14 +144,14 @@ export function housekeeping(g, f, r, spend) {
         const o = g.officers[id];
         if (D.officers[id].year > g.year) break;
         if (o.status !== UNAPPEARED) continue;
-        if (r(100) < (aff.includes(id) ? 90 : odds.miss)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
+        if (r(100) < (aff.includes(id) ? 90 : odds.miss) && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
       }
     }
     if (r(100) < odds.ronin && c.officers.length < 10) {
       // C6CC (好战 odds.ronin/roninMiss): every ronin spends its affinity draw (C66F 10/90) before the here-or-adjacent check.
       const near = [c.id, ...roads(c.id)];
       const o = g.officers.find((x) => x.status === RONIN && r(100) < (aff.includes(x.id) ? 90 : odds.roninMiss) && near.includes(x.loc));
-      if (o) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; o.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[ruler],'virtue'), o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); }
+      if (o && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; o.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[ruler],'virtue'), o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); }
     }
   }
   medical(g, f, r, spend);
@@ -271,19 +282,39 @@ function fill(g,c,o,plan,paid) {
 }
 
 // A79C: the first n officers by floor(war/2)+loyalty, loyalty 100 excluded, last slot on ties.
+function allowRecruit(g,city,officer) {
+  return !mods.has('ai.recruitDecision') || mods.rule('ai.recruitDecision',g,true,{city,officer});
+}
+
 function marchers(g, src, n) {
   return src.officers.filter((id) => g.officers[id].loyalty !== 100)
-    .map((id, i) => ({ id, k: Math.floor(stat(g,g.officers[id],'war') / 2) + g.officers[id].loyalty, i })).sort((a, b) => b.k - a.k || b.i - a.i)
+    .map((id,i)=>{
+      const officer=g.officers[id], base=Math.floor(stat(g,officer,'war')/2)+officer.loyalty;
+      return {id,i,k:mods.has('ai.officerScore') ? mods.modify('ai.officerScore',g,base,{city:src,officer,action:'march'}) : base};
+    }).sort((a, b) => b.k - a.k || b.i - a.i)
     .slice(0, n).map((p) => p.id);
 }
 
 async function attackBranch(g, f, r, io, spend, gate) {
+  if (mods.has('ai.attackDecision') && !mods.rule('ai.attackDecision',g,true,{faction:f})) return false;
   if (gate < (g.level === 2 ? 30 : 20)) return vacant(g, f, r, spend); // A1C5, drawn with the dispatch above
   const open = g.level === 2 || g.year >= 190 || (g.level === 1 && g.month >= 6);
   if (!open) return false;
   const plan = policy(g);
   let target = null, source = null;
-  if (plan.pickTarget) { const p = plan.pickTarget(g, f); if (p) ({ target, source } = p); }
+  if (mods.has('ai.targetScore')) {
+    const preferred = plan.pickTarget?.(g,f);
+    let best = -Infinity;
+    for (const city of citiesOf(g,f)) for (const n of roads(city.id)) {
+      const t=g.cities[n];
+      if (t.faction===NONE || t.faction===f || relationship(g,f,t.faction)>0) continue;
+      const base = preferred?.target===n && preferred.source===city.id ? 100 : -t.officers.length;
+      const score = mods.modify('ai.targetScore',g,base,{faction:f,city,target:n});
+      if (score>best || (score===best && (n!==target || city.officers.length>=g.cities[source].officers.length))) {
+        best=score; target=n; source=city.id;
+      }
+    }
+  } else if (plan.pickTarget) { const p = plan.pickTarget(g, f); if (p) ({ target, source } = p); }
   else for (const c of citiesOf(g, f)) for (const n of roads(c.id)) {
     const t = g.cities[n];
     if (t.faction === NONE || t.faction === f || relationship(g,f,t.faction) > 0) continue;

@@ -4,7 +4,7 @@
 
 [优先级和提供者](#h01) · [指令](#h02) · [武将扩展](#h03) · [经济、征兵和运输](#h04) · [势力和外交](#h05)
 
-钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **50 个事件**（4 个按顺序等待、46 个同步通知）、**38 个数值修改点**和 **16 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
+钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **52 个事件**（4 个按顺序等待、48 个同步通知）、**41 个数值修改点**和 **21 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
 
 | 注册方式 | 什么时候用 | 返回值 |
 | --- | --- | --- |
@@ -285,3 +285,9 @@ mod.modify('alliance.duration', (months, { source }) =>
 - `war.strategyCost` 调整行动力（最低 1，ai=true 为电脑实扣），`war.strategyChance` 改命中门槛，`war.strategyEffect` 改兵力或体力伤害（key 为 soldiers 或 hp）。提供 unit、计策 id，命中和效果另有 target。
 - 自动战斗用 `war.autoResolve` 规则调整攻方是否获胜，默认值为原判定，`war.captureChance` 数值调整败方幸存武将被俘几率。
 - 单挑按每招结算。数值 `duel.winChance` 改逐招命中门槛，`duel.damage` 改命中后的伤害，提供 duel、side、cmd。原版查表抽签的门槛不等于百分比。
+
+## H07 · 电脑决策
+
+- 事件 `ai.turnStart`、`ai.turnEnd` 传入 faction。中断档接着结算内政时只补结束事件，带 resumed。
+- 数值 `ai.commandScore` 在 ai.policy 之后依次调整 attack、other、domestic 三个权重，全为零则只处理内政。`ai.targetScore` 给邻接敌城打分（city 为出发城，target 为目标编号），`ai.officerScore` 调整出征武将排序。高分优先。
+- 规则 `ai.attackDecision`、`ai.defenseDecision`、`ai.recruitDecision` 分别决定是否执行进攻分支、调防增援、搜索录用。`ai.diplomacyDecision` 在 other 分支决定走外交还是调防。`ai.strategyDecision` 收到 field、unit、special 和 previous，可返回重新排列或删减的计策编号列表，保留 'rnd' 表示随机选招。

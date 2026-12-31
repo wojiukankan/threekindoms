@@ -671,6 +671,10 @@ export class Field {
       const n = stat(this.g,o,'int') < 40 ? 2 : stat(this.g,o,'int') < 60 ? 4 : stat(this.g,o,'int') < 75 ? 6 : stat(this.g,o,'int') < 85 ? 8 : 10;
       order = [6, 5, 8, 9, 7, 'rnd', 4, 0].filter((x) => x === 'rnd' || x < n);
     }
+    if (mods.has('ai.strategyDecision')) {
+      const next=mods.rule('ai.strategyDecision',this.g,order.slice(),{field:this,unit:u,special});
+      if (Array.isArray(next)) order=next.filter(id=>order.includes(id));
+    }
     const targets = this.side(foe).filter((e) => this.dist(u, e) < 6).sort((a, b) => this.O(b.id).soldiers - this.O(a.id).soldiers);
     const needTroops = [0, 3, 4, 6, 7, 9, 12, 13, 14];
     for (let id of order) {

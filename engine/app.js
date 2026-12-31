@@ -3459,7 +3459,7 @@ async function suspendWar() {
 async function resumeWar(rec) {
   await fieldWar(rec.war, rec.side, { field: rec.field, start: rec.start, after: rec.after, yaw: rec.yaw });
   if (g.over || G.citiesOf(g, g.player).length === 30) return;
-  if (rec.after.kind === 'def') { aiDomestic(g, rec.after.faction, rec.after.pts); g.books = 0; strategy.refresh(g); hud(); }
+  if (rec.after.kind === 'def') { aiDomestic(g, rec.after.faction, rec.after.pts); mods.emit('ai.turnEnd',g,{faction:rec.after.faction,resumed:true}); g.books = 0; strategy.refresh(g); hud(); }
   else if (g.books <= 0) await banner(t('warui.books_out'), colorOf(g.player));
 }
 // Before a new game or a record replaces it: a suspended war is given up only when the player says so.
