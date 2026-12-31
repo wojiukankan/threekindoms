@@ -40,3 +40,28 @@ test('E09 oracle: unlocks, costs, loot rolls and a legacy tick',()=>{
   trace.push([g.seed,report.qimen.map(x=>x.loss),g.officers[109].exp,legacy.side('def')[0].qimen]);
   assert.equal(createHash('sha256').update(JSON.stringify(trace)).digest('hex'),'bafe4c30877d992145381d944c7264da303ad7c99ba903e0f7d79b55c227ecbc');
 });
+
+test('E11 skill ownership, cross-MOD grants, reload and H09 behavior',async t=>{
+  t.after(()=>mods.dispose());
+  const g=G.newGame(4,1,4);
+  let api;
+  await mods.install({id:'a'},{register(m){
+    api=m.skills;
+    m.skills.register({id:'heat',modifiers:{'officer.stat':n=>n+5}});
+    m.skills.assign('guan_yu','heat');
+    m.skills.assign('guan_yu','heat');
+  }});
+  await mods.install({id:'b'},{register(m){
+    m.skills.register({id:'heat'});
+    m.skills.assign('zhang_fei','a/heat');
+  }});
+  const id=G.entityId('officers','guan_yu');
+  assert.ok(api.has(id,'heat'));
+  assert.ok(api.has('zhang_fei','heat'));
+  assert.equal(G.hasSkill(id,'b/heat'),false);
+  assert.equal(api.of(id).filter(k=>k==='a/heat').length,1);
+  assert.equal(G.officerStat(g,id,'war'),g.officers[id].war+5);
+  assert.equal(G.officerStat(g,1,'war'),g.officers[1].war);
+  mods.dispose();
+  assert.equal(G.hasSkill(id,'a/heat'),false);
+});

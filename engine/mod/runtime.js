@@ -8,6 +8,26 @@ export const hookTypes = Object.freeze({ event:'on', modifier:'modify', rule:'ru
 export class Runtime {
   plugins = new Map();
   definitions = new Map();
+  baseSkills = new Map();
+  innate = new Map();
+  grants = new Map();
+
+  skillKey(owner,id) {
+    if (id.includes('/')) return id;
+    const local=owner+'/'+id;
+    return this.definition('skills',local) || !this.baseSkills.has('vanilla/'+id) ? local : 'vanilla/'+id;
+  }
+  skillsOf(ref) {
+    const id=ref?.id??ref;
+    const officer=typeof id==='string' ? id : this.officerKey?.(id);
+    const native=this.innate.get(officer)??empty, extra=this.grants.get(officer);
+    return extra ? [...new Set([...native,...extra])] : [...native];
+  }
+  hasSkill(ref,key) {
+    const id=ref?.id??ref;
+    const officer=typeof id==='string' ? id : this.officerKey?.(id);
+    return !!(this.innate.get(officer)?.includes(key) || this.grants.get(officer)?.has(key));
+  }
   handlers = new Map();
   names = new Set();
   errors = [];
@@ -38,6 +58,7 @@ export class Runtime {
   reindex() {
     this.handlers.clear();
     this.definitions.clear();
+    this.grants.clear();
     this.names.clear();
     for (const plugin of this.plugins.values()) for (const {type,value,priority} of plugin.entries) {
       if (type.startsWith('definition:')) this.definitions.set(type+':'+value.key,value);
@@ -50,9 +71,16 @@ export class Runtime {
       this.names.add(name.split('.')[0] + '.*');
     }
     for (const list of this.handlers.values()) list.sort((a,b) => a.priority-b.priority);
+    for (const {plugin,value} of this.entries('skillGrant')) {
+      const key=this.skillKey(plugin.id,value.skill);
+      if (!this.definition('skills',key)) continue;
+      if (!this.grants.has(value.officer)) this.grants.set(value.officer,new Set());
+      this.grants.get(value.officer).add(key);
+      this.names.add('assigned:'+key);
+    }
   }
 
-  definition(kind,key) { return this.definitions.get('definition:'+kind+':'+key); }
+  definition(kind,key) { return this.definitions.get('definition:'+kind+':'+key) ?? (kind==='skills' ? this.baseSkills.get(key) : undefined); }
   entries(type) { return this.handlers.get(type) ?? empty; }
   has(name) { return this.names.has(name); }
 
@@ -177,6 +205,7 @@ export class Runtime {
     this.names.clear();
     this.handlers.clear();
     this.definitions.clear();
+    this.grants.clear();
   }
 }
 export const mods = new Runtime();

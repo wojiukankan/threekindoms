@@ -12,3 +12,11 @@
 | tactical、skirmish | 指定人物掉落优先、君主龙牙刀一次、装备槽偏移 24 | 不多抽签，不替换原版槽位编号 |
 | realm、AI、战场角色 | 势力按 like 映射原版战术性格 | 性格属于势力，技能归武将，转投和任命不转移技能 |
 | MOD、存档、战场中断 | H09 定义按来源区分，战场单位以编号恢复 | 存档只放普通数据，脚本由启用的 MOD 提供 |
+
+## E11 · 注册和分配
+
+在 register(mod) 中调用 `mod.skills.register({id:'heat', name:'火师'})`，再用 `mod.skills.assign('guan_yu','heat')` 分配给人物。可重复分配，不会重复触发。分配使用人物 key，查询可用 key、数字编号或武将对象。
+
+- `mod.skills.has(人物,技能)`、`mod.skills.of(人物)` 查询持有情况和完整键列表。`G.hasSkill(id,'作者ID/heat')` 和 `G.skillsOf(id)` 供游戏或其他回调使用。
+- 技能短名先找本 MOD，再查原版。跨 MOD 使用完整键。声明分配随 MOD 加载，停用后消失，不写入旧存档。
+- 分配后技能自带的 modifiers 和 on 按 unit.id、executor、officerId、attacker.id 顺序确定持有人。特殊场景用 `actor:ctx=>…` 指定武将。未分配的 H09 条目继续按原有 when 工作。

@@ -5,12 +5,25 @@ export const collections = ['traits','skills','strategies','items','equipment','
 export function definitionAPI(runtime,owner,register) {
   return Object.fromEntries(collections.map(kind=>{
     const type='definition:'+kind;
+    const isSkill=kind==='skills';
+    const resolve=id=>isSkill ? runtime.skillKey(owner,id) : id.includes('/') ? id : owner+'/'+id;
     return [kind,{
+      ...(isSkill ? {
+        assign:(officer,skill,options)=>register('skillGrant',{officer,skill},options),
+        has:(officer,id)=>runtime.hasSkill(officer,resolve(id)),
+        of:officer=>runtime.skillsOf(officer),
+      } : {}),
       register(spec,options) {
         const key=owner+'/'+spec.id;
         const entry={...spec,owner,key};
         register(type,entry,options);
-        const active=ctx=>!entry.when || entry.when(ctx);
+        const active=ctx=>{
+          if (isSkill && runtime.has('assigned:'+key)) {
+            const actor=entry.actor ? entry.actor(ctx) : ctx.unit?.id??ctx.executor??ctx.officerId??ctx.attacker?.id;
+            if (!runtime.hasSkill(actor,key)) return false;
+          }
+          return !entry.when || entry.when(ctx);
+        };
         for (const [name,fn] of Object.entries(entry.modifiers ?? {})) {
           register('modify:'+name,(n,ctx)=>active(ctx) ? fn(n,ctx) : n,options);
         }
@@ -19,8 +32,8 @@ export function definitionAPI(runtime,owner,register) {
         }
         return key;
       },
-      list:()=>runtime.entries(type).map(row=>row.value),
-      get:id=>runtime.definition(kind,id.includes('/') ? id : owner+'/'+id),
+      list:()=>[...(isSkill ? runtime.baseSkills.values() : []),...runtime.entries(type).map(row=>row.value)],
+      get:id=>runtime.definition(kind,resolve(id)),
     }];
   }));
 }

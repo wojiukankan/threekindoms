@@ -10,6 +10,9 @@ export const entityKey = (kind,ref) => {
   const row=entity(kind,ref);
   return row?.clone ? undefined : row?.key;
 };
+mods.officerKey=id=>entityKey('officers',id);
+export const hasSkill=(ref,key)=>mods.hasSkill(ref,key.includes('/')?key:'vanilla/'+key);
+export const skillsOf=ref=>mods.skillsOf(ref);
 export { NONE }; // city owner value for "no faction"; with a pack's factions (8 on, core/entity/pack.js) its slot is a placeholder
 export const DEAD = 3, SERVING = 2, UNAPPEARED = 1, RONIN = 0;
 export const FACTION_COLORS = ['#5a5a66', '#c8402f', '#7a4ad0', '#e0a020', '#3f8f4f', '#c060a0', '#2f9fb0'];
