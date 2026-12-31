@@ -197,3 +197,22 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。 |
 
 指令事件覆盖 [commands.js](../../mods/vanilla/commands.js) 的开发、防灾、赏赐、施舍、读书、治疗、征兵、调动、运输、任命、买卖、买装备、搜索和雇用，以及 [diplomacy.js](../../mods/vanilla/diplomacy.js) 的外交指令。搜索后付费是 `hire`，同盟付款是 `payAlliance`，均不会重复扣书。出征、侦察、记录等界面流程不经过这些指令函数。原版电脑独立行动也不模拟点击指令。查询类回调在预览和结算时可能多次执行，请保持无副作用。
+
+## H03 · 武将
+
+| 名称 | 类型 | 时机与字段 |
+| --- | --- | --- |
+| `officer.created` | 事件 | 新局生成武将、生成特殊复制武将时。传入 `officer, source`。开局阶段还没准备模组存档，需要持久化时放到 `new`。 |
+| `officer.beforeDeath` | 规则 | 自然死亡、战场、自动战斗致死判定时收到 `officer, id, source`。返回 false 可免于病逝，战场改为被俘。 |
+| `officer.beforeDeath` | 事件 | 用 `mod.on` 监听实际写入死亡状态之前的通知。只观察，不靠事件返回值改变结果。 |
+| `officer.injured`、`officer.healed` | 事件 | 体力扣减写回或治疗后，传入 `officer, before, loss` 或 `gain`、来源。白兵战按结算结果报告。 |
+| `officer.beforeRecruit` | 事件 | 搜索、投奔、诱纳加入前，传入 `officer, city, source`。 |
+| `officer.defected` | 事件 | 诱纳或战场倒戈后，`previous` 是旧势力，`faction` 是新势力。 |
+| `officer.moved` | 事件 | 调动完成，收到 `officer, from, to, city, source`，起点和终点为城市编号。 |
+| `officer.appointed` | 事件 | 太守更换后，收到新太守 `officer`、原太守编号 `previous` 和 `city`。 |
+| `officer.equipped` | 事件 | 更换装备后，`officer, item, source`，item 是装备编号。 |
+| `officer.maxHp` | 数值 | 调整查询得到的体力上限，原值在 `base`。不要在回调里再次调用 maxHp。 |
+| `officer.loyaltyGain` | 数值 | 改变 `changeLoyalty` 的有符号增量，之后按上下限截断。 |
+| `officer.levelUpGain` | 数值 | 升级加武力前，收到 `officer, previousStats, key`，返回本次增量。 |
+
+`officer.stat` 已接入开发费用与效果、搜索、外交、继承、自动战力、战场计略、白兵与单挑的主要属性计算。用 `G.officerStat(game, id, 'int')` 读取加成后的智力。原始属性、读书成长上限和存档继续用基础值。临时加成不回写基础属性，成长强化也按基础体力上限结算。

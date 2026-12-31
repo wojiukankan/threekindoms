@@ -33,3 +33,29 @@ test('H02: command lifecycle, disabled actions, discounts and effects',async () 
   assert.deepEqual(g,before);
   assert.deepEqual(log,[['before','develop',id,id],['after','develop',id,id],['failed','prevent',id,id],['after','prevent',id,id]]);
 });
+
+test('H03: temporary stats never replace stored values, growth modifiers apply before notifications',async () => {
+  const events=[];
+  const {g,id,o,city}=await setup(m=>{
+    m.modify('officer.stat',(v,ctx)=>ctx.key==='int'?99:v);
+    m.modify('officer.maxHp',()=>92);
+    m.modify('officer.levelUpGain',()=>3);
+    m.modify('officer.loyaltyGain',v=>v*2);
+    for (const key of ['levelUp','loyaltyChange','appointed','moved','beforeDeath','death'])
+      m.on('officer.'+key,ctx=>events.push([key,ctx.officerId]));
+  });
+  Object.assign(o,{int:21,war:50,level:1,exp:G.data().rules.level_exp[0],loyalty:50,maxHp:72});
+  assert.deepEqual(G.devCostRange(g,id),[18,26]);
+  assert.equal(G.maxHp(o),92);
+  assert.equal(o.int,21);
+  assert.equal(o.maxHp,72);
+  G.addExp(g,id,0);
+  assert.equal(o.war,53);
+  G.changeLoyalty(g,id,-3);
+  assert.equal(o.loyalty,44);
+  const other=city.officers[1];
+  G.appoint(g,1,other);
+  G.moveOfficers(g,1,3,[id]);
+  G.kill(g,id);
+  assert.deepEqual(events,[['levelUp',id],['loyaltyChange',id],['appointed',other],['moved',id],['beforeDeath',id],['death',id]]);
+});

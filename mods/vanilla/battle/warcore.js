@@ -1,8 +1,8 @@
 import { mods } from '../../../engine/mod/runtime.js';
 // War set-up and write-back shared by field battles (player involved) and AI-vs-AI auto battles.
 // 出阵 (5.9 §7), 战后 (6.10 §3–6), AI 自动战 (6.5 第五/六批).
-import { data, rng, NONE, DEAD, SERVING, RONIN, roads, officerCity, citiesOf, isRuler } from '../../../engine/core/game/context.js';
-import { capturedLoyalty, recruitLoyalty, addExp, kill } from '../officers.js';
+import { stat, data, rng, NONE, DEAD, SERVING, RONIN, roads, officerCity, citiesOf, isRuler } from '../../../engine/core/game/context.js';
+import { deathAllowed, capturedLoyalty, recruitLoyalty, addExp, kill } from '../officers.js';
 
 // Remove the expedition from its source city and empty the target into the defender's war chest.
 export function setupWar(g, { from, to, ids, commander, gold, rice }) {
@@ -74,7 +74,10 @@ export function resolveWar(g, war, res) {
   const r = rng(g), city = g.cities[war.city];
   const winF = res.loser === 'def' ? war.attacker : war.defender, loseF = res.loser === 'def' ? war.defender : war.attacker;
   const winSide = res.loser === 'def' ? 'att' : 'def', loseSide = res.loser;
-  for (const id of res.dead) if (g.officers[id].status !== DEAD) g.officers[id].status = DEAD;
+  for (const id of res.dead) if (g.officers[id].status !== DEAD) {
+    mods.emit('officer.beforeDeath',g,{officer:g.officers[id],war});
+    g.officers[id].status = DEAD;
+  }
   // Occupation losses (`$BF0A`, only when the defender loses).
   if (res.loser === 'def' && !res.skipCut) {
     const k = war.day < 6 ? 1 : war.day < 11 ? 2 : war.day < 16 ? 3 : war.day < 21 ? 4 : 6;
@@ -181,7 +184,7 @@ export function resolveWar(g, war, res) {
 // draws (captured = draw100 ≥ loyalty). Settlement is the caller's: autoBattle for real cities, ahuinan.js for 王莆.
 export function fight(g, war) {
   const r = rng(g), O = (id) => g.officers[id];
-  const strength = (ids) => Math.floor(ids.reduce((a, id) => a + O(id).war, 0) / 10) + Math.floor(ids.reduce((a, id) => a + O(id).soldiers, 0) / 100) + 10 * (O(ids[0])?.exp >> 12 || 0);
+  const strength = (ids) => Math.floor(ids.reduce((a, id) => a + stat(g,O(id),'war'), 0) / 10) + Math.floor(ids.reduce((a, id) => a + O(id).soldiers, 0) / 100) + 10 * (O(ids[0])?.exp >> 12 || 0);
   const sa = strength(war.att.ids), sd = war.def.ids.length ? strength(war.def.ids) : 0;
   const q = Math.floor((100 * sa) / Math.max(1, sa + sd));
   const days = 30 - Math.abs(Math.floor(q / 2) - 25);
@@ -197,7 +200,7 @@ export function fight(g, war) {
     if (n < 5) continue;
     for (let k = 0; k < Math.floor(n / 4); k++) {
       let pick = null;
-      for (const id of surv[side]) if (O(id).loyalty !== 100 && (pick == null || O(id).war + O(id).int < O(pick).war + O(pick).int)) pick = id;
+      for (const id of surv[side]) if (O(id).loyalty !== 100 && (pick == null || stat(g,O(id),'war') + stat(g,O(id),'int') < stat(g,O(pick),'war') + stat(g,O(pick),'int'))) pick = id;
       if (pick == null) break;
       surv[side] = surv[side].filter((x) => x !== pick); dead.push(pick); deadN[side]++;
     }
@@ -209,6 +212,12 @@ export function fight(g, war) {
   // Prisoners: loser officers with draw100 ≥ loyalty are captured.
   const loseSide = attWins ? 'def' : 'att', winSide = attWins ? 'att' : 'def';
   const captured = { byAtt: [], byDef: [] };
+  if (mods.has('officer.beforeDeath')) for (let i = dead.length - 1; i >= 0; i--) {
+    const id = dead[i];
+    if (deathAllowed(g,id,'autoBattle')) continue;
+    dead.splice(i,1);
+    (war.att.ids.includes(id) ? captured.byDef : captured.byAtt).push(id);
+  }
   mods.emit('war.casualties', g, { war, dead, captured });
   surv[loseSide] = surv[loseSide].filter((id) => {
     const l = O(id).loyalty;

@@ -2,7 +2,7 @@ import { command, successRate, effect } from './command-hooks.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { roll100 } from './random.js';
 import { t } from '../../engine/i18n/i18n.js';
-import { NONE, rng, officerCity, citiesOf, isRuler, name, factionName } from '../../engine/core/game/context.js';
+import { stat, NONE, rng, officerCity, citiesOf, isRuler, name, factionName } from '../../engine/core/game/context.js';
 import { recruitLoyalty } from './officers.js';
 import { changeLoyalty } from './commands.js';
 
@@ -11,7 +11,7 @@ import { changeLoyalty } from './commands.js';
 // moving cursor, those of 100 and over thrown away (core/random/origrng.js), which comes under p more often than p in 100.
 function allianceOfferImpl(g, cid, actor, target) {
   const r = rng(g), me = g.cities[cid].faction, a = g.officers[actor], tr = g.officers[g.factions[target].ruler];
-  const sum = Math.max(a.int + a.virtue - tr.int, 0);
+  const sum = Math.max(stat(g,a,'int') + stat(g,a,'virtue') - stat(g,tr,'int'), 0);
   let p = Math.floor(sum / 4) + Math.max(citiesOf(g, me).length - citiesOf(g, target).length, 0);
   if (p & 128) p = 0;
   if (roll100(r) >= successRate(g,p,'alliance',g.cities[cid],actor,target)) return { ok: true, msg: t('rules.ally_refused', { house: factionName(g, target) }) };
@@ -41,11 +41,14 @@ function lureImpl(g, cid, actor, id) {
   if (c.officers.length >= 10) return { ok: false, msg: t('rules.city_full') };
   if (isRuler(g, id)) return { ok: false, msg: t('rules.lure_ruler') };
   const row = LURE.find(([l]) => o.loyalty <= l);
-  const p = row ? Math.floor((a.int * a.virtue + row[1] + 100 * (a.level - 1)) / row[2]) : 0;
+  const p = row ? Math.floor((stat(g,a,'int') * stat(g,a,'virtue') + row[1] + 100 * (a.level - 1)) / row[2]) : 0;
   if (roll100(r) >= successRate(g,p,'lure',c,actor,id)) return { ok: true, msg: t('rules.lure_failed', { who: name(id) }), failed: true };
   const from = officerCity(g, id);
+  const previous = from.faction;
+  mods.emit('officer.beforeRecruit',g,{officer:o,city:c,from,source:'player'});
   from.officers = from.officers.filter((x) => x !== id); if (!from.officers.length) from.faction = NONE;
-  c.officers.push(id); o.loyalty = recruitLoyalty(g.officers[g.factions[c.faction].ruler].virtue, o.loyalty);
+  c.officers.push(id); o.loyalty = recruitLoyalty(stat(g,g.officers[g.factions[c.faction].ruler],'virtue'), o.loyalty);
+  mods.emit('officer.defected',g,{officer:o,previous,city:c,source:'player'});
   mods.emit('officer.recruited', g, { officer:o, city:c, from });
   mods.emit('mission.success', g, { executor:actor, city:c, action:'lure', source:'player' });
   return { ok: true, msg: t('rules.lure_done', { who: name(id) }), joined: id };
@@ -53,9 +56,9 @@ function lureImpl(g, cid, actor, id) {
 function sowImpl(g, actor, id) {
   const r = rng(g), a = g.officers[actor], o = g.officers[id];
   if (isRuler(g, id)) return { ok: false, msg: t('rules.sow_ruler') };
-  const p = Math.floor((((a.int + a.virtue) & 255) * Math.max(98 - o.loyalty, 0)) / 100);
+  const p = Math.floor((((stat(g,a,'int') + stat(g,a,'virtue')) & 255) * Math.max(98 - o.loyalty, 0)) / 100);
   if (roll100(r) >= successRate(g,p,'sow',officerCity(g,actor),actor,id)) return { ok: true, msg: t('rules.sow_failed', { who: name(id) }), failed: true };
-  const loss = effect(g,Math.floor(a.int / 20) + (r(256) & 3),'sow',officerCity(g,actor),actor);
+  const loss = effect(g,Math.floor(stat(g,a,'int') / 20) + (r(256) & 3),'sow',officerCity(g,actor),actor);
   if (!loss) return { ok: true, msg: t('rules.sow_failed', { who: name(id) }), failed: true };
   const before = o.loyalty;
   changeLoyalty(g, id, -loss);

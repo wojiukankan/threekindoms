@@ -1,3 +1,4 @@
+import { mods } from '../../../engine/mod/runtime.js';
 // 阿会喃 bug (原版漏洞 mode, off unless a record sets g.bugs.ahuinan in the save editor). research/ahuinan-bug-evidence.md:
 // when A240 finds no enemy neighbour that is not allied, the original does not give up the attack. Source and target
 // stay FF, and city FF is save RAM $7FE0, whose roster reads as ten of officer 0 (阿会喃). So the faction marches
@@ -20,6 +21,7 @@ function spawn(g) {
   const D = data(), id = g.officers.length, base = g.officers[0];
   D.officers[id] ??= { ...D.officers[0], id, clone: true };
   g.officers.push({ ...base, id, hp: base.hp || maxHp(base), soldiers: 1000, status: SERVING, loc: null });
+  mods.emit('officer.created',g,{officer:g.officers[id],source:'phantom'});
   return id;
 }
 
@@ -65,6 +67,7 @@ export function phantomWar(g, f, r, { cover, outCount, spend }) {
   const placed = keep.map((rec, i) => {
     const id = first + i;
     g.officers.push({ ...rec, id, status: SERVING, loc: null, debut: g.year });
+    mods.emit('officer.created',g,{officer:g.officers[id],source:'phantom'});
     D.officers[id] = { ...D.officers[0], id, clone: true, year: g.year }; g.clones.push(id);
     return { id, city: settle(g, r, goTo, id) };
   });

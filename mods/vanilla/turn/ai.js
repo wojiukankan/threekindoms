@@ -3,7 +3,7 @@ import { mods } from '../../../engine/mod/runtime.js';
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
 // branches), then attack/vacant expansion, inner moves + BD7A reinforcement, diplomacy, or domestic work.
 import { studyAllowed, changeLoyalty } from '../commands.js';
-import { data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, isRuler, officerCity, maxHp } from '../../../engine/core/game/context.js';
+import { stat, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, isRuler, officerCity, maxHp } from '../../../engine/core/game/context.js';
 import { recruitLoyalty, searchQueue, preferLost } from '../officers.js';
 import { books } from '../opening.js';
 import { setupWar, occupyEmpty, autoBattle } from '../battle/warcore.js';
@@ -113,6 +113,7 @@ function linker(g, f) {
 const moveTo = (g, f, from, to, id) => {
   from.officers = from.officers.filter((x) => x !== id); to.officers.push(id);
   if (id === g.factions[f].ruler) g.factions[f].city = to.id;
+  if (mods.has('officer.moved')) mods.emit('officer.moved',g,{officer:g.officers[id],from:from.id,to:to.id,city:to,source:'ai'});
 };
 
 // A00F prelude: ruler retreat (C50E), talent search (C5D2/C6CC), medical (C79A), governor (C9A5), rice sale (CC12).
@@ -129,14 +130,14 @@ export function housekeeping(g, f, r, spend) {
         const o = g.officers[id];
         if (D.officers[id].year > g.year) break;
         if (o.status !== UNAPPEARED) continue;
-        if (r(100) < (aff.includes(id) ? 90 : odds.miss)) { o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
+        if (r(100) < (aff.includes(id) ? 90 : odds.miss)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
       }
     }
     if (r(100) < odds.ronin && c.officers.length < 10) {
       // C6CC (好战 odds.ronin/roninMiss): every ronin spends its affinity draw (C66F 10/90) before the here-or-adjacent check.
       const near = [c.id, ...roads(c.id)];
       const o = g.officers.find((x) => x.status === RONIN && r(100) < (aff.includes(x.id) ? 90 : odds.roninMiss) && near.includes(x.loc));
-      if (o) { o.status = SERVING; o.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(g.officers[ruler].virtue, o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); }
+      if (o) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; o.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[ruler],'virtue'), o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); }
     }
   }
   medical(g, f, r, spend);
@@ -145,8 +146,9 @@ export function housekeeping(g, f, r, spend) {
   for (const c of citiesOf(g, f)) {
     if (!c.officers.length) continue;
     let gov = c.officers.findIndex((id) => g.officers[id].loyalty === 100);
-    if (gov < 0) c.officers.forEach((id, i) => { if (gov < 0 || g.officers[id].loyalty + g.officers[id].virtue >= g.officers[c.officers[gov]].loyalty + g.officers[c.officers[gov]].virtue) gov = i; });
+    if (gov < 0) c.officers.forEach((id, i) => { if (gov < 0 || g.officers[id].loyalty + stat(g,g.officers[id],'virtue') >= g.officers[c.officers[gov]].loyalty + stat(g,g.officers[c.officers[gov]],'virtue')) gov = i; });
     [c.officers[0], c.officers[gov]] = [c.officers[gov], c.officers[0]];
+    if (gov > 0 && mods.has('officer.appointed')) mods.emit('officer.appointed',g,{officer:g.officers[c.officers[0]],city:c,previous:c.officers[gov],source:'ai'});
     if (gov > 0) mods.emit('city.governorChanged', g, { city:c, previous:c.officers[gov], id:c.officers[0] });
   }
   for (const c of citiesOf(g, f)) {
@@ -184,10 +186,14 @@ function medical(g, f, r, spend) {
     if (c.officers.length < 2) continue;
     let low = c.officers[0];
     for (const id of c.officers) if (g.officers[id].hp < g.officers[low].hp) low = id;
-    const o = g.officers[low], max = maxHp(o), q = Math.floor((o.hp * 256) / max);
+    const o = g.officers[low], before = o.hp, max = maxHp(o,low,g), q = Math.floor((o.hp * 256) / max);
     if (q >= 256 || r(256) < q || c.gold < 20) continue;
     c.gold -= 20;
-    if (D.cities[c.id].facilities.hospital) { o.hp = max; continue; }
+    const heal = city => {
+      o.hp = max;
+      mods.emit('officer.healed',g,{officer:o,city,before,gain:max-before,source:'ai'});
+    };
+    if (D.cities[c.id].facilities.hospital) { heal(c); continue; }
     let dest = null;
     for (const n of shuffled(roads(c.id))) {
       if (ok(n)) { dest = n; break; }
@@ -195,7 +201,7 @@ function medical(g, f, r, spend) {
     }
     if (dest == null) continue;
     moveTo(g, f, c, g.cities[dest], low);
-    o.hp = max;
+    heal(g.cities[dest]);
     if (!spend(5)) return;
   }
 }
@@ -221,7 +227,7 @@ function gather(g, f, dst, need, mode, spend) {
         let pick = null, best = 0;
         c.officers.forEach((id, i) => {
           if (id === ruler || (mode && i === 0)) return;
-          const s = mode ? g.officers[id].loyalty : g.officers[id].war;
+          const s = mode ? g.officers[id].loyalty : stat(g,g.officers[id],'war');
           if (s >= best) { best = s; pick = id; }
         });
         if (pick == null) break;
@@ -260,7 +266,7 @@ function fill(c, o, paid) {
 // A79C: the first n officers by floor(war/2)+loyalty, loyalty 100 excluded, last slot on ties.
 function marchers(g, src, n) {
   return src.officers.filter((id) => g.officers[id].loyalty !== 100)
-    .map((id, i) => ({ id, k: Math.floor(g.officers[id].war / 2) + g.officers[id].loyalty, i })).sort((a, b) => b.k - a.k || b.i - a.i)
+    .map((id, i) => ({ id, k: Math.floor(stat(g,g.officers[id],'war') / 2) + g.officers[id].loyalty, i })).sort((a, b) => b.k - a.k || b.i - a.i)
     .slice(0, n).map((p) => p.id);
 }
 
@@ -389,7 +395,7 @@ function redeploy(g, f, spend) {
         for (const c of g.cities) if (c !== src && (c === home || (c.faction === f && isFront(g, f, c))) && c.officers.length < 10 && link(src.id, c.id) && (dst == null || c.officers.length < dst.officers.length)) dst = c;
         if (!dst) break;
         let pick = src.officers[0];
-        for (const id of src.officers) if (g.officers[id].war >= g.officers[pick].war) pick = id;
+        for (const id of src.officers) if (stat(g,g.officers[id],'war') >= stat(g,g.officers[pick],'war')) pick = id;
         moveTo(g, f, src, dst, pick);
         if (!spend(2)) return false;
       }
@@ -407,7 +413,7 @@ function reinforce(g, f, spend) {
     if ((c.gold & 255) * 256 < 300) continue;
     c.officers.forEach((id, i) => {
       if (g.officers[id].soldiers >= 1000) return;
-      const s = i === 0 ? 100 : g.officers[id].war;
+      const s = i === 0 ? 100 : stat(g,g.officers[id],'war');
       if (s >= top) { top = s; best = { c, o: g.officers[id] }; }
     });
   }
@@ -530,7 +536,7 @@ export function equipPick(g, c) {
     const o = g.officers[id], grp = Math.floor(o.weapon / 8);
     let it = stock.find((e) => e < 24 && Math.floor(e / 8) === grp && e > o.weapon);
     if (it == null) it = stock.find((e) => e >= 24 && e - 24 > o.armor);
-    if (it != null && (best == null || o.war >= g.officers[best].war)) { best = id; item = it; }
+    if (it != null && (best == null || stat(g,o,'war') >= stat(g,g.officers[best],'war'))) { best = id; item = it; }
   }
   if (best == null) return null;
   const price = item < 24 ? D.equipment[item].price : 240;
@@ -544,6 +550,7 @@ export function equip(g, c, r, spend) {
     if (p == null) return bought;
     c.gold -= p.price;
     if (p.item < 24) g.officers[p.id].weapon = p.item; else g.officers[p.id].armor = p.item - 24;
+    mods.emit('officer.equipped',g,{officer:g.officers[p.id],item:p.item,source:'ai'});
     bought = true;
     if (!spend(5)) return true;
   }
@@ -556,19 +563,19 @@ const maxBy = (arr, f) => arr.reduce((best, x) => (best == null || f(x) >= f(bes
 // lured man has left, 10:BD07 for 离间) from $3E=0 with >=. null when the ruler stands alone ($3D stays FF): no portrait.
 export function informant(g, f) {
   const ruler = g.factions[f]?.ruler; let best = null, top = 0;
-  for (const c of g.cities) if (c.faction === f) for (const id of c.officers) if (id !== ruler && g.officers[id].int >= top) { top = g.officers[id].int; best = id; }
+  for (const c of g.cities) if (c.faction === f) for (const id of c.officers) if (id !== ruler && stat(g,g.officers[id],'int') >= top) { top = stat(g,g.officers[id],'int'); best = id; }
   return best;
 }
 async function incite(g, f, r, io) {
-  const actor = maxBy(citiesOf(g, f).flatMap((c) => c.officers), (id) => g.officers[id].int);
+  const actor = maxBy(citiesOf(g, f).flatMap((c) => c.officers), (id) => stat(g,g.officers[id],'int'));
   const city = maxBy(g.cities.filter((c) => c.faction !== f && c.faction !== NONE && !g.factions[c.faction].ai && c.officers.length >= 6), (c) => c.officers.length);
   if (actor == null || !city) return;
   const cands = city.officers.filter((id) => g.officers[id].loyalty >= 50 && g.officers[id].loyalty <= 89 && !isRuler(g, id));
   if (!cands.length) return;
   const id = cands.length === 1 ? cands[0] : cands[r(Math.min(16, cands.length))];
-  const th = Math.max(0, g.officers[actor].int - g.officers[id].int) + [16, 32, 48][g.level];
+  const th = Math.max(0, stat(g,g.officers[actor],'int') - stat(g,g.officers[id],'int')) + [16, 32, 48][g.level];
   if (r(100) >= th) return;
-  const loss = Math.floor(g.officers[actor].int / 20) + r(7) + 1;
+  const loss = Math.floor(stat(g,g.officers[actor],'int') / 20) + r(7) + 1;
   const before = g.officers[id].loyalty;
   changeLoyalty(g, id, -loss);
   if (g.officers[id].loyalty < before) mods.emit('mission.success', g, { executor:actor, action:'sow', source:'ai' });
@@ -582,11 +589,13 @@ async function recruit(g, f, r, io) {
   if (target == null || g.officers[target].loyalty >= 70) return;
   const t = g.officers[target], lb = t.loyalty <= 30 ? 0 : t.loyalty <= 50 ? 1 : 2;
   const own = Math.max(...citiesOf(g, f).flatMap((c) => c.officers).map((id) => g.officers[id].level - 1)), diff = own - (t.level - 1);
-  const th = ([[40, 15, 0], [50, 20, 0], [60, 30, 10]][g.level][lb] + Math.floor(t.virtue / 20) + (diff >= 0 ? diff : 2 * diff)) & 255;
+  const th = ([[40, 15, 0], [50, 20, 0], [60, 30, 10]][g.level][lb] + Math.floor(stat(g,t,'virtue') / 20) + (diff >= 0 ? diff : 2 * diff)) & 255;
   if (r(100) >= th) return;
   const from = officerCity(g, target), lostF = from.faction;
+  mods.emit('officer.beforeRecruit',g,{officer:t,city:dest,from,source:'ai'});
   from.officers = from.officers.filter((x) => x !== target); if (!from.officers.length) from.faction = NONE;
-  dest.officers.push(target); t.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(g.officers[g.factions[f].ruler].virtue, t.loyalty));
+  dest.officers.push(target); t.loyalty = policy(g).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[g.factions[f].ruler],'virtue'), t.loyalty));
+  mods.emit('officer.defected',g,{officer:t,previous:lostF,city:dest,source:'ai'});
   mods.emit('officer.recruited', g, { officer:t, city:dest });
   mods.emit('mission.success', g, { executor:dest.officers[0], action:'lure', source:'ai' });
   await io.event({ type: 'aiLure', faction: f, id: target, from: lostF, city: dest.id, reporter: informant(g, lostF) });

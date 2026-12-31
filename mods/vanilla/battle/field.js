@@ -3,7 +3,7 @@ import { mods } from '../../../engine/mod/runtime.js';
 // Ported: deployment blocks and AI role sub-lists, movement costs (600-troop split), shared daily
 // mobility, rice per day, 30-day limit, castle capture, commander loss, retreat thresholds, field
 // hospital/rice shop, AI roles 0–4 with their decision order. Strategies (计略) are not ported yet.
-import { data, rng, NONE, DEAD, roads, maxHp, name, equipName } from '../../../engine/core/game/context.js';
+import { stat, data, rng, NONE, DEAD, roads, maxHp, name, equipName } from '../../../engine/core/game/context.js';
 import { addExp, takeLevelUps, spared, SPARED_HP, recruitLoyalty } from '../officers.js';
 import { equipBlock, wearEquip } from '../commands.js';
 import { nameOf, t, t as tr, table } from '../../../engine/i18n/i18n.js'; // tr: where a target unit is called t
@@ -45,8 +45,8 @@ function specialCount(id, level) { // 0: not a named strategist, or below the fi
   for (const [ids, steps] of SPECIAL) if (ids.includes(id)) for (const [lv, k] of steps) if (level >= lv) n = k;
   return n;
 }
-export function stratCount(id, o) {
-  return specialCount(id, o.level) || (o.int < 40 ? 2 : o.int < 60 ? 4 : o.int < 75 ? 6 : o.int < 85 ? 8 : 10);
+export function stratCount(id, o, g = mods.current) {
+  return specialCount(id, o.level) || (stat(g,o,'int') < 40 ? 2 : stat(g,o,'int') < 60 ? 4 : stat(g,o,'int') < 75 ? 6 : stat(g,o,'int') < 85 ? 8 : 10);
 }
 const ARMY_IDX = { plain: 0, mountain: 1, water: 2 };
 
@@ -124,7 +124,7 @@ export class Field {
     const f = data().factions[this.faction(side)]?.like ?? this.faction(side), row = ROLE_TABLE[side].find(([, fs]) => fs.includes(f))[0].split(' ')[n - 2];
     const counts = [...row].map(Number);
     // sort non-commanders by war descending (bubble with swap on ≥, kept as an approximation)
-    const rest = ids.slice(1).sort((a, b) => this.O(b).war - this.O(a).war);
+    const rest = ids.slice(1).sort((a, b) => stat(this.g,this.O(b),'war') - stat(this.g,this.O(a),'war'));
     ids.splice(1, ids.length - 1, ...rest);
     const roles = [0];
     counts.forEach((c, i) => { for (let k = 0; k < c; k++) roles.push(i + 1); });
@@ -218,11 +218,13 @@ export class Field {
   applySkirmish(a, d, res) {
     for (const [u, info] of [[a, res.a], [d, res.d]]) {
       const o = this.O(u.id);
+      const before = o.hp;
       o.soldiers = info.soldiers; o.hp = info.hp;
+      if (o.hp < before) mods.emit('officer.injured',this.g,{officer:o,before,loss:before-o.hp,source:'battle',war:this.war});
       // A general slain in the 白兵 or its 单挑 pays the one who faced him floor((武力 + 智力) / 2), whatever experience he had
       // (bank13 $C766 → $C799 → bank14 $A009 → bank15 $D8B0 → $D7FB, which halves its input; fanxibaby@devblog). One taken
       // alive pays nothing. tests/rules/killexp.test.mjs.
-      if (info.fate === 'dead') { o.status = DEAD; u.gone = true; u.fate = 'dead'; addExp(this.g, (u === a ? d : a).id, Math.floor((o.war + o.int) / 2)); }
+      if (info.fate === 'dead') { mods.emit('officer.beforeDeath',this.g,{officer:o,war:this.war}); o.status = DEAD; u.gone = true; u.fate = 'dead'; addExp(this.g, (u === a ? d : a).id, Math.floor((stat(this.g,o,'war') + stat(this.g,o,'int')) / 2)); }
       if (info.fate === 'captured') { u.gone = true; u.fate = 'captured'; u.capturedBy = u.side === 'att' ? 'def' : 'att'; }
       if (info.fate === 'defected') this.defect(u, u.side === 'att' ? 'def' : 'att');
     }
@@ -232,8 +234,10 @@ export class Field {
   // has, under the other banner, and his loyalty is recomputed at once by the new ruler's 人德 (`11:$CF3F`). A commander
   // who goes over is lost to his side (checkCommanders); he does not command the new one.
   defect(t, side) {
+    const previous = this.faction(t.side);
     t.side = side; t.role = 4; t.commander = false;
-    const o = this.O(t.id); o.loyalty = recruitLoyalty(this.O(this.g.factions[this.faction(side)].ruler).virtue, o.loyalty);
+    const o = this.O(t.id); o.loyalty = recruitLoyalty(stat(this.g,this.O(this.g.factions[this.faction(side)].ruler),'virtue'), o.loyalty);
+    mods.emit('officer.defected',this.g,{officer:o,previous,faction:this.faction(side),source:'battle',war:this.war});
   }
   // 武将不战死 keeps a ruler from being lost to an overflow after the war: an AI ruler 退却s only to a city with room,
   // the AI's own 退却 city first, else any own or empty neighbour.
@@ -282,6 +286,7 @@ export class Field {
     const ch = this.chest(u.side), o = this.O(u.id);
     if (ch.gold < 50) return t('field.no_chest_gold');
     ch.gold -= 50; const before = o.hp; o.hp = Math.min(maxHp(o), o.hp + 35 + this.r(11));
+    if (o.hp > before) mods.emit('officer.healed',this.g,{officer:o,before,gain:o.hp-before,source:'battle',war:this.war});
     return t('field.hp_up', { n: o.hp - before });
   }
   // Field weapon shop (村落 slot 1, `$9BA4`): the battle city's own field stock (`$C525`, not the city
@@ -319,7 +324,7 @@ export class Field {
   dist(a, b) { return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); }
   adjacent(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1; }
   enemyNeighbours(t, pred = () => true) { return DIRS.map(([dx, dy]) => this.unitAt(t.x + dx, t.y + dy)).filter((e) => e && e.side === t.side && pred(e)); }
-  strategies(u) { return STRATS.slice(0, stratCount(u.id, this.O(u.id))); }
+  strategies(u) { return STRATS.slice(0, stratCount(u.id, this.O(u.id),this.g)); }
   // Terrain/adjacency gate `$AD80` plus distance <6; target null for 十面埋伏.
   legal(u, id, t) {
     const T = (v) => this.terr(v.x, v.y);
@@ -359,14 +364,14 @@ export class Field {
   hitChance(u, t) {
     const d = this.dist(u, t); if (d >= 6) return 0;
     const a = this.O(u.id), b = this.O(t.id), D = u.side === this.human || !this.human ? 10 : [5, 10, 20][this.g.level];
-    let s = ([15, 10, 5, 0, -5, -10][d] + Math.max(a.int - b.int, 0) + 2 * Math.max(a.level - b.level, 0) + D) & 255;
+    let s = ([15, 10, 5, 0, -5, -10][d] + Math.max(stat(this.g,a,'int') - stat(this.g,b,'int'), 0) + 2 * Math.max(a.level - b.level, 0) + D) & 255;
     if (s & 128) s = 0;
     return Math.min(95, Math.max(5, s));
   }
   lureChance(u, t) {
     const a = this.O(u.id), b = this.O(t.id);
     if (this.dist(u, t) >= 6 || b.loyalty >= 71) return 0;
-    return (b.loyalty <= 30 ? 60 : b.loyalty <= 50 ? 30 : 10) + Math.floor(((a.int + a.virtue) & 255) / 10) + 2 * Math.max(a.level - b.level, 0);
+    return (b.loyalty <= 30 ? 60 : b.loyalty <= 50 ? 30 : 10) + Math.floor(((stat(this.g,a,'int') + stat(this.g,a,'virtue')) & 255) / 10) + 2 * Math.max(a.level - b.level, 0);
   }
   // What the player is told: the chance the cast really has. hitChance / lureChance are the numbers the roll is
   // compared with; the original's roll (core/random/origrng.js) comes under them more often than that many times in 100.
@@ -396,15 +401,17 @@ export class Field {
     let acc = 0;
     const L = () => a.level - 1;
     const loss = (v, n) => { const o = this.O(v.id), d = Math.min(o.soldiers, Math.max(0, n)); o.soldiers -= d; acc += d; addExp(this.g, u.id, Math.floor(acc / 2)); hits.push({ u: v, soldiers: -d }); lines.push(tr('field.line_loss', { who: nm(v), n: d })); };
-    const hp = (v, n) => { const o = this.O(v.id), d = Math.min(o.hp, Math.max(0, n)); o.hp -= d; hits.push({ u: v, hp: -d }); lines.push(tr('field.line_hp', { who: nm(v), n: d })); if (o.hp <= 0) fall(v); };
+    const hp = (v, n) => { const o = this.O(v.id), d = Math.min(o.hp, Math.max(0, n)); o.hp -= d;
+      if (d) mods.emit('officer.injured',this.g,{officer:o,before:o.hp+d,loss:d,source:'strategy',war:this.war});
+      hits.push({ u: v, hp: -d }); lines.push(tr('field.line_hp', { who: nm(v), n: d })); if (o.hp <= 0) fall(v); };
     // 0 HP: slain, or under 武将不战死 taken by the caster's side at SPARED_HP (a ruler too).
     const fall = (v) => {
       const o = this.O(v.id);
-      if (!spared(this.g, v.id)) { o.status = DEAD; v.gone = true; v.fate = 'dead'; lines.push(tr('field.line_dead', { who: nm(v) })); return; }
+      if (!spared(this.g, v.id)) { mods.emit('officer.beforeDeath',this.g,{officer:o,war:this.war}); o.status = DEAD; v.gone = true; v.fate = 'dead'; lines.push(tr('field.line_dead', { who: nm(v) })); return; }
       o.hp = SPARED_HP; v.gone = true; v.fate = 'captured'; v.capturedBy = u.side; lines.push(tr('field.line_captured', { who: nm(v) }));
     };
     const nm = (v) => name(v.id);
-    const fire = (v) => loss(v, ((Math.floor((a.int * (9 + U(5))) / 10) + 10 * L()) & 255) + 30);
+    const fire = (v) => loss(v, ((Math.floor((stat(this.g,a,'int') * (9 + U(5))) / 10) + 10 * L()) & 255) + 30);
     if (id === 11) {
       a.soldiers -= 100; (this.ambush ||= {})[u.side] = { u, x: u.x, y: u.y, days: 5 };
       return { ok: true, hit: true, name: S.name, lines: [tr('field.line_ambush_set', { who: nm(u) })], hits };
@@ -413,21 +420,21 @@ export class Field {
     if (roll100(r) >= p) return { ok: true, hit: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
     switch (id) {
       case 0: case 6: fire(t); break;
-      case 1: hp(t, Math.floor((L() + Math.floor(((a.war + a.int) & 255) / 10)) * (5 + U(3)) / 10)); break;
+      case 1: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); break;
       case 2: t.stop = u.side === 'def' ? 2 : 3; t.stopBy = 2; lines.push(tr('field.line_decoy', { who: nm(t) })); break;
-      case 3: loss(t, Math.floor((a.war * (14 + U(7))) / 10)); break;
-      case 4: loss(t, Math.floor((a.int * (20 + U(7))) / 10) + L() + 7); break;
-      case 5: { const ch = this.chest(t.side), d = Math.min(ch.rice, Math.floor((ch.rice * (10 + U(5))) / 100) + Math.floor(a.int / 5)); ch.rice -= d; hits.push({ u: t, rice: -d }); lines.push(tr('field.line_rice_burnt', { n: d })); break; }
+      case 3: loss(t, Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10)); break;
+      case 4: loss(t, Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7); break;
+      case 5: { const ch = this.chest(t.side), d = Math.min(ch.rice, Math.floor((ch.rice * (10 + U(5))) / 100) + Math.floor(stat(this.g,a,'int') / 5)); ch.rice -= d; hits.push({ u: t, rice: -d }); lines.push(tr('field.line_rice_burnt', { n: d })); break; }
       case 7: fire(t); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const n = this.unitAt(t.x + dx, t.y + dy); if (n && n.side === t.side) fire(n); } break;
       case 8: {
         this.defect(t, u.side);
         lines.push(tr('field.line_defect', { who: nm(t) })); break;
       }
-      case 9: hp(t, Math.floor((L() + Math.floor(((a.war + a.int) & 255) / 10)) * (5 + U(3)) / 10)); if (!t.gone) loss(t, Math.floor((a.war * (14 + U(7))) / 10)); break;
+      case 9: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); if (!t.gone) loss(t, Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10)); break;
       case 10: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) { v.stop = 3 + U(2) + (u.side === 'att' ? 1 : 0); v.stopBy = 10; lines.push(tr('field.line_chained', { who: nm(v) })); } break;
-      case 12: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) loss(v, Math.floor((a.int * (20 + U(7))) / 10) + L() + 7); break;
-      case 13: loss(t, 150 + U(200) + Math.floor(((a.war + a.int) & 255) / 2)); break;
-      case 14: for (const v of this.component(t)) loss(v, Math.floor((a.int * (30 + U(6))) / 10)); break;
+      case 12: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) loss(v, Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7); break;
+      case 13: loss(t, 150 + U(200) + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 2)); break;
+      case 14: for (const v of this.component(t)) loss(v, Math.floor((stat(this.g,a,'int') * (30 + U(6))) / 10)); break;
       case 15: t.qimen = 5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0); lines.push(tr('field.line_qimen', { who: nm(t) })); break;
     }
     this.checkCommanders();
@@ -440,7 +447,7 @@ export class Field {
     const a = this.O(am.u.id), raw = (((a.level - 1) << 4) | (ARMY_IDX[a.army] << 2)) & 255;
     const x = (raw * 8) & 255, b = x + raw, offset = (b + raw + (b >= 256 ? 1 : 0)) & 255;
     this.r(101);
-    const d = Math.min(this.O(mover.id).soldiers, Math.floor((a.int * (30 + this.r(11))) / 10) + offset);
+    const d = Math.min(this.O(mover.id).soldiers, Math.floor((stat(this.g,a,'int') * (30 + this.r(11))) / 10) + offset);
     this.O(mover.id).soldiers -= d; this.ambush[foe] = null; addExp(this.g, am.u.id, Math.floor(d / 2));
     return { by: am.u, damage: d };
   }
@@ -539,7 +546,9 @@ export class Field {
       else { ch.gold -= cap; const got = Math.floor((cap * price) / 100); ch.rice += got; log.push(t('rules.buy_rice_done', { n: got })); }
     } else if (ch.gold >= 50) {
       ch.gold -= 50; let v; do v = r(256) & 15; while (v >= 11);
-      const o = this.O(u.id), before = o.hp; o.hp = Math.min(maxHp(o), o.hp + 35 + v); log.push(t('field.line_treated', { n: o.hp - before }));
+      const o = this.O(u.id), before = o.hp; o.hp = Math.min(maxHp(o), o.hp + 35 + v);
+      if (o.hp > before) mods.emit('officer.healed',this.g,{officer:o,before,gain:o.hp-before,source:'battle',war:this.war});
+      log.push(t('field.line_treated', { n: o.hp - before }));
     }
     m.done = true; u.role = 7;
     return { type: 'mission', u, kind: m.kind, log };
@@ -628,11 +637,11 @@ export class Field {
     const o = this.O(u.id), s = u.side, foe = s === 'att' ? 'def' : 'att';
     let order;
     if (special) {
-      const n = o.int < 92 ? 0 : specialCount(u.id, o.level); // the AI alone asks for 知力 92
+      const n = stat(this.g,o,'int') < 92 ? 0 : specialCount(u.id, o.level); // the AI alone asks for 知力 92
       if (!n) return null;
       order = [10, 11, 12, 13, 14, 15].filter((x) => x < n);
     } else {
-      const n = o.int < 40 ? 2 : o.int < 60 ? 4 : o.int < 75 ? 6 : o.int < 85 ? 8 : 10;
+      const n = stat(this.g,o,'int') < 40 ? 2 : stat(this.g,o,'int') < 60 ? 4 : stat(this.g,o,'int') < 75 ? 6 : stat(this.g,o,'int') < 85 ? 8 : 10;
       order = [6, 5, 8, 9, 7, 'rnd', 4, 0].filter((x) => x === 'rnd' || x < n);
     }
     const targets = this.side(foe).filter((e) => this.dist(u, e) < 6).sort((a, b) => this.O(b.id).soldiers - this.O(a.id).soldiers);
@@ -645,13 +654,13 @@ export class Field {
           const tt = this.terr(t.x, t.y); if (tt !== FOREST && tt !== MOUNT) break;
           const k = this.r(256) & 3; if (!k) break;
           sid = [0, 2, 1, 3][k]; if (sid === 3 && !this.O(t.id).soldiers) break;
-          if (sid >= (o.int < 40 ? 2 : o.int < 60 ? 4 : 10)) break;
+          if (sid >= (stat(this.g,o,'int') < 40 ? 2 : stat(this.g,o,'int') < 60 ? 4 : 10)) break;
         }
         if (this.pool[s] < STRATS[sid].cost || !this.legal(u, sid, t)) continue;
         if (needTroops.includes(sid) && !this.O(t.id).soldiers) continue;
         if ((sid === 2 || sid === 10) && t.stop) continue;
         if (sid === 8 && this.O(t.id).loyalty >= 50) continue;
-        if (sid === 15 && (t.qimen || !(o.war >= 85 || o.int >= 85) || o.soldiers < 700)) continue;
+        if (sid === 15 && (t.qimen || !(stat(this.g,o,'war') >= 85 || stat(this.g,o,'int') >= 85) || o.soldiers < 700)) continue;
         return this.doCast(u, sid, t);
       }
     }

@@ -1,3 +1,4 @@
+import { mods } from '../../mod/runtime.js';
 import { readScenario } from '../entity/scenario.js';
 import { withBaseMap, mergePack, readPack } from '../entity/pack.js';
 import { nameOf, namesOf, setExtra, t, locale } from '../../i18n/i18n.js';
@@ -97,7 +98,17 @@ export const artOf = (id) => D?.officers[id]?.art ?? (D?.officers[id]?.clone ? 0
 // The original city whose painted battlefield a city's war uses (a pack's city borrows one whole, core/entity/pack.js `like`).
 export const fieldArtOf = (cid) => D?.cities[cid]?.like ?? cid;
 // 体力上限: the ROM template's hp, unless the save editor set one on the record (o.maxHp). id for copies of a record.
-export const maxHp = (o, id = o.id) => o.maxHp ?? D.officers[id].hp;
+export function maxHp(o, id = o.id, game = mods.current) {
+  const base = o.maxHp ?? D.officers[id].hp;
+  if (!game || !mods.has('officer.maxHp')) return base;
+  return Math.max(1,Math.floor(mods.modify('officer.maxHp',game,base,{officer:o,base})));
+}
+
+// Read a temporary bonus only for calculations. Never put it back in the record.
+export function stat(g, officer, key) {
+  if (!mods.has('officer.stat')) return officer[key];
+  return mods.modify('officer.stat',g,officer[key],{officer,key});
+}
 
 // ---------- RNG ----------
 export function rng(g) {

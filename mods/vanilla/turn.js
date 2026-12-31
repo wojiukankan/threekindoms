@@ -49,7 +49,10 @@ export async function checkFactions(g, io, adrift = []) {
     const taken = rulerTaken(g, f);
     const loose = g.officers[ruler].status === RONIN && adrift.includes(ruler) && !citiesOf(g, f).length;
     if (!loose && (taken || g.officers[ruler].status === DEAD || g.officers[ruler].status === RONIN)) {
-      if (g.officers[ruler].status === RONIN) g.officers[ruler].status = DEAD; // a ruler with nowhere to go is lost
+      if (g.officers[ruler].status === RONIN) {
+        mods.emit('officer.beforeDeath',g,{officer:g.officers[ruler],source:'succession'});
+        g.officers[ruler].status = DEAD;
+      } // a ruler with nowhere to go is lost
       if (!(await succession(g, io, f, ruler, taken))) continue;
     }
     if (!citiesOf(g, f).length) {

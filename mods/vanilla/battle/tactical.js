@@ -7,7 +7,7 @@ import { mods } from '../../../engine/mod/runtime.js';
 // axis-greedy stepping with one alternate axis, four commands (前进/后退/待机/包围), six tactics with
 // their costs and effects, AI command schedule and tactic priorities, capture and AI withdrawal.
 // The engine is stepped by the UI (one event per call) or run to the end for AI-only battles.
-import { data, isRuler } from '../../../engine/core/game/context.js';
+import { stat, data, isRuler } from '../../../engine/core/game/context.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
 import { t } from '../../../engine/i18n/i18n.js';
@@ -42,6 +42,7 @@ export function duelLoot(g, winner, dead, r) {
   else if (isRuler(g, dead) && !g.dragonFang && r(100) < 50) { g.dragonFang = true; eq = 14; }
   if (eq == null) return null;
   if (eq < 24) o.weapon = eq; else o.armor = eq - 24;
+  mods.emit('officer.equipped',g,{officer:o,item:eq,source:'duel'});
   return eq;
 }
 
@@ -53,7 +54,7 @@ export class Tactical {
     this.units = []; this.queue = []; this.log = []; this.over = null; this.duel = null;
     const mk = (id, key) => {
       const o = g.officers[id], eq = { atk: D.equipment[o.weapon]?.atk || 0, def: D.equipment[24 + o.armor]?.dfn || 0, wgrp: Math.floor(o.weapon / 8), weight: (D.equipment[o.weapon]?.weight || 0) + (D.equipment[24 + o.armor]?.weight || 0) };
-      return { key, id, o, F: Math.floor((C(o.war) * o.war) / 100) + 9 - r(9), eq, hp: o.hp, start: o.soldiers, tp: Math.floor((o.int * 13) / 100), fx: {}, cmd: { gen: 'advance', cav: 'advance', arc: 'advance', inf: 'advance' }, formation: 0 };
+      return { key, id, o, F: Math.floor((C(stat(this.g,o,'war')) * stat(this.g,o,'war')) / 100) + 9 - r(9), eq, hp: o.hp, start: o.soldiers, tp: Math.floor((stat(this.g,o,'int') * 13) / 100), fx: {}, cmd: { gen: 'advance', cav: 'advance', arc: 'advance', inf: 'advance' }, formation: 0 };
     };
     this.side = { a: mk(aId, 'a'), d: mk(dId, 'd') };
     this.side.a.foe = this.side.d; this.side.d.foe = this.side.a;
@@ -67,7 +68,7 @@ export class Tactical {
     const D = data();
     for (const s of ['a', 'd']) {
       const S = this.side[s], o = S.o, n = o.soldiers, k = Math.ceil(n / 100);
-      const band = o.war >= 80 ? '80-99' : o.war >= 50 ? '50-79' : '0-49';
+      const band = stat(this.g,o,'war') >= 80 ? '80-99' : stat(this.g,o,'war') >= 50 ? '50-79' : '0-49';
       const comp = D.composition.find((c) => c.level === o.level && c.war === band) || { inf: 5, arc: 3, cav: 2 };
       const q = k ? Math.floor(n / k) : 0, rem = k ? n % k : 0, castle = s === 'd' && this.castleDef;
       const place = (idx, kind) => {
@@ -335,7 +336,7 @@ export class Tactical {
       case 'morale': S.fx.morale = 4; S.baseF = S.F; S.F += mods.modify('battle.morale', this.g, 5 + r(5), { battle:this, side:S }); break;
       case 'taunt': {
         if (s === 'a' && this.castleDef) { ev.ok = false; break; }
-        const p = 32 + 2 * Math.max(0, S.o.level - F.o.level) - Math.floor(F.o.int / 10);
+        const p = 32 + 2 * Math.max(0, S.o.level - F.o.level) - Math.floor(stat(this.g,F.o,'int') / 10);
         ev.ok = r(100) < p;
         if (ev.ok) { ev.duel = true; return Object.assign(ev, this.startDuel(s)); }
         break;
@@ -347,7 +348,7 @@ export class Tactical {
         ev.center = at; ev.toward = [fx, fy]; ev.hits = [];
         const [cx, cy] = at ?? [NaN, NaN];
         for (const e of at ? this.live.filter((e) => e.side !== s && Math.abs(e.x - cx) <= 1 && Math.abs(e.y - cy) <= 1) : []) {
-          const d = Math.max(0, S.o.int - r(10) - 2) + 1, dmg = e.kind === 'gen' ? Math.floor(d / 2) : e.kind === 'cav' ? 2 * Math.floor(d / 3) : d;
+          const d = Math.max(0, stat(this.g,S.o,'int') - r(10) - 2) + 1, dmg = e.kind === 'gen' ? Math.floor(d / 2) : e.kind === 'cav' ? 2 * Math.floor(d / 3) : d;
           if (e.kind === 'gen') { F.hp = Math.max(0, F.hp - dmg); e.hp = F.hp; if (!F.hp) this.fell(e.side); }
           else { e.hp = Math.max(0, e.hp - dmg); if (!e.hp) e.dead = true; }
           addExp(this.g, S.id, Math.floor(dmg / 2)); ev.hits.push({ u: e, dmg });
@@ -377,7 +378,7 @@ export class Tactical {
       if (r(100) >= p) return false;
       // an AI 挑发 against the player waits for the player's answer (D77F)
       if (id === 'taunt' && this.isHuman(s === 'a' ? 'd' : 'a')) {
-        S.tp -= T.cost; const q = 32 + 2 * Math.max(0, S.o.level - F.o.level) - Math.floor(F.o.int / 10);
+        S.tp -= T.cost; const q = 32 + 2 * Math.max(0, S.o.level - F.o.level) - Math.floor(stat(this.g,F.o,'int') / 10);
         const ok = !(s === 'a' && this.castleDef) && r(100) < q;
         (this.events ||= []).push({ type: 'tactic', side: s, id, name: T.name, ok, ask: ok });
         if (ok) this.awaitTaunt = s;

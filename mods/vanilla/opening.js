@@ -19,6 +19,8 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
   g.factions = D.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : D.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
   g.aiCursor = new Array(n).fill(0);
   if (D.pack) g.pack = { id: D.pack.id, version: D.pack.version };
+  if (mods.has('officer.created')) for (const officer of g.officers)
+    mods.emit('officer.created',g,{officer,source:'opening'});
   return g;
 }
 

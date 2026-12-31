@@ -1,5 +1,5 @@
 import { mods } from '../../engine/mod/runtime.js';
-import { NONE, DEAD, D, maxHp, rng, officerCity, citiesOf, SERVING, UNAPPEARED, RONIN, roads } from '../../engine/core/game/context.js';
+import { stat, NONE, DEAD, D, maxHp, rng, officerCity, citiesOf, SERVING, UNAPPEARED, RONIN, roads } from '../../engine/core/game/context.js';
 
 // ---------- Appearance, death, succession (6.6) ----------
 // 登场队列: a city's 搜索 table and a faction's 自动出仕 table are read in order; only the first officer
@@ -39,6 +39,7 @@ export function autoJoin(g, f) {
   const id = head.id;
   const c = g.cities[g.factions[f].city];
   if (!c || c.faction !== f || c.officers.length >= 10) return null;
+  mods.emit('officer.beforeRecruit',g,{officer:g.officers[id],city:c,source:'auto'});
   g.officers[id].status = SERVING; c.officers.push(id);
   mods.emit('officer.recruited', g, { officer:g.officers[id], city:c });
   return { id, city: c.id };
@@ -67,6 +68,7 @@ export function followJoin(g, f) {
   const head = queueHead(g, joinQueue(f)), c = officerCity(g, lord);
   if (c) rulerFirst(g, c);
   if (!head?.ready || !c || c.officers.length >= 10) return null;
+  mods.emit('officer.beforeRecruit',g,{officer:g.officers[head.id],city:c,source:'auto'});
   g.officers[head.id].status = SERVING; c.officers.push(head.id);
   mods.emit('officer.recruited', g, { officer:g.officers[head.id], city:c });
   return { id: head.id, city: c.id, faction: c.faction, lord };
@@ -79,7 +81,9 @@ const DEATH_P = [5, 10, 20, 37, 80, 160, 201];
 // holds his last city to day 30 as a ruler kept alive there did (Desktop 0.2.3, 2026-10-31); he serves his captor and
 // his house crowns an heir or falls (rulerTaken, succession). The original has no capture of a ruler.
 export const SPARED_HP = 30;
-export const spared = (g, id) => mods.rule('war.lethalFate', g, null, { id });
+export const deathAllowed = (g,id,source) => !mods.has('officer.beforeDeath') ||
+  mods.rule('officer.beforeDeath',g,true,{officer:g.officers[id],id,source}) !== false;
+export const spared = (g, id) => deathAllowed(g,id,'battle') ? mods.rule('war.lethalFate', g, null, { id }) : 'captured';
 // 心向 (search_preference: officers who favour a house when found). Under 武将不战死 it lapses once the house's ruler has
 // been taken (g.preferLost, written by succession) or the house has fallen; they are then found like anyone else (免费
 // 出仕 or a price), whoever searches. The original keeps a house's preference for good; this is the mode's own rule.
@@ -102,11 +106,12 @@ export function naturalDeaths(g, f) {
   return dead;
   function dies(id) {
     const d = g.year - D.officers[id].death;
-    return d >= 0 && r(200) < DEATH_P[Math.min(6, d)];
+    return d >= 0 && r(200) < DEATH_P[Math.min(6, d)] && deathAllowed(g,id,'aging');
   }
 }
 export function kill(g, id) {
   const o = g.officers[id], c = officerCity(g, id);
+  if (o.status !== DEAD) mods.emit('officer.beforeDeath',g,{officer:o,city:c});
   o.status = DEAD; o.hp = 0;
   mods.emit('officer.death', g, { officer:o, city:c });
   if (c) { c.officers = c.officers.filter((x) => x !== id); if (!c.officers.length) c.faction = NONE; }
@@ -120,7 +125,7 @@ export function autoHeir(g, f) {
   const pref = (D.succession[String(f)] || []).find((id) => cands.includes(id));
   if (pref != null) return pref;
   let best = null;
-  for (const id of cands) if (best == null || g.officers[id].virtue >= g.officers[best].virtue) best = id;
+  for (const id of cands) if (best == null || stat(g,g.officers[id],'virtue') >= stat(g,g.officers[best],'virtue')) best = id;
   return best;
 }
 export function crown(g, f, heir, oldRuler) {
@@ -128,7 +133,7 @@ export function crown(g, f, heir, oldRuler) {
   fac.ruler = heir; fac.city = c.id;
   c.officers = [heir, ...c.officers.filter((x) => x !== heir)];
   if (!(D.succession[String(f)] || []).includes(heir)) {
-    const dv = Math.floor(g.officers[heir].virtue / 5) - Math.floor(g.officers[oldRuler].virtue / 5);
+    const dv = Math.floor(stat(g,g.officers[heir],'virtue') / 5) - Math.floor(stat(g,g.officers[oldRuler],'virtue') / 5);
     for (const id of heirCandidates(g, f)) {
       if (id === heir) continue;
       const o = g.officers[id];
@@ -172,8 +177,10 @@ export function addExp(g, id, raw, queueNotice = true) {
     }
     const previousStats = { level:o.level, war:o.war };
     o.level++;
-    o.war += o.war <= 50 ? 6 : o.war <= 70 ? 5 : o.war <= 80 ? 4 : o.war <= 89 ? 2 : 0;
-    mods.emit('officer.levelUp', g, { officer:o, previousStats, maxHp:maxHp(o) });
+    const gain = o.war <= 50 ? 6 : o.war <= 70 ? 5 : o.war <= 80 ? 4 : o.war <= 89 ? 2 : 0;
+    o.war += mods.has('officer.levelUpGain')
+      ? Math.trunc(mods.modify('officer.levelUpGain',g,gain,{officer:o,previousStats,key:'war'})) : gain;
+    mods.emit('officer.levelUp', g, { officer:o, previousStats, maxHp:maxHp(o,id,null) });
     return true;
   }
   return false;
