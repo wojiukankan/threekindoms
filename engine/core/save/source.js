@@ -34,3 +34,16 @@ export function storageKeys(game) {
   return {root,auto:root+':auto',quick:root+':quick',suspend:'haou-hd2d-suspend'+suffix,
     slot:n=>root+':'+n,backup:n=>root+':'+n+':bak'};
 }
+
+// Inspect keys, not save bodies. Decode records only after their map is loaded.
+export function campaignRecords(rows,store) {
+  const keys=new Set();
+  try { store??=globalThis.localStorage; for(let i=0;i<store.length;i++) keys.add(store.key(i)); } catch { return []; }
+  return rows.map(m=>{
+    const src=m.id===DEFAULT_SCENARIO ? {} : {content:{scenario:m.id,version:m.version,map:m.map,ruleset:m.ruleset}};
+    const {root,auto,quick,suspend}=storageKeys(src);
+    const count=[...keys].filter(k=>k===root||k===auto||k===quick||
+      (k.startsWith(root+':') && /^\d+$/.test(k.slice(root.length+1)))).length;
+    return {row:m,count,battle:keys.has(suspend)};
+  }).filter(info=>info.count||info.battle);
+}

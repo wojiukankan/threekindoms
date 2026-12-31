@@ -228,7 +228,7 @@
   }
   /* Phone-only controls: the 记录 button beside the tabs, − and + beside each number, the back-to-list button and the
      rail's 返回游戏. The desktop layout has slots, a keyboard and room for both panes. */
-  .slotpick, .se-step, .se-back, #back-rail, #sep-rail { display: none; }
+  #campaign-rail, .slotpick, .se-step, .se-back, #back-rail, #sep-rail { display: none; }
 
   /* Short landscape screens (phones held sideways: devblog #356 D66, and the Android package) get the page as one
      screen, like a game menu, instead of a long page with a list scrolling inside it:
@@ -252,7 +252,7 @@
     .dock-ed .count b { font-size: 16px; }
     .dock-ed .btn { min-height: 34px; padding: 4px; font-size: 15px; white-space: nowrap; }
     .dock-ed .sep { display: block; width: auto; height: 1px; margin: 2px 4px; }
-    #back-rail, #sep-rail { display: block; }
+    #campaign-rail, #back-rail, #sep-rail { display: block; }
 
     .ed-tabs { flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: none; }
     .ed-tabs .btn { flex: none; min-width: 0; min-height: 38px; padding: 4px 12px; font-size: 16px; white-space: nowrap; }
@@ -365,9 +365,15 @@ for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.d
 for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
 
 // The editor works on the data the game plays (?pack= is passed on from the game's menu); a record of another pack is refused by checkRecord.
+import { scenarioCatalog } from './engine/core/entity/scenario.js';
+import { campaignRecords } from './engine/core/save/source.js';
+import { pickCampaignRecord,switchCampaign } from './engine/ui/panels/campaign.js';
 import { library, packReader } from './engine/mod/library.js';
 await G.loadWithPack(undefined, packReader(await library()));
 const D = G.data();
+const editorRead=path=>fetch(path).then(r=>r.json());
+const sources=await scenarioCatalog(editorRead,{samples:true});
+const otherRecords=campaignRecords(sources).filter(({row})=>row.id!==G.contentSource().scenario);
 // The same art the game loads (app.js, engine/assets/artset.js): the shipped set, or the 旧版立绘包 when chosen in the desktop window or the Android package.
 await loadArt({ desk: !!window.desktop || nativeApp() });
 
@@ -816,6 +822,15 @@ $('file').onchange = async () => {
 };
 async function importRecord(fileName, text) {
   let rec; try { rec = JSON.parse(text); } catch { toast(t('editor.import_not_json'), 3000); return; }
+  if(rec?.content?.scenario && rec.content.scenario!==G.contentSource().scenario &&
+      sources.some(row=>row.id===rec.content.scenario)) {
+    if (!await mayLeave()) return;
+    try { sessionStorage.setItem('campaign-import',JSON.stringify({fileName,text})); }
+    catch { toast(t('editor.import_failed'),3000); return; }
+    leaving=true;
+    switchCampaign(rec.content.scenario);
+    return;
+  }
   const err = checkRecord(rec); if (err) { toast(t('editor.import_bad', { why: esc(err) }), 3000); return; }
   // A file exported by an older release is lifted to the current layout (and checked) as the game's own load does
   // (G.upgrade: SAVE_VERSION 1 → 2 turns 平/山/水 into plain/mountain/water), before the editor shows or writes it.
@@ -833,9 +848,16 @@ async function importRecord(fileName, text) {
 }
 // 返回游戏 asks in the page about unwritten changes: the desktop shell blocks a beforeunload without a dialog.
 let leaving = false;
+async function mayLeave() {
+  const n=changes().length;
+  return !n || await ask(t('editor.back'),h('p',{},tn('editor.leave_body',n)),t('editor.leave_ok'));
+}
+if (otherRecords.length) for(const rail of [false,true]) $(rail?'back-rail':'back').before(h('button',{class:'btn',id:rail?'campaign-rail':null,'data-campaign-records':rail?'rail':'1',onclick:async()=>{
+  const id=await pickCampaignRecord(otherRecords);
+  if(id && await mayLeave()) { leaving=true; switchCampaign(id); }
+}},t('campaign.records')));
 $('back').onclick = $('back-rail').onclick = async () => {
-  const n = changes().length;
-  if (n && !(await ask(t('editor.back'), h('p', {}, tn('editor.leave_body', n)), t('editor.leave_ok')))) return;
+  if (!await mayLeave()) return;
   leaving = true; location.replace(`index.html${location.search}`); // no history entry: a mouse's back button has nowhere to go
 };
 // Esc (and so the Android back key, which the package sends as Esc) steps back from a phone's detail pane to its list;
@@ -917,6 +939,13 @@ window.__editor = { get g() { return g; }, get slot() { return slot; }, changes 
 
 const list = renderSlots(), latest = G.latest(list);
 open(latest ? latest.slot ?? 'quick' : null);
+let transfer;
+try { transfer=sessionStorage.getItem('campaign-import'); } catch {}
+if(transfer) {
+  sessionStorage.removeItem('campaign-import');
+  const {fileName,text}=JSON.parse(transfer);
+  await importRecord(fileName,text);
+}
 </script>
 </body>
 </html>

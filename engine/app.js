@@ -61,7 +61,8 @@ import { mods } from './mod/runtime.js';
 import { discover, loadPlugins } from './mod/loader.js';
 import { preferences } from './mod/storage.js';
 import { scenarioCatalog } from './core/entity/scenario.js';
-import { chooseCampaign,switchCampaign } from './ui/panels/campaign.js';
+import { campaignRecords } from './core/save/source.js';
+import { chooseCampaign,switchCampaign,pickCampaignRecord } from './ui/panels/campaign.js';
 import { openingFor } from './mod/scenarios.js';
 import { manage, managerTitle, local as modLabel } from './mod/ui/manager.js';
 import { secretButtons, secretRows, secretNames, applyOptions, levelOptions } from './mod/ui/setup.js';
@@ -79,7 +80,8 @@ import { library, overlay, packReader } from './mod/library.js';
 const installed = await library(error => mods.report('ZIP', error));
 const campaignRead=json;
 const campaignParams=new URLSearchParams(location.search);
-const campaigns=await scenarioCatalog(campaignRead,{samples:campaignParams.has('scenarios')});
+const allCampaigns=await scenarioCatalog(campaignRead,{samples:true});
+const campaigns=allCampaigns.filter(row=>!row.sample || campaignParams.has('scenarios'));
 const localPacks = installed.filter(p => p.pack);
 let packLoad = null;
 // Officers' pictures (engine/assets/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
@@ -1647,7 +1649,8 @@ function pickSlot(mode, list, current = null) {
 
 // Loading during a campaign starts the page over and opens the record on boot: the running month (AI turns,
 // a war, its 白兵 and their timers) ends with the page, so nothing from the old game can write into the new one.
-const LOAD_KEY = 'haou-hd2d-load';
+const campaignSuffix = G.contentSource().scenario==='vanilla-189' ? '' : ':'+G.storageKeys().root;
+const LOAD_KEY = 'haou-hd2d-load'+campaignSuffix;
 let quickLoading = false, quickCostExplained = false;
 async function restartWithRecord(n, rec, { alwaysConfirm = false } = {}) {
   const held = peekSuspend();
@@ -1829,6 +1832,7 @@ async function title() {
   const list = G.saves(), quick = G.loadQuick(), auto = TOUCH ? G.loadAuto() : null; // auto: what a page the phone threw away left behind (自动续玩 below), or a reload for a folded screen that never came back (relayout)
   const records = [...list, quick, auto].filter(Boolean), saved = G.latest(records), count = records.filter((r) => r !== auto).length, held = peekSuspend();
   // The opening (arrow, flash, band) plays once per visit; coming back from 选择君主 shows the finished title.
+  const otherRecords=campaignRecords(allCampaigns).filter(({row})=>row.id!==G.contentSource().scenario);
   const screen = createTitle({ audio, intro: !titleSeen, sys: sysButtons(),
     menu: [held ? h('button', { class: 'btn', onclick: async (e) => {
         if (e.currentTarget.disabled) return;
@@ -1846,6 +1850,10 @@ async function title() {
         begin(pick.record, true);
       } }, t('setup.load')) : null,
       h('button', { class: 'btn', onclick: () => { audio.unlock(); newCampaign(); } }, t('setup.new_game')),
+      otherRecords.length ? h('button',{class:'btn','data-campaign-records':1,onclick:async()=>{
+        const id=await pickCampaignRecord(otherRecords);
+        if (id) switchCampaign(id,'records');
+      }},t('campaign.records')) : null,
       // 数据包 is still exploration (not in 0.3.7's notes): the button shows only with ?packs, or while a pack is on so it can be turned off.
       h('button', { class:'btn', 'data-mod-manager':'1', onclick:() => manage(bundled, installed) }, managerTitle),
       ...modButtons('title', null),
@@ -4381,7 +4389,7 @@ async function ending() {
 // Folded or opened with the game running, the screen asks for the other layout (phone.js layoutStale): a bar offers to load the page
 // again. Only the player starts it, and it shows only while the game can be put down whole, where 自动续玩 (autoPut) would put it: the
 // title, the player's own turn on the 战略地图, his idle turn on the war map. After a 白兵 or the enemy's turn it comes up then.
-const RELAYOUT_KEY = 'hd2d-relayout';
+const RELAYOUT_KEY = 'hd2d-relayout'+campaignSuffix;
 const canRelayout = () => {
   if (blocking() || $('#fade.on')) return false;
   const screen = document.body.dataset.screen;
@@ -4484,7 +4492,8 @@ if (new URLSearchParams(location.search).has('mapStats')) {
     history.replaceState(null,'',url);
   }
   const pending = await pendingLoad();
-  if (action==='setup') setup();
+  if (action==='records') { titleSeen=true; title(); }
+  else if (action==='setup') setup();
   else if (pending) begin(pending.state, true, null, pending);
   else if (!(await backFromRelayout())) {
     if (!titleSeen && (window.__splash ?? !navigator.webdriver)) { document.body.dataset.screen = 'boot'; await bootSplash({ audio }).done; }

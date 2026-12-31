@@ -66,3 +66,12 @@ export function chooseCampaign(rows,current,read) {
       h('button',{class:'btn',onclick:()=>close(null)},t('ui.cancel')),go)];
   },{id:'campaign',wide:true});
 }
+
+export function pickCampaignRecord(entries) {
+  return modal(t('campaign.records'),close=>[
+    h('div',{class:'campaign-list',style:{maxHeight:'52vh'}},entries.map(({row,count,battle})=>
+      h('button',{class:'btn','data-record-source':row.id,onclick:()=>close(row.id)},label(row.name),
+        h('small',{},t('campaign.slots',{n:count}),battle?' · '+t('campaign.battle'):'')))),
+    h('div',{class:'foot'},h('button',{class:'btn',onclick:()=>close(null)},t('ui.cancel'))),
+  ],{id:'campaign-records'});
+}

@@ -3,5 +3,8 @@
  "campaign.next": "Choose difficulty",
  "campaign.detail": "{year} · {map} · {houses} houses · {cities} cities",
  "campaign.troops": "Cities {cities} · Officers {people}",
- "campaign.error": "Opening unavailable"
+ "campaign.error": "Opening unavailable",
+ "campaign.records": "Campaign records",
+ "campaign.battle": "Suspended battle",
+ "campaign.slots": "Records: {n}"
 }

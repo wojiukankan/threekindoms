@@ -66,3 +66,13 @@ test('author tools fork a complete campaign and locate broken references',async 
   })).join('\n');
   for(const problem of ['cities.json: missing','capacity','duplicate officer','events.json: search_table target','dependencies missing','strategy.json: turn_orders','ruler']) assert.ok(log.includes(problem),problem);
 });
+
+import {campaignRecords} from '../../engine/core/save/source.js';
+
+test('record discovery uses only storage keys, including an unconsumed battle',async()=>{
+  const rows=await scenarioCatalog(read,{samples:true});
+  const row=rows[1], keys=G.storageKeys({content:{...row,scenario:row.id}});
+  const list=[keys.suspend,keys.slot(1),keys.backup(1),'haou-hd2d-save:1'];
+  assert.deepEqual(campaignRecords(rows,{length:list.length,key:i=>list[i]}).map(x=>[x.row.id,x.count,x.battle]),
+    [['vanilla-189',1,false],['sample-10',1,true]]);
+});
