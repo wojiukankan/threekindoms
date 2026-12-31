@@ -1,0 +1,42 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readBase} from '../../tools/database/read_base.mjs';
+import * as G from '../../engine/core/game/game.js';
+import {Field,STRATS,stratCount} from '../../engine/core/battle/field.js';
+import {setupWar} from '../../engine/core/battle/warcore.js';
+import {duelLoot} from '../../mods/vanilla/battle/tactical.js';
+import {mods} from '../../engine/mod/runtime.js';
+
+G.setData(await readBase());
+function battlefield() {
+  const g=G.newGame(4,1,42);
+  const a=g.cities.find(c=>c.officers.length>=2 && G.roads(c.id).some(n=>g.cities[n].officers.length>=2 && g.cities[n].faction!==c.faction));
+  const to=G.roads(a.id).find(n=>g.cities[n].officers.length>=2 && g.cities[n].faction!==a.faction);
+  const war=setupWar(g,{from:a.id,to,ids:a.officers.slice(0,2),commander:a.officers[0],gold:10,rice:5000});
+  war.def.rice=5000;
+  const field=new Field(g,war,null);
+  for(const u of field.units) g.officers[u.id].soldiers=800;
+  return {g,field,war,casters:field.side('att'),targets:field.side('def')};
+}
+
+test('E09 oracle: unlocks, costs, loot rolls and a legacy tick',()=>{
+  const {g,field,war,casters:[actor],targets:[target]}=battlefield();
+  const trace=[STRATS.map(s=>[s.id,s.cost,s.ai])];
+  for(const o of g.officers) {
+    for(let level=1;level<=8;level++) for(const int of [39,40,59,60,74,75,84,85,91,92])
+      trace.push(stratCount(o.id,{...o,int,level},g));
+    for(const draw of [0,29,30,49,50,99]) for(const level of [2,3]){
+      g.officers[0].level=level;
+      g.dragonFang=false;
+      let calls=0;
+      trace.push([duelLoot(g,0,o.id,()=>{calls++;return draw;}),calls]);
+    }
+  }
+  actor.id=109; target.qimen=4;
+  const legacy=Field.restore(g,war,JSON.parse(JSON.stringify(field.snapshot())));
+  legacy.endTurn();
+  const report=legacy.endTurn();
+  trace.push([g.seed,report.qimen.map(x=>x.loss),g.officers[109].exp,legacy.side('def')[0].qimen]);
+  assert.equal(createHash('sha256').update(JSON.stringify(trace)).digest('hex'),'bafe4c30877d992145381d944c7264da303ad7c99ba903e0f7d79b55c227ecbc');
+});
