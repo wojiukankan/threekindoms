@@ -1,6 +1,6 @@
 import { ageTreaties } from './relations.js';
 import { mods } from '../../engine/mod/runtime.js';
-import { DEAD, D, officerCity, citiesOf, alive, RONIN } from '../../engine/core/game/context.js';
+import { unified, DEAD, D, officerCity, citiesOf, alive, RONIN } from '../../engine/core/game/context.js';
 import { books } from './opening.js';
 import { income, disaster, riots } from './economy.js';
 import { autoJoin, rulerTaken, rulerFirst, followJoin, naturalDeaths, heirCandidates, autoHeir, crown, destroyFaction } from './officers.js';
@@ -34,7 +34,7 @@ export async function run(g, io) {
   while (!g.over) {
     // Unification is judged before the turn can rotate: a war won with the last command book must not
     // roll into next month's deaths and successions first (the original checks at the command entry).
-    if (citiesOf(g, g.player).length === g.cities.length) { g.over = { type: 'unify', score: unificationScore(g) }; await io.event({ type: 'unify', score: g.over.score }); return; }
+    if (unified(g)) { g.over = { type: 'unify', score: unificationScore(g) }; await io.event({ type: 'unify', score: g.over.score }); return; }
     if (g.current == null || g.books <= 0 || g.endTurn) { g.endTurn = false; await rotate(g, io); continue; }
     await io.playerTurn(g.current);
   }
@@ -67,7 +67,7 @@ export async function checkFactions(g, io, adrift = []) {
 async function rotate(g, io) {
   if (g.current != null) {
     await mods.sequence('faction.turnEnd', g, { faction:g.current, io });
-    if (g.over || citiesOf(g, g.player).length === g.cities.length) return;
+    if (g.over || unified(g)) return;
   }
   for (;;) {
     g.turnIdx++;

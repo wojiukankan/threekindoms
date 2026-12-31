@@ -1902,10 +1902,18 @@ async function setup() {
     ...scenarios.map(s=>h('option',{value:s.key},modLabel(s.name)||s.key))) : null;
   const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level, undefined, scenarioKey); levelExtras.apply(ng); applyOptions(ng, opts); begin(ng, false, null, { modSecrets }); } }, t('setup.start'));
   // The original's order, then a pack's houses (7, the unowned, is never one).
-  const houses = [4, 2, 3, 1, 6, 5, 0, ...D.factions.slice(8).map((f) => f.id)];
-  if (houses.length > 7) rulers.style.setProperty('--n', houses.length <= 10 ? houses.length : Math.ceil(houses.length / 2));
-  if (houses.length > 10) rulers.style.setProperty('--rows', 2); // ui.css: the rulers' height in the setup's column
-  const drawRulers = () => rulers.replaceChildren(...houses.filter(f=>opening.factions[f].ruler!=null).map((f) => {
+  const houses = () => {
+    const ids = G.playableFactions(opening).map(f=>f.id);
+    const preferred = opening.rules.houseOrder ?? [4,2,3,1,6,5,0];
+    return [...new Set([...preferred.filter(id=>ids.includes(id)),...ids])];
+  };
+  const drawRulers = () => {
+    const ids = houses();
+    rulers.style.removeProperty('--n');
+    rulers.style.removeProperty('--rows');
+    if (ids.length > 7) rulers.style.setProperty('--n',ids.length <= 10 ? ids.length : Math.ceil(ids.length/2));
+    if (ids.length > 10) rulers.style.setProperty('--rows', 2); // ui.css: the rulers' height in the setup's column
+    rulers.replaceChildren(...ids.map((f) => {
     const fac = opening.factions[f], cs = opening.cities.filter((c) => c.faction === f), offs = cs.reduce((a, c) => a + c.officers.length, 0);
     const o = opening.officers[fac.ruler];
     return h('div', { class: `panel ruler ${ruler === f ? 'on' : ''}`, style: { '--c': colorOf(f) }, 'aria-pressed': ruler === f ? 'true' : 'false', title: ruler === f ? t('setup.ruler_again') : t('setup.ruler_pick', { ruler: name(fac.ruler) }),
@@ -1914,7 +1922,8 @@ async function setup() {
       h('div', { class: 'meta' }, h('b', {}, name(fac.ruler)),
         h('div', { class: 'rstat' }, h('span', {}, t('game.abbr_war'), h('em', {}, o.war)), h('span', {}, t('game.abbr_int'), h('em', {}, o.int)), h('span', {}, t('game.abbr_virtue'), h('em', {}, o.virtue))),
         h('small', {}, `${tn('setup.n_cities', cs.length)} · ${tn('setup.n_officers', offs)}`), h('small', { class: 'towns' }, cs.map((c) => cityName(c.id)).join(' · '))));
-  }));
+    }));
+  };
   drawRulers();
   root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? levelExtras.buttons : null, ...extraOpts, ...modButtons('setup', null), scenarioPicker, ...slot('scenarioSelect',null,{scenarios,scenarioPicker})), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
     h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), start)));
@@ -3065,7 +3074,7 @@ async function runCommand(cid, act, extension = null) {
     if (unitBooks > g.books) return toast(t('cmdmenu.no_books'));
     curAct = act;
     try { if (extension) await extension(); else await command(cid, act); } finally { curAct = null; unitBooks = 1; }
-    if (g.over || G.citiesOf(g, g.player).length === 30) { const f = endPlayer; endPlayer = null; f?.(); return; }
+    if (g.over || G.unified(g)) { const f = endPlayer; endPlayer = null; f?.(); return; }
     if (g.cities[cid]) showDeltas(cid, before);
     if (g.books <= 0 && endPlayer) {
       const f = endPlayer; endPlayer = null;
@@ -3479,7 +3488,7 @@ async function suspendWar() {
 // and the month goes on from the next faction.
 async function resumeWar(rec) {
   await fieldWar(rec.war, rec.side, { field: rec.field, start: rec.start, after: rec.after, yaw: rec.yaw });
-  if (g.over || G.citiesOf(g, g.player).length === 30) return;
+  if (g.over || G.unified(g)) return;
   if (rec.after.kind === 'def') { aiDomestic(g, rec.after.faction, rec.after.pts); mods.emit('ai.turnEnd',g,{faction:rec.after.faction,resumed:true}); g.books = 0; strategy.refresh(g); hud(); }
   else if (g.books <= 0) await banner(t('warui.books_out'), colorOf(g.player));
 }

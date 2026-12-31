@@ -135,6 +135,22 @@ export function rng(g) {
 // ---------- Queries ----------
 export const officerCity = (g, id) => g.cities.find((c) => c.officers.includes(id));
 export const factionOf = (g, id) => officerCity(g, id)?.faction ?? NONE;
+export const playableFactions = opening => opening.factions.filter(f =>
+  f && f.id!==NONE && !f.placeholder && f.ruler!=null);
+export const activeCities = g => g.cities.filter(c=>c && !c.placeholder);
+export const servingOfficers = (g,f) => activeCities(g)
+  .filter(c=>f==null || c.faction===f)
+  .flatMap(c=>c.officers.map(id=>g.officers[id]).filter(o=>o?.status===SERVING));
+export function unified(g,f=g.player) {
+  if (f===NONE || f<0) return false;
+  let any=false;
+  for (const c of g.cities) {
+    if (!c || c.placeholder) continue;
+    if (c.faction!==f) return false;
+    any=true;
+  }
+  return any;
+}
 export const citiesOf = (g, f) => g.cities.filter((c) => c.faction === f);
 export const alive = (g, f) => g.factions[f].ruler != null;
 export const isRuler = (g, id) => g.factions.some((f) => f.ruler === id);
