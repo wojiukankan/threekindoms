@@ -4,8 +4,8 @@ import {loadCampaign} from './campaign.mjs';
 import { newGame, run, citiesOf, checkFactions, factionName, name, cityName } from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { autoBattle } from '../../engine/core/battle/warcore.js';
-const {args,data}=await loadCampaign();
-const years = Number(args[0] || 10), g = newGame(4, 1, Number(args[1] || 1));
+const {args,data,defaultPlayer}=await loadCampaign();
+const years = Number(args[0] || 10), g = newGame(defaultPlayer, 1, Number(args[1] || 1));
 g.factions.forEach((f) => (f.ai = true));
 const stats = { wars: 0, events: {} };
 const io = {

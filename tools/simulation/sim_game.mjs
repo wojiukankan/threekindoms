@@ -6,8 +6,8 @@ import * as G from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { setupWar, resolveWar, occupyEmpty } from '../../engine/core/battle/warcore.js';
 import { Field } from '../../engine/core/battle/field.js';
-const {args,data}=await loadCampaign();
-const [P = 4, L = 1, Y = 30, S = 1] = args.map(Number);
+const {args,data,defaultPlayer}=await loadCampaign();
+const [P = defaultPlayer, L = 1, Y = 30, S = 1] = args.map(Number);
 const g = G.newGame(P, L, S), stats = { events: {}, fieldWars: 0, playerAttacks: 0 };
 async function field(w, side) {
   stats.fieldWars++;

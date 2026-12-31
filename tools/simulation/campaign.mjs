@@ -1,6 +1,6 @@
 import {readContent,read} from '../database/read_base.mjs';
 import {scenarioCatalog} from '../../engine/core/entity/scenario.js';
-import {setData} from '../../engine/core/game/game.js';
+import {setData,playableFactions} from '../../engine/core/game/game.js';
 
 export async function loadCampaign(args=process.argv.slice(2)) {
   if(args.includes('--list')) {
@@ -12,5 +12,7 @@ export async function loadCampaign(args=process.argv.slice(2)) {
   const scenario=index<0?undefined:args.splice(index,2)[1];
   const {data,source}=await readContent({scenario});
   setData(data,source);
-  return {args,data,source};
+  const houses=playableFactions(data);
+  const defaultPlayer=houses.some(f=>f.id===4)?4:houses[0]?.id??-1;
+  return {args,data,source,defaultPlayer};
 }

@@ -1831,11 +1831,13 @@ function packNotice(wrap) {
 }
 
 let titleSeen = (() => { try { const v = sessionStorage.getItem('hd2d-title-seen') === '1'; sessionStorage.removeItem('hd2d-title-seen'); return v; } catch { return false; } })(); // back from 记录编辑
+// The original demo uses Liu Bei's seat. A smaller scenario can omit that seat.
+const demoPlayer = () => G.playableFactions(G.data()).find(f=>f.id===4)?.id ?? G.playableFactions(G.data())[0]?.id ?? -1;
 async function title() {
   mods.exit();
   sessionId++;
   document.body.dataset.screen = 'title'; g = null; sel = null; desk?.setUnsaved(false);
-  const demo = G.newGame(4, 1, 7); strategy.refresh(demo); strategy.select(null);
+  const demo = G.newGame(demoPlayer(), 1, 7); strategy.refresh(demo); strategy.select(null);
   setMode(strategy); audio.playBgm('bgm-title');
   clear();
   const list = G.saves(), quick = G.loadQuick(), auto = TOUCH ? G.loadAuto() : null; // auto: what a page the phone threw away left behind (自动续玩 below), or a reload for a folded screen that never came back (relayout)
@@ -4457,7 +4459,7 @@ if (TOUCH) {
 // pack troop looks ({ a: { soldier: 'ashigaru' }, d: … }; default: the general's own over those of the faction holding his city).
 async function quickTactical(aId = 38, dId = 51, terrain = 2, { month = g?.month ?? 2, city = 12, siege = terrain === 5 ? { color: '#5a5a66', look: 'defender' } : null, human = 'a', troopLooks = null } = {}) {
   const { Tactical } = await import('./core/battle/tactical.js');
-  g ||= G.newGame(4, 1, 3);
+  g ||= G.newGame(demoPlayer(), 1, 3);
   const battle = new Tactical(g, aId, dId, terrain, G.rng(g), { human });
   await loadOfficerSprites([aId, dId]);
   strategy.setSeason(month, true); tview.setPlace({ month, city }); dview.setPlace({ month, city, siege });

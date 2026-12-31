@@ -147,6 +147,10 @@ npm --prefix platforms/desktop start           # 直接用 Electron 运行游戏
 - 用 `node tools/mods/check_pack.mjs mods/<项目>` 校验，`node tools/mods/check_pack.mjs --all --index` 把它登记进标题画面的数据包列表；
 - 打开 `?pack=<包名>` 载入它；数据包还在试验阶段，标题画面的「数据包」按钮默认隐藏，网址加 `?packs` 才显示。
 
+## 开源项目与剧本鸣谢
+
+- CtxPilot · [Late-Eastern-Han-Dynasty](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/tree/8170b22097bb4658960446d0909ca5b9a44cf284/server/src/data)，提交 `8170b22097bb4658960446d0909ca5b9a44cf284`，[MIT 许可](tools/scenarios/sources/ctxpilot/LICENSE)。参考 scenarios.json 中英雄集结和关东义兵的四方开局、officers.json 与 cities.json 的人名和地名编号。按本项目 30 城地图重新安排驻军、兵力、经济、搜索与继承，未使用该项目的美术或音乐。见[来源和对照说明](tools/scenarios/sources/README.md)。
+
 ## 特别鸣谢
 
 感谢以下玩家为游戏提供反馈和建议。游戏片尾也使用这份名单。

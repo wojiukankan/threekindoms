@@ -1,0 +1,6 @@
+{
+  "gao_shun":    {"en":"Gao Shun","war":87,"int":68,"virtue":73,"hp":92,"army":"plain","death":199},
+  "gongsun_zan": {"en":"Gongsun Zan","war":82,"int":63,"virtue":58,"hp":88,"army":"plain","death":199},
+  "zang_ba":     {"en":"Zang Ba","war":79,"int":62,"virtue":65,"hp":89,"army":"mountain","death":230},
+  "sun_jian":    {"en":"Sun Jian","war":91,"int":74,"virtue":81,"hp":94,"army":"water","death":192}
+}
