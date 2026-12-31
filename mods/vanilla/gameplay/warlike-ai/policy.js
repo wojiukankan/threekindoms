@@ -7,7 +7,7 @@
 // original's. Measured numbers: README 「电脑好战」, docs/电脑好战增强方案_2026-11-18.md §6.1. The 阿会喃 march
 // (core/turn/ahuinan.js) keeps the original count.
 
-import { troopCap, studyAllowed, data, relationship, draftRate, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../../engine/core/game/game.js';
+import { PER_OFFICER, troopCap, studyAllowed, data, relationship, draftRate, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../../engine/core/game/game.js';
 import { tier } from './tiers.js';
 export * from './tiers.js';
 
@@ -42,11 +42,11 @@ export function pickTarget(g, f) {
   return { target, source };
 }
 
-// Strength check between A303 and A481, on the march as it will leave: A481 fills every officer of the source to 1000
-// or drops the attack, so n marchers bring n × 1000. Against the target's defenders' soldiers × the tier's strength
-// (TIERS strength: 0.5 中级, 1 上级); reserves count on neither side.
-export function strongEnough(g, target, n) {
-  return n * 1000 >= troopsOf(g, target) * tier(g).strength;
+// A481 fills each marcher to capacity. The original three-argument call
+// remains available to policies without a roster. Neither reserve fights.
+export function strongEnough(g, target, n, ids) {
+  const strength = ids ? ids.reduce((sum,id) => sum + troopCap(g,id),0) : n * PER_OFFICER;
+  return strength >= troopsOf(g, target) * tier(g).strength;
 }
 
 // Gold a city keeps for one march of all its officers and their fill (gold income comes only in month 3), on the frontier

@@ -40,7 +40,7 @@ traits.getLevel(0, 'army/guard');           // 2
 
 | 接口 | 用法 |
 | --- | --- |
-| `add(武将,特性,选项)` | 第三个参数可直接传等级，也可传 `{level,source,temporary,months}`。默认来源为 `'permanent'`。相同 MOD 的同名来源重复授予取更高等级，重新计算期限。 |
+| `add(武将,特性,选项)` | 第三个参数可直接传等级，也可传 `{level,source,temporary,months}`。常驻和限时默认来源分别为 `'permanent'`、`'temporary'`。相同 MOD 的同名来源重复授予取更高等级，重新计算期限。 |
 | `levelUp(武将,特性,级数,来源)` | 默认升 1 级。升级已有来源，保留到期时间。没有永久记录时可在天生等级上升级。`maxLevel` 限制最高等级。 |
 | `remove(武将,特性,来源)` | 指定来源只删本 MOD 的这份奖励。不传来源会清除各 MOD 的授予记录，并在本局取消天生分配。 |
 | `has(武将,特性)`、`getLevel(武将,特性)` | 返回是否持有、当前有效等级。未持有时为 `false` 和 `0`。 |
@@ -48,7 +48,7 @@ traits.getLevel(0, 'army/guard');           // 2
 
 同一特性有多个来源时只生效一次，取最高等级。`months:2` 包含当月和下月，隔两个月的月初失效。`temporary:true` 不写月数时由授予者在合适的事件里撤销，例如战斗结束。临时效果也随存档保存，中断战斗不会丢失。
 
-增删和升级返回是否真的改了记录。有变化时发送 `officer.traitChanged`，可读 `officer, officerId, key, action, source, before, level`。`action` 是 `add`、`update`、`remove` 或 `expire`。低等级来源变动时，有效等级可能没变。监听时需要区分来源，避免自己反复授予。
+增删和升级返回是否真的改了记录。有变化时发送 `officer.traitChanged`，可读 `officer, officerId, key, action, source, before, level`。`action` 是 `add`、`update`、`remove` 或 `expire`。同时到期的来源合并通知一次，可读 sources。低等级来源变动时，有效等级可能没变。监听时需要区分来源，避免自己反复授予。
 
 天生分配和效果函数留在 MOD 里。本局记录只存武将编号、特性键、等级、来源、期限和是否取消天生分配，放在定义方的 `game.mods[模组ID].traits`。停用定义方或授予方时相应效果暂停，存档保留。读旧档不会追补过去的奖励。
 
@@ -72,7 +72,7 @@ export function register(mod) {
 这个例子在武将统计变化时检查单挑胜场。达到 20 场获得一级封号，每级增加 1 点有效武力和 1 点单挑伤害。武将档案的基础武力不会改变。想让封号自动升级，可以让 `condition` 返回目标等级，比如每 20 胜升一级，返回 `Math.floor(stats.get(officerId,'duel.wins') / 20)`。
 
 - `condition` 只在检查时执行。返回 `true` 表示授予一级，返回正数表示授予指定等级。已经持有相同或更高等级时不会重复授予。条件不再满足时保留已有封号。需要收回时调用 `revoke`。
-- 默认监听 `officer.statChanged`。可以用 `events:['officer.levelUp']` 换成其他事件，或写 `events:[]` 只手动检查。事件里没有武将编号时，可用 `actor` 指出检查谁。例如单挑结束可取 `ctx.result.winner`。条件里只查询数据。发放封号带来的其他事件若又检查同一人的同一封号，不会再次发放。
+- 默认监听 `officer.statChanged`。可以用 `events:['officer.levelUp']` 换成其他事件，或写 `events:[]` 只手动检查。事件里没有武将编号时，可用 `actor` 指出检查谁。单挑结束默认检查胜者。bonus 始终按被查询武将计算。条件里只查询数据。发放封号带来的其他事件若又检查同一人的同一封号，不会再次发放。
 - `bonus` 写每级加成，例如 `{war:2,int:1}`。需要根据战斗情况决定数值时，用 `modifiers`。`when`、`actor` 和 `on` 与个人特性用法相同，回调里读 `ctx.title.officerId`、`ctx.title.key` 和 `ctx.title.level`。
 - `traits:['army/guard',{id:'army/rider',level:2}]` 表示附带两个特性。前者跟封号同级，后者固定二级。撤销封号只取消这份来源，其他封号和武将自己获得的特性照常生效。
 - 武将详情自动显示封号名和等级。`display:false` 可以隐藏默认显示，也可以提供 `display:({title})=>({label:'战绩',value:title.level})` 自定义显示。要展示多项说明，可用 `mod.ui.officer.tabs` 配合 `ctx.titles.listOf(officerId)`。
@@ -87,3 +87,5 @@ export function register(mod) {
 | `ctx.titles.listOf(武将)` | 列出所有持有的封号，每项含 `key, name, level, traits`。 |
 
 跨 MOD 使用完整键，例如 `'court/duelist'`。授予、提升、撤销、复核都返回是否发生变化。变化后发送 `officer.titleChanged`，其中 `action` 为 `grant`、`upgrade` 或 `revoke`，另有 `officer, officerId, key, before, level`。封号按定义方写在 `game.mods[模组ID].titles`，只存封号键、武将编号和等级。读档恢复已有封号不会重发通知。
+
+如果一种特性只通过其他模组或封号授予，定义方应加 `personal:true`。这样授予来源关闭后特性就不会再生效。老模组仅有 when 的特性仍按原来的全局规则计算。

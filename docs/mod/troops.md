@@ -90,3 +90,61 @@ const scout = mod.troops.register({
 后三项都提供 `battle, unit, attacker, target, ranged`。防御回调的 `unit` 是受击方，另外两项是攻击方。原版伤害算完兵种和装备修正后，乘攻击倍率和克制倍率，再除以防御倍率，最后交给 `battle.damage` 并向下取整。
 
 手动选格和电脑选目标共用射程与遮挡判断。相邻敌人可以近战，远射只沿上下左右四个方向，墙壁或第一个敌人会挡住射线。移动和射程会在预览时反复查询，回调请只返回结果。
+
+## 远征和每日耗粮
+
+`G.warFoodCost(game, ids, {side, war, field, preview})` 返回全军一天的耗米量，不会扣米。`ids` 是武将编号数组，第三个参数可省略，默认取攻方 `att` 和预览模式。战场上用 `field.foodCost('att')` 或 `field.foodCost('def')` 查询当前仍在场的部队。
+
+远征物资预览、电脑筹粮和换日扣粮使用同一算法。先按实际人数分队，每队人数乘其 `upkeep`，全军相加后每千人耗米 4，向下取整。没有指定具体白兵战的地形和阵型时，编成规则只按攻方 `a`、守方 `d` 区分。例如一名武将带 251 人，三队人数是 84、84、83。第一队补给倍率为 4，其余为 1，每天按 503 人算，耗米 2。
+
+`war.foodCost` 可继续修改这个日耗数字，参数有 `ids`、`side`、`war`、`field`、`preview`。远征预览时还没有 `field`，只提供出发城、目标城、双方势力和出征名单等已知信息。预览和电脑估粮时 `preview` 为真，实际换日扣米时为假。查询可能重复，回调不要自行扣米。
+
+`G.marchFoodCost(game, {from, to, ids})` 估算出征带米量，`from` 和 `to` 是出发城和目标城编号。电脑攻城先补齐各自的带兵上限，再用出征名单估粮。军团用当前实带人数估粮，照旧至少带 30 米，城内留 50 米。两者都按小队人数乘 `upkeep`，全军合计每千人带 120 米，不足一米向上取整。如果 `war.foodCost` 改变了整天的耗米量，就按修改后的日耗带足 30 天。这一步只估算，出发时才从城里取米。
+
+电脑策略里的 `strengthCheck(game, target, n, ids)` 会在补兵前收到出征武将人数 `n` 和对应编号数组 `ids`，旧的三参数写法仍然可用。「电脑好战」用名单里每个人的 `G.troopCap(game, id)` 总和预估补满后的兵力，守军仍按实际带兵人数计算，双方预备兵都不算。
+
+整场自动结算也按小队的 `upkeep` 计算人数，沿用原版按整百人和战斗天数估算总耗米的办法。开战估算守军军粮能否支撑，结算时按幸存部队计算实扣，攻方获胜时才扣攻方军粮。自动结算没有每日行动，因此不再调用每日的 `war.foodCost`。
+
+## 自动战斗战力
+
+整场自动结算时，每队的等效人数为实际人数乘以 `√(attack × defense × 克制倍率)`。克制倍率按敌方各兵种的实际人数加权平均。默认各项为 1。三个数值钩子按小队、武将、全军的顺序生效。
+
+| 名称 | 返回值和额外参数 |
+| --- | --- |
+| `war.autoTroopStrength` | 单队等效人数。提供 `officer`、`officerId`、`commander`、`troops`、`idx`、`troop`、`kind`、`info`、`soldiers`。 |
+| `war.autoOfficerStrength` | 该武将贡献的分值。提供 `officer`、`officerId`、是否主将 `commander` 和小队列表 `troops`。 |
+| `war.autoStrength` | 这一方的总分。修改后的攻守分值决定基础胜率和战斗天数。 |
+
+三个回调都有 `war`、`side`（`att` 或 `def`）、`faction`、`ids`、`officers`、`units` 和 `enemy`。后两项是本方和对方的 `{officer, troops}` 数组。每队可查 `troop` 完整键、`info` 兵种资料、`kind` 基底、`idx` 队号和 `soldiers` 人数。
+
+个人分值由武力除以 10、等效兵力除以 100 和主将经验加分组成。为保留原版的取整方式，个人回调只把改动的差额加进全军总分。原版仍按全军武力、兵力分别汇总后向下取整。自动战不会逐队模拟白兵行动，白兵战的射程和攻击回调不在这里重复计算。
+
+```js
+mod.modify('war.autoTroopStrength', (n, { troop }) =>
+  troop === mod.id + '/scout' ? n * 1.1 : n);
+mod.traits.register({
+  id:'leader', name:mod.t('leader'),
+  when:({ officerId, commander }) => commander && officerId === 38,
+  modifiers:{ 'war.autoOfficerStrength': n => n + 2 }
+});
+```
+
+## 电脑白兵将令
+
+`ai.battleOrders` 是规则钩子。回调收到 `battle`、`side`（`a` 或 `d`）、`officer`、`officerId`、`round`、`units` 和 `previous`。本方在场小队和主将都在 `units` 中。`previous` 初值为原版将令，按 `inf`、`arc`、`cav`、`gen` 分组。保留其他模组的选择时返回 `{ ...previous, arc:'wait' }`。可用的将令是 `advance`、`retreat`、`wait`、`surround` 和 `rnd`。
+
+电脑逐队检查弓兵的实际射程。只有射程发生变化的小队才按实际射程和遮挡情况估算火矢目标。自定义弓兵沿用原版射程，或 `unit.attackRange` 对当前小队没有生效时，保留原版的判断和随机数顺序。
+
+
+### 兵种自带效果与电脑施计
+
+`abilities` 填效果键或带 id 的选项对象。短名优先找本模组的效果，也可以用跨模组完整键或原版 fire、morale、xbow。每个实际小队在正式部署时获得自己的效果，默认整场常驻。指定 duration 即可限时。来源默认用该兵种的完整键。预览阵形不授予效果，也不消耗计策点。
+
+```js
+const key = mod.troops.register({
+  id:'test', base:'arc', name:mod.t('test'),
+  abilities:['fire', {id:'xbow', duration:2}],
+});
+```
+
+在 `ai.battleTactic` 规则回调中读取 battle、side、round、officer、units 和 enemies。返回能支付费用的战术键让电脑优先使用，返回 null 表示本次不主动施计，返回 undefined 沿用之前的选择。额外强弩会改变电脑估算火矢时的射程。

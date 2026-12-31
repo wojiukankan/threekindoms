@@ -21,7 +21,7 @@ export function register(mod) {
 | battle.battles、battle.wins | 在战争地图打完白兵战后记一次。结束时有明确退场或失败方才计胜利 |
 | battle.kills、battle.losses | 本次白兵战对方和己方的实际损兵数，不含主将体力 |
 | duel.started、duel.battles、duel.wins、duel.kills、duel.streak | 主动发起、参战、胜、斩杀、当前连胜。实际被俘不算斩杀 |
-| strategy.uses、strategy.hits、strategy.damage | 战争地图实际施计次数、命中次数和扣掉的兵数。埋伏伤害在触发时入账 |
+| strategy.uses、strategy.hits、strategy.damage | 战争地图实际施计次数、命中次数和扣掉的兵数。埋伏伤害在触发时入账，奇门和扩展计略持续扣兵时由 `war.strategyTick` 按施法者 officerId 和实扣 damage 入账 |
 | civil.land、civil.industry、civil.pop、civil.disaster、civil.gov、civil.study | 对应项目有收益的次数与成功读书次数 |
 | mission.hire、mission.lure、mission.sow、mission.ally、mission.supplies | 执行人的成功招募、诱纳、离间、结盟、搜物次数 |
 | office.governor、office.corps | 每月初任职一次。军团模组通过 `mod.providers.register('office.corpsLeaders',fn)` 返回在任编号数组，同一人只计一次 |

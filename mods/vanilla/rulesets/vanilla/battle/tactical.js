@@ -13,7 +13,7 @@ import { troopInfo, troopDamage } from '../../../../../engine/core/battle/troop-
 import { troopComposition } from '../../../../../engine/core/battle/troops.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
-import { addEffect, appendBadges, effectCooldown, effectValue, passiveStrength, removeEffect, tickEffects } from './effects.js';
+import { effectEvent, addEffect, appendBadges, effectCooldown, effectValue, passiveStrength, removeEffect, tickEffects } from './effects.js';
 import { t } from '../../../../../engine/i18n/i18n.js';
 
 export const GW = 16, GH = 10, KINDS = ['inf', 'arc', 'cav', 'gen'];
@@ -87,7 +87,19 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       }
     }
     if (preview) return;
-    if (opening) mods.emit('battle.deployed', this.g, { battle:this, round:this.round });
+    if (opening) {
+      for (const unit of this.units) {
+        const info=troopInfo(unit.troop);
+        if (!Array.isArray(info?.abilities)) continue;
+        for (const ability of info.abilities) {
+          const {id,...options}=typeof ability==='string'?{id:ability}:ability??{};
+          if (!id) continue;
+          const key=mods.definition('effects',info.owner+'/'+id) ? info.owner+'/'+id : id;
+          this.addEffect(key,{permanent:options.duration==null,source:unit.troop,...options,unit});
+        }
+      }
+      mods.emit('battle.deployed', this.g, { battle:this, round:this.round });
+    }
     this.buildQueue();
   }
   get live() { return this.units.filter((u) => !u.dead && !u.out); }
@@ -125,6 +137,15 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   // AI command schedule (2.8): rounds 1–4 [gen wait, cav rnd, arc rnd, inf advance], then [rnd, adv, adv, adv].
   aiCommands(s) {
+    this.defaultOrders(s);
+    if (!mods.has('ai.battleOrders')) return;
+    const S = this.side[s];
+    const orders = mods.rule('ai.battleOrders',this.g,{ ...S.cmd },{
+      battle:this, side:s, officer:S.o, round:this.round, units:this.live.filter(u => u.side === s),
+    });
+    for (const k of KINDS) if (orders?.[k] === 'rnd' || Object.hasOwn(COMMANDS,orders?.[k])) S.cmd[k] = orders[k];
+  }
+  defaultOrders(s) {
     const S = this.side[s], army = S.o.army, t = this.terrain, early = this.round <= 4;
     if (S.withdraw) { for (const k of KINDS) S.cmd[k] = 'retreat'; return; }
     if (this.castleDef) {
@@ -193,6 +214,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     for (const S of Object.values(this.side)) for (const [k, v] of Object.entries(S.fx)) {
       if (v > 0) S.fx[k] = v - 1;
       if (k === 'morale' && S.fx[k] === 0 && S.baseF != null) { S.F = S.baseF; S.baseF = null; }
+      if (v===1) effectEvent(this,{id:k,source:'tactic',remaining:0,side:S.key},'expired');
     }
     this.round++;
     if (this.round > 30) { this.over = { why: 'time' }; return ev; }
@@ -247,8 +269,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   // Manual and AI attacks share the four rays, including the adjacent cell:
   // a wall or foe there stops the shot, and that foe is fought in melee.
-  rangedTargets(u) {
-    const targets = [], range = this.attackRange(u);
+  rangedTargets(u, range = this.attackRange(u)) {
+    const targets = [];
     if (range < 2) return targets;
     for (const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]) {
       for (let d = 1; d <= range; d++) {
@@ -426,6 +448,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
         break;
       }
     }
+    if (ev.ok && duration) effectEvent(this,{id,side:s,source:'tactic',remaining:duration,stacks:1},'applied');
     mods.emit('battle.tacticUsed', this.g, {
       battle:this, round:this.round, side:S, officer:S.o, id, ai, cost,
       duration:ev.ok ? duration : 0, success:ev.ok, event:ev,
@@ -447,12 +470,24 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   aiTactic(s) {
     const S = this.side[s], F = S.foe, r = this.r, gu = this.gen(s);
     if (!this.canTactic(s) || gu.dead || gu.out) return;
+    // A mod can propose two simultaneous taunts. Finish the first duel before another AI choice.
+    if (this.duel && mods.has('ai.battleTactic')) return;
     const foeUnits = this.live.filter((e) => e.side !== s);
     const tryT = (id, p) => {
       const cost = this.tacticCost(s, id, true);
       if (S.tp < cost || r(100) >= p) return false;
       (this.events ||= []).push(this.tactic(s, id, true)); return true;
     };
+    if (mods.has('ai.battleTactic')) {
+      const selected=mods.rule('ai.battleTactic',this.g,undefined,{
+        battle:this,side:s,round:this.round,officer:S.o,units:this.live.filter(u=>u.side===s),enemies:foeUnits,
+      });
+      if (selected===null) return;
+      if (TACTICS.some(row=>row.id===selected) && S.tp>=this.tacticCost(s,selected,true)) {
+        (this.events ||= []).push(this.tactic(s,selected,true));
+        return;
+      }
+    }
     // 爆炎: the foes in the nine cells one to three ahead of the general, three wide (the original's tables at D4AA, by his
     // facing). The original's tables for up and down are swapped: facing up it counts the nine cells below him, and the
     // bomb still flies up (B25B). Kept as found (tools/replay_skirmish_blast_facing_probes.py).
@@ -463,7 +498,16 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     }).length;
     if (n >= 2 && tryT('blast', n === 2 ? 40 : n === 3 ? 70 : 100)) return;
     const archers = this.live.filter((u) => u.side === s && u.kind === 'arc');
-    let shots = 0; for (const a of archers) for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0]]) for (let d = 2; d <= 4; d++) if (foeUnits.some((e) => e.x === a.x + dx * d && e.y === a.y + dy * d)) shots++;
+    const ordinary = S.fx.xbow > 0 ? 6 : 4;
+    let shots = 0;
+    for (const a of archers) {
+      const range = this.attackRange(a);
+      if (range !== ordinary) { shots += this.rangedTargets(a,range).length; continue; }
+      // Keep the original three-ray estimate for every unchanged archer.
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0]]) for (let d = 2; d <= 4; d++) {
+        if (foeUnits.some((e) => e.x === a.x + dx * d && e.y === a.y + dy * d)) shots++;
+      }
+    }
     if (shots >= 2 && tryT('fire', shots === 2 ? 40 : shots === 3 ? 70 : 100)) return;
     if (tryT('morale', 20)) return;
     if (archers.length && tryT('xbow', [0, 0, 48, 80, 128][Math.min(archers.length, 4)])) return;
@@ -548,7 +592,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     return res;
   }
   // Run to the end with AI on both sides (AI-only wars and tests).
-  runAuto(max = 2000) {
+  runAuto(max = Infinity) {
     if (!this.units.length || this.preview) this.deploy();
     for (const s of ['a', 'd']) { this.aiCommands(s); }
     for (let i = 0; i < max && !this.over; i++) {

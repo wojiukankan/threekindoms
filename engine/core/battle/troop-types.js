@@ -42,11 +42,15 @@ export function troopTypes() {
 
 // Start with native damage after its equipment and arm corrections. Short
 // keys in a counter table cover a whole kind; a full key takes precedence.
+export function troopCounter(info, key, kind) {
+  const table = info?.counter;
+  return nonnegative(typeof table === 'number' ? table : table?.[key] ?? table?.[kind]);
+}
+
 export function troopDamage(damage, attacker, target, battle, ranged) {
   const a = troopInfo(attacker.troop), d = troopInfo(target.troop);
   let attack = a?.attack ?? 1, defense = d?.defense ?? 1;
-  const table = a?.counter;
-  let counter = nonnegative(typeof table === 'number' ? table : table?.[target.troop] ?? table?.[target.kind]);
+  let counter = troopCounter(a,target.troop,target.kind);
   if (battle && (mods.has('unit.attackPower') || mods.has('unit.defensePower') || mods.has('unit.counterBonus'))) {
     const ctx = { battle, attacker, target, ranged, unit:attacker };
     attack = nonnegative(mods.modify('unit.attackPower', battle.g, attack, ctx));

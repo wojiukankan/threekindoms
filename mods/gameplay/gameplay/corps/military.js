@@ -28,7 +28,7 @@ export async function campaign(ctx,a,goal) {
     const empty = to.faction === G.NONE;
     if (empty) ids.splice(1);
     const strength = ids.reduce((n,id) => n+g.officers[id].soldiers,0);
-    const rice = Math.max(30,Math.ceil(strength*.12));
+    const rice = Math.max(30,G.marchFoodCost(g,{from:from.id,to:to.id,ids}));
     if (!goal && (from.gold < 50 || from.rice < 150)) continue;
     if (strength < ratio * G.troopsOf(g,to) || from.rice < rice+50) continue;
     const args = {from:from.id,to:to.id,ids,commander:ids[0],gold:Math.min(50,Math.floor(from.gold/3)),rice};

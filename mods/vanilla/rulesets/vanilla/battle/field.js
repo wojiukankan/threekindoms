@@ -1,4 +1,5 @@
 import { ruleClass } from '../../../../../engine/core/ruleset.js';
+import { warFoodCost } from '../../../../../engine/core/battle/armies.js';
 import { battleSite, exits } from '../../../../../engine/core/entity/battles.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // War map rules (6.2, 6.7, 6.8, 6.10) without rendering. One Field per war; the renderer drives it.
@@ -155,6 +156,9 @@ export const Field = ruleClass('Field', class Field {
   }
 
   troops(s) { return this.side(s).reduce((a, u) => a + this.O(u.id).soldiers, 0); }
+  foodCost(side, preview = true) {
+    return warFoodCost(this.g, this.side(side).map(u => u.id), { field:this, side, preview });
+  }
   recover() {
     for (const s of ['att', 'def']) this.pool[s] = this.recoveredPool(s);
   }
@@ -539,7 +543,7 @@ export const Field = ruleClass('Field', class Field {
     if (this.day > MAX_DAY) return this.end('att', 'timeout');
     this.dayEvent('war.dayStart');
     for (const s of ['att', 'def']) {
-      const ch = this.chest(s), use = this.adjust('war.foodCost',Math.floor((this.troops(s) * 4) / 1000),null,{side:s});
+      const ch = this.chest(s), use = this.foodCost(s, false);
       ch.rice = Math.max(0, ch.rice - use);
       if (ch.rice <= 0) return this.end(s, 'rice'); // a zero balance runs out even when the day's use is 0
     }
@@ -552,6 +556,7 @@ export const Field = ruleClass('Field', class Field {
         const caster=this.qimenSource(u);
         u.qimen--; let v; do v = this.r(256); while (v >= 71);
         const o = this.O(u.id), d = Math.min(o.soldiers, 80 + v); o.soldiers -= d;
+        if (d) mods.emit('war.strategyTick',this.g,{field:this,war:this.war,officerId:caster,target:u,id:15,damage:d});
         qimen.push({ u, loss: d }); totals.set(caster,(totals.get(caster)??0)+(o.soldiers & 255));
         if (!u.qimen) delete u.qimenCaster;
       }
@@ -572,9 +577,14 @@ export const Field = ruleClass('Field', class Field {
       const spec=mods.definition('strategies',record.id);
       const unit=this.alive.find(u=>u.id===record.caster);
       if (!unit || !spec) return true;
-      if (record.days>0) invoke(spec,'onDay',this,unit,target,{
-        data:record.data,remaining:record.days,experience:n=>addExp(this.g,unit.id,n),
-      },null);
+      if (record.days>0) {
+        const before=this.O(target.id).soldiers;
+        invoke(spec,'onDay',this,unit,target,{
+          data:record.data,remaining:record.days,experience:n=>addExp(this.g,unit.id,n),
+        },null);
+        const damage=before-this.O(target.id).soldiers;
+        if (damage>0) mods.emit('war.strategyTick',this.g,{field:this,war:this.war,officerId:unit.id,target,id:record.id,damage});
+      }
       return --record.days>0;
     });
     if (!target.effects.length) delete target.effects;
@@ -604,7 +614,7 @@ export const Field = ruleClass('Field', class Field {
   // Role adjustment before acting (6.8 §6). Missions: 5 buy rice, 6 seek the hospital; a finished
   // mission (7) restores the saved role. Gold is only reserved (100 per rice run, 50 per hospital run).
   adjustRoles(s) {
-    const foe = s === 'att' ? 'def' : 'att', need = (x) => Math.floor((this.troops(x) * 4) / 1000), left = MAX_DAY - this.day;
+    const foe = s === 'att' ? 'def' : 'att', need = this.foodCost(s), foeNeed = this.foodCost(foe), left = MAX_DAY - this.day;
     const units = this.side(s), mine = units.filter((u) => !u.commander), ch = this.chest(s);
     for (const u of units) if (u.mission?.done) { u.role = u.mission.home; u.mission = null; }
     const missions = (k) => units.filter((u) => u.mission?.kind === k);
@@ -616,14 +626,14 @@ export const Field = ruleClass('Field', class Field {
     }
     const full = (u) => !u.mission && u.role >= 1 && u.role <= 4;
     const myRice = ch.rice, foeRice = this.chest(foe).rice;
-    if (myRice >= need(s) * left && foeRice < need(foe) * left && foeRice < need(foe) * 5) { for (const u of mine) if (full(u) && (u.role === 1 || u.role === 2)) u.role = 4; return; }
+    if (myRice >= need * left && foeRice < foeNeed * left && foeRice < foeNeed * 5) { for (const u of mine) if (full(u) && (u.role === 1 || u.role === 2)) u.role = 4; return; }
     const shop = this.villages.find((v) => v.kind === 'rice_shop'), hospital = this.villages.find((v) => v.kind === 'hospital');
-    if (myRice < need(s) * left && shop && ch.gold >= 100) {
+    if (myRice < need * left && shop && ch.gold >= 100) {
       if (!missions('rice').length) {
         const pick = [2, 4, 1, 3].map((role) => mine.find((u) => full(u) && u.role === role)).find(Boolean);
         if (pick) { pick.mission = { kind: 'rice', x: shop.x, y: shop.y, home: pick.role }; pick.role = 5; }
       }
-    } else if (myRice < need(s) * 10) { for (const u of mine) if (full(u)) u.role = 1; return; }
+    } else if (myRice < need * 10) { for (const u of mine) if (full(u)) u.role = 1; return; }
     if (hospital && ch.gold >= 50 && missions('heal').length < 2) {
       for (const u of mine) {
         if (missions('heal').length >= 2) break;
@@ -639,7 +649,7 @@ export const Field = ruleClass('Field', class Field {
     if (!arrive) return this.approach(u, m) || null;
     const log = [];
     if (m.kind === 'rice') {
-      const price = data().cities[this.war.city].rice_rate[1] || 1, need = Math.floor((this.troops(u.side) * 4) / 1000), left = MAX_DAY - this.day;
+      const price = data().cities[this.war.city].rice_rate[1] || 1, need = this.foodCost(u.side), left = MAX_DAY - this.day;
       const cap = Math.floor((ch.gold * 7) / 10), gap = (need * left - ch.rice) & 65535, cost = Math.floor((gap * 100) / price);
       if (ch.gold >= cost) { ch.gold -= cost; ch.rice += gap; log.push(t('rules.buy_rice_done', { n: gap })); }
       else { ch.gold -= cap; const got = Math.floor((cap * price) / 100); ch.rice += got; log.push(t('rules.buy_rice_done', { n: got })); }

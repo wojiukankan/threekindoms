@@ -32,8 +32,10 @@ export function registerTitle(runtime,spec,register,options) {
   spec.traitKeys = [...attached.keys()];
   if (spec.bonus) register('modify:officer.stat',(value,ctx)=>{
     const bonus = spec.bonus[ctx.key];
-    if (!Number.isFinite(bonus) || !titleActive(runtime,spec,ctx) || (spec.when && !spec.when(ctx))) return;
-    return value + bonus*ctx.title.level;
+    const level=levelOf(ctx.game,spec,ctx.officerId);
+    if (!Number.isFinite(bonus) || !level) return;
+    ctx.title={key:spec.key,officerId:ctx.officerId,level};
+    if (!spec.when || spec.when(ctx)) return value + bonus*level;
   },options);
   if (spec.condition) {
     for (const name of new Set(spec.events ?? ['officer.statChanged'])) {

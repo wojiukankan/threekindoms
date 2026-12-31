@@ -59,13 +59,27 @@ export function addEffect(battle, id, options = {}) {
   } else rows.push(row);
   const cooldown = Math.floor(options.cooldown ?? spec.cooldown ?? 0);
   if (cooldown > 0) (battle.effectCooldowns ??= []).push({...row, remaining:cooldown});
-  return old || row;
+  const applied=old || row;
+  effectEvent(battle, applied, 'applied');
+  return applied;
+}
+
+export function effectEvent(battle, row, reason) {
+  const event=reason==='applied'?'battle.effectApplied':'battle.effectExpired';
+  if (mods.has(event) && !battle.preview) mods.emit(event,battle.g,{
+    battle,round:battle.round,reason,id:row.id,source:row.source,unit:row.unit,
+    side:row.side,officer:battle.side[row.side]?.o,effect:{...row},
+  });
 }
 
 export function tickEffects(battle) {
   const tick = row => --row.remaining > 0;
-  if (battle.modEffects) battle.modEffects = battle.modEffects.filter(tick);
   if (battle.effectCooldowns) battle.effectCooldowns = battle.effectCooldowns.filter(tick);
+  if (!battle.modEffects) return;
+  const rows=battle.modEffects;
+  battle.modEffects=rows.filter(tick);
+  // Detach before publishing: effects granted by expiry callbacks start at full duration.
+  for (const row of rows) if (row.remaining<=0) effectEvent(battle,row,'expired');
 }
 
 export function effectCooldown(battle, id, target = {}) {
@@ -86,18 +100,19 @@ function active(battle, id, q, exact = false) {
 
 export function removeEffect(battle, id, target = {}) {
   const q = scope(target);
-  let removed = 0;
+  const removed = [];
   if (battle.modEffects) battle.modEffects = battle.modEffects.filter(row => {
     if (row.id !== id || !matches(row,q,true)) return true;
-    removed++;
+    removed.push(row);
     return false;
   });
   for (const side of active(battle,id,q,true)) {
     side.fx[id] = 0;
     if (id === 'morale' && side.baseF != null) { side.F = side.baseF; side.baseF = null; }
-    removed++;
+    removed.push({id,side:side.key,source:'tactic',remaining:0});
   }
-  return removed;
+  for (const row of removed) effectEvent(battle,row,'removed');
+  return removed.length;
 }
 
 export function effectValue(battle, id, target = {}, field = 'stacks') {

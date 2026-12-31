@@ -28,3 +28,9 @@
 4. 普攻击灭小队、击杀主将或爆炎击杀还会发 `unit.killed`。爆炎的 source 为 blast。被俘不算击杀。撤出地图时发 `unit.retreat`，主将追击结果见 event.pursuit。
 
 `officer.factionChanged` 通知诱纳、战场倒戈和战后确认改属的俘虏，提供 previous、faction、officer 和 source。占城通知提供 commander、ids 和 source（empty 或 war），俘虏通知提供俘获方的 side、captorFaction、commander。指挥官代表领军一方，不能据此推断他亲手击败了每个俘虏。
+
+## 结算和奖励
+
+- `mod.modify('war.victoryReward',fn)` 调整胜方入城的钱粮。输入是胜方战后军资，按 resource 的 gold、rice 各算一次。提供 war、settlement、city、side、faction、主将 officer。结果取非负整数，入库仍受原有上限限制。守住城也算胜利。
+- `mod.rules.register('duel.loot',fn)` 只在单挑确定斩杀后计算，previous 是原版或装备定义抽出的装备编号，无掉落为 null。可读 winner、dead 和胜者 officer，返回装备编号、null 或 undefined。换装统一通知，替换掉的一次性宝物不消耗原版标记。
+- [兵种和电脑](troops.md)介绍单队、个人和全军的战力钩子、补给、将令与施计决策。

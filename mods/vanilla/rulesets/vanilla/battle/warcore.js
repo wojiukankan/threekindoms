@@ -1,4 +1,5 @@
 import { rule } from '../../../../../engine/core/ruleset.js';
+import { autoFoodCost, autoStrengths } from '../../../../../engine/core/battle/armies.js';
 import { exits } from '../../../../../engine/core/entity/battles.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // War set-up and write-back shared by field battles (player involved) and AI-vs-AI auto battles.
@@ -164,7 +165,14 @@ export const resolveWar = rule('resolveWar', function resolveWar(g, war, res) {
   // Gold/rice (`$C027`): winner chest to the battle city. The loser's chest follows its commander
   // (`$052C`) only if he got out still serving the loser; dead, captured or ronin → battle city.
   const add = (c, ch) => { c.gold = Math.min(9999, c.gold + ch.gold); c.rice = Math.min(9999, c.rice + ch.rice); };
-  add(city, res.chests[winSide]);
+  const winningChest=res.chests[winSide];
+  if (mods.has('war.victoryReward')) {
+    const detail={war,settlement:res,city,side:winSide,faction:winF,officer:g.officers[war[winSide].ids[0]]};
+    const rewards={};
+    for (const resource of ['gold','rice'])
+      rewards[resource]=Math.max(0,Math.floor(mods.modify('war.victoryReward',g,winningChest[resource],{...detail,resource})));
+    add(city,rewards);
+  } else add(city,winningChest);
   const cmd = war[loseSide].ids[0], cmdCity = cmd != null && g.officers[cmd].status === SERVING ? officerCity(g, cmd) : null;
   add(cmdCity && cmdCity.faction === loseF && cmdCity.id !== war.city ? cmdCity : city, loseChest);
   // Ruler city bookkeeping and governor swap.
@@ -195,12 +203,11 @@ export const resolveWar = rule('resolveWar', function resolveWar(g, war, res) {
 // draws (captured = draw100 ≥ loyalty). Settlement is the caller's: autoBattle for real cities, ahuinan.js for 王莆.
 export const fight = rule('fight', function fight(g, war) {
   const r = rng(g), O = (id) => g.officers[id];
-  const strength = (ids) => Math.floor(ids.reduce((a, id) => a + stat(g,O(id),'war'), 0) / 10) + Math.floor(ids.reduce((a, id) => a + O(id).soldiers, 0) / 100) + 10 * (O(ids[0])?.exp >> 12 || 0);
-  const sa = strength(war.att.ids), sd = war.def.ids.length ? strength(war.def.ids) : 0;
+  const { att:sa, def:sd } = autoStrengths(g,war);
   const q = Math.floor((100 * sa) / Math.max(1, sa + sd));
   const days = 30 - Math.abs(Math.floor(q / 2) - 25);
-  const proj = (ids) => Math.floor((Math.floor(ids.reduce((a, id) => a + O(id).soldiers, 0) / 100) * (days * 4)) / 10);
-  const rolled = !war.def.ids.length || war.def.rice < proj(war.def.ids) || r(100) < q;
+  const proj = (ids, side = war.att.ids.includes(ids[0]) ? 'att' : 'def') => autoFoodCost(g,ids,side,days);
+  const rolled = !war.def.ids.length || war.def.rice < proj(war.def.ids, 'def') || r(100) < q;
   const attWins = mods.has('war.autoResolve') ? mods.rule('war.autoResolve',g,rolled,{war,chance:q}) : rolled;
   war.day = days;
   // Troop loss by current HP, deaths, experience.
@@ -245,8 +252,8 @@ export const autoBattle = rule('autoBattle', function autoBattle(g, war) {
   // Rice: projected use, then defender rice/gold shrink by the byte-indexed table.
   const shrink = (v) => v - Math.floor((v * (v < 500 ? 50 : v < 1000 ? 0 : v < 3000 ? 60 : v < 5000 ? 0 : 70)) / 100);
   const chests = {
-    att: { gold: war.att.gold, rice: Math.max(0, war.att.rice - (attWins ? proj(surv.att) : 0)) },
-    def: { gold: shrink(war.def.gold), rice: shrink(Math.max(0, war.def.rice - proj(surv.def))) },
+    att: { gold: war.att.gold, rice: Math.max(0, war.att.rice - (attWins ? proj(surv.att, 'att') : 0)) },
+    def: { gold: shrink(war.def.gold), rice: shrink(Math.max(0, war.def.rice - proj(surv.def, 'def'))) },
   };
   // City damage when the attacker wins (11:CD68) replaces the field-battle occupation formula.
   if (attWins) {

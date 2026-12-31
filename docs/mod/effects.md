@@ -121,3 +121,9 @@ mod.on('battle.deployed', ({battle}) => {
 ```
 
 此时攻方弓兵平时射程 5 格，发动强弩后达到 7 格，主动战术到期后回到 5 格。
+
+## 获得和移除通知
+
+`battle.effectApplied` 在添加、刷新、叠加和原版持续战术生效后通知。未付费、未命中、效果时长为零或尚在冷却时没有新增效果通知。`battle.effectExpired` 在倒计时结束（reason 为 expired）或调用 removeEffect 主动移除（removed）后通知。战斗结束时清理整场常驻效果请监听 battle.end。
+
+上下文提供 battle、round、id、source、side（a、d 或全场时为空）、unit（限指定单位时）、reason 和 effect。原版战术的来源是 tactic，常驻特性和装备可另设来源。相同键的不同来源独立通知。咒缚的 side 标识施术方。

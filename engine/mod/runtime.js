@@ -153,8 +153,10 @@ export class Runtime {
     }
     // Tactical squads carry a side and slot, not an officer ID.
     const unit = ctx.unit ?? ctx.attacker ?? ctx.event?.u;
-    const side = ctx.battle?.side;
-    const actor = side?.[unit?.side ?? ctx.event?.side ?? ctx.side?.key ?? ctx.side];
+    const side = ctx.duel?.side ?? ctx.battle?.side;
+    const key = unit?.side ?? ctx.event?.side ?? ctx.side?.key ?? ctx.side ?? ctx.starter;
+    const actor = side?.[key];
+    if (ctx.duel && (key==='a'||key==='d')) ctx.targetOfficerId ??= side[key==='a'?'d':'a']?.id;
     const target = ctx.target ?? ctx.event?.t;
     ctx.officerId ??= ctx.officer?.id ?? actor?.id ?? unit?.id ?? ctx.executor;
     if (ctx.officerId != null) ctx.officer ??= game?.officers?.[ctx.officerId];
@@ -178,8 +180,8 @@ export class Runtime {
   }
 
   async sequence(name, game, detail) {
-    if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
     if (name === 'month.start' && this.has('traits')) expireTraits(this,game);
+    if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
     for (const { plugin, value } of this.entries('on:' + name)) {
       try { await value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }

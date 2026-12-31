@@ -40,8 +40,8 @@ function sourcesOf(runtime,game,spec,id,includeExpired=false) {
   const saved = records(game,spec)?.[id], group = runtime.innateTraits.get(spec.key);
   const sources = [];
   if (group && !saved?.suppress) {
-    const innate = group.get(id) ?? group.get(game?.officers?.[id]?.key ?? runtime.officerKey?.(id));
-    if (innate) sources.push(innate);
+    const numeric=group.get(id), named=group.get(game?.officers?.[id]?.key ?? runtime.officerKey?.(id));
+    if (numeric || named) sources.push((numeric?.level??0) > (named?.level??0) ? numeric : named);
   }
   // Derive title effects instead of saving a second copy of every grant.
   for (const {value:{title,level}} of runtime.entries('titleTrait:'+spec.key)) {
@@ -81,12 +81,14 @@ export function expireTraits(runtime,game) {
     if (!saved) continue;
     for (const [index,row] of Object.entries(saved)) {
       const id = Number(index);
-      for (const grant of row.grants.slice()) {
-        if (grant.until == null || grant.until > month(game)) continue;
-        const before = strongest(sourcesOf(runtime,game,spec,id,true));
-        row.grants = row.grants.filter(g => g !== grant);
-        changed(runtime,game,spec,id,before,'expire',grant.source);
-      }
+      const expired=row.grants.filter(g=>g.until!=null && g.until<=month(game));
+      if (!expired.length) continue;
+      const before=strongest(sourcesOf(runtime,game,spec,id,true));
+      row.grants=row.grants.filter(g=>!expired.includes(g));
+      const sources=expired.map(g=>g.source);
+      runtime.emit('officer.traitChanged',game,{officer:game.officers[id],officerId:id,
+        key:spec.key,before,level:strongest(sourcesOf(runtime,game,spec,id)),action:'expire',
+        source:sources[0],sources});
     }
   }
 }
@@ -111,15 +113,16 @@ export function traitAPI(runtime,game,owner) {
   function add(ref,key,options={}) {
     const spec = definition(key), id = who(ref), slot = game.mods?.[spec?.owner];
     if (!spec || !slot || !game.officers?.[id]) return false;
-    const source = String(options.source ?? 'permanent');
+    const limited = Number.isSafeInteger(options.months) && options.months>0;
+    const source = String(options.source ?? (options.temporary || limited ? 'temporary' : 'permanent'));
     const saved = (slot.traits ??= {})[spec.key] ??= {};
     const row = saved[id] ??= {grants:[]};
     const old = row.grants.find(s => s.owner === owner && s.source === source);
     const before = getLevel(id,key);
     const level = rank(typeof options === 'number' ? options : options.level,spec);
-    const until = Number.isSafeInteger(options.months) && options.months > 0 ? month(game)+options.months : null;
+    const until = limited ? month(game)+options.months : null;
     const temporary = !!options.temporary || until != null;
-    const next = {owner,source,level:Math.max(old?.level ?? 0,level),temporary,until};
+    const next = {owner,source,level:Math.max(old?.until!=null && old.until<=month(game) ? 0 : old?.level ?? 0,level),temporary,until};
     if (old && old.level === next.level && old.temporary === temporary && old.until === until) return false;
     if (old) Object.assign(old,next);
     else row.grants.push(next);

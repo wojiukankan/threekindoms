@@ -12,6 +12,7 @@ import { stat, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, tro
 import { recruitLoyalty, searchQueue, preferLost } from '../officers.js';
 import { books } from '../opening.js';
 import { canMarch, setupWar, occupyEmpty, autoBattle } from '../battle/warcore.js';
+import { marchFoodCost } from '../../../../../engine/core/battle/armies.js';
 import { phantomWar } from './ahuinan.js';
 import { tableDraws } from '../random.js';
 
@@ -378,9 +379,9 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
   if (early) {
     n = outCount(g, src.officers.length, r, plan.keepDrop); ids = marchers(g, src, n);
     if (!ids.length || ids.length >= src.officers.length) return false;
-    if (!plan.strengthCheck(g, g.cities[target], ids.length)) return false;
+    if (!plan.strengthCheck(g, g.cities[target], ids.length, ids)) return false;
   }
-  // A45C/A481: every officer in the source to 1000, 2 points each. Short of gold, A55C requisitions it; when
+  // A45C/A481: every officer in the source to capacity, 2 points each. Short of gold, A55C requisitions it; when
   // no city can pay, the whole attack is dropped for domestic work (no one marches under strength).
   for (const id of [...src.officers]) {
     const o = g.officers[id];
@@ -392,11 +393,17 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
     fill(g,src,o,draft,true);
     if (!spend(2)) return true;
   }
-  // A6C9: marching count and supplies (rice 120 each, gold 100 each ± draw100), requisitioned or → domestic.
-  if (!early) n = outCount(g, src.officers.length, r, plan.keepDrop);
-  const rice = n * 120, gold = Math.max(0, n * 100 + (r(256) >= 128 ? 1 : -1) * r(100));
+  // A6C9 budgets for n full officers before A79C excludes loyal officers.
+  // Only select earlier when a supply rule needs the actual filled roster.
+  const quote = mods.has('officer.troopCap') || mods.has('troops') || mods.has('war.foodCost');
+  if (!early) {
+    n = outCount(g, src.officers.length, r, plan.keepDrop);
+    if (quote) ids = marchers(g, src, n);
+  }
+  const rice = quote ? marchFoodCost(g,{ from:source, to:target, ids }) : n * 120;
+  const gold = Math.max(0, n * 100 + (r(256) >= 128 ? 1 : -1) * r(100));
   for (const [k, amt] of [['gold', gold], ['rice', rice]]) { const t = cover(g, f, src, k, amt, spend); if (t !== true) return t === null; }
-  if (!early) { ids = marchers(g, src, n); if (!ids.length || ids.length >= src.officers.length) return false; }
+  if (!early) { ids ??= marchers(g, src, n); if (!ids.length || ids.length >= src.officers.length) return false; }
   if (!canMarch(g,{from:source,to:target,ids,commander:ids[0],gold,rice},'ai')) return false;
   const war = setupWar(g, { from: source, to: target, ids, commander: ids[0], gold, rice });
   if (!g.factions[war.defender].ai) { await io.war(war); return 'war'; }

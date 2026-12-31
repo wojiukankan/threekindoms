@@ -3581,9 +3581,11 @@ async function expedition(cid) {
   const lead = c.officers.find((id) => ids.includes(id)), byRuler = ids.length > 1 && G.isRuler(g, lead);
   const cmd = ids.length === 1 || byRuler ? lead : (await pickOfficers(g, t('sortie.commander'), ids))?.[0];
   if (cmd == null) return;
+  const march = [cmd, ...ids.filter(id => id !== cmd)];
+  const per = G.warFoodCost(g, march, { war:{ from:cid, city:to, attacker:c.faction, defender:dest.faction, att:{ ids:march } } });
   const v = await sliders(t('sortie.supplies'), [{ key: 'gold', label: t('act.gold'), min: 0, max: c.gold, step: 10, value: Math.min(c.gold, 100) }, { key: 'rice', label: t('act.rice'), min: 0, max: c.rice, step: 10, value: Math.min(c.rice, ids.length * 150) }],
     { note: t('sortie.supplies_note'), ok: actName('march'),
-      live: (x) => { const per = Math.floor((ids.reduce((a, id) => a + g.officers[id].soldiers, 0) * 4) / 1000), days = per ? Math.floor(x.rice / per) : Infinity;
+      live: (x) => { const days = per ? Math.floor(x.rice / per) : Infinity;
         const span = `<b class="${days < 10 ? 'bad' : days < 30 ? 'warn' : 'good'}">${days >= 30 ? t('sortie.days_30') : tn('sortie.days', days)}</b>`;
         return t('sortie.upkeep', { per, days: span, gold: c.gold - x.gold, rice: c.rice - x.rice }); } });
   if (!v) return;

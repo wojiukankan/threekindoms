@@ -20,3 +20,4 @@ export {
 } from '../rules.js';
 export { baseTroopComposition, troopComposition, setTroopComposition, canDowngradeTroop, downgradeTroop } from '../battle/troops.js';
 export { troopInfo, troopTypes } from '../battle/troop-types.js';
+export { warFoodCost, marchFoodCost } from '../battle/armies.js';
