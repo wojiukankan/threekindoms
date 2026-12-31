@@ -1,0 +1,16 @@
+{
+  "id": "vanilla-30",
+  "version": "1.0.0",
+  "files": {
+    "cities": "database/cities/index.json",
+    "sites": "database/maps/base-map.json",
+    "battles": "database/maps/battles.json",
+    "fields": "database/maps/fields.json"
+  },
+  "resources": {
+    "board": "assets/maps/sandtable/board/board.json",
+    "flat": "assets/maps/sandtable/flat/board.json",
+    "regions": "assets/maps/sandtable/regions/index.json",
+    "ground": "assets/maps/warground/maps"
+  }
+}
