@@ -14,15 +14,26 @@ export function create(groups) {
   return a;
 }
 
-export function reconcile({ game:g, state }) {
-  const groups = state.get('groups') ?? [];
+function activeGroups(g, groups) {
   const used = new Set([capital(g)]);
   for (const a of groups) {
     a.ids = a.ids.filter(id => g.cities[id]?.faction === g.player && !used.has(id) && used.add(id));
     const officers = staff(g,a);
     if (!officers.includes(a.leader)) a.leader = officers[0];
   }
-  const valid = groups.filter(a => a.leader != null);
+  return groups.filter(a => a.leader != null);
+}
+
+// A panel may ask repeatedly between turns, before the next reconciliation.
+// Filter copies so reading the districts never transfers cities or commands.
+export function corpsSnapshot({ game, secrets, state }) {
+  if (!secrets.autonomy) return [];
+  const groups = (state.get('groups') ?? []).map(({id,leader,ids,policy})=>({id,leader,ids,policy}));
+  return activeGroups(game, groups);
+}
+
+export function reconcile({ game:g, state }) {
+  const valid = activeGroups(g, state.get('groups') ?? []);
   state.set('groups',valid);
   return valid;
 }

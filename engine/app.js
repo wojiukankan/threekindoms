@@ -116,6 +116,14 @@ const {effective:pluginPrefs,required:campaignMods}=campaignPlan(activeCampaign,
 const pluginsById=new Map(catalog.map(p=>[p.id,p]));
 const openModManager=()=>manage(bundled,bundles,campaignMods);
 mods.services.G = G;
+mods.services.cityKnown = id => !!g?.cities[id] && cityKnown(id);
+mods.services.focusCity = id => {
+  if (mode !== strategy || !g?.cities[id] || g.cities[id].placeholder || mapPick) return false;
+  onCity(id);
+  if (sel !== id) return false;
+  strategy.focusCity(id);
+  return true;
+};
 mods.services.battle = { canMarch, setupWar, occupyEmpty, autoBattle, command:w => fieldWar(w, 'att') };
 mods.services.selectDistrict = async (title, ids, end, describe, color, toggle) => {
   const paint = () => {

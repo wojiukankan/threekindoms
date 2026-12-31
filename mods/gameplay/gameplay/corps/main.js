@@ -1,4 +1,4 @@
-import { allocate, efficiency, month, reconcile } from './manager.js';
+import { allocate, corpsSnapshot, efficiency, month, reconcile } from './manager.js';
 import { deliver } from './logistics.js';
 import { campaign, complete } from './military.js';
 import { emergency, govern } from './policy.js';
@@ -38,6 +38,7 @@ export function register(mod) {
     if (ctx.secrets.autonomy && ctx.faction === ctx.game.player)
       return count - reconcile(ctx).reduce((n,a) => n+a.ids.length,0);
   });
+  mod.providers.register('office.corps',corpsSnapshot);
   mod.providers.register('office.corpsLeaders',({secrets,state,game})=>secrets.autonomy
     ? (state.get('groups')??[]).filter(a=>a.ids.some(id=>{
         const c=game.cities[id];

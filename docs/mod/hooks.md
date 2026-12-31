@@ -31,6 +31,7 @@
 | `actions.city`、`actions.officer` | 已绑定当前局的[行动接口](../../engine/mod/actions.js)，调用时省略第一个游戏参数。 |
 | `random(n)` | 使用本局随机序列。菜单绘制或查询条件可能重复运行，避免在这些位置抽随机数。 |
 | `ui`、`log` | 按钮、对话框、提示、选人选城等[界面工具](../../engine/mod/ui/components.js)，以及写入战略日志的函数。 |
+| `cityKnown`、`focusCity` | [按城市编号检查侦察状态和定位战略地图](civil-queries.md#城市位置侦察和军团归属)。 |
 | `battle`、`selectDistrict` | 页面提供的战争操作和地图划区工具。白兵事件和控制器里的同名 `battle` 字段会覆盖页面服务，指向当前白兵战。 |
 
 `city`、`officer` 一般是对象，`executor`、`faction`、`id` 一般是编号，编号 0 有效。标题和选君主页面还没有本局，不能依赖 `game`、`actions` 或持久化状态。单独用 Node 创建 Runtime 时，页面提供的服务需要测试代码自己设置。
@@ -165,6 +166,8 @@
 <a id="custom"></a>
 
 ## 模组间通信
+
+读取当前军团成员城市、军团长和方针用 [office.corps](civil-queries.md#城市位置侦察和军团归属)。
 
 `mod.emit(name, game, detail)` 同步发送自定义事件，其他模组用 `mod.on` 接收。建议在名字前加模组 ID，避免撞名。接收者拿到自己的上下文和发送方传入的字段，避免在 `detail` 里覆盖 `state`、`game` 等通用字段。
 

@@ -24,6 +24,20 @@ function start() {
 const begin = g => mods.sequence('faction.turnStart',g,{faction:1});
 const end = g => mods.sequence('faction.turnEnd',g,{faction:1,io:{event:async()=>{}}});
 
+test('corps providers expose current ownership without changing orders or repairing the save',()=>{
+  const {g,a,ctx}=start();
+  a.ids.push(1,g.factions[1].city,2);
+  a.orders.push({kind:'gold',amount:12});
+  a.leader=null;
+  const before=structuredClone(g.mods);
+  const groups=mods.provide('office.corps',g,{}).flat();
+  assert.deepEqual(groups,[{id:a.id,ids:[1],leader:g.cities[1].officers[0],policy:'civil'}]);
+  groups[0].ids.push(3);
+  assert.deepEqual(g.mods,before);
+  ctx.secrets.autonomy=false;
+  assert.deepEqual(mods.provide('office.corps',g,{}).flat(),[]);
+});
+
 test('direct books, one monthly budget, save/load and city losses',async () => {
   const {g,a,ctx}=start();
   for (const id of [0,5,6]) g.cities[id].faction=1;
