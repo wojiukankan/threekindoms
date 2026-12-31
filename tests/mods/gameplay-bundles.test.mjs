@@ -41,6 +41,7 @@ test('a single gameplay ZIP retains separate component switches on reload',async
     await skipIntro(page);
     await page.locator('[data-mod-manager]').click();
     const dialog=page.locator('[data-modal="mod-manager"]');
+    await dialog.waitFor();
     assert.equal(await dialog.locator('[data-bundle]').count(),1);
     for(const id of ids) {
       const button=dialog.locator('[data-mod="'+id+'"]');

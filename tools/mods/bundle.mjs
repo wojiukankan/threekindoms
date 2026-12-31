@@ -34,6 +34,10 @@ function componentFiles(meta,locate,include=()=>true) {
 
 export function buildBundle(meta,root,out,locate=dir=>join(root,dir),manual=sourceTable(root,meta)) {
   const files=componentFiles(meta,locate);
+  if (root && existsSync(join(root,'bundle.json')) && read(join(root,'bundle.json')).id===meta.id) {
+    const guide = readdirSync(root,{withFileTypes:true}).find(e=>e.isFile() && /^readme\.md$/i.test(e.name));
+    if (guide) files[guide.name] = readFileSync(join(root,guide.name));
+  }
   addHant(meta,files,manual);
   const bytes=zipOf(files);
   unpack(bytes);

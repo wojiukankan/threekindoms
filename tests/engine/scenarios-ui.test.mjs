@@ -202,8 +202,15 @@ test('existing ZIP records stay untouched while two bundles share a gameplay com
   await manager.locator('input[type=file]').setInputFiles([sample,extra]);
   await manager.locator('[data-bundle="extra"]').waitFor();
   assert.equal(await manager.locator('[data-mod="corps"]').count(),1);
-  await manager.locator('[data-bundle="ten-cities"]').getByText('关闭包内玩法').click();
-  await manager.locator('[data-mod="corps"]').click();
+  const entire = manager.locator('[data-toggle-bundle="ten-cities"]');
+  assert.equal(await entire.getAttribute('aria-pressed'),'true');
+  await entire.click();
+  assert.equal(await entire.getAttribute('aria-pressed'),'false');
+  const shared = manager.locator('[data-bundle="extra"] [data-shared="corps"]');
+  assert.equal(await shared.getAttribute('aria-pressed'),'false');
+  assert.equal(await manager.locator('[data-toggle-bundle="extra"]').getAttribute('aria-pressed'),'mixed');
+  await shared.click();
+  assert.equal(await manager.locator('[data-mod="corps"]').getAttribute('aria-pressed'),'true');
   await apply();
   const state=()=>p.evaluate(async()=>{
     const {mods}=await import('./engine/mod/runtime.js');

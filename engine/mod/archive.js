@@ -19,6 +19,13 @@ export function unpack(bytes) {
   if (roots.length !== 1) throw Error(t('plugins.manifest'));
   const meta = JSON.parse(text(files[roots[0]]));
   const prefix = roots[0].slice(0,-'bundle.json'.length);
+  // README text stays in the archive until its own help button is pressed.
+  const notes = new Map(Object.keys(files).filter(k => /(^|\/)readme\.md$/i.test(k))
+    .map(k => [k.slice(0, k.lastIndexOf('/') + 1), k]));
+  function attachReadme(item, dir) {
+    const path = notes.get(dir);
+    if (path) item.readme = async () => text(files[path]);
+  }
   const path = meta?.i18n?.['zh-Hant'];
   const bytesHant = typeof path==='string' && files[prefix+path.replace(/^\.\//,'')];
   let table;
@@ -37,6 +44,7 @@ export function unpack(bytes) {
     const path = prefix + root;
     const item = readComponent(files,path,kind);
     if (item.id !== id) throw Error(path+' · '+item.id);
+    attachReadme(item, path.slice(0, path.lastIndexOf('/') + 1));
     attachHant(item,kind+':'+id);
     return item;
   });
@@ -44,6 +52,8 @@ export function unpack(bytes) {
   const bundle={id:meta.id,name:meta.name??meta.id,version:meta.version,author:meta.author,
     description:meta.description,items};
   attachHant(bundle);
+  attachReadme(bundle, prefix);
+  if (!bundle.readme && items.length === 1 && items[0].readme) bundle.readme = items[0].readme;
   return bundle;
 }
 

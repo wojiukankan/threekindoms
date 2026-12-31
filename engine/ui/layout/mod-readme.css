@@ -1,0 +1,57 @@
+.panel.modal[data-modal=mod-readme] {
+  display: flex;
+  flex-direction: column;
+  width: min(900px, 94vw);
+  min-width: 0;
+  max-width: 100%;
+  max-height: 86vh;
+  overflow: hidden;
+  background: linear-gradient(155deg, #312315, var(--lacquer) 46%);
+}
+.modal[data-modal=mod-readme] > h3 {
+  flex: none;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+  font: 28px/1.25 var(--brush);
+}
+.modal[data-modal=mod-readme] > .foot { flex: none; }
+.mod-readme {
+  min-height: 0;
+  padding: 14px 16px 16px 4px;
+  border-block: 1px solid var(--rule);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font: 16px/1.85 var(--serif);
+  user-select: text;
+  outline-offset: -2px;
+}
+.mod-readme:focus-visible { outline: 1px solid var(--rule); }
+.modal .mod-readme :is(h1,h2,h3,h4,h5,h6) {
+  margin: 1.25em 0 .4em;
+  color: var(--gold);
+  font: 600 1.12em/1.5 var(--serif);
+  letter-spacing: .04em;
+}
+.mod-readme :is(p,ol,ul,blockquote,pre,.mod-readme-table) { margin: .7em 0; }
+.modal .mod-readme > :first-child { margin-top: 0; }
+.mod-readme > :last-child { margin-bottom: 0; }
+.mod-readme :is(ol,ul) { padding-left: 1.7em; }
+.mod-readme li + li { margin-top: .3em; }
+.mod-readme li::marker, .mod-readme strong { color: var(--gold); }
+.mod-readme blockquote { padding: 0 1em; border-left: 2px solid var(--gold2); color: var(--dim); }
+.mod-readme hr { border: 0; border-top: 1px solid var(--rule); }
+.mod-readme pre, .mod-readme code { background: #100a07; border-radius: 3px; }
+.mod-readme code { padding: .12em .3em; font: .9em/1.6 monospace; }
+.mod-readme pre { padding: .75em 1em; overflow-x: auto; }
+.mod-readme pre code { padding: 0; }
+.mod-readme-table { overflow-x: auto; }
+.mod-readme table { width: 100%; border-collapse: collapse; font-size: .95em; line-height: 1.6; }
+.mod-readme :is(th,td) { min-width: 6em; padding: .5em .8em; border: 1px solid var(--rule); text-align: left; }
+.mod-readme th { color: var(--gold); background: #d8b46a13; white-space: nowrap; }
+.mod-readme tbody tr:nth-child(even) { background: #ffffff06; }
+body.phone .modal[data-modal=mod-readme] { max-height: calc(var(--vh) - 16px); }
+body.phone .mod-readme { padding: 8px 8px 8px 2px; font-size: 14px; line-height: 1.7; }
+body.phone .modal[data-modal=mod-readme] > h3 { font-size: 21px; }
+body.phone .modal[data-modal=mod-readme] > .foot { margin-top: 6px; padding: 0; }
