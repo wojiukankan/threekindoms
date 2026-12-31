@@ -58,10 +58,17 @@ export function overlay(builtin, installed) {
   return [...byId.values()];
 }
 
-export function packReader(installed) {
+export function packReader(installed, catalog) {
   return id => {
     const pack = installed.find(p => p.pack && p.id === id);
     if (pack) return path => pack.json(path.slice(('mods/' + id + '/').length));
+    if (catalog) return async path => {
+      const url=catalog.resolve(path);
+      const response=await fetch(url,{cache:'no-store'});
+      if (response.status===404) return;
+      if (!response.ok) throw Error(url+': '+response.status);
+      return response.json();
+    };
   };
 }
 

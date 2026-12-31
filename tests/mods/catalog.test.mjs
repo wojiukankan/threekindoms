@@ -18,3 +18,13 @@ test('content paths use the owning bundle, regardless of IDs shared across kinds
   assert.equal(read('database/maps/skirmishes.json'),'database/maps/skirmishes.json');
   assert.equal(read('assets/maps/board.json'),'assets/maps/board.json');
 });
+
+import {contentReader,packReader} from '../../engine/mod/library.js';
+test('ZIPs read their own data and borrow templates from the indexed map',async()=>{
+  const cat=await readCatalog(path=>path==='mods/index.json'?['base']:{id:'base',version:1,maps:['world']});
+  const installed=[{id:'world',kind:'map',json:path=>path},{id:'city',pack:true,json:path=>path}];
+  const read=contentReader(installed,cat.reader(path=>'disk/'+path));
+  assert.equal(await read('maps/world/cities.json'),'cities.json');
+  assert.equal(await contentReader([],cat.reader(path=>path))('maps/world/battles.json'),'mods/base/maps/world/battles.json');
+  assert.equal(await packReader(installed,cat)('city')('mods/city/roads.json'),'roads.json');
+});

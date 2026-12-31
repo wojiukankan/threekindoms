@@ -44,3 +44,11 @@ export async function readCatalog(read,report=console.warn) {
   }));
   return createCatalog(rows.filter(Boolean));
 }
+
+// Temporary path table while the source folders move in C05–C12.
+export const moves = {};
+export function movingCatalog() {
+  const resolve=path=>path.replace(/^[^/]+\/[^/]+/,dir=>moves[dir]??dir);
+  return {resolve,reader:read=>path=>read(resolve(path))};
+}
+export const builtins = async () => movingCatalog();

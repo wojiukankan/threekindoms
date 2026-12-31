@@ -78,9 +78,12 @@ const optional = (p) => p.catch(() => null);
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // The data pack in play (core/entity/pack.js, ?pack= or the title screen's choice): { pack, errors }, errors when it would not load.
 import { activeComponents, contentReader, library, overlay, packReader } from './mod/library.js';
-const bundles = await library(error => mods.report('ZIP', error));
+import { builtins } from './mod/catalog.js';
+const [bundles, shipped] = await Promise.all([
+  library(error => mods.report('ZIP', error)), builtins(),
+]);
 const installed = activeComponents(bundles);
-const campaignRead=contentReader(installed,json);
+const campaignRead=contentReader(installed,shipped.reader(json));
 const campaignParams=new URLSearchParams(location.search);
 const allCampaigns=await scenarioCatalog(campaignRead,{samples:true});
 const campaigns=allCampaigns.filter(row=>!row.sample || campaignParams.has('scenarios'));
@@ -88,7 +91,7 @@ const localPacks = installed.filter(p => p.pack);
 let packLoad = null;
 // Officers' pictures (engine/assets/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
 const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundled] = await Promise.all([
-  G.loadWithPack(undefined, packReader(localPacks),campaignRead).then((r) => { packLoad = r; return G.data(); }), loadManifest(), loadArt({ desk: !!window.desktop || nativeApp() }),
+  G.loadWithPack(undefined, packReader(localPacks,shipped),campaignRead).then((r) => { packLoad = r; return G.data(); }), loadManifest(), loadArt({ desk: !!window.desktop || nativeApp() }),
   fetch('assets/ui/title.webp', { method: 'HEAD' }).then((r) => r.ok, () => false),
   optional(json('assets/sprites/officers/index.json')), optional(json('assets/sprites/duel/index.json')),
   optional(json('assets/sprites/march/index.json')), optional(json('assets/sprites/troops/index.json')), discover(),
