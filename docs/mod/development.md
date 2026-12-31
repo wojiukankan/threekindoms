@@ -17,7 +17,7 @@
 | 加武将标签、白兵按钮和战报内容 | [界面扩展](hooks.md#ui-extensions) |
 | 分配特性、按战绩授予和升级封号 | [武将特性与封号](traits.md) |
 | 查询武将战绩、增加自定义统计项 | [战绩统计](statistics.md) |
-| 调整武将编成和各小队兵种 | [兵种接口](troops.md) |
+| 调整武将编成、兵种和每回合行动 | [兵种接口](troops.md) · [行动次数与追加行动](action-limits.md) |
 | 调整白兵战、计策消耗、常驻与叠加效果 | [白兵事件和战术](effects.md) |
 | 修改带兵上限、行动力、命中与暴击 | [武将和战斗接口](combat.md) |
 | 给武将分配技能、扩展战场计策和单挑掉落 | [技能接口](skills.md)和[可运行示例](../../mods/examples/gameplay/skill-demo/main.js) |

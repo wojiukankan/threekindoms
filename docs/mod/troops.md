@@ -84,6 +84,8 @@ const scout = mod.troops.register({
 
 ## 白兵数值和移动
 
+给兵种或主将设置独立移动次数、近战及远射次数，按剩余次数让电脑选择行动，或在结算后追加一步，见[白兵行动次数与追加行动](action-limits.md)。
+
 | 名称 | 类别 | 参数和时机 |
 | --- | --- | --- |
 | `unit.actionCount` | 数值 | `battle, unit`，建行动队列时调整基础次数。 |

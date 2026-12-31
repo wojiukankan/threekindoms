@@ -11,6 +11,7 @@ import { mods } from '../../../../../engine/mod/runtime.js';
 import { stat, data } from '../../../../../engine/core/game/context.js';
 import { troopInfo, troopDamage } from '../../../../../engine/core/battle/troop-types.js';
 import { troopComposition } from '../../../../../engine/core/battle/troops.js';
+import { prepareActions, actionState, grantAction, available, spend } from './action-limits.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
 import { effectEvent, addEffect, appendBadges, effectCooldown, effectValue, passiveStrength, removeEffect, tickEffects } from './effects.js';
@@ -133,11 +134,20 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     if (!mods.has('unit.actionCount')) return count;
     return Math.floor(mods.modify('unit.actionCount', this.g, count, { battle:this, unit:u },this.side[u.side].id));
   }
+  actionState(unit) { return actionState(this,unit); }
+  grantAction(unit, options) { return grantAction(this,unit,options); }
   // Round cadence (S06): by type, attacker slots then defender, cavalry/generals act twice.
   buildQueue() {
     this.queue = [];
-    for (const kind of KINDS) for (const s of ['a', 'd']) for (const u of this.units.filter((x) => x.side === s && x.kind === kind).sort((a, b) => a.idx - b.idx))
-      for (let k = 0, n = this.actionCount(u); k < n; k++) this.queue.push(u);
+    this.pendingActions = this.turnAwards = this.extraAction = this.actingUnit = null;
+    const track = mods.has('troops') || mods.has('unit.*') || mods.has('ai.battleAction')
+      || mods.has('battle.*') || mods.has('controller');
+    this.actionRecords = track ? new Map() : null;
+    for (const kind of KINDS) for (const s of ['a', 'd']) for (const u of this.units.filter((x) => x.side === s && x.kind === kind).sort((a, b) => a.idx - b.idx)) {
+      const count = this.actionCount(u);
+      const n = this.actionRecords ? prepareActions(this,u,count) : count;
+      for (let k = 0; k < n; k++) this.queue.push(u);
+    }
   }
   // AI command schedule (2.8): rounds 1–4 [gen wait, cav rnd, arc rnd, inf advance], then [rnd, adv, adv, adv].
   aiCommands(s) {
@@ -180,12 +190,23 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     if (this.awaitTaunt) return null;
     if (!this.queue.length) return this.endRound();
     const u = this.queue.shift();
-    if (u.dead || u.out) return this.step(controlled);
+    // Peek until the action actually runs. Pausing a manual choice restores
+    // the same unit at the front of the queue without spending its bonus.
+    const bonus = this.pendingActions?.at(-1);
+    this.extraAction = bonus?.unit === u ? bonus : null;
+    if (u.dead || u.out) {
+      if (this.extraAction) this.pendingActions.pop();
+      return this.step(controlled);
+    }
+    this.actingUnit = u;
     if (controlled && this.isHuman(u.side) && !(u.kind === 'gen' && this.side[u.side].brokeOff)) {
       this.currentUnit = u;
       return { type:'control', u };
     }
-    return this.act(u);
+    if (this.extraAction) this.pendingActions.pop();
+    const event = this.act(u);
+    this.actingUnit = this.extraAction = null;
+    return event;
   }
   // The HP a side's general must fall under to be taken (S19, by difficulty); null when he never surrenders.
   // The original (D067) only rolls for a side the computer runs ($0562/$0563 = 3): the general the player
@@ -242,12 +263,19 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     // again, as in the original, where only the mover's own 退却 skips the contact (feedback R02, 2026-11-02).
     if (u.kind === 'gen') S.brokeOff = false;
     const fleeing = !!this.side[foeGen.side].brokeOff;
-    if (u.kind === 'gen' && !foeGen.dead && !foeGen.out && Math.abs(u.x - foeGen.x) + Math.abs(u.y - foeGen.y) === 1 && cmd !== 'retreat' && !fleeing) return this.startDuel(u.side);
+    if (mods.has('ai.battleAction') && cmd !== 'retreat') {
+      const action = mods.rule('ai.battleAction',this.g,undefined,{
+        battle:this, unit:u, round:this.round, cmd, remaining:this.actionState(u),
+        moves:this.getAvailableMoves(u), attacks:this.getAvailableTargets(u),
+      });
+      if (action && !(fleeing && u.kind === 'gen' && action.target === foeGen)) return this.performChoice(u,action);
+    }
+    if (u.kind === 'gen' && !foeGen.dead && !foeGen.out && Math.abs(u.x - foeGen.x) + Math.abs(u.y - foeGen.y) === 1 && cmd !== 'retreat' && !fleeing && available(this,u,'melee')) return this.strike(u,foeGen,false);
     if (cmd !== 'retreat') {
       const t = this.pickTarget(u, cmd);
-      if (t) return this.attack(u, t.unit, t.ranged);
+      if (t) return this.strike(u, t.unit, t.ranged);
     }
-    if (cmd === 'wait') return { type: 'idle', u };
+    if (cmd === 'wait' || !available(this,u,'move')) return { type: 'idle', u };
     // 咒缚 blocks the bound general's movement only (S15)
     if (u.kind === 'gen' && this.side[u.side === 'a' ? 'd' : 'a'].fx.bind > 0) return { type: 'idle', u, bound: true };
     const tx = cmd === 'retreat' ? (u.side === 'a' ? -1 : GW) : foeGen.x, ty = cmd === 'retreat' ? u.y : foeGen.y;
@@ -256,6 +284,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   // Enumerating choices must never roll dice or advance the action queue.
   getCurrentUnit() { return this.currentUnit ?? null; }
   getAvailableMoves(u) {
+    if (!available(this,u,'move')) return [];
     if (u.kind === 'gen' && this.side[u.side].foe.fx.bind > 0) return [];
     return [[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy]) => [u.x + dx, u.y + dy])
       .filter(([x,y]) => this.passable(u, x, y));
@@ -264,7 +293,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     return (this.side[u.side].fx.xbow > 0 ? 2 : 0) + passiveStrength(this, 'xbow', u);
   }
   getAvailableTargets(u) {
-    return this.adjEnemies(u).map(unit => ({ unit, ranged:false })).concat(this.rangedTargets(u));
+    const melee = available(this,u,'melee') ? this.adjEnemies(u).map(unit => ({ unit, ranged:false })) : [];
+    return available(this,u,'ranged') ? melee.concat(this.rangedTargets(u)) : melee;
   }
   attackRange(u) {
     const base = troopInfo(u.troop)?.range ?? (u.kind === 'arc' ? 4 : 1);
@@ -296,14 +326,25 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   perform(action) {
     const u = this.currentUnit;
     this.currentUnit = null;
+    if (this.extraAction) this.pendingActions.pop();
+    const event = this.performChoice(u,action);
+    this.actingUnit = this.extraAction = null;
+    return event;
+  }
+  strike(u, target, ranged) {
+    spend(this,u,ranged ? 'ranged' : 'melee');
+    if (!ranged && u.kind === 'gen' && target.kind === 'gen') return this.startDuel(u.side);
+    return this.attack(u,target,ranged);
+  }
+  performChoice(u, action) {
     if (!u || !action || u.dead || u.out) return this.wait(u);
     if (action.type === 'move' && this.getAvailableMoves(u).some(([x,y]) => x === action.x && y === action.y))
       return this.move(u, action.x, action.y, false);
     if (action.type === 'attack') {
       const target = this.getAvailableTargets(u).find(t => t.unit === action.target);
       if (target) {
-        if (u.kind === 'gen' && target.unit.kind === 'gen') return this.startDuel(u.side);
-        return this.attack(u, target.unit, target.ranged);
+        const duel = u.kind === 'gen' && target.unit.kind === 'gen';
+        return this.strike(u,target.unit,!duel && target.ranged);
       }
     }
     return this.wait(u);
@@ -311,10 +352,11 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   pickTarget(u, cmd) {
     const skipGen = cmd === 'surround';
     const range = this.attackRange(u);
-    if (range > 1) {
+    if (range > 1 && available(this,u,'ranged')) {
       const shot = this.rangedTargets(u, range, true, skipGen)[0];
       if (shot) return shot;
     }
+    if (!available(this,u,'melee')) return null;
     const axes = this.r(2) ? [[1, 0], [0, 1]] : [[0, 1], [1, 0]], sg = this.r(2) ? 1 : -1;
     for (const [dx, dy] of [[axes[0][0] * sg, axes[0][1] * sg], [-axes[0][0] * sg, -axes[0][1] * sg], [axes[1][0] * sg, axes[1][1] * sg], [-axes[1][0] * sg, -axes[1][1] * sg]]) {
       const e = this.at(u.x + dx, u.y + dy);
@@ -378,12 +420,14 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       if (!sx && !sy) continue;
       const nx = u.x + sx, ny = u.y + sy;
       if (retreat && (nx < 0 || nx >= GW)) {
+        spend(this,u,'move');
         u.out = true; const ev = { type: 'exit', u, from: [u.x, u.y] };
         if (u.kind === 'gen') { this.side[u.side].fate = 'retreat'; this.over = { why: 'retreat', side: u.side }; ev.pursuit = this.pursue(u.side); }
         mods.emit('unit.retreat',this.g,{battle:this,unit:u,event:ev});
         return ev;
       }
       if (this.passable(u, nx, ny)) {
+        spend(this,u,'move');
         const from = [u.x, u.y]; u.x = nx; u.y = ny; u.face = [sx, sy];
         const event = { type:'move', u, from, to:[nx, ny] };
         mods.emit('unit.move', this.g, { battle:this, event });
