@@ -130,3 +130,17 @@ test('E14 independent sources, suspension, pause and expiration',async t=>{
   f.units.find(v=>v.id===a.id).gone=true;
   assert.equal(f.qimenActive(target),false);
 });
+
+test('E15 declarative equipment bonuses and loot disappear on unload',async t=>{
+  t.after(()=>mods.dispose());
+  const {battleEquipment}=await import('../../mods/vanilla/battle/equipment.js');
+  const {g}=battlefield(), o=g.officers[0];
+  await mods.install({id:'sword'},{register(m){
+    m.equipment.register({id:'blade',base:'qinggang_sword',bonus:{atk:4},drop:{from:'guan_yu'}});
+  }});
+  assert.equal(duelLoot(g,0,G.entityId('officers','guan_yu'),()=>assert.fail()),5);
+  const before=battleEquipment(g,o);
+  mods.dispose();
+  assert.equal(battleEquipment(g,o).atk,before.atk-4);
+  assert.equal(o.weapon,5);
+});

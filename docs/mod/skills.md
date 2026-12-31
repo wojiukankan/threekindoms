@@ -46,3 +46,9 @@ mod.strategies.register({
 奇门保留 qimen 剩余天数，增加 qimenCaster 武将编号。中断恢复不补算，旧记录缺字段时从原版配置找孔明。当天按施法者分别累计，施法者离场则保持定身、暂停扣兵和计时。
 
 自定义计策可在 cast 里调用 `sustain(3,{amount:5})`。每日结算执行 `onDay:({data,experience})=>experience(data.amount)`，另有 remaining（含当天）、unit（原施法者）、target。每次调用独立计时。data 仅存 JSON 数据，来源 MOD 未加载或施法者离场时暂停。
+
+## E15 · 装备与单挑掉落
+
+`mod.equipment.register({id:'blade',base:'qinggang_sword',bonus:{atk:4},drop:{from:'guan_yu',chance:30,maxLevel:2}})`
+
+base 对应数据库已有装备 key。bonus 可对 atk、def、weight 做加法，手动和自动白兵战共用。drop 可指定单挑斩杀对象、百分比、胜者最高等级，省略概率时必掉。同一对象按注册优先级顺序最后一条覆盖。停用后已获得的装备仍在，额外属性消失。[原版配置](../../mods/vanilla/data/duel-rewards.js)独立保留君主掉落的一次性标记。

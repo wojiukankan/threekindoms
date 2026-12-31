@@ -7,7 +7,7 @@ import { mods } from '../../../engine/mod/runtime.js';
 // axis-greedy stepping with one alternate axis, four commands (前进/后退/待机/包围), six tactics with
 // their costs and effects, AI command schedule and tactic priorities, capture and AI withdrawal.
 // The engine is stepped by the UI (one event per call) or run to the end for AI-only battles.
-import { entityKey, stat, data, isRuler } from '../../../engine/core/game/context.js';
+import { stat, data } from '../../../engine/core/game/context.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
 import { t } from '../../../engine/i18n/i18n.js';
@@ -34,17 +34,8 @@ const CASTLE = 5;
 // The four named officers match by id, ruler or not, ahead of the ruler rule: 曹操 倚天剑 30%, 董卓 七星剑 if the
 // winner is Lv1–2, 马腾 青釭剑, 刘备 龙鳞之铠. Any other ruler: 龙牙刀 50%, once a game ($6FE1 bit0, g.dragonFang).
 // The treasure replaces what the winner wore, better or not. Returns the equipment id, or null.
-const DUEL_LOOT = { cao_cao: { eq: 6, p: 30 }, dong_zhuo: { eq: 7, lv: 2 }, ma_teng: { eq: 5 }, liu_bei: { eq: 31 } };
-export function duelLoot(g, winner, dead, r) {
-  const rule = DUEL_LOOT[entityKey('officers',dead)], o = g.officers[winner];
-  let eq = null;
-  if (rule) { if ((rule.p == null || r(100) < rule.p) && (rule.lv == null || o.level <= rule.lv)) eq = rule.eq; }
-  else if (isRuler(g, dead) && !g.dragonFang && r(100) < 50) { g.dragonFang = true; eq = 14; }
-  if (eq == null) return null;
-  if (eq < 24) o.weapon = eq; else o.armor = eq - 24;
-  mods.emit('officer.equipped',g,{officer:o,item:eq,source:'duel'});
-  return eq;
-}
+export { duelLoot } from './equipment.js';
+import { battleEquipment, duelLoot } from './equipment.js';
 
 export class Tactical {
   constructor(g, aId, dId, terrain, r, { human = null } = {}) {
@@ -53,7 +44,7 @@ export class Tactical {
     this.map = D.skirmish_maps[terrain] || D.skirmish_maps[2];
     this.units = []; this.queue = []; this.log = []; this.over = null; this.duel = null;
     const mk = (id, key) => {
-      const o = g.officers[id], eq = { atk: D.equipment[o.weapon]?.atk || 0, def: D.equipment[24 + o.armor]?.dfn || 0, wgrp: Math.floor(o.weapon / 8), weight: (D.equipment[o.weapon]?.weight || 0) + (D.equipment[24 + o.armor]?.weight || 0) };
+      const o = g.officers[id], eq = battleEquipment(g,o);
       return { key, id, o, F: Math.floor((C(stat(this.g,o,'war')) * stat(this.g,o,'war')) / 100) + 9 - r(9), eq, hp: o.hp, start: o.soldiers, tp: Math.floor((stat(this.g,o,'int') * 13) / 100), fx: {}, cmd: { gen: 'advance', cav: 'advance', arc: 'advance', inf: 'advance' }, formation: 0 };
     };
     this.side = { a: mk(aId, 'a'), d: mk(dId, 'd') };

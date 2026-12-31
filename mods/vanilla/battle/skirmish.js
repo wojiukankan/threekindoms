@@ -1,3 +1,4 @@
+import { battleEquipment } from './equipment.js';
 import { mods } from '../../../engine/mod/runtime.js';
 // 白兵 and 单挑 resolver (6.4). Kept from the original: squad split (k=ceil(N/100), even split,
 // infantry→archers→cavalry by the composition table, castle defenders' infantry become archers),
@@ -29,8 +30,8 @@ function squads(g, o, castleDef) {
 }
 
 export function skirmish(g, aId, dId, terrain, r, human = null) {
-  const D = data(), A = g.officers[aId], Dd = g.officers[dId];
-  const eq = (o) => ({ atk: D.equipment[o.weapon]?.atk || 0, def: D.equipment[24 + o.armor]?.dfn || 0, wgrp: Math.floor(o.weapon / 8), weight: (D.equipment[o.weapon]?.weight || 0) + (D.equipment[24 + o.armor]?.weight || 0) });
+  const A = g.officers[aId], Dd = g.officers[dId];
+  const eq = o => battleEquipment(g,o);
   const mk = (o, id, castleDef) => ({ id, o, F: Math.floor((C(stat(g,o,'war')) * stat(g,o,'war')) / 100) + 9 - r(9), eq: eq(o), sq: squads(g, o, castleDef), hp: o.hp, start: o.soldiers });
   const side = { a: mk(A, aId, false), d: mk(Dd, dId, terrain === CASTLE) };
   const tl = []; let duel = null, fate = { a: null, d: null };
