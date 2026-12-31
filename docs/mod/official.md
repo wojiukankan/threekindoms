@@ -5,7 +5,6 @@
 - 保留原版顶层字段作为唯一存档来源。缺字段等于关闭。关闭插件时保留旧记录，再次加载插件可继续。普通插件仍用 mods 下的独立存档。
 - 原版开局偏好沿用 hd2d-setup-options。隐藏秘技只在开局执行一次，不记住按键或选中状态。
 - 规则替换按依赖和管理界面顺序执行。回调接收上一个结果，返回 undefined 表示沿用。查询规则不额外抽随机数。
-- 回归基准取自 fe5ae54。用 node tools/simulation/sim_warlike.mjs stats 1 与 tests/fixtures/official-ai-baseline.txt 对比，覆盖三个难度、七位君主、进攻和防守、好战开关。另跑 tests/mods/mod-baseline.test.mjs 对照普通十年模拟。
 
 ## 运行方式
 
@@ -23,4 +22,8 @@
 | free-save | freeSave | save.consumesBook |
 | max-ruler-city | cheat、开局城市数值 | setup:level |
 
-修改原版规则后运行 `node --test tests/mods/official.test.mjs tests/mods/official-ui.test.mjs`。后者需要浏览器测试环境。
+## 验证秘策
+
+运行 `node --test tests/mods/official.test.mjs tests/mods/official-ui.test.mjs` 检查秘策和界面。后者需要浏览器测试环境。
+
+用 `node tools/simulation/sim_warlike.mjs stats 1` 的输出与 [AI 参考数据](../../tests/fixtures/official-ai-baseline.txt)对比，检查三个难度、七位君主在好战开关下的攻防行为。用 `node --test tests/mods/mod-baseline.test.mjs` 对照固定种子的十年模拟结果。

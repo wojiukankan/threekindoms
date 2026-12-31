@@ -40,10 +40,4 @@ node tools/validation/static_check.mjs
 node --test tests/mods/vanilla.test.mjs tests/mods/official.test.mjs tests/save/save.test.mjs tests/mods/mod-baseline.test.mjs
 ```
 
-要和 R21 逐回合比较，可以将当时的文件导到临时目录，不用切换当前分支。
-
-```sh
-before=$(mktemp -d)
-git archive 1ce0f2a hd2d-mvp/engine hd2d-mvp/data hd2d-mvp/mods | tar -x -C "$before"
-node tools/simulation/pack_parity.mjs --before "$before/hd2d-mvp"
-```
+需要比较两个版本的逐回合结果和存档时，参见[跨版本验证](engine.md#跨版本验证)。

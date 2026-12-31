@@ -10,7 +10,7 @@
 
 [示例合集](examples/README.md)把关羽火攻、三个测试剧本、两张地图、速战规则、加城数据包放在同一项目。运行 `node tools/mods/bundle.mjs pack examples` 可打成一个 ZIP。
 
-## 首批可选剧本
+## 可选剧本
 
 [英雄集结](heroes-gathering/README.md)与 [190 关东义兵](coalition-190/README.md)都可单独发布。执行下面的命令生成双剧本包，在「模组管理」导入，应用后选「新的征程」。也可直接在开发页面加 `?scenarios` 预览。
 

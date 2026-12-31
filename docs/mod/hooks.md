@@ -2,9 +2,9 @@
 
 [回到开发指南](development.md) · [挂载和生命周期](development.md#mount) · [回合](#turns) · [内政和武将](#civil) · [战争](#war) · [数值](#numbers) · [规则](#rules) · [界面](#ui) · [模组间通信](#custom)
 
-[优先级和提供者](#h01) · [指令](#h02) · [武将扩展](#h03) · [经济、征兵和运输](#h04) · [势力和外交](#h05)
+[优先级和提供者](#providers) · [指令](#commands) · [武将扩展](#officers) · [经济、征兵和运输](#cities) · [势力和外交](#factions)
 
-[战争与单挑](#h06) · [AI](#h07) · [界面扩展](#h08) · [数据注册](#h09) · [剧本](#h10) · [调试](#h11)
+[战争与单挑](#combat) · [AI](#ai) · [界面扩展](#ui-extensions) · [数据注册](#registry) · [剧本](#scenarios) · [调试](#debug)
 
 钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **53 个事件**（4 个按顺序等待、49 个同步通知）、**41 个数值修改点**和 **21 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
 
@@ -102,7 +102,7 @@
 | `ai.income` | `city, kind` | 第一轮收入调整。所有城市都会经过，包括空城，限定电脑时要自己判断归属。 |
 | `city.income` | `city, kind` | 接收上一步结果，调整金 `gold` 或米 `rice` 的收入。之后向下取整并按库存上限入账。 |
 | `city.developmentGain` | `city, source, action` | 开发、防灾、赈济的预计增量，之后再按属性上限截断。电脑独立内政公式没有经过这里。 |
-| `officer.stat` | `officer, key` | 调整统一查询的武将属性。适用范围见[武将扩展](#h03)。直接读取存档字段仍得到基础值。 |
+| `officer.stat` | `officer, key` | 调整统一查询的武将属性。适用范围见[武将扩展](#officers)。直接读取存档字段仍得到基础值。 |
 | `officer.expGain` | `officer` | 调整 `addExp` 入账前的经验。内部值 50 对应界面 1 点，修改后再判断是否升级。 |
 | `unit.actionCount` | `battle, unit` | 白兵单位行动次数，返回结果向下取整。 |
 | `battle.damage` | `battle, attacker, target, ranged` | 白兵攻击在攻防、兵种修正后、扣血前的伤害。最后向下取整且不低于 0。 |
@@ -172,9 +172,9 @@
 
 先看游戏有没有在需要的位置调用钩子。例如 `city.developed` 在城池数值写回后触发，不能靠返回值撤销这条命令。要改收益可以用 `city.developmentGain`。例如要异步等待玩家确认，不能用同步的 `command.before`，可以在自定义指令的 `execute` 中先等待选择再执行。给 `mod.on` 传入自创名称只会登记监听，不会让游戏自动调用它。
 
-<a id="h01"></a>
+<a id="providers"></a>
 
-## H01 · 执行顺序和数据提供者
+## 执行顺序和数据提供者
 
 事件、数值、规则、菜单都可以在最后传入 `{ priority: -10 }`。数字越小越早执行，默认 0。数字相同时按模组加载顺序，再按登记顺序。清单里的优先级决定模组加载顺序，这里的优先级只作用于同一类、同名的回调。旧写法不用改。
 
@@ -187,9 +187,9 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 
 事件、规则、数值和提供者传入城市对象时，上下文补充 `cityId`、`governor`（太守编号）、`faction`。传入武将对象时补充 `officerId`。已有字段优先。没有监听的钩子不会创建模组上下文，回调列表只在加载模组时排序。
 
-<a id="h02"></a>
+<a id="commands"></a>
 
-## H02 · 指令
+## 指令
 
 [指令分发](../../mods/vanilla/rulesets/vanilla/command-hooks.js)按每次实际调用通知。批量执行会逐次触发。取消选择不会触发。上下文提供 `action, source, city` 及对应指令有的 `executor, field, target, to, ids` 等。命令名与界面键一致，例如开发用 `develop` 和 `field: 'land'`，读书用 `school`。
 
@@ -206,9 +206,9 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 
 指令事件覆盖 [commands.js](../../mods/vanilla/rulesets/vanilla/commands.js) 的开发、防灾、赏赐、施舍、读书、治疗、征兵、调动、运输、任命、买卖、买装备、搜索和雇用，以及 [diplomacy.js](../../mods/vanilla/rulesets/vanilla/diplomacy.js) 的外交指令。搜索后付费是 `hire`，同盟付款是 `payAlliance`，均不会重复扣书。出征、侦察、记录等界面流程不经过这些指令函数。原版电脑独立行动也不模拟点击指令。查询类回调在预览和结算时可能多次执行，请保持无副作用。
 
-<a id="h03"></a>
+<a id="officers"></a>
 
-## H03 · 武将
+## 武将
 
 | 名称 | 类型 | 时机与字段 |
 | --- | --- | --- |
@@ -227,9 +227,9 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 
 `officer.stat` 已接入开发费用与效果、搜索、外交、继承、自动战力、战场计略、白兵与单挑的主要属性计算。用 `G.officerStat(game, id, 'int')` 读取加成后的智力。原始属性、读书成长上限和存档继续用基础值。临时加成不回写基础属性，成长强化也按基础体力上限结算。
 
-<a id="h04"></a>
+<a id="cities"></a>
 
-## H04 · 城市、征兵和运输
+## 城市、征兵和运输
 
 | 钩子 | 类型和用法 |
 | --- | --- |
@@ -250,9 +250,9 @@ mod.modify('city.transportLoss', (loss, { resource, amount }) =>
   resource === 'rice' ? loss + Math.floor(amount / 10) : loss);
 ```
 
-<a id="h05"></a>
+<a id="factions"></a>
 
-## H05 · 势力、命令书和外交
+## 势力、命令书和外交
 
 | 名称 | 类型 | 时机和用法 |
 | --- | --- | --- |
@@ -279,9 +279,9 @@ mod.modify('alliance.duration', (months, { source }) =>
   source === 'player' ? 18 : months);
 ```
 
-<a id="h06"></a>
+<a id="combat"></a>
 
-## H06 · 战争地图与单挑
+## 战争地图与单挑
 
 - `war.beforeStart` 规则在玩家、军团或电脑准备出征时收到 from、to、ids、commander、gold、rice 和 source，返回 false 可放弃本次出征。AI 之前的调兵筹粮仍保留。
 - `war.dayStart` 和 `war.dayEnd` 事件提供 field、war、day。第一天部署完触发开始，守方结束行动换日时触发结束。读战场中断档不会重复发。
@@ -290,17 +290,17 @@ mod.modify('alliance.duration', (months, { source }) =>
 - 自动战斗用 `war.autoResolve` 规则调整攻方是否获胜，默认值为原判定，`war.captureChance` 数值调整败方幸存武将被俘几率。
 - 单挑按每招结算。数值 `duel.winChance` 改逐招命中门槛，`duel.damage` 改命中后的伤害，提供 duel、side、cmd。原版查表抽签的门槛不等于百分比。
 
-<a id="h07"></a>
+<a id="ai"></a>
 
-## H07 · 电脑决策
+## 电脑决策
 
 - 事件 `ai.turnStart`、`ai.turnEnd` 传入 faction。中断档接着结算内政时只补结束事件，带 resumed。
 - 数值 `ai.commandScore` 在 ai.policy 之后依次调整 attack、other、domestic 三个权重，全为零则只处理内政。`ai.targetScore` 给邻接敌城打分（city 为出发城，target 为目标编号），`ai.officerScore` 调整出征武将排序。高分优先。
 - 规则 `ai.attackDecision`、`ai.defenseDecision`、`ai.recruitDecision` 分别决定是否执行进攻分支、调防增援、搜索录用。`ai.diplomacyDecision` 在 other 分支决定走外交还是调防。`ai.strategyDecision` 收到 field、unit、special 和 previous，可返回重新排列或删减的计策编号列表，保留 'rnd' 表示随机选招。扩展计策使用完整字符串键，原版继续使用数字编号。
 
-<a id="h08"></a>
+<a id="ui-extensions"></a>
 
-## H08 · 界面扩展
+## 界面扩展
 
 在 register 中调用 `mod.ui.officer.fields(fn)`、`mod.ui.city.fields(fn)`，返回 {label,value} 或 DOM 节点。`mod.ui.officer.tabs`、`mod.ui.city.tabs`、`mod.ui.faction.tabs` 返回 {label,render(close)}，点击后在独立面板展示 render 返回的节点。城市详情沿用侦察限制。也可用 `mod.ui.slot('city.fields', fn, {priority:10})`。
 
@@ -308,9 +308,9 @@ mod.modify('alliance.duration', (months, { source }) =>
 
 `mod.ui.notifications(({text})=>…)` 订阅 `ui.notifications` 日志事件，避免在此回调里再次写日志。
 
-<a id="h09"></a>
+<a id="registry"></a>
 
-## H09 · 数据注册
+## 数据注册
 
 `mod.traits`、`skills`、`strategies`、`items`、`equipment`、`troops`、`buildings`、`technologies`、`events`、`officers`、`factions`、`scenarios` 都支持 register、get、list。登记时返回 `模组ID/条目ID`，同一类别在本 MOD 内的 id 应唯一。加载完再调用 get('farm')、get('other/farm') 或 list() 查询。只把键和游戏进度存入 state。条目本身不会写进存档。
 
@@ -325,9 +325,9 @@ mod.traits.register({
 
 when 决定该条目的 modifiers 和 on 是否生效。已分配的技能还会检查持有人。历史事件可挂到 month.start。技能分配、提供 cast 的战争计策、装备加成和掉落见[技能开发指南](skills.md)。剧本有内置选择入口。单独注册名称不会自动增加装备栏、兵种动画、武将编号或势力席位。新增地图实体仍可使用数据包。
 
-<a id="h10"></a>
+<a id="scenarios"></a>
 
-## H10 · 剧本注册与切换
+## 剧本注册与切换
 
 以下接口用于在当前地图和剧本上调整开局。需要绑定独立地图、追加武将或使用独立存档时，见[独立剧本制作](scenarios.md)。
 
@@ -342,9 +342,9 @@ mod.scenarios.register({
 
 游戏用 game.scenario 保存条目键，原版没有此字段。可在其他定义的 when 中按键判断。读取旧档不重放开局。使用同一地图包的剧本共用存档槽，卸载剧本后仍可读已有局面，专属回调随 MOD 停用。
 
-<a id="h11"></a>
+<a id="debug"></a>
 
-## H11 · 调试面板
+## 调试面板
 
 在游戏网址末尾加 `?modDebug=1`（有其他参数时用 `&modDebug=1`），打开系统菜单里的“MOD 调试”。查看加载顺序、各组回调的优先级和执行顺序、累计调用次数和毫秒数、最近一次数值变化、异常记录及当前 game.mods。面板打开时取快照，关闭再打开刷新。原版秘策的顶层存档字段不属于 game.mods。
 

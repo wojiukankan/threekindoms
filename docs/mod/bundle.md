@@ -42,7 +42,7 @@ node tools/mods/bundle.mjs check dist/mods/ten-cities.zip
 
 打包工具仅复制清单列出的组件目录，按需加入资源。默认输出到 dist/mods，生成的 ZIP 不提交。解压后总上限 128 MiB。检查工具复用游戏解析器，不执行脚本。见[命令说明](author-tools.md)与[地图和剧本制作](map-scenario-tools.md)。
 
-已发布的 B 系列 Bundle 仍支持 `mods` 列表和 `mods/<id>/mod.json`。新玩法统一使用 `gameplay`。同一清单中同一玩法只登记一次，优先使用 gameplay。更早的不带 bundle.json 的 ZIP 不读取，已存在的本地数据不清理。
+旧版整合包仍支持 `mods` 列表和 `mods/<id>/mod.json`。新玩法统一使用 `gameplay`。同一清单中同一玩法只登记一次，优先使用 gameplay。更早的不带 bundle.json 的 ZIP 不读取，已存在的本地数据不清理。
 
 ## 组合、更新与卸载
 
@@ -60,11 +60,6 @@ node --test tests/engine/scenarios-ui.test.mjs tests/mods/{zip,corps}-ui.test.mj
 node tools/mods/bench_bundle.mjs
 ```
 
-浏览器测试使用 Playwright，覆盖整包更新、跨包组合、共享玩法回退、旧数据保留、剧本读档、编辑器和中断战斗。性能脚本用 tests/fixtures 下的 B 系列十城样本预热 30 次，再测 300 次。一次本地测试（macOS arm64，Node 26.12.1）的结果如下。
+浏览器测试使用 Playwright，覆盖整包更新、跨包组合、共享玩法回退、旧数据保留、剧本读档、编辑器和中断战斗。
 
-| 操作 | 中位数 | P95 |
-| --- | ---: | ---: |
-| 解析一个 26,522 字节的整合包 | 0.432 ms | 0.869 ms |
-| 从 20 个包中选出 4 个共享组件 | 0.104 ms | 0.230 ms |
-
-这些数字仅覆盖内存中的解析和筛选，不含磁盘读取、脚本执行、界面绘制和安卓设备耗时。整合包在启动或管理时处理，游戏回合仍走原有组件和钩子。
+`bench_bundle.mjs` 使用十城样本，分别测量解析单个 ZIP 和从 20 个包中筛选共享组件的耗时。每项预热 30 次，再测 300 次，输出中位数和 P95。计时只包含内存中的解析和筛选，不含磁盘读取、脚本执行和界面绘制。

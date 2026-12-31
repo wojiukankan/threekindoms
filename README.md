@@ -46,6 +46,12 @@
 
 [原版基础规则](docs/mod/vanilla.md)随游戏加载，[原版秘策](docs/mod/official.md)按模组设置叠加。游戏和存档编辑器直接读取公共资料和原版剧本，再合并所选数据包。各文件的分工和旧格式导出方法见[数据库与剧本](docs/mod/scenarios.md)。
 
+## MOD 使用与制作
+
+- 游玩和管理模组请看[现有玩法与剧本](mods/README.md)和[安装整合包、恢复存档](docs/mod/zip.md)。
+- 制作剧本或地图请看[地图与剧本制作](docs/mod/map-scenario-tools.md)。发布时按[整合包格式](docs/mod/bundle.md)组织文件，用[制作工具](docs/mod/author-tools.md)检查和打包。
+- 扩展玩法可从[第一个 MOD](docs/mod/development.md)入手，按需查阅[钩子速查表](docs/mod/hooks.md)、[武将技能与计策](docs/mod/skills.md)、[基础规则集](docs/mod/rulesets.md)和[引擎接口](docs/mod/engine.md)。
+
 ## 获取代码与素材
 
 仓库的 git 里只有代码和数据。美术、3D 模型、音效和图标只放在 [Releases](https://github.com/tianlin/threekindoms/releases) 的素材包 `threekindoms-assets-<版本>.zip` 里。

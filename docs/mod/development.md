@@ -18,16 +18,16 @@
 | 改收入、经验倍率、伤害或行动次数 | [数值修改](hooks.md#numbers)，在公式结算前返回新值 |
 | 改战死、撤退、读书、搜索或电脑策略 | [规则钩子](hooks.md#rules)，读取并按需替换上一条规则的结果 |
 | 加战略按钮、城市指令、开局秘策或白兵控制 | [界面和操作入口](hooks.md#ui) |
-| 改行动费用、效果和成功率 | [指令钩子](hooks.md#h02)，按行动和来源筛选 |
-| 让不同城市有不同上限、运输有损耗 | [城市经济](hooks.md#h04)，区分预计增量和实际入账 |
-| 改每月命令书、停战期限、外交结果 | [势力与外交](hooks.md#h05)，查询剩余条约和签约通知分开处理 |
-| 控制多个 MOD 的先后顺序、收集其他 MOD 的数据 | [优先级和提供者](hooks.md#h01) |
-| 改行军耗粮、计策效果和单挑伤害 | [战争与单挑](hooks.md#h06) |
-| 改 AI 调防、选将和出兵目标 | [AI 决策](hooks.md#h07) |
-| 增加武将属性、城市面板和地图标记 | [界面扩展](hooks.md#h08) |
-| 定义特性、物品、建筑或历史事件 | [数据注册](hooks.md#h09) |
-| 开局时换一套君主、兵力和物资 | [剧本注册](hooks.md#h10)和[数据库说明](scenarios.md) |
-| 追踪叠加效果、耗时、错误和存档数据 | [开发者调试面板](hooks.md#h11) |
+| 改行动费用、效果和成功率 | [指令钩子](hooks.md#commands)，按行动和来源筛选 |
+| 让不同城市有不同上限、运输有损耗 | [城市经济](hooks.md#cities)，区分预计增量和实际入账 |
+| 改每月命令书、停战期限、外交结果 | [势力与外交](hooks.md#factions)，查询剩余条约和签约通知分开处理 |
+| 控制多个 MOD 的先后顺序、收集其他 MOD 的数据 | [优先级和提供者](hooks.md#providers) |
+| 改行军耗粮、计策效果和单挑伤害 | [战争与单挑](hooks.md#combat) |
+| 改 AI 调防、选将和出兵目标 | [AI 决策](hooks.md#ai) |
+| 增加武将属性、城市面板和地图标记 | [界面扩展](hooks.md#ui-extensions) |
+| 定义特性、物品、建筑或历史事件 | [数据注册](hooks.md#registry) |
+| 开局时换一套君主、兵力和物资 | [剧本注册](hooks.md#scenarios)和[数据库说明](scenarios.md) |
+| 追踪叠加效果、耗时、错误和存档数据 | [开发者调试面板](hooks.md#debug) |
 | 查为什么列表里没出现、读档后没生效 | [挂载流程和排查方法](#mount) |
 
 ## 1. 跑通第一个模组
@@ -43,7 +43,7 @@ node tools/mods/check_mod.mjs --all --index
 打开游戏标题画面，进入「模组管理」，启用「我的模组」，点「应用并重新加载」。开局或读档后，在战略地图顶部点「我的模组」。点两次后存档，读档再点一次，应显示本局已打开 3 次。新开一局会从 1 开始。
 
 - 创建工具在 `mods/my-mod/` 生成项目，可在已有地图或剧本项目中添加同名玩法。不会自动改索引。
-- 单项检查可以传 ID 或原版路径，例如 `node tools/mods/check_mod.mjs official/ageless`。命令会检查清单、入口导出、可解析的相对导入、脚本语法、语言表、数值设置和依赖，不执行模组代码。界面和游戏效果仍需在游戏里验证。
+- 单项检查可以传玩法 ID 或组件路径，例如 `node tools/mods/check_mod.mjs vanilla/gameplay/ageless`。命令会检查清单、入口导出、可解析的相对导入、脚本语法、语言表、数值设置和依赖，不执行模组代码。界面和游戏效果仍需在游戏里验证。
 - `--all` 只检查。加上 `--index` 后，检查通过才更新 [mods/index.json](../../mods/index.json)。保留已有顺序，追加新项，移除已删除的路径。索引只含项目目录名。游戏运行时不会自动调用这些工具。
 
 ## 2. 目录和清单
@@ -52,7 +52,7 @@ node tools/mods/check_mod.mjs --all --index
 
 [四项玩法合集](../../mods/gameplay/README.md)是多玩法项目示例。`mods/gameplay/bundle.json` 的 gameplay 数组列出四个组件。目录中的第一个 gameplay 是项目名，第二个是组件类型。每个组件保留自己的 mod.json、入口和语言表。添加新玩法只需追加组件目录和清单项，不必在总入口手动注册。运行 `node tools/mods/bundle.mjs pack gameplay` 即可发布。
 
-[创建、检查和发布命令](author-tools.md) · [地图与剧本](map-scenario-tools.md) · [重构性能测试](content-performance.md)
+[创建、检查和发布命令](author-tools.md) · [地图与剧本](map-scenario-tools.md)
 
 一个 MOD 对应一个 `mods/<项目>/` 目录。根清单 `bundle.json` 列出组件 ID，说明文件放在项目根目录。每个玩法在 `gameplay/<玩法 ID>/` 下独立维护以下文件。
 
@@ -61,7 +61,6 @@ node tools/mods/check_mod.mjs --all --index
 | `mod.json` | `id` 与目录名一致，`apiVersion` 为 1，`version` 是版本号，`entry` 指向入口。 |
 | `main.js` | 导出 `register(mod)`，在这里注册菜单、事件和规则。 |
 | `locales/strings.json` | 用 `zh-Hans`、`en` 分组。清单的 `labels` 指向此文件。用 `mod.t('count',{n:3})` 替换文本中的 `{n}`。 |
-
 
 `enabledByDefault` 只决定内置模组首次出现在管理器时的状态。需要其他模组时，把对方 ID 放进 `dependencies` 数组。用户也需要加载这些依赖。要分发给其他人，见 [ZIP 安装与制作](zip.md)。地图数据包用 [check_pack.mjs](../../tools/mods/check_pack.mjs) 检查。
 
@@ -228,11 +227,11 @@ mod.modify('city.income', (amount, { kind }) =>
 
 写 MOD 时尤其要注意 `officer.stat`。一次 AI 决策可能反复读取同一个属性。可以在月初或任命时算好加成，属性回调只按武将编号查表。涉及读档和中途启用时也要重建缓存。不要在属性查询里遍历所有武将、写存档或抽随机数。
 
-在仓库根目录用 [bench_hooks.mjs](../../tools/mods/bench_hooks.mjs) 对比。下面第一组对比 H01 前后的官方 MOD，第二组用同一提交测试额外订阅的成本。先确保工作区代码和 HEAD 一致。
+在仓库根目录运行 [bench_hooks.mjs](../../tools/mods/bench_hooks.mjs)。第一组比较当前工作区和上次提交的官方 MOD，第二组测量额外订阅钩子的开销。要换对照版本，把 `HEAD` 换成对应的提交号。
 
 ```sh
 base=$(mktemp -d)
-git archive a10ae43 engine mods tools/legacy/game-data.json | tar -x -C "$base"
+git archive HEAD engine mods tools/legacy/game-data.json | tar -x -C "$base"
 node tools/mods/bench_hooks.mjs official "$base"
 node tools/mods/bench_hooks.mjs compare
 ```
@@ -245,7 +244,7 @@ node tools/mods/bench_hooks.mjs compare
 
 每轮用固定种子跑 12 局全电脑对战，交替运行两份代码，预热 45 轮后记录 15 轮。先核对双方回合数，再看每个势力回合耗时和逐轮配对差值的中位数。建议重复启动几次，观察不同进程之间的波动。这里没有渲染、玩家操作或手机 WebView，不能用来推算安卓帧率。
 
-## H12 · 改完 MOD 怎么验收
+## 改完 MOD 怎么验收
 
 下例把剧本、特性和界面串起来。把代码放进一个 MOD 的入口。只对所选剧本生效，改动限于开局粮食和指定城市每次开发土地的收益。界面读取同一个局内条件，选择原版开局看不到这个标记。
 
@@ -273,11 +272,11 @@ export function register(mod) {
 
 ### 自动对照
 
-在仓库根目录执行。下面以 H05 的最后一版作对照。日常测试换成要对比的提交即可。存档工具只操作内存里的测试数据，不读取玩家浏览器。
+在仓库根目录运行以下命令，将工作区与 `HEAD` 或指定的提交对照。存档工具只操作内存里的测试数据，不读取玩家浏览器。
 
 ```sh
 before=$(mktemp -d)
-git archive 341b6fd engine mods tools/legacy/game-data.json | tar -x -C "$before"
+git archive HEAD engine mods tools/legacy/game-data.json | tar -x -C "$before"
 node tools/simulation/pack_parity.mjs --before "$before"
 node tools/mods/check_saves.mjs "$before"
 node --test tests/mods/extensions.test.mjs
