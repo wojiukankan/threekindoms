@@ -61,3 +61,25 @@ test('heroes share one era without changing vanilla longevity, options or roster
   assert.equal(old.balance?.aging??true,true);
   assert.equal(old.content,undefined);
 });
+
+test('190 camps can supply the Luoyang front and the three allies have their own succession',async()=>{
+  const scenario='coalition-190';
+  assert.deepEqual(await checkScenario(scenario),[]);
+  const {data,source}=await readContent({scenario});
+  G.setData(data,source);
+  const g=G.newGame(2,1,42);
+  assert.equal(data.officers.length,239);
+  assert.deepEqual([g.year,g.month,g.balance.aging],[190,0,true]);
+  assert.deepEqual(g.factions.map(f=>data.cities[f.city].key),['yan_zhou','ji_zhou','xin_ye','luo_yang']);
+  for(const ally of g.factions.slice(0,3)) {
+    assert.ok(G.roads(ally.city).includes(g.factions[3].city));
+    assert.deepEqual(ally.alliance,g.factions.map(f=>f.id===3||f.id===ally.id?0:12));
+  }
+  assert.equal(data.officers[data.succession[2][0]].key,'sun_ce');
+  assert.equal(G.name(g.factions[2].ruler),'孙坚');
+  assert.ok(!data.officers.some(o=>o.key==='gongsun_zan'));
+  for(const q of Object.values(data.search_table)) {
+    const years=q.map(n=>data.officers[n].year);
+    assert.deepEqual(years,[...years].sort((a,b)=>a-b));
+  }
+});

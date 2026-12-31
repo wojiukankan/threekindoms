@@ -1,0 +1,22 @@
+{
+  "name":{"zh-Hans":"190 关东义兵","en":"190 · Coalition Against Dong Zhuo"},
+  "description":{
+    "zh-Hans":"初平元年正月。曹操、袁绍、孙坚从兖州、冀州和新野合攻洛阳。三军结盟十二个月，董卓据西部四城。四方改编，营地仅代表补给据点。",
+    "en":"January 190. Cao Cao, Yuan Shao and Sun Jian form a twelve-month alliance around Luoyang. Dong Zhuo controls four western bases. This four-faction adaptation uses cities as supply camps."
+  },
+  "profiles":[2,1,3,0],
+  "moves":{},
+  "posts":{"chang_an":4,"an_ding":4,"liang_zhou":4},
+  "reinforcements":{
+    "yan_zhou":["xiahou_yuan"],
+    "ji_zhou":["yan_liang","wen_chou","tian_feng","ju_shou","chunyu_qiong"],
+    "xin_ye":["huang_gai","cheng_pu","han_dang","zhu_zhi"],
+    "luo_yang":["li_ru","hua_xiong"],
+    "chang_an":["li_jue","xu_rong","jia_xu"],
+    "an_ding":["guo_si","zhang_ji"],
+    "liang_zhou":["fan_chou","hu_cheer"]
+  },
+  "heirs":[["cao_ren","xiahou_dun"],["yan_liang","wen_chou"],["sun_ce","huang_gai"],["lv_bu","li_jue"]],
+  "alliances":[[0,1,12],[0,2,12],[1,2,12]],
+  "notes":"采用四方开局，未包括三十诸侯。曹操陈留营借兖州，袁绍河内营借冀州，孙坚鲁阳营借新野。三处均能向洛阳出兵，并不代表独占当地郡县。董卓守洛阳、长安、安定、凉州。补充各军驻将，沿用原版寿命规则和独立继承顺序。"
+}

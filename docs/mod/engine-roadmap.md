@@ -1,6 +1,6 @@
 # 引擎、地图、剧本、规则集与开源项目集成计划
 
-方案基于 mod 分支 7d4097d（H01～H12）。E01～E17 已完成，参见[引擎接口和基准](engine.md)和[武将技能与计策](skills.md)。E10～E17 以 6656dd6 为参照。MAP01～MAP08 已实现，MAP08 尚缺安卓真机性能数据，参见[地图开发和验证](maps.md)。S01～S09 已实现，见[独立剧本开发指南](scenarios.md)。B01～B08 已实现整合包发布。C01～C16 已完成，见[内容目录](bundle.md)与[性能对比](content-performance.md)。下一批为 I01、S10。S10 起为计划批次，示例文件和命令属于设计。每个编号对应一次独立提交，附本批测试。保留现有原版玩法、秘策、MOD 和旧存档。计划本身不改游戏。
+方案基于 mod 分支 7d4097d（H01～H12）。E01～E17 已完成，参见[引擎接口和基准](engine.md)和[武将技能与计策](skills.md)。E10～E17 以 6656dd6 为参照。MAP01～MAP08 已实现，MAP08 尚缺安卓真机性能数据，参见[地图开发和验证](maps.md)。S01～S09 已实现，见[独立剧本开发指南](scenarios.md)。B01～B08 已实现整合包发布。C01～C16 已完成，见[内容目录](bundle.md)与[性能对比](content-performance.md)。I01、S10～S12 已完成，[首批开局和实测](scenarios.md#s11--英雄集结)。下一批为 P01～P08。S13 起为计划批次，示例文件和命令属于设计。每个编号对应一次独立提交，附本批测试。保留现有原版玩法、秘策、MOD 和旧存档。计划本身不改游戏。
 
 ## 一、先定好边界
 
@@ -36,8 +36,8 @@
   "map": { "id": "vanilla-30", "version": "1.0.0" },
   "ruleset": { "id": "vanilla", "version": "1.0.0" },
   "start": { "year": 208, "month": 0 },
-  "requiredMods": [],
-  "recommendedMods": ["corps", "domestic-exp", "growth-stats"]
+  "dependencies": [],
+  "recommended": ["corps", "domestic-exp", "growth-stats"]
 }
 ```
 
@@ -138,7 +138,7 @@
 
 ### S10～S20 首批剧本
 
-首批统一绑定 vanilla-30。优先参考 [CtxPilot 的开局数据](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/blob/main/server/src/data/scenarios.json)。部分上游内容只是简化开局，使用本项目的城池、兵力和经济尺度。场景介绍标注改编范围。以下均为拟定内容，未导入第三方资料。
+首批统一绑定 vanilla-30。优先参考 [CtxPilot 的开局数据](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/blob/main/server/src/data/scenarios.json)。部分上游内容只是简化开局，使用本项目的城池、兵力和经济尺度。场景介绍标注改编范围。前两个开局采用该项目的编号与部署数据，[来源记录](../../tools/scenarios/sources/README.md)列出具体范围。其余剧本为计划。
 
 | 批次 | 交付 | 特别检查 |
 | --- | --- | --- |

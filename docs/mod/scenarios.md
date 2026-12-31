@@ -114,3 +114,25 @@ node tools/simulation/check_opening.mjs heroes-gathering --months 120 --seeds 3
 ```
 
 生成器依照[固定来源对照](../../tools/scenarios/sources/README.md)和同名配置重新写入剧本目录。自定义版本请修改配置或另存项目。发布包中的剧本目录附 README 和许可原文。
+
+## S12 · 190 关东义兵
+
+[关东义兵](../../mods/coalition-190/README.md)是四方开局。曹操、袁绍、孙坚的营地用兖州、冀州和新野作为补给点，都能直达洛阳。三家开局同盟 12 个月。董卓据洛阳、长安、安定、凉州。保留自然寿命和战死判定，孙策为孙坚的首位继承人。三十诸侯完整版留待 I11。
+
+```sh
+node tools/scenarios/build_opening.mjs coalition-190
+node tools/scenarios/check_scenario.mjs --all
+node tools/mods/bundle.mjs pack coalition-190
+node tools/mods/bundle.mjs combine heroes-gathering coalition-190 --id first-campaigns --name 双剧本合集
+node tools/simulation/check_opening.mjs heroes-gathering coalition-190 --months 120 --seeds 3
+node --test tests/engine/{convert-openings,campaign-releases-ui}.test.mjs
+```
+
+每个剧本各 4 位君主 × 3 难度完成存读档，每难度再跑 3 个种子全 AI 10 年。
+
+| 剧本 | 开局在任 | 存读档 | AI 势力回合 | 战斗 | 开局无邻接友城的据点 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 英雄集结 | 37 | 12 | 4,219 | 384 | 荆州 |
+| 190 关东义兵 | 30 | 12 | 4,312 | 326 | 联军三座营地 |
+
+共 18 局均跑到十年上限，未发现首月结束、占领城空驻军、武将错位或无效目标。荆州是刘备的独立前线，联军各有一座城，同盟城市不算同势力。模拟用于验证能否正常推进，不代表完成长期平衡调整。浏览器从 ZIP 单独安装两个开局，分别用吕布和孙坚进入战略地图，验证头像、军团菜单、读书经验与人德、存档重载。

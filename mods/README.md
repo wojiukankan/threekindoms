@@ -8,6 +8,14 @@
 - [地图与剧本制作](../docs/mod/map-scenario-tools.md) · [十城试局](sample-10/README.md) · [32 城示例](sample-32/README.md)
 - [单包与合集打包](../docs/mod/author-tools.md) · [游戏内安装](../docs/mod/zip.md)
 
+## 首批可选剧本
+
+[英雄集结](heroes-gathering/README.md)与 [190 关东义兵](coalition-190/README.md)都可单独发布。执行下面的命令生成双剧本包，在「模组管理」导入，应用后选「新的征程」。也可直接在开发页面加 `?scenarios` 预览。
+
+```sh
+node tools/mods/bundle.mjs combine heroes-gathering coalition-190 --id first-campaigns --name 双剧本合集
+```
+
 ## 玩法模组
 
 标题画面打开「模组管理」，选择模组后应用并重新加载。原版秘策和新增玩法可以配合一个地图数据包使用。

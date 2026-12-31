@@ -6,6 +6,7 @@ import {startGame,skipIntro,closeMessages,resumeCampaign} from '../shared/game.m
 
 const releases = [
   {id:'heroes-gathering',ruler:'吕布',key:'lv_bu',aging:false},
+  {id:'coalition-190',ruler:'孙坚',key:'sun_jian',aging:true},
 ];
 const gameplay = ['corps','domestic-exp','growth-stats'];
 const json = file => JSON.parse(readFileSync(file));
