@@ -2,7 +2,7 @@ import { readOpening } from '../../tools/database/read_base.mjs';
 import '../../tools/mods/load_official.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TIERS, tier, searchOdds, extraPoints, sourceExtra, giveDrop, keepDrop, devK, aiRecruitLoyalty } from '../../mods/official/warlike-ai/policy.js';
+import { TIERS, tier, searchOdds, extraPoints, sourceExtra, giveDrop, keepDrop, devK, aiRecruitLoyalty } from '../../mods/vanilla/gameplay/warlike-ai/policy.js';
 
 test('tier is null when off and follows g.level when on', () => {
   assert.equal(tier({ level: 2 }), null);
@@ -72,7 +72,7 @@ test('上级 ronin join with loyalty +10 capped at 95', () => {
 });
 
 // ---- Task 3: monthly conscription, refilling and free refill after a battle (上级) ----
-import { conscriptCity, warlikePrelude, markFought, marchReserve } from '../../mods/official/warlike-ai/policy.js';
+import { conscriptCity, warlikePrelude, markFought, marchReserve } from '../../mods/vanilla/gameplay/warlike-ai/policy.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { autoBattle, setupWar } from '../../engine/core/battle/warcore.js';
 function cityOf4(level, n, { gold = 0, reserve = 0, soldiers = 0 } = {}) {
@@ -177,7 +177,7 @@ test('resolveWar marks both sides only when warlike', () => {
 });
 
 // ---- Task 4: domestic work by need (pickDomestic, §4.4) ----
-import { pickDomestic } from '../../mods/official/warlike-ai/policy.js';
+import { pickDomestic } from '../../mods/vanilla/gameplay/warlike-ai/policy.js';
 import { DO, aiDomestic } from '../../engine/core/turn/ai.js';
 // A city with three officers who need nothing: loyal, int 90, and no shortfall anywhere.
 function needCity(level) {
@@ -323,7 +323,7 @@ test('上级 development uses multiplier 2.2', () => {
 });
 
 // ---- Task 5: attack weight, target choice and strength check (§4.3) ----
-import { adjustWeights, pickTarget, strongEnough } from '../../mods/official/warlike-ai/policy.js';
+import { adjustWeights, pickTarget, strongEnough } from '../../mods/vanilla/gameplay/warlike-ai/policy.js';
 test('中级 and 上级 add 4 to the attack weight; off unchanged', () => {
   const w = [6, 4, 6];
   assert.equal(adjustWeights({ level: 2 }, w), w, 'off returns the same array');

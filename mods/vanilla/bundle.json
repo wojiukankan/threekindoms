@@ -1,0 +1,17 @@
+{
+  "id": "vanilla",
+  "version": "1.0.0",
+  "name": {
+    "zh-Hans": "霸王的大陆",
+    "en": "Vanilla"
+  },
+  "gameplay": [
+    "ageless",
+    "no-war-death",
+    "three-visits",
+    "warlike-ai",
+    "no-study",
+    "free-save",
+    "max-ruler-city"
+  ]
+}

@@ -7,7 +7,7 @@
 // original's. Measured numbers: README 「电脑好战」, docs/电脑好战增强方案_2026-11-18.md §6.1. The 阿会喃 march
 // (core/turn/ahuinan.js) keeps the original count.
 
-import { studyAllowed, data, relationship, draftRate, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../engine/core/game/game.js';
+import { studyAllowed, data, relationship, draftRate, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../../engine/core/game/game.js';
 import { tier } from './tiers.js';
 export * from './tiers.js';
 

@@ -4,7 +4,7 @@ import {skipIntro} from './game.mjs';
 
 // Hide the checkout's copies so a missing ZIP module cannot pass via a builtin.
 export const officialOnly = ctx => ctx.route('**/mods/plugins.json', route =>
-  route.fulfill({json:JSON.parse(readFileSync('mods/plugins.json')).filter(id=>id.startsWith('official/'))}));
+  route.fulfill({json:JSON.parse(readFileSync('mods/plugins.json')).filter(id=>id.startsWith('vanilla/gameplay/'))}));
 
 export async function installBundles(page,ids) {
   await skipIntro(page);

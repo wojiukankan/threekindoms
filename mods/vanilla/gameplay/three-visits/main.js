@@ -1,5 +1,5 @@
-import { t } from '../../../engine/i18n/i18n.js';
-import { name, queueHead, searchQueue } from '../../../engine/core/game/game.js';
+import { t } from '../../../../engine/i18n/i18n.js';
+import { name, queueHead, searchQueue } from '../../../../engine/core/game/game.js';
 import { option } from '../option.js';
 
 export function register(mod) {
