@@ -58,3 +58,17 @@ base 对应数据库已有装备 key。bonus 可对 atk、def、weight 做加法
 菜单、目标选择、确认、连放和再施计通过完整键读取 name、does、where 和实际费用。visual 填[原版计策键](../../mods/vanilla/data/strategies.js)，例如 fire_arrows。省略或找不到时使用 fire 的动画、场景与音效。
 
 电脑默认不主动选择扩展计策。设置 ai:true 或提供 ai:({field,unit,target})=>布尔值，可在特殊计策阶段优先考虑它。电脑按敌军兵力从高到低检查合法目标，沿用玩家费用判断能否出手，扣除 aiCost。ai.strategyDecision 可以调整候选顺序。
+
+## E17 · 跑通示例
+
+[技能示例 · 关羽火攻](../../mods/skill-demo/readme.md)已列入内置 MOD 目录，默认关闭。可以直接查看[注册脚本](../../mods/skill-demo/main.js)。启用后读取原先的刘备存档，关羽参战即可使用飞焰。只有启用的 MOD 提供脚本，已有战果跟随存档。
+
+本地检查可用以下命令，第二条需要项目测试环境的 Playwright。
+
+```sh
+node --test tests/engine/skills.test.mjs tests/battle/qimen.test.mjs
+node --test tests/mods/skills-ui.test.mjs
+node tools/mods/check_mod.mjs --all
+```
+
+对照版本为 6656dd6。除 E10 基准外，测试还记录全部 237 名武将、每人 8 级、智力 91 与 92 时电脑依次尝试的特殊计策，共 3,792 组。该对照无需外部研究资料。

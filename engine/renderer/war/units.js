@@ -275,7 +275,7 @@ export function makeUnits(wv) {
       const y0 = v.g.position.y;
       tween(420, (k) => { v.body.material.opacity = 1 - k; v.shadow.material.opacity = 0.35 * (1 - k); v.g.position.y = y0 - k * k * 0.35; }).then(() => drop(v.g));
     }
-    if (casterLeft) for (const [u, v] of views) if (u.qimen > 0 && !u.gone && v.g.parent) tag(u); // the trapped ones' tags now say 孔明不在
+    if (casterLeft) for (const [u, v] of views) if (u.qimen > 0 && !u.gone && v.g.parent) tag(u);
   }
   // The tactical overview swaps each figure for a roundel: his side's colour, the first glyph of his name, flat on his cell
   // (a commander's rim is gold). Built on first use.

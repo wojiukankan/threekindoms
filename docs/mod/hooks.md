@@ -296,7 +296,7 @@ mod.modify('alliance.duration', (months, { source }) =>
 
 - 事件 `ai.turnStart`、`ai.turnEnd` 传入 faction。中断档接着结算内政时只补结束事件，带 resumed。
 - 数值 `ai.commandScore` 在 ai.policy 之后依次调整 attack、other、domestic 三个权重，全为零则只处理内政。`ai.targetScore` 给邻接敌城打分（city 为出发城，target 为目标编号），`ai.officerScore` 调整出征武将排序。高分优先。
-- 规则 `ai.attackDecision`、`ai.defenseDecision`、`ai.recruitDecision` 分别决定是否执行进攻分支、调防增援、搜索录用。`ai.diplomacyDecision` 在 other 分支决定走外交还是调防。`ai.strategyDecision` 收到 field、unit、special 和 previous，可返回重新排列或删减的计策编号列表，保留 'rnd' 表示随机选招。
+- 规则 `ai.attackDecision`、`ai.defenseDecision`、`ai.recruitDecision` 分别决定是否执行进攻分支、调防增援、搜索录用。`ai.diplomacyDecision` 在 other 分支决定走外交还是调防。`ai.strategyDecision` 收到 field、unit、special 和 previous，可返回重新排列或删减的计策编号列表，保留 'rnd' 表示随机选招。扩展计策使用完整字符串键，原版继续使用数字编号。
 
 <a id="h08"></a>
 
@@ -323,7 +323,7 @@ mod.traits.register({
 });
 ```
 
-when 决定该条目的 modifiers 和 on 是否生效，不写则全局生效。历史事件可挂到 month.start。除剧本有内置选择入口，其余类别由 MOD 用这些回调和界面扩展实现实际行为。单独注册名称不会自动增加装备栏、兵种动画、武将编号或势力席位。新增地图实体仍可使用数据包。
+when 决定该条目的 modifiers 和 on 是否生效。已分配的技能还会检查持有人。历史事件可挂到 month.start。技能分配、提供 cast 的战争计策、装备加成和掉落见[技能开发指南](skills.md)。剧本有内置选择入口。单独注册名称不会自动增加装备栏、兵种动画、武将编号或势力席位。新增地图实体仍可使用数据包。
 
 <a id="h10"></a>
 

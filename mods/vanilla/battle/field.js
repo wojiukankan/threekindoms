@@ -522,8 +522,8 @@ export class Field {
       ch.rice = Math.max(0, ch.rice - use);
       if (ch.rice <= 0) return this.end(s, 'rice'); // a zero balance runs out even when the day's use is 0
     }
-    // Day tick (bank9 $CE40): 虚兵/连环 counters; 奇门 only while 诸葛亮 (109) is on the field, whichever side he is on.
-    // $CE94 adds the low byte of each target's soldiers left into a 16-bit sum; $D7FB halves it into 诸葛亮's experience.
+    // Day tick (bank9 $CE40): 虚兵/连环 counters; each trap ticks while its caster is on either side.
+    // $CE94 adds the low byte of each target's soldiers left into a 16-bit sum; $D7FB halves it once per caster.
     const qimen = [], totals=new Map();
     for (const u of this.alive) {
       if (u.stop) u.stop--;

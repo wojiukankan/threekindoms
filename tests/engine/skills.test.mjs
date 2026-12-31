@@ -160,3 +160,21 @@ test('E16 AI opts into a learned tactic with a separate fee and default visual',
   assert.equal(field.pool.att,3);
   assert.equal(act.res.hits[0].soldiers,-10);
 });
+
+test('E17 AI candidates match E09 for 237 officers at every tier and intelligence gate',()=>{
+  const {field,casters:[u],targets:[v],g}=battlefield();
+  field.units=[u,v];
+  u.x=10; v.x=11; u.y=v.y=10;
+  field.pool.att=99;
+  const trace=[];
+  for (const o of g.officers) for (const int of [91,92]) for (let level=1;level<=8;level++) {
+    Object.assign(o,{int,level});
+    u.id=o.id;
+    const tried=[];
+    field.legal=(_,id)=>{tried.push(id);return false;};
+    field.aiStrategy(u,true);
+    trace.push(tried);
+  }
+  assert.equal(trace.length,237*2*8);
+  assert.equal(createHash('sha256').update(JSON.stringify(trace)).digest('hex'),'c9258b27d47fe47cdb847730914bdaa19da34b665f031be797867299136d2e84');
+});
