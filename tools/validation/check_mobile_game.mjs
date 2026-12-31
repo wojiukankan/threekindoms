@@ -10,9 +10,12 @@ const root=resolve(process.argv[2]);
 const origin='http://localhost:8673';
 const browser=await launchChrome(origin);
 try {
-  for(const [pack,count] of [['none',30],['sample-cities',32]]) {
-    const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true});
-    const errors=[];
+  const desktop=process.argv.includes('--desktop');
+  for(const [scenario,pack,count] of [['vanilla-189','none',30],['sample-10','none',10],
+      ['sample-32','none',32],['vanilla-189','sample-cities',32]]) {
+    const page=await browser.newPage({viewport:desktop?{width:1280,height:800}:{width:844,height:390},hasTouch:!desktop});
+    const errors=[],reports=[];
+    page.on('console',line=>{if (line.text().startsWith('MAP_STATS ')) reports.push(JSON.parse(line.text().slice(10)));});
     page.on('pageerror',error=>errors.push(error.message));
     await page.route('**/*',async route=>{
       const url=new URL(route.request().url());
@@ -21,8 +24,10 @@ try {
         return route.fulfill({status:404,body:''});
       await route.fulfill({path});
     });
-    await page.goto(origin+'/index.html?mute&pack='+pack);
+    const started=performance.now();
+    await page.goto(origin+'/index.html?mute&fixedseed&mapStats&scenario='+scenario+'&pack='+pack+(desktop?'':'&flat'));
     await page.waitForFunction(()=>window.__game?.debug,null,{timeout:60000});
+    const bootMs=Math.round(performance.now()-started);
     await newCampaign(page);
     const result=await page.evaluate(()=>{
       const {G,g}=window.__game;
@@ -30,8 +35,22 @@ try {
       return [g.cities.length,written,G.load(1)?.cities.length,G.contentSource().pack];
     });
     assert.deepEqual(result,[count,true,count,pack==='none'?null:pack]);
+    const stats=await page.evaluate(async()=>{
+      const {g,G,debug,strategy}=window.__game;
+      strategy.territory(true);
+      const samples=[];
+      for(let i=0;i<123;i++) samples.push(await new Promise(done=>requestAnimationFrame(done)));
+      const from=g.factions[g.player].city;
+      const to=G.roads(from).find(n=>g.cities[n].faction!==g.player && g.cities[n].officers.length);
+      const ids=g.cities[from].officers.slice(0,2);
+      for(const id of [...ids,...g.cities[to].officers]) g.officers[id].soldiers ||= 500;
+      debug.fieldWar(debug.setupWar(g,{from,to,ids,commander:ids[0],gold:10,rice:500}),'att');
+      return {to,fps:Math.round(122000/(samples[122]-samples[0]))};
+    });
+    await page.waitForFunction(to=>document.body.dataset.screen==='war' && window.__game.war?.field.war.city===to,stats.to,{timeout:60000});
     assert.deepEqual(errors,[]);
-    console.log(pack,count,'cities: offline start and save/load passed');
+    assert.equal(reports[0]?.cities,count);
+    console.log(scenario,pack,count,'cities: offline start, save/load, battle passed', {bootMs, ...stats});
     await page.close();
   }
 } finally { await browser.close(); }

@@ -121,3 +121,21 @@ test('fork and package only map files, outside the working tree',async t=>{
   assert.ok(names.includes('maps/sample-10/map.json'));
   assert.ok(names.every(n=>n.startsWith('maps/sample-10/')));
 });
+
+test('both independent scenarios can run the AI through a full year',async()=>{
+  const {aiTurn}=await import('../../engine/core/turn/ai.js');
+  for (const scenario of ['sample-10','sample-32']) {
+    await opening(scenario);
+    const g=G.newGame(-1,1,99);
+    const io={
+      event:async()=>{},afterWar:async()=>G.checkFactions(g,io),
+      aiTurn:async f=>{
+        await aiTurn(g,f,io);
+        if (g.year>=190) g.over={type:'test'};
+      },
+    };
+    await G.run(g,io);
+    assert.equal(g.year,190);
+    for (const c of g.cities) for (const n of G.roads(c.id)) assert.ok(g.cities[n]);
+  }
+});

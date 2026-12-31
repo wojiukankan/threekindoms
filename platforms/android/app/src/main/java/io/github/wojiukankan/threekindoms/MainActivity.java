@@ -57,7 +57,12 @@ public final class MainActivity extends Activity {
             }
         });
         setContentView(webView);
-        webView.loadUrl("https://appassets.androidplatform.net/assets/public/index.html?mute");
+        String url = "https://appassets.androidplatform.net/assets/public/index.html?mute";
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            String scenario = getIntent().getStringExtra("mapScenario");
+            if (scenario != null) url += "&scenario=" + Uri.encode(scenario) + "&pack=none&fixedseed&mapStats";
+        }
+        webView.loadUrl(url);
     }
 
     private static final int PICK_FILE = 71;

@@ -90,7 +90,7 @@ const RULES = [
   { path: /^tools\/preview\/vignettes\.html$/, tests: ['parse', 'i18n'] },
   { path: /^(tests\/shared\/(?:game|pad)\.mjs|tools\/(shared\/headless\.mjs|dev\/serve\.py))$/, tests: ALL },
   { path: /^README\.md$/, tests: ['ending', 'doccheck', 'staticcheck'] }, // read by the credits and tools/validation/doc_check.mjs only
-  { path: /^(tools\/legacy|database|scenarios|mods\/vanilla)\//, tests: ALL },
+  { path: /^(tools\/legacy|database|maps|scenarios|tools\/maps|mods\/vanilla)\//, tests: ALL },
   { path: /^(mods\/(official\/|plugins\.json)|tools\/mods\/load_official\.mjs)/,
     tests: ['official', 'official-ui', 'mod-ui', 'setupcheat', 'prefs', 'freesave', 'quick-save', 'nostudy', 'capturedruler', 'succession', 'search', 'tactical', 'warreport', 'skirmish-retreat', 'killexp', 'ai', 'warlike', 'warlike_ai'] },
   { path: /^tests\/(?:[\w-]+\/)*([\w-]+)\.test\.mjs$/, self: true },

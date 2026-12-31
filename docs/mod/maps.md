@@ -58,3 +58,51 @@ node tools/maps/map.mjs pack my-map /tmp/my-map.zip
 1. create 从模板复制可编辑资料，默认用 sample-10。编辑城市、城址、道路、布阵引用和地名，新增地名可照 sample-32 的 locales.json 写。calamity 可选 drought 或 flood。
 2. check 报出重复编号、重复 key、坐标越界、断路、单向路、缺少战场、无效布阵与撤退方向、缺失资源。只在制作工具里检查，游戏加载流程不调用。
 3. pack 输出地图目录 ZIP。共享模板和已有美术按路径复用。接收方解压到游戏源码根目录，把 id 加入 maps/index.json，绑定剧本并登记到 scenarios/index.json，重新构建。此 ZIP 用于地图作者交换，游戏内玩法 MOD 导入器不处理独立地图。
+
+## MAP08 · 构建与离线检查
+
+桌面端与安卓端共用 platforms/desktop/build-app.mjs。maps、scenarios、地图的语言文件及地图美术一并复制，地图地名参与字体裁剪。原版战场和底图只打包一份。旧素材包可继续导入。另有无城底图补充包时，在仓库根目录执行 `unzip -o map-terrain.zip`。
+
+```sh
+node platforms/desktop/build-app.mjs --out /tmp/game-desktop
+node tools/validation/check_mobile_game.mjs /tmp/game-desktop --desktop
+gradle -p platforms/android assembleDebug
+apkdir=$(mktemp -d)
+unzip -q platforms/android/app/build/outputs/apk/debug/app-debug.apk 'assets/public/*' -d "$apkdir"
+node tools/validation/check_mobile_game.mjs "$apkdir/assets/public"
+```
+
+检查脚本仅从指定目录响应浏览器请求，分别启动原版、十城、独立三十二城和原版叠加旧包，进行存读档、领地渲染和进入战斗检查。输出 bootMs 为到达调试入口耗时，fps 为浏览器动画帧回调速率。主机浏览器数据不能作为安卓真机基准。
+
+### 本次回归记录
+
+对照 mod 分支 f499926。原版逐回合对照 48 局、32,599 次状态一致。原版和旧加城包各 21 组手动及自动存档双向读取通过。新地图还分别跑了六局十年上限的 AI 模拟，共 9,831 回合。
+
+以下是同一台开发机对解包资源的单次离线检查，测试期间还运行了其他构建或测试。两个窗口分别为 1280×800 和 844×390。加载时间从导航开始到取得游戏入口，帧率采样 122 帧，仅作复测参考。
+
+| 地图 | 桌面资源加载 ms | 桌面帧率 | APK 资源加载 ms | 手机尺寸帧率 |
+| --- | ---: | ---: | ---: | ---: |
+| 原版 30 城 | 1085 | 39 | 640 | 54 |
+| 独立 10 城 | 1105 | 40 | 446 | 60 |
+| 独立 32 城 | 731 | 37 | 336 | 59 |
+| 旧加城包 | 878 | 59 | 350 | 60 |
+
+### 安卓调试包实测
+
+本次 ADB 未发现已连接设备，真机加载、帧率及峰值内存待测。
+
+仅调试包读取 mapScenario。关闭当前测试局之后，用下列命令冷启动并开局。依次替换为 sample-10、vanilla-189、sample-32。正式包维持原入口。
+
+```sh
+adb shell am start -W -n cn.bawanghd.game/io.github.wojiukankan.threekindoms.MainActivity --es mapScenario sample-10
+adb logcat -s ThreeKingdoms:D
+```
+
+MAP_STATS 记录城市数、WebView 加载耗时和战略地图前 120 帧的帧率。另开终端在启动、进入地图和开战期间采集内存。对每张地图记录同一机型、画质与系统版本下的最大采样 PSS。
+
+```sh
+for i in $(seq 1 60); do
+  adb shell dumpsys meminfo cn.bawanghd.game | grep 'TOTAL PSS'
+  sleep 1
+done
+```

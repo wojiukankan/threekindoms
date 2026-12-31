@@ -4442,6 +4442,23 @@ async function quickTactical(aId = 38, dId = 51, terrain = 2, { month = g?.month
   document.body.classList.remove('cine'); return res;
 }
 window.__game = { qualityIdle, get g() { return g; }, get mode() { return document.body.dataset.screen; }, io, G, audio, strategy, tview, get war() { return war; }, get warNav() { return warNav; }, get warRoster() { return warRoster; }, pad: { get state() { return { zone: (z => z instanceof Element ? z.className || z.tagName : z)(padZone()), cur: { ...cur, hit: undefined }, input: document.body.dataset.input, family: pad.family, confirm: pad.confirm }; } }, debug: { renderer, quality, hud: () => hud(), addLog: (x) => addLog(x), cycleDock: (d) => commandDock.cycle?.(d), holdCommand: (on) => { busy = !!on; }, setupWar, fieldWar, cutIn, quickTactical, settleMenu, duelView: dview, post, show: (k) => setMode({ strategy, tview, dview }[k]) } };
+// Opt-in device check, sampled only on the strategy screen.
+if (new URLSearchParams(location.search).has('mapStats')) {
+  const bootMs = Math.round(performance.now());
+  let start, frames = 0;
+  function sample(time) {
+    if (document.body.dataset.screen === 'strategy' && g) {
+      start ??= time;
+      if (++frames === 121) {
+        console.info('MAP_STATS', JSON.stringify({ cities: g.cities.length, bootMs, fps: Math.round(120000 / (time - start)) }));
+        return;
+      }
+    } else { start = undefined; frames = 0; }
+    requestAnimationFrame(sample);
+  }
+  requestAnimationFrame(sample);
+}
+
 // A fresh start shows the boot splash first (not a record loading, nor back from 记录编辑); the title, and its music, start
 // when it is over. Pages driven by Playwright (navigator.webdriver: the tests and capture tools, which go straight to their
 // scene through the debug hooks) start at the title unless they ask for the splash with window.__splash = true.

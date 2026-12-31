@@ -37,9 +37,16 @@ const everyCityShown = (page) => page.evaluate(async () => {
   const { g, strategy } = window.__game, out = [];
   for (const c of g.cities) {
     strategy.focusCity(c.id);
-    await new Promise((r) => setTimeout(r, 400));
-    const p = strategy.screenOfCity(c.id);
-    if (!(p && Number.isFinite(p.x) && p.x > 0 && p.y > 0 && p.x < innerWidth && p.y < innerHeight)) out.push(c.id);
+    // The camera eases toward its target. A long cross-board pan can take
+    // more frames when the GPU is busy rendering another test.
+    const deadline = performance.now() + 2500;
+    let visible;
+    do {
+      await new Promise(requestAnimationFrame);
+      const p = strategy.screenOfCity(c.id);
+      visible = p && p.x > 0 && p.y > 0 && p.x < innerWidth && p.y < innerHeight;
+    } while (!visible && performance.now() < deadline);
+    if (!visible) out.push(c.id);
   }
   return out;
 });

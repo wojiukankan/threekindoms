@@ -9,7 +9,8 @@
 ```
 ./
   index.html          游戏入口
-  database/           武将、城市、装备、兵种、地图和公共规则表
+  database/           武将、装备、兵种、白兵战模板和公共规则表
+  maps/               原版 30 城、测试 10 城与 32 城地图
   scenarios/vanilla-189/  原版 189 年开局、势力、登场和继承表
   engine/
     app.js            游戏入口与流程调度
@@ -54,6 +55,8 @@ cd threekindoms
 python3 tools/assets/import_pack.py ~/Downloads/threekindoms-assets-0.5.0.zip
 shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'    # 没有输出就说明素材齐全
 ```
+
+旧版素材包没有独立地图使用的四季无城底图。测试 10 城平面地图时，在项目根目录解压 `map-terrain.zip`，也可以按[地图制作说明](docs/mod/maps.md)本地渲染。原版和原有加城包不需要这四个文件。
 
 素材文件已经写进 `.gitignore`，解压后不会出现在 `git status` 里。根目录的 `ASSETS.sha256` 列出了每个素材文件和它的哈希：
 - 导入工具按原版素材包中的校验值寻找文件，按本分支的 `ASSETS.sha256` 放到对应位置。

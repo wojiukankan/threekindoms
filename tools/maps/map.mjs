@@ -64,6 +64,7 @@ export function createMap(id,from='sample-10',out=root) {
     copyFileSync(join(root,path),join(out,dest));
     m.files[k]=dest;
   }
+  m.resources.terrain ??= 'assets/maps/sandtable/flat/terrain';
   m.id=id; m.version='1.0.0';
   write(join(dir,'map.json'),m);
   return dir;
