@@ -91,6 +91,7 @@
  "act.conscript_limit_reserve": "预备兵至多10000",
  "act.conscript_limit_gold": "金不足",
  "act.conscript_label": "百人",
+ "act.conscript_rate": "每{gain}人 {cost} 金 · 进预备兵",
  "act.conscript_unit": "每百人 20 金 · 进预备兵",
  "act.scout_confirm": "开始侦察，可连续查看各城。",
  "act.scout_start": "开始侦察各城",

@@ -22,6 +22,7 @@ export default {
 "act.conscript_limit_gold":"金不足",
 "act.conscript_limit_reserve":"预备兵至多10000",
 "act.conscript_need":"城中{n}将可带兵 {cap}，现有 {have}（含预备兵 {reserve}），还需征兵 <b>{need}</b>{limit}。",
+"act.conscript_rate":"每{gain}人 {cost} 金 · 进预备兵",
 "act.conscript_unit":"每百人 20 金 · 进预备兵",
 "act.develop":"开发",
 "act.develop_field":"{field}（{n}）",

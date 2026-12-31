@@ -71,6 +71,8 @@ async function rotate(g, io) {
   for (;;) {
     g.turnIdx++;
     if (g.turnIdx >= D.rules.turn_orders[g.order].length) { // 7 houses, or with a pack's after them (core/entity/pack.js)
+      if (mods.has('city.turnEnd')) for (const city of g.cities)
+        mods.emit('city.turnEnd',g,{city,year:g.year,month:g.month+1});
       g.turnIdx = 0; g.monthDone = false; g.month++;
       if (g.month >= 12) { g.month = 0; g.year++; }
       for (const f of g.factions) f.alliance = f.alliance.map((t) => Math.max(0, t - 1));
@@ -91,6 +93,8 @@ async function rotate(g, io) {
       const date = { year:g.year, month:g.month + 1 };
       if (g.month === 0) await mods.sequence('year.start', g, date);
       await mods.sequence('month.start', g, date);
+      if (mods.has('city.turnStart')) for (const city of g.cities)
+        mods.emit('city.turnStart',g,{city,...date});
       if (g.month === 3) await io.event({ type: 'income', kind: 'gold', list: income(g, 'gold') });
       else if (g.month === 9) await io.event({ type: 'income', kind: 'rice', list: income(g, 'rice') });
       else { const list = riots(g); if (list.length) await io.event({ type: 'riot', list }); }

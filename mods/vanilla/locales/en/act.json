@@ -95,6 +95,7 @@
  "act.conscript_limit_reserve": "reserve max 10000",
  "act.conscript_limit_gold": "not enough gold",
  "act.conscript_label": "Hundreds",
+ "act.conscript_rate": "{cost} gold per {gain} · to the reserve",
  "act.conscript_unit": "20 gold per 100 · to the reserve",
  "act.scout_confirm": "Start scouting: you can look at one city after another.",
  "act.scout_start": "Scouting begins",

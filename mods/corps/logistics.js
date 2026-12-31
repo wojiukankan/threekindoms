@@ -39,14 +39,17 @@ export function deliver(ctx, a, order) {
     const hop = next(ctx,c.id,to,b => b[kind] < 9999);
     if (hop == null) continue;
     const amount = Math.min(order.amount, order.cargo ?? order.amount, c[kind], 9999-g.cities[hop][kind]);
+    const before = g.cities[hop][kind];
     const res = G.transport(g,c.id,hop,kind === 'gold' ? amount : 0,kind === 'rice' ? amount : 0,0,'corps');
     if (!res.ok) continue;
-    if (hop === to) {
-      order.amount -= amount;
+    const received = g.cities[hop][kind] - before;
+    order.amount -= amount - received;
+    if (hop === to || !received) {
+      order.amount -= received;
       order.done = !order.amount;
       delete order.via; delete order.cargo;
-    } else { order.via = hop; order.cargo = amount; }
-    return { city:c, msg:t(kind) + ' ' + amount + ' → ' + G.cityName(hop) };
+    } else { order.via = hop; order.cargo = received; }
+    return { city:c, msg:t(kind) + ' ' + received + ' → ' + G.cityName(hop) };
   }
 }
 

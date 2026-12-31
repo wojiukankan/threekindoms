@@ -3160,11 +3160,12 @@ async function command(cid, act) {
     case 'conscript': {
       const max = G.conscriptMax(c); if (!max) return toast(t('act.conscript_cannot'));
       // The shortfall stands above the slider, which starts on it (rounded up to a hundred) when there is one.
-      const { cap, have, need } = G.conscriptNeed(g, c), want = Math.ceil(need / 100);
-      const limit = want > max ? t('act.conscript_limit', { n: max * 100, why: t(max * 100 + c.reserve >= 10000 ? 'act.conscript_limit_reserve' : 'act.conscript_limit_gold') }) : '';
+      const {cost,gain} = G.draftRate(g,c);
+      const { cap, have, need } = G.conscriptNeed(g, c), want = Math.ceil(need / gain);
+      const limit = want > max ? t('act.conscript_limit', { n: max * gain, why: t(max * gain + c.reserve >= G.cityCap(g,c,'reserve') ? 'act.conscript_limit_reserve' : 'act.conscript_limit_gold') }) : '';
       const short = tn(need ? 'act.conscript_need' : 'act.conscript_enough', c.officers.length, { cap, have, reserve: c.reserve, need, limit });
       // The price and where the men go stand by the amount; 每将1000 is told in 分兵, where it applies.
-      const v = await sliders(actName(act), [{ key: 'n', label: t('act.conscript_label'), min: 1, max, value: need ? Math.min(max, want) : Math.min(max, 5), unit: t('act.conscript_unit') }], { note: short }); if (!v) return;
+      const v = await sliders(actName(act), [{ key: 'n', label: gain===100 ? t('act.conscript_label') : '× '+gain, min: 1, max, value: need ? Math.min(max, want) : Math.min(max, 5), unit: gain===100 && cost===20 ? t('act.conscript_unit') : t('act.conscript_rate',{cost,gain}) }], { note: short }); if (!v) return;
       await spend(G.conscript(g, cid, v.n), cid); return troopsDialog(cid);
     }
     case 'troops': return troopsDialog(cid);

@@ -1,3 +1,4 @@
+import { draftRate, cityCap, resourceGain, delivered, population } from '../city-hooks.js';
 import { mods } from '../../../engine/mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
@@ -156,7 +157,7 @@ export function housekeeping(g, f, r, spend) {
       const keep = Math.floor((troopsOf(g, c) * 3) / 25);
       if (c.rice < keep) continue;
       const sale = Math.min(c.rice - keep, 300);
-      c.rice -= sale; c.gold = Math.min(9999, c.gold + Math.floor((sale * D.cities[c.id].rice_rate[0]) / 100));
+      c.rice -= sale; c.gold = Math.min(cityCap(g,c,'gold'), c.gold + resourceGain(g,c,'gold',Math.floor((sale * D.cities[c.id].rice_rate[0]) / 100),'ai','sell_rice'));
       spend(2); // charged even when the sale is 0
     }
   }
@@ -246,21 +247,25 @@ function requisition(g, f, dst, k, spend) {
   for (const c of citiesOf(g, f)) if (c !== dst && c[k] > 100 && (donor == null || c[k] > donor[k])) donor = c;
   if (!donor) return false;
   const amt = Math.min(100, donor[k] - 100);
-  donor[k] -= amt; dst[k] = Math.min(9999, dst[k] + amt);
+  donor[k] -= amt; dst[k] = Math.min(cityCap(g,dst,k), dst[k] + delivered(g,donor,dst,k,amt,'ai'));
   return spend(2) ? true : null;
 }
 const cover = (g, f, c, k, need, spend) => { while (c[k] < need) { const t = requisition(g, f, c, k, spend); if (t !== true) return t; } return true; };
 
 // A481 (and BD7A): fill one officer to 1000. Reserve strictly above the need transfers directly; otherwise buy
 // floor((need-reserve)/100)+1 hundreds at 20 gold each (an exact match still buys one extra hundred).
-function fillCost(c, o) {
+function fillPlan(g,c,o) {
   const need = 1000 - o.soldiers;
-  return c.reserve > need ? 0 : (Math.floor((need - c.reserve) / 100) + 1) * 20;
+  if (c.reserve > need) return { cost:0, reserve:c.reserve-need };
+  const {gain,cost} = draftRate(g,c,'ai');
+  if (!gain) return null;
+  const batches = Math.floor((need-c.reserve)/gain)+1;
+  return {cost:batches*cost,reserve:c.reserve+batches*gain-need};
 }
-function fill(c, o, paid) {
-  const need = 1000 - o.soldiers, cost = fillCost(c, o);
-  if (paid) c.gold -= cost;
-  c.reserve = Math.min(9999, c.reserve + (cost / 20) * 100 - need); o.soldiers = 1000;
+function fill(g,c,o,plan,paid) {
+  if (paid) c.gold -= plan.cost;
+  c.reserve = Math.min(cityCap(g,c,'reserve',9999),plan.reserve);
+  o.soldiers = 1000;
 }
 
 // A79C: the first n officers by floor(war/2)+loyalty, loyalty 100 excluded, last slot on ties.
@@ -311,9 +316,11 @@ async function attackBranch(g, f, r, io, spend, gate) {
   for (const id of [...src.officers]) {
     const o = g.officers[id];
     if (o.soldiers >= 1000) continue;
-    const t = cover(g, f, src, 'gold', fillCost(src, o), spend);
+    const draft = fillPlan(g,src,o);
+    if (!draft) return false;
+    const t = cover(g, f, src, 'gold', draft.cost, spend);
     if (t !== true) return t === null;
-    fill(src, o, true);
+    fill(g,src,o,draft,true);
     if (!spend(2)) return true;
   }
   // A6C9: marching count and supplies (rice 120 each, gold 100 each ± draw100), requisitioned or → domestic.
@@ -418,7 +425,9 @@ function reinforce(g, f, spend) {
     });
   }
   if (!best) return;
-  fill(best.c, best.o, best.c.gold >= fillCost(best.c, best.o));
+  const draft = fillPlan(g,best.c,best.o);
+  if (!draft) return false;
+  fill(g,best.c,best.o,draft,best.c.gold >= draft.cost);
   spend(2);
 }
 
@@ -436,9 +445,9 @@ function develop(field) {
     if (c.gold < cost) return false;
     const gain = devGain(g, cost);
     c.gold -= cost;
-    c.gov = Math.min(100, c.gov + (gain >= 31 ? 2 : 1));
+    c.gov = Math.min(cityCap(g,c,'gov'), c.gov + (gain >= 31 ? 2 : 1));
     const before = c[field];
-    c[field] = Math.min(999, c[field] + gain);
+    c[field] = Math.min(cityCap(g,c,field), c[field] + gain);
     developed(g, c, field, cost, before);
     return true;
   };
@@ -458,7 +467,8 @@ export const DO = {
     if (c.gold < cost) return false;
     const gain = devGain(g, cost);
     c.gold -= cost;
-    c.gov = Math.min(100, c.gov + 1); c.pop = Math.min(9999, c.pop + Math.floor(gain / 2));
+    c.gov = Math.min(cityCap(g,c,'gov'), c.gov + 1);
+    c.pop = Math.min(cityCap(g,c,'pop'), c.pop + population(g,c,Math.floor(gain/2),'ai',c.officers[0]));
     developed(g, c, 'pop', cost, before);
     return true;
   },
@@ -467,7 +477,7 @@ export const DO = {
     const before = c.disaster;
     const cost = 10 + r(10);
     if (c.gold < cost) return false;
-    c.gold -= cost; c.disaster = Math.min(99, c.disaster + Math.floor((cost * data().rules.ai_domestic.disaster_multiplier_tenths[g.level]) / 10));
+    c.gold -= cost; c.disaster = Math.min(cityCap(g,c,'disaster'), c.disaster + Math.floor((cost * data().rules.ai_domestic.disaster_multiplier_tenths[g.level]) / 10));
     developed(g, c, 'disaster', cost, before);
     return true;
   },
@@ -476,7 +486,7 @@ export const DO = {
     const before = c.gov;
     const gc = 30 + r(30); if (c.gold < gc) return false; c.gold -= gc;
     const rc = 30 + r(30); if (c.rice < rc) return false; c.rice -= rc; // gold already spent is not refunded
-    c.gov = Math.min(99, c.gov + Math.floor((gc + rc) / [25, 20, 15][g.level]));
+    c.gov = Math.min(cityCap(g,c,'gov',99), c.gov + Math.floor((gc + rc) / [25, 20, 15][g.level]));
     developed(g, c, 'gov', gc, before, rc);
     return true;
   },

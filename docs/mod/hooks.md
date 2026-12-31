@@ -216,3 +216,24 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `officer.levelUpGain` | 数值 | 升级加武力前，收到 `officer, previousStats, key`，返回本次增量。 |
 
 `officer.stat` 已接入开发费用与效果、搜索、外交、继承、自动战力、战场计略、白兵与单挑的主要属性计算。用 `G.officerStat(game, id, 'int')` 读取加成后的智力。原始属性、读书成长上限和存档继续用基础值。临时加成不回写基础属性，成长强化也按基础体力上限结算。
+
+## H04 · 城市、征兵和运输
+
+| 钩子 | 类型和用法 |
+| --- | --- |
+| `city.turnStart`、`city.turnEnd` | 同步事件。每座城每月各一次，包括空城，收到 `city, year, month`。月初在全局月初事件后、收支结算前，月末在最后一个势力行动后、日期推进前。 |
+| `city.populationGain` | 数值。开发人口的增长量，内部单位为百人。包括电脑内政，结算时受人口上限限制。 |
+| `city.goldGain`、`city.riceGain` | 数值。调整定期收入、搜索和市场交易的入账数值。用 `action` 区分 `income, search, buy_rice, sell_rice, sell_treasure`。运输、战利品和直接写入库存不会触发。 |
+| `city.conscriptCost`、`city.conscriptGain` | 数值。每批原为 20 金、100 人。费用在通用指令费用之后计算，征兵界面、军团和电脑按批次换算。返回 0 人时无兵可征。 |
+| `city.transportLoss` | 数值。每段运输返回损失的数量，默认 0，最多扣本段运量。传入 `city, destination, from, to, resource, amount, source`。出发城扣全额，军团中转按实收数继续运送。 |
+| `city.disasterChance` | 数值。原候选城市的旱灾、水灾概率，单位为百分数，原值为 100/6。按 `kind` 区分。 |
+| `city.disasterDamage` | 数值。减灾后每项实际损失，`key` 为 pop、land、industry、rice 或 soldiers，损兵时另有武将 `id`。不影响防灾设施本身的磨损。 |
+| `city.riotChance` | 数值。原版保护期、冷却期以外的暴动概率，单位为百分数。只调整发生概率，破坏程度仍取原统治度档位。 |
+| `city.statCap` | 数值。按 `key` 设置开发、收益、征兵与运输入库上限。可调 land、industry、pop、disaster、gov、gold、rice、treasure、reserve。不会主动重写存档，开局秘技、战后结算和编辑器不受此限制。 |
+
+例如让一次运输损耗一成，先判断资源种类，再按本段运量计算损失。这里返回的是损失数量。
+
+```js
+mod.modify('city.transportLoss', (loss, { resource, amount }) =>
+  resource === 'rice' ? loss + Math.floor(amount / 10) : loss);
+```

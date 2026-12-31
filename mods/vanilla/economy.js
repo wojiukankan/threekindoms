@@ -1,3 +1,4 @@
+import { cityCap, resourceGain } from './city-hooks.js';
 import { mods } from '../../engine/mod/runtime.js';
 import { NONE, D, rng } from '../../engine/core/game/context.js';
 
@@ -13,8 +14,9 @@ export function income(g, kind) {
     const Dv = kind === 'gold' ? c.industry : c.land, N = kind === 'gold' ? 80 : 60;
     const q = Math.floor((c.pop * (Math.floor(Dv / A) + B)) / N);
     const baseIncome = mods.modify('ai.income', g, Math.floor((q * GOV_C(c.gov)) / 100), { city:c, kind });
-    const inc = Math.floor(mods.modify('city.income', g, baseIncome, { city:c, kind }));
-    c[kind] = Math.min(9999, c[kind] + inc);
+    const income = Math.floor(mods.modify('city.income', g, baseIncome, { city:c, kind }));
+    const inc = resourceGain(g,c,kind,income,'season','income');
+    c[kind] = Math.min(cityCap(g,c,kind), c[kind] + inc);
     out.push([c.id, inc]);
   }
   return out;
@@ -34,15 +36,21 @@ const hLoss = (v, k) => Math.floor((Math.floor(v / 2) * (10 - k)) / 10);
 export function disaster(g, kind) {
   const r = rng(g), list = kind === 'drought' ? D.rules.drought_cities : D.rules.flood_cities, hit = [];
   for (const cid of [...list, null]) {
-    if (r(6) !== 0 || cid == null) continue; // 16 sequential draws, the trailing FF slot included
     const c = g.cities[cid];
+    const base = 100/6;
+    const chance = c && mods.has('city.disasterChance') ? mods.modify('city.disasterChance',g,base,{city:c,kind}) : base;
+    // Preserve the original draw, including the sentinel at the end of the table.
+    if ((chance === base ? r(6) !== 0 : r(10000) >= chance*100) || cid == null) continue;
     if (c.faction === NONE) continue;
     const k = disasterK(c, r);
     // 防灾 99 holds: no loss, and the event says so with k = 10 (0 is 防灾 0, the worst loss; tests/rules/disaster.test.mjs).
     if (k === 10) { hit.push([cid, 10]); continue; }
-    c.pop -= qLoss(c.pop, k);
-    if (kind === 'drought') { c.land -= qLoss(c.land, k); for (const id of c.officers) g.officers[id].soldiers -= qLoss(g.officers[id].soldiers, k); }
-    else { c.industry -= qLoss(c.industry, k); c.rice -= hLoss(c.rice, k); }
+    const damage = (key,loss,id) => mods.has('city.disasterDamage')
+      ? Math.max(0,Math.min(id == null ? c[key] : g.officers[id].soldiers, Math.floor(
+        mods.modify('city.disasterDamage',g,loss,{city:c,kind,key,id,mitigation:k})))) : loss;
+    c.pop -= damage('pop',qLoss(c.pop, k));
+    if (kind === 'drought') { c.land -= damage('land',qLoss(c.land,k)); for (const id of c.officers) g.officers[id].soldiers -= damage('soldiers',qLoss(g.officers[id].soldiers,k),id); }
+    else { c.industry -= damage('industry',qLoss(c.industry,k)); c.rice -= damage('rice',hLoss(c.rice,k)); }
     hit.push([cid, k]);
   }
   for (const [id, mitigation] of hit) mods.emit('city.disaster', g, { city:g.cities[id], kind, mitigation });
@@ -55,9 +63,10 @@ export function riots(g) {
     if (c.faction === NONE) continue;
     if (c.riot > 0) { c.riot--; continue; }
     const p = c.gov >= 50 ? 0 : c.gov >= 40 ? 5 : c.gov >= 30 ? 10 : c.gov >= 20 ? 30 : 50;
-    if (!p || r(100) >= p) continue;
+    const chance = mods.has('city.riotChance') ? mods.modify('city.riotChance',g,p,{city:c}) : p;
+    if (chance <= 0 || r(100) >= chance) continue;
     c.riot = 6;
-    const k = { 5: [1, 4], 10: [2, 6], 30: [3, 7], 50: [4, 8] }[p], type = 1 + r(3);
+    const k = { 5: [1, 4], 10: [2, 6], 30: [3, 7], 50: [4, 8] }[p || 5], type = 1 + r(3);
     const cut = (v, kk) => v - Math.floor(v / 16) * kk;
     if (type === 1) c.pop = cut(c.pop, k[0]);
     else if (type === 2) { c.gold = cut(c.gold, k[1]); c.rice = cut(c.rice, k[1]); }

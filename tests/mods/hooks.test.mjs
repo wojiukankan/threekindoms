@@ -59,3 +59,41 @@ test('H03: temporary stats never replace stored values, growth modifiers apply b
   G.kill(g,id);
   assert.deepEqual(events,[['levelUp',id],['loyaltyChange',id],['appointed',other],['moved',id],['beforeDeath',id],['death',id]]);
 });
+
+test('H04: draft preview and payment agree, loss is charged once per hop, no stock exceeds the cap',async()=>{
+  const {g,city,id}=await setup(m=>{
+    m.modify('city.conscriptCost',()=>10);
+    m.modify('city.conscriptGain',()=>150);
+    m.modify('city.transportLoss',(_,ctx)=>ctx.resource==='rice'?7:0);
+    m.modify('city.statCap',(n,ctx)=>ctx.key==='pop'?400:n);
+    m.modify('city.populationGain',()=>100);
+  });
+  Object.assign(city,{gold:100,rice:200,reserve:0,pop:365});
+  assert.equal(G.conscriptMax(city),10);
+  assert.equal(G.conscript(g,1,3).ok,true);
+  assert.equal(city.gold,70); assert.equal(city.reserve,450);
+  const before=g.cities[3].rice;
+  G.transport(g,1,3,0,50,0);
+  assert.equal(city.rice,150);assert.equal(g.cities[3].rice,before+43);
+  assert.equal(G.develop(g,1,id,'pop',10).gain,35);
+  assert.equal(G.statFull(city,'pop'),true);
+});
+
+test('H04: resource modifiers, riot chance and disaster damage',async()=>{
+  const {g,city}=await setup(m=>{
+    m.modify('city.goldGain',()=>17);
+    m.modify('city.riceGain',()=>19);
+    m.modify('city.riotChance',()=>100);
+    m.modify('city.disasterChance',()=>100);
+    m.modify('city.disasterDamage',()=>0);
+  });
+  const {gold,rice}=city;
+  G.income(g,'gold'); G.income(g,'rice');
+  assert.equal(city.gold,gold+17);assert.equal(city.rice,rice+19);
+  g.year=190;city.gov=88;
+  G.riots(g);
+  assert.equal(city.riot,6);
+  const pop=g.cities.map(c=>c.pop);
+  assert.ok(G.disaster(g,'flood').length);
+  assert.deepEqual(g.cities.map(c=>c.pop),pop);
+});

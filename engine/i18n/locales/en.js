@@ -24,6 +24,7 @@ export default {
 "act.conscript_limit_reserve":"reserve max 10000",
 "act.conscript_need":"The city's {n} officers can lead {cap} troops and have {have} (including {reserve} in reserve): <b>{need}</b> more needed{limit}.",
 "act.conscript_need.one":"The city's officer can lead {cap} troops and has {have} (including {reserve} in reserve): <b>{need}</b> more needed{limit}.",
+"act.conscript_rate":"{cost} gold per {gain} · to the reserve",
 "act.conscript_unit":"20 gold per 100 · to the reserve",
 "act.develop":"Develop",
 "act.develop_field":"{field} ({n})",

@@ -36,7 +36,8 @@ function civil({game:g,G}, c, leader) {
 function arm({game:g,G,t}, c) {
   const ids = [...c.officers].sort((x,y) => g.officers[y].war-g.officers[x].war);
   const need = G.conscriptNeed(g,c).need;
-  const n = Math.min(5,G.conscriptMax(c),Math.ceil(need / 100));
+  const rate = G.draftRate?.(g,c,'corps') ?? {gain:100};
+  const n = rate.gain ? Math.min(5,G.conscriptMax(c,g,'corps'),Math.ceil(need / rate.gain)) : 0;
   const result = n ? G.conscript(g,c.id,n,'corps') : null;
   const reserve = c.reserve;
   for (const id of ids) {

@@ -1,0 +1,37 @@
+import { mods } from '../../engine/mod/runtime.js';
+import { commandCost } from './command-hooks.js';
+
+const caps = { land:999, industry:999, pop:9999, disaster:99, gov:100, gold:9999, rice:9999, treasure:99, reserve:10000 };
+export function cityCap(g,city,key,base = caps[key]) {
+  if (!mods.has('city.statCap')) return base;
+  const cap = Math.max(0,Math.floor(mods.modify('city.statCap',g,base,{city,key})));
+  // A new lower cap must not confiscate resources already held.
+  return cap === base ? base : Math.max(city[key],cap);
+}
+
+export function resourceGain(g,city,key,amount,source,action) {
+  const name = key === 'gold' ? 'city.goldGain' : 'city.riceGain';
+  if (!mods.has(name)) return amount;
+  return Math.max(0,Math.floor(mods.modify(name,g,amount,{city,key,source,action})));
+}
+
+export function population(g,city,gain,source,executor) {
+  return mods.has('city.populationGain') ? Math.max(0,Math.floor(mods.modify('city.populationGain',g,gain,{city,source,executor}))) : gain;
+}
+
+export function delivered(g,city,to,resource,amount,source) {
+  if (!amount || !mods.has('city.transportLoss')) return amount;
+  const loss = mods.modify('city.transportLoss',g,0,{city,from:city.id,to:to.id,destination:to,resource,amount,source});
+  return amount - Math.min(amount,Math.max(0,Math.floor(loss)));
+}
+
+const original = Object.freeze({cost:20,gain:100});
+export function draftRate(g,city,source = 'player') {
+  if (!mods.has('city.conscriptCost') && !mods.has('city.conscriptGain') && !mods.has('command.cost')) return original;
+  const detail = {city,source,action:'conscript'};
+  const cost = commandCost(g,20,'conscript',city,undefined,source);
+  return {
+    cost:Math.max(0,Math.floor(mods.modify('city.conscriptCost',g,cost,detail))),
+    gain:Math.max(0,Math.floor(mods.modify('city.conscriptGain',g,100,detail))),
+  };
+}

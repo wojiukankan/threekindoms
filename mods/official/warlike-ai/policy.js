@@ -7,7 +7,7 @@
 // original's. Measured numbers: README 「电脑好战」, docs/电脑好战增强方案_2026-11-18.md §6.1. The 阿会喃 march
 // (core/turn/ahuinan.js) keeps the original count.
 
-import { studyAllowed, data, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../engine/core/game/game.js';
+import { studyAllowed, data, draftRate, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../engine/core/game/game.js';
 import { tier } from './tiers.js';
 export * from './tiers.js';
 
@@ -64,11 +64,12 @@ export const marchReserve = (g, c) => (isFront(g, c.faction, c) ? c.officers.len
 // conscriptMax (reserve 10000, gold). true = conscripted, false = nothing to do, null = the turn's points ran out (2 points per conscription).
 export function conscriptCity(g, c, t, spend) {
   const need = conscriptNeed(g, c).need;
-  const share = Math.floor(need * t.conscriptShare / 100);
+  const {cost,gain} = draftRate(g,c,'ai');
+  const share = Math.floor(need * t.conscriptShare / gain);
   const floor = Math.max(t.goldFloor, marchReserve(g, c));
-  const hundreds = Math.min(share, Math.floor((c.gold - floor) / 20), conscriptMax(c));
+  const hundreds = Math.min(share, cost ? Math.floor((c.gold - floor) / cost) : Infinity, conscriptMax(c,g,'ai'));
   if (!(hundreds >= 1)) return false;
-  if (!conscript(g, c.id, hundreds).ok) return false;
+  if (!conscript(g, c.id, hundreds,'ai').ok) return false;
   return spend(2) ? true : null;
 }
 
