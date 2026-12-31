@@ -663,7 +663,11 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const t0 = performance.now(), budget = ORIGINAL.skirmishRound / rate(), left = battle.queue.length + 1;
     if (ev.type === 'capture') captureSound(audio);
     acting = true;
-    try { await view.play(ev, hooks); if (holding || looking) await view.settle?.(); } finally { acting = false; }
+    try {
+      await view.play(ev, hooks);
+      if (ev.counter) await view.play(ev.counter, hooks);
+      if (holding || looking) await view.settle?.();
+    } finally { acting = false; }
     if (holding || looking) { holding = false; if (battle.over) drawConsole(); else setPaused(true); }
     if (ev.type === 'round') {
       const rest = Math.min(ORIGINAL.skirmishAct / rate(), budget - (performance.now() - roundAt - heldFor()));
@@ -678,8 +682,9 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       const wait = t0 + beat - performance.now();
       if (wait > 0) await beatWait(wait);
     }
-    if (ev.type === 'attack' && ev.kill && ev.t.kind === 'gen') log(t('tactical.log_killed', { who: name(battle.side[ev.t.side].id) }));
-    if (ev.type === 'attack' && ev.spared) log(t('tactical.log_captured', { who: name(battle.side[ev.t.side].id) }));
+    const blow = ev.counter ?? ev;
+    if (blow.type === 'attack' && blow.kill && blow.t.kind === 'gen') log(t('tactical.log_killed', { who: name(battle.side[blow.t.side].id) }));
+    if (blow.type === 'attack' && blow.spared) log(t('tactical.log_captured', { who: name(battle.side[blow.t.side].id) }));
     if (ev.type === 'exit' && ev.pursuit) {
       const p = ev.pursuit, nm = name(battle.side[ev.u.side].id);
       log(p.hit ? t('tactical.log_pursued', { who: nm, dmg: p.dmg, from: p.from, to: p.from - p.dmg }) : t('tactical.log_escaped', { who: nm }));

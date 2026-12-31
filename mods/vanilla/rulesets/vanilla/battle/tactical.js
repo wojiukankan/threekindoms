@@ -8,7 +8,7 @@ import { mods } from '../../../../../engine/mod/runtime.js';
 // axis-greedy stepping with one alternate axis, four commands (前进/后退/待机/包围), six tactics with
 // their costs and effects, AI command schedule and tactic priorities, capture and AI withdrawal.
 // The engine is stepped by the UI (one event per call) or run to the end for AI-only battles.
-import { stat, data } from '../../../../../engine/core/game/context.js';
+import { stat, data, maxHp } from '../../../../../engine/core/game/context.js';
 import { troopInfo, troopDamage } from '../../../../../engine/core/battle/troop-types.js';
 import { troopComposition } from '../../../../../engine/core/battle/troops.js';
 import { prepareActions, actionState, grantAction, available, spend } from './action-limits.js';
@@ -382,10 +382,21 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     }
     return null;
   }
-  attack(u, t, ranged) {
+  recoverHp(s, amount, source) {
+    const side = this.side[s], unit = this.gen(s);
+    if (!side || !unit || this.preview || this.over || unit.dead || unit.out || !Number.isFinite(amount)) return 0;
+    const before = side.hp;
+    const gain = Math.max(0, Math.min(Math.floor(amount), maxHp(side.o,side.id,this.g) - before));
+    if (gain) {
+      unit.hp = side.hp = before + gain;
+      mods.emit('battle.hpRecovered',this.g,{battle:this,side,unit,officer:side.o,before,gain,source,round:this.round});
+    }
+    return gain;
+  }
+  attack(u, t, ranged, counter = false) {
     const S = this.side[u.side], T = this.side[t.side];
     const hooks = mods.has('unit.*') || mods.has('battle.damage');
-    const detail = hooks && {battle:this,attacker:u,target:t,ranged,officer:S.o,targetOfficerId:T.id};
+    const detail = hooks && {battle:this,attacker:u,target:t,ranged,counter,officer:S.o,targetOfficerId:T.id};
     if (hooks) mods.emit('unit.beforeAttack',this.g,detail);
     let F = S.F + passiveStrength(this, 'morale', u);
     const flames = u.kind === 'arc' && ranged ? (S.fx.fire > 0 ? 1 : 0) + passiveStrength(this, 'fire', u) : 0;
@@ -394,6 +405,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       F = Math.floor(((ranged ? 70 : 60) * F) / 100);
       if (fire) F = Math.min(100, F + Math.floor(flames * this.r(10)));
     }
+    if (hooks && mods.has('unit.basePower'))
+      F = Math.max(0,Math.floor(mods.modify('unit.basePower',this.g,F,detail,S.id)));
     const H = u.kind === 'gen' ? S.hp : u.hp;
     let D = Math.floor(((F + (u.kind === 'gen' ? S.eq.atk : 0)) * B(H)) / 100);
     if (t.kind === 'cav') D = Math.floor(D / 2) + Math.floor(D / 4);
@@ -418,12 +431,22 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       if (t.kind === 'gen') { const how = this.fell(t.side); if (how !== 'dead') { ev.kill = false; ev.spared = how; } }
     }
     if (!hooks) return ev;
+    if (counter) ev.isCounter = true;
     if (!hit) ev.miss=true;
     if (critical) ev.critical=true;
     Object.assign(detail,{event:ev,damage:dealt,hit,critical,source:fire?'fire':ranged?'ranged':'melee'});
     mods.emit('unit.attack',this.g,detail);
     mods.emit('unit.afterAttack',this.g,detail);
     if (ev.kill) mods.emit('unit.killed',this.g,detail);
+    // A response is a combat event, not a queued turn. Even a lethal one
+    // must accompany the original event because the UI stops at battle.over.
+    if (!counter && !ranged && mods.has('unit.counterAttack') && !this.over &&
+        !t.dead && !t.out && !u.dead && !u.out && Math.abs(t.x-u.x)+Math.abs(t.y-u.y) === 1 &&
+        mods.rule('unit.counterAttack',this.g,false,{
+          battle:this, unit:t, target:u, event:ev, hit, damage:dealt, critical, round:this.round,
+        })) {
+      ev.counter = this.attack(t,u,false,true);
+    }
     return ev;
   }
   // Axis-greedy step with one alternate try (S07).

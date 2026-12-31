@@ -504,7 +504,9 @@ export function createTacticalView(T, sprites) {
           // 火矢: the arrows set the struck squad alight for a moment
           if (ev.fire) { const at = b.clone().setY(b.y + 0.7); flames(scene, at, '#ff9a50', { n: 6, spread: 0.35, h: 0.9, ms: d(800) }, tween); embers(scene, at, 14, '#ff7a30', { spread: 0.35, rise: 1.4, size: 0.3, ms: d(800) }, tween); }
           popup(ev.dmg ? `-${ev.dmg}` : '0', b.clone().setY(b.y + 1.0), tv.look);
-          reel(ev.t); tag(ev.t); hooks.update?.();
+          reel(ev.t); tag(ev.t);
+          if (ev.u.kind === 'gen' && !ev.u.dead) tag(ev.u);
+          hooks.update?.();
         };
         if (ev.ranged) {
           // Each archer looses his own arrow at a man of the target squad; the first to land is the hit.
