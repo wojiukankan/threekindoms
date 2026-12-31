@@ -119,3 +119,31 @@ test('officer provider writes isolated templates, fires once per change and surv
   assert.deepEqual(G.troopComposition(saved,0),G.baseTroopComposition(saved,0));
   assert.deepEqual(mods.errors,[]);
 });
+
+test('composition distinguishes explicit defaults, precedence and inactive slots from the full editable template', async () => {
+  let source;
+  await install('first', m => {
+    m.ui.officer.composition(({template}) => template);
+    m.rules.register('battle.composition', ({saved,previous}) => {
+      source = saved;
+      return previous.map((key,i) => saved[i] ? key : 'cav');
+    });
+  });
+  await install('last');
+  const g = game(), officer = g.officers[0];
+  officer.soldiers = 301;
+  const slots = ['arc','inf',null,null,'absent/type','inf'];
+  G.setTroopComposition(g,0,slots,'first');
+  G.setTroopComposition(g,0,[null,'arc','unknown'],'last');
+  assert.deepEqual(G.troopComposition(g,0), ['arc','arc','cav','cav']);
+  assert.deepEqual(source,[{troop:'arc',modId:'first'},{troop:'arc',modId:'last'},null,null]);
+  source[0].troop = 'cav';
+  const [template] = mods.provide('officer.composition',g,{officer});
+  assert.deepEqual(template, slots);
+  template.pop();
+  assert.deepEqual(G.savedTroopComposition(g,officer,'first'), slots);
+  officer.soldiers = 600;
+  assert.deepEqual(G.troopComposition(g,0).slice(4), ['cav','inf']);
+  assert.deepEqual(source.slice(4), [null,{troop:'inf',modId:'first'}]);
+  assert.deepEqual(mods.errors,[]);
+});

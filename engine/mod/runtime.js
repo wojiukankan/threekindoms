@@ -175,6 +175,7 @@ export class Runtime {
             const options = { soldiers:live?.soldiers, side:live?.side };
             return fn({ ...ctx, base:G.baseTroopComposition(game,officer,options),
               composition:G.troopComposition(game,officer,options),
+              template:G.savedTroopComposition(game,officer,owner),
               setComposition:slots => G.setTroopComposition(game,officer,slots,owner) });
           },opts),
         },

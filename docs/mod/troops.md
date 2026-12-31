@@ -26,6 +26,8 @@
 
 返回完整数组，或返回 `undefined` 保留上一条的结果。最终数组中无法识别的键和空位沿用该位置进入规则前的兵种，超出实际队数的部分不参战。阵型预览会多次调用，查询中不要抽随机数、扣费或写存档。
 
+`saved` 和实际队伍一一对应。每个位置为 `null`（没有有效指定）或 `{ troop, modId }`（最后生效的模板及来源）。即使选的兵种和原版相同，仍能识别出玩家选过。自动配兵时可用 `saved[i] ? previous[i] : pick(i)` 保留指定位置。停用的模组和未加载的兵种不占位置。后续规则改的是 `previous`，不会重算 `saved`。
+
 如果你的模组只允许骑换弓、弓换步，可用 `G.canDowngradeTroop(from, to)` 判断这一步是否可行。`G.downgradeTroop(slots, index, to)` 返回副本，按从 0 开始的数组下标换一队，不符合这个顺序时副本不变。其他编成规则可以自行决定怎么换。
 
 ```js
@@ -35,6 +37,8 @@ mod.rules.register('battle.composition', ({ G, previous, castle }) => {
 ```
 
 ## 武将面板和存档
+
+面板回调的 `template` 是当前模组给这名武将保存的完整模板副本，等同于 `G.savedTroopComposition(game, officer, mod.id)`。没有模板时返回空数组。编辑时从这份副本开始，保留缺兵时未出战的队伍、空位和暂时找不到的兵种。改完再调用 `setComposition` 保存。
 
 `mod.ui.officer.composition(fn)` 在武将面板增加入口，返回值与 `mod.ui.officer.tabs` 相同，也可返回标签、节点或空值。回调额外提供 `officer`、`live`、`base`、`composition` 和 `setComposition(slots)`。查看战斗资料时 `live` 带有当时的兵力，面板查询的是用这份兵力重新布阵的结果。修改只影响以后布阵。
 

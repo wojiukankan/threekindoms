@@ -39,9 +39,20 @@ export function baseTroopComposition(game, ref, options = {}) {
   return original(game, deployment(game, ref, options));
 }
 
-function overlay(slots, choices) {
+function overlay(slots, choices, saved, owner) {
   if (!Array.isArray(choices)) return slots;
-  return slots.map((key, i) => troopInfo(choices[i]) ? choices[i] : key);
+  return slots.map((key, i) => {
+    if (!troopInfo(choices[i])) return key;
+    if (saved) saved[i] = { troop:choices[i], modId:owner };
+    return choices[i];
+  });
+}
+
+// Unlike a deployed line, the owner's template includes currently unoccupied
+// positions and references to troop definitions that may not be loaded.
+export function savedTroopComposition(game, ref, modId) {
+  const slots = game.mods?.[modId]?.troopCompositions?.[officerOf(game,ref).id];
+  return Array.isArray(slots) ? slots.slice() : [];
 }
 
 // Use only active plugins, in load order. A dormant mod's saved orders remain
@@ -49,12 +60,13 @@ function overlay(slots, choices) {
 export function troopComposition(game, ref, options = {}) {
   const detail = deployment(game, ref, options);
   const base = original(game, detail);
+  const saved = mods.has('battle.composition') ? Array(base.length).fill(null) : null;
   let slots = base;
   if (game.mods) for (const id of mods.plugins.keys()) {
-    slots = overlay(slots, game.mods[id]?.troopCompositions?.[detail.officer.id]);
+    slots = overlay(slots, game.mods[id]?.troopCompositions?.[detail.officer.id],saved,id);
   }
-  if (!mods.has('battle.composition')) return slots;
-  return overlay(slots, mods.rule('battle.composition', game, slots.slice(), { ...detail, base:base.slice() }));
+  if (!saved) return slots;
+  return overlay(slots, mods.rule('battle.composition', game, slots.slice(), { ...detail, saved, base:base.slice() }));
 }
 
 // Save keys only, separately from the author's own state and migration schema.
