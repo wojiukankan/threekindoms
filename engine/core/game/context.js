@@ -130,8 +130,8 @@ export function maxHp(o, id = o.id, game = mods.current) {
 
 // Read a temporary bonus only for calculations. Never put it back in the record.
 export function stat(g, officer, key) {
-  if (!mods.has('officer.stat')) return officer[key];
-  return mods.modify('officer.stat',g,officer[key],{officer,key});
+  const rows=mods.statRows;
+  return rows.length ? mods.officerStat(g,officer,key,rows) : officer[key];
 }
 
 // ---------- RNG ----------

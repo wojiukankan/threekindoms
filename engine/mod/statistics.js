@@ -19,7 +19,8 @@ function update(runtime,game,id,key,delta) {
   const value=before+delta;
   if (!Number.isFinite(value) || !delta) return before;
   row[key]=value;
-  runtime.emit('officer.statChanged',game,{officer,officerId:id,key,before,value,delta});
+  if (runtime.listeners.has('officer.statChanged'))
+    runtime.emit('officer.statChanged',game,{officer,officerId:id,key,before,value,delta});
   return value;
 }
 
@@ -101,6 +102,7 @@ export function recordStats(runtime,game,name,d) {
     case 'mission.success': add(d.executor,'mission.'+d.action); break;
     case 'month.start': {
       for (const c of game.cities??[]) if (c.officers[0]!=null) add(c.officers[0],'office.governor');
+      if (!runtime.has('office.corpsLeaders')) break;
       const leaders=new Set(runtime.provide('office.corpsLeaders',game,{}).flat());
       for (const who of leaders) add(who,'office.corps');
       break;

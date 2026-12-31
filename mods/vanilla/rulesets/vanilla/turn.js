@@ -97,8 +97,7 @@ const rotate = rule('rotate', async function(g, io) {
       const date = { year:g.year, month:g.month + 1 };
       if (g.month === 0) await mods.sequence('year.start', g, date);
       await mods.sequence('month.start', g, date);
-      if (mods.has('city.turnStart')) for (const city of g.cities)
-        mods.emit('city.turnStart',g,{city,...date});
+      if (mods.cityRows.length) for (const city of g.cities) mods.cityTurnStart(g,city,date);
       if (g.month === 3) await io.event({ type: 'income', kind: 'gold', list: income(g, 'gold') });
       else if (g.month === 9) await io.event({ type: 'income', kind: 'rice', list: income(g, 'rice') });
       else { const list = riots(g); if (list.length) await io.event({ type: 'riot', list }); }

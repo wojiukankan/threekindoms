@@ -65,3 +65,34 @@ test('a preview before start, replacement slots and reinstallation do not keep s
   r.start(g,true);
   assert.notEqual(current.state,get().state);
 });
+
+test('specialized dispatch preserves city and officer zero, debug counters, order and nested calls',async()=>{
+  const r=new Runtime(), g={officers:[{id:0,int:70,war:80}]}, city={id:0,officers:[0],faction:0};
+  const o=g.officers[0], events=[];
+  r.debug=true;
+  await r.install({id:'test',version:'1'},{register(m){
+    m.on('city.turnStart',ctx=>{
+      events.push([ctx.cityId,ctx.faction,ctx.governor,ctx.year,ctx.month]);
+      ctx.year=-1;
+    });
+    m.on('city.turnStart',ctx=>events.push(ctx.year));
+    m.modify('officer.stat',(n,c)=>{
+      if(c.key==='war') {
+        events.push(r.officerStat(g,o,'int',r.statRows));
+        events.push([c.officerId,c.key]);
+      }
+      return n+1;
+    });
+    m.modify('officer.stat',n=>2*n,{priority:-2});
+    m.modify('command.effect',(n,c)=>{ events.push([c.officerId,c.officer.id,c.cityId,c.governor]); return n; });
+  }});
+  r.start(g,false);
+  r.cityTurnStart(g,city,{year:189,month:1});
+  assert.equal(r.officerStat(g,o,'war',r.statRows),161);
+  assert.equal(r.modify('command.effect',g,10,{city,executor:0},0),10);
+  assert.deepEqual(events,[[0,0,0,189,1],189,141,[0,'war'],[0,0,0,0]]);
+  assert.deepEqual(r.statRows.map(x=>x.stats.count),[2,2]);
+  assert.deepEqual(r.errors,[]);
+  r.dispose();
+  assert.equal(r.statRows.length+r.cityRows.length+r.modifiers.size+r.listeners.size,0);
+});

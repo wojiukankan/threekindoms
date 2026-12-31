@@ -57,7 +57,7 @@ export function commandCost(g, amount, action, city, executor, source = 'player'
 export function effect(g, amount, action, city, executor, source = 'player', field) {
   amount = effectByRules(g,amount,action,city,executor,source,field);
   if (!mods.has('command.effect')) return amount;
-  return Math.max(0,Math.floor(mods.modify('command.effect',g,amount,{action,city,executor,source,field})));
+  return Math.max(0,Math.floor(mods.modify('command.effect',g,amount,{action,city,executor,source,field},executor)));
 }
 
 export function successRate(g, rate, action, city, executor, target, source = 'player') {

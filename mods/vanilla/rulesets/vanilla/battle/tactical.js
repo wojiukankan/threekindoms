@@ -131,7 +131,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   actionCount(u) {
     const count = troopInfo(u.troop)?.actions ?? (u.kind === 'cav' || u.kind === 'gen' ? 2 : 1);
     if (!mods.has('unit.actionCount')) return count;
-    return Math.floor(mods.modify('unit.actionCount', this.g, count, { battle:this, unit:u }));
+    return Math.floor(mods.modify('unit.actionCount', this.g, count, { battle:this, unit:u },this.side[u.side].id));
   }
   // Round cadence (S06): by type, attacker slots then defender, cavalry/generals act twice.
   buildQueue() {
@@ -269,7 +269,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   attackRange(u) {
     const base = troopInfo(u.troop)?.range ?? (u.kind === 'arc' ? 4 : 1);
     const range = base + (u.kind === 'arc' ? this.xbowBonus(u) : 0);
-    return mods.has('unit.attackRange') ? Math.max(1, Math.floor(mods.modify('unit.attackRange', this.g, range, { battle:this, unit:u }))) : range;
+    return mods.has('unit.attackRange') ? Math.max(1, Math.floor(mods.modify('unit.attackRange', this.g, range, { battle:this, unit:u },this.side[u.side].id))) : range;
   }
   // Manual and AI attacks share the four rays, including the adjacent cell:
   // a wall or foe there stops the shot, and that foe is fought in melee.
@@ -341,7 +341,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     if (hooks || mods.has('troops')) D = troopDamage(D, u, t, this, ranged);
     let hit = true, critical = false;
     if (hooks) {
-      D = mods.modify('battle.damage',this.g,D,detail);
+      D = mods.modify('battle.damage',this.g,D,detail,S.id);
       // A certain result must not consume the next draw.
       const roll = chance => chance>=100 || (chance>0 && this.r(100)<chance);
       hit = roll(mods.modify('unit.hitChance',this.g,100,detail));

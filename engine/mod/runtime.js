@@ -35,6 +35,10 @@ export class Runtime {
   statKeys = new Set();
   stableStats = true;
   handlers = new Map();
+  modifiers = new Map();
+  listeners = new Map();
+  statRows = empty;
+  cityRows = empty;
   names = new Set();
   errors = [];
   services = {};
@@ -63,11 +67,15 @@ export class Runtime {
 
   // Rebuild only when the set of plugins changes, never in a rule or render loop.
   reindex() {
+    this.lastBinding = null;
     this.bindings = new WeakMap();
     this.statKeys.clear();
     this.stableStats=true;
     this.trackStats=false;
     this.handlers.clear();
+    this.modifiers.clear();
+    this.listeners.clear();
+    this.statRows = this.cityRows = empty;
     this.definitions.clear();
     this.grants.clear();
     this.names.clear();
@@ -82,7 +90,13 @@ export class Runtime {
       this.names.add(name);
       this.names.add(name.split('.')[0] + '.*');
     }
-    for (const list of this.handlers.values()) list.sort((a,b) => a.priority-b.priority);
+    for (const [type,list] of this.handlers) {
+      list.sort((a,b) => a.priority-b.priority);
+      if (type.startsWith('modify:')) this.modifiers.set(type.slice(7),list);
+      if (type.startsWith('on:')) this.listeners.set(type.slice(3),list);
+    }
+    this.statRows = this.modifiers.get('officer.stat') ?? empty;
+    this.cityRows = this.listeners.get('city.turnStart') ?? empty;
     for (const {value} of this.entries('statistics')) if (typeof value==='string') this.statKeys.add(value);
     this.trackStats=this.handlers.has('statistics') || this.handlers.has('on:officer.statChanged');
     this.innateTraits = indexTraits(this);
@@ -181,6 +195,9 @@ export class Runtime {
   // service list, settings and the secret values local to each dispatch.
   bindings = new WeakMap();
   binding(plugin,game,slot) {
+    const last = this.lastBinding;
+    if (last && last.game === game && last.plugin === plugin && last.slot === slot &&
+        last.factory === this.services.actions) return last;
     let cache = this.bindings.get(game);
     if (!cache) {
       cache = new WeakMap();
@@ -188,11 +205,12 @@ export class Runtime {
     }
     let api = cache.get(plugin);
     if (!api || api.slot !== slot || api.factory !== this.services.actions) {
-      api = {slot, factory:this.services.actions, actions:this.services.actions?.(game),
+      api = {game,plugin,slot, factory:this.services.actions, actions:this.services.actions?.(game),
         state:stateContext(plugin,game).state, random:n => this.services.rng(game)(n),
         stats:statsFor(this,game,plugin), traits:traitAPI(this,game,plugin.id), titles:titleAPI(this,game,plugin.id)};
       cache.set(plugin,api);
     }
+    if (game === this.current) this.lastBinding = api;
     return api;
   }
 
@@ -206,11 +224,45 @@ export class Runtime {
       stats:api.stats, traits:api.traits, titles:api.titles, random:api.random };
   }
 
+  // These calls have a fixed shape in the vanilla rules. Direct mod.emit /
+  // modify calls still accept arbitrary extra fields through payload().
+  officerStat(game,officer,key,rows) {
+    let result = officer[key];
+    for (let i=0; i<rows.length; i++) {
+      const {plugin,value} = rows[i];
+      try {
+        const ctx = this.context(plugin,game);
+        ctx.officer = officer;
+        ctx.officerId = officer.id;
+        ctx.key = key;
+        const next = value(result,ctx);
+        if (Number.isFinite(next)) result=next;
+      } catch (error) { this.report(plugin.id,error); }
+    }
+    return result;
+  }
+
+  cityTurnStart(game,city,date) {
+    for (const {plugin,value} of this.cityRows) {
+      try {
+        const ctx = this.context(plugin,game);
+        ctx.city=city;
+        ctx.cityId=city.id;
+        ctx.governor=city.officers?.[0];
+        ctx.faction=city.faction;
+        ctx.year=date.year;
+        ctx.month=date.month;
+        ctx.officerId=undefined;
+        value(ctx);
+      } catch (error) { this.report(plugin.id,error); }
+    }
+  }
+
   emit(name, game, detail) {
     if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
     if (name==='officer.defected' && this.has('officer.factionChanged'))
       this.emit('officer.factionChanged',game,{...detail,faction:detail.faction??detail.city?.faction});
-    for (const { plugin, value } of this.entries('on:' + name)) {
+    for (const { plugin, value } of this.listeners.get(name) ?? empty) {
       try { value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
     }
@@ -219,7 +271,7 @@ export class Runtime {
   async sequence(name, game, detail) {
     if (name === 'month.start' && this.has('traits')) expireTraits(this,game);
     if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
-    for (const { plugin, value } of this.entries('on:' + name)) {
+    for (const { plugin, value } of this.listeners.get(name) ?? empty) {
       try { await value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
     }
@@ -237,11 +289,20 @@ export class Runtime {
     return result;
   }
 
-  modify(name, game, initial, detail) {
+  // Fixed battle and command arguments already identify their actor.
+  // All other calls retain full event inference, including custom rulesets.
+  modify(name, game, initial, detail, actorId) {
     let result = initial;
-    for (const { plugin, value } of this.entries('modify:' + name)) {
+    for (const { plugin, value } of this.modifiers.get(name) ?? empty) {
       try {
-        const next = value(result, this.payload(plugin,game,detail));
+        const ctx = actorId == null ? this.payload(plugin,game,detail) :
+          Object.assign(this.context(plugin,game),detail,{officerId:actorId,officer:detail.officer ?? game.officers[actorId]});
+        if (actorId != null && detail.city) {
+          ctx.cityId=detail.city.id;
+          ctx.governor=detail.city.officers?.[0];
+          ctx.faction=detail.city.faction;
+        }
+        const next = value(result,ctx);
         if (Number.isFinite(next)) result = next;
       } catch (error) { this.report(plugin.id, error); }
     }
@@ -269,12 +330,14 @@ export class Runtime {
 
   exit() {
     if (this.current) this.notify('exit', this.current);
+    this.lastBinding = null;
     this.current = null;
   }
 
   dispose() {
     this.exit();
     this.notify('dispose');
+    this.lastBinding = null;
     this.bindings = new WeakMap();
     this.plugins.clear();
     this.names.clear();
@@ -282,6 +345,9 @@ export class Runtime {
     this.stableStats=true;
     this.trackStats=false;
     this.handlers.clear();
+    this.modifiers.clear();
+    this.listeners.clear();
+    this.statRows = this.cityRows = empty;
     this.definitions.clear();
     this.grants.clear();
     this.innateTraits.clear();
