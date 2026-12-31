@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, skipIntro, closeMessages, openCmds } from '../shared/game.mjs';
 
-test('enable growth in manager, reload, pick secret and play with a data pack', async () => {
+test('enable growth in manager, reload, apply growth directly and play with a data pack', async () => {
   const server = await startGame();
   try {
     const page = await server.open('&pack=sample-cities');
@@ -15,7 +15,7 @@ test('enable growth in manager, reload, pick secret and play with a data pack', 
     await page.waitForFunction(() => window.__game?.debug);
     await skipIntro(page);
     await page.getByText('新的征程').click();
-    await page.locator('[data-secret="growth-stats/growth"]').click();
+    assert.equal(await page.locator('[data-secret="growth-stats/growth"]').count(),0);
     await page.locator('.ruler', { hasText:'刘备' }).dblclick();
     await page.waitForFunction(() => document.body.dataset.screen === 'strategy');
     const stop = closeMessages(page, { aiTurns:true });
@@ -28,9 +28,9 @@ test('enable growth in manager, reload, pick secret and play with a data pack', 
         G.addExp(g, 0, 0);
         G.save(g, 1);
         const save = G.load(1);
-        return [save.cities.length, save.mods['growth-stats'].secrets.growth,
+        return [save.cities.length, save.mods['growth-stats'].settings.hpCap,
           save.mods['manual-tactical'].version, save.officers[0].maxHp, save.officers[0].hp];
-      }), [32,true,'1.0.0',83,71]);
+      }), [32,83,'1.0.0',83,71]);
     } finally { stop(); }
     await page.evaluate(async () => {
       const {mods} = await import('./engine/mod/runtime.js');

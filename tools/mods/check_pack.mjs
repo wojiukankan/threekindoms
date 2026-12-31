@@ -63,7 +63,7 @@ export function checkPack(dir) {
     pack.locales = {};
     for (const l of PACK_LOCALES) { try { const m = read(`locales/${l}.json`); if (m !== undefined) pack.locales[l] = m; } catch (e) { errors.push(at(`locales/${l}.json`, e.message)); } }
   }
-  const extra = fs.readdirSync(dir).filter((f) => !['pack.json', ...PACK_FILES, 'README.md', ...(pack.meta?.game !== 1 ? ['locales'] : [])].includes(f));
+  const extra = fs.readdirSync(dir).filter((f) => !['pack.json', ...PACK_FILES, 'README.md', 'readme.md', ...(pack.meta?.game !== 1 ? ['locales'] : [])].includes(f));
   if (fs.existsSync(path.join(dir, 'locales')) && pack.meta?.game !== 1) extra.push(...fs.readdirSync(path.join(dir, 'locales')).filter((f) => !LOCS.includes(f)).map((f) => `locales/${f}`));
   if (extra.length) warnings.push(t('pack.unread_files', { list: extra.join(t('rules.list_sep')) }));
   if (pack.meta?.game === 1) warnings.push(t('pack.legacy_format'));

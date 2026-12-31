@@ -1,7 +1,7 @@
 {
  "zh-Hans": {
   "name": "成长强化",
-  "description": "升级增加体力，读书增加人德。上限设置用于新游戏。",
+  "description": "加载即生效，升级增加体力，读书增加人德。已有存档保留原上限。",
   "author": "我就看看",
   "hpCap": "体力上限",
   "virtueCap": "人德上限",
@@ -9,7 +9,7 @@
  },
  "en": {
   "name": "Officer growth",
-  "description": "Gain HP on level-up and Virtue through study. Caps apply to new games.",
+  "description": "Active when loaded. Gain HP on level-up and Virtue through study. Existing saves keep their caps.",
   "author": "我就看看",
   "hpCap": "HP cap",
   "virtueCap": "Virtue cap",

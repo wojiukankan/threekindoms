@@ -31,8 +31,10 @@ test('install ZIP with nested modules, apply, read legacy campaign and uninstall
       const slot = game.mods['growth-stats'];
       slot.secrets.growth = false;
       mods.start(game,true);
-      return [mods.plugins.get('growth-stats').installed,o.virtue > 10,slot.secrets.growth];
-    }),[true,true,false]);
+      const before = o.virtue;
+      G.study(game,city.id,id);
+      return [mods.plugins.get('growth-stats').installed,before > 10,o.virtue > before];
+    }),[true,true,true]);
     await page.getByText('卸载 ZIP').click();
     await apply();
     await open();

@@ -1,0 +1,184 @@
+# 玩法 MOD 开发指南
+
+第一次写 MOD，先跑通下面的按钮示例。想改某条玩法，可以从[钩子速查表](hooks.md)查到事件名、参数、返回值和调用位置。
+
+| 想做什么 | 从哪里开始 |
+| --- | --- |
+| 做历史事件、每月发放物资 | [年月和回合事件](hooks.md#turns)，用 `state` 记录是否已触发 |
+| 做武将成长、特性、招募奖励 | [内政、人才和武将事件](hooks.md#civil)，按来源和实际收益筛选 |
+| 改收入、经验倍率、伤害或行动次数 | [数值修改](hooks.md#numbers)，在公式结算前返回新值 |
+| 改战死、撤退、读书、搜索或电脑策略 | [规则钩子](hooks.md#rules)，读取并按需替换上一条规则的结果 |
+| 加战略按钮、城市指令、开局秘策或白兵控制 | [界面和操作入口](hooks.md#ui) |
+| 查为什么列表里没出现、读档后没生效 | [挂载流程和排查方法](#mount) |
+
+## 1. 跑通第一个模组
+
+在仓库根目录运行。把 `my-mod` 换成自己的英文 ID，第二个参数是显示名，可省略。
+
+```sh
+node tools/mods/create_mod.mjs my-mod "我的模组"
+node tools/mods/check_mod.mjs my-mod
+node tools/mods/check_mod.mjs --all --index
+```
+
+打开游戏标题画面，进入「模组管理」，启用「我的模组」，点「应用并重新加载」。开局或读档后，在战略地图顶部点「我的模组」。点两次后存档，读档再点一次，应显示本局已打开 3 次。新开一局会从 1 开始。
+
+- 创建工具生成新目录，不会覆盖已有文件，也不自动改索引。
+- 单项检查可以传 ID 或原版路径，例如 `node tools/mods/check_mod.mjs official/ageless`。命令会检查清单、入口导出、可解析的相对导入、脚本语法、语言表、数值设置和依赖，不执行模组代码。界面和游戏效果仍需在游戏里验证。
+- `--all` 只检查。加上 `--index` 后，检查通过才更新 [plugins.json](../../mods/plugins.json)。保留已有顺序，追加新项，移除已删除的路径。原版基础规则和地图包不加入玩法索引。游戏运行时不会自动调用这些工具。
+
+## 2. 目录和清单
+
+| 文件 | 用途 |
+| --- | --- |
+| `mod.json` | `id` 与目录名一致，`apiVersion` 为 1，`version` 是版本号，`entry` 指向入口。 |
+| `main.js` | 导出 `register(mod)`，在这里注册菜单、事件和规则。 |
+| `locales/strings.json` | 用 `zh-Hans`、`en` 分组。清单的 `labels` 指向此文件。用 `mod.t('count',{n:3})` 替换文本中的 `{n}`。 |
+| `readme.md` | 写清楚功能、启用方法、旧档行为和依赖。 |
+
+`enabledByDefault` 只决定内置模组首次出现在管理器时的状态。需要其他模组时，把对方 ID 放进 `dependencies` 数组。用户也需要加载这些依赖。要分发给其他人，见 [ZIP 安装与制作](zip.md)。地图数据包用 [check_pack.mjs](../../tools/mods/check_pack.mjs) 检查。
+
+<a id="mount"></a>
+
+## 3. 游戏怎么挂载 MOD
+
+**模组管理决定这一页加载哪些代码，存档提供这一局的数据。** 同一个 MOD 只需要注册一次。每次开局或读档，游戏都会把当前这局的数据交给它。
+
+```text
+内置目录 → mods/plugins.json → mod.json 和语言表 ┐
+                                                ├→ 按 ID 合并 → 启用状态、依赖、顺序
+本地 ZIP → 读取已安装的压缩包 → mod.json 和语言表 ┘                    ↓
+                                                        导入入口并等待 register(mod)
+                                                                      ↓
+                                            注册事件、规则、菜单等，等待游戏调用
+                                                                      ↓
+                       开局或读档 → 准备本局数据和设置 → new 或 load → ready
+```
+
+### 从文件到入口函数
+
+1. **发现内置模组。** [启动代码](../../engine/app.js)调用 [discover](../../engine/mod/loader.js) 读取 `mods/plugins.json`。索引里填相对目录，如 `official/ageless`。加载器以路径最后一段作为 ID，再读取该目录的 `mod.json` 和可选语言表。只复制目录不会自动加入索引。
+2. **读取本地 ZIP。** [模组管理](../../engine/mod/ui/manager.js)里导入后，点「应用并重新加载」才会保存并刷新页面。网页和安卓从 IndexedDB 读取，桌面版通过桌面接口读取。脚本包由 [archive.js](../../engine/mod/archive.js) 在内存里解析，相对导入转成浏览器可加载的 Blob 地址。ZIP 不需要写入仓库索引。脚本和游戏共享页面权限，只安装可信来源。
+3. **按 ID 合并。** [overlay](../../engine/mod/library.js) 让本地 ZIP 覆盖同 ID 的内置项，两份代码不会同时注册。调试仓库里的代码时，先检查是否装了同名 ZIP。地图包 `pack.json` 走数据合并流程。[原版基础规则](vanilla.md)由 `engine/core/rules.js` 静态导入。这两者都不经过下面的插件注册流程。
+4. **选出要加载的模组。** [plan](../../engine/mod/order.js) 优先采用玩家保存的开关和排序。没有偏好时用 `enabledByDefault` 和 `priority`，默认优先级为 100，数值小的靠前。新导入的 ZIP 默认勾选。依赖要先加载，不会自动开启。缺依赖、循环依赖或依赖加载失败时，对应模组会在管理界面显示问题。
+5. **导入并注册。** [loadPlugins](../../engine/mod/loader.js) 先清理旧运行时，再按顺序导入入口模块，逐个等待 [Runtime.install](../../engine/mod/runtime.js) 调用的 `register(mod)` 完成。这里登记回调，不要在模块顶层读取本局存档。某个入口导入或注册失败时，运行时记录模组 ID 和错误，继续处理其他独立模组。
+
+### 从注册到执行
+
+用「成长强化」追踪一次读书操作。这里有两个不同的对象，`mod` 是入口收到的注册接口，`mods` 是游戏持有的运行时。普通模组只需要前者。
+
+1. [成长强化入口](../../mods/growth-stats/main.js) 调用 `mod.on('officer.studySuccess', fn)`。运行时把函数登记在这个 MOD 的 `on:officer.studySuccess` 下。此时还没有人读书。
+2. 玩家进书馆读书。[study](../../mods/vanilla/commands.js) 检查书馆、智力和钱，成功后扣钱、加智力，再调用 `mods.emit('officer.studySuccess', g, detail)`。读书失败会提前返回。
+3. 运行时找出订阅该事件的已加载模组，按顺序为每个模组建立上下文，把该局的 `game`、该模组自己的 `settings` 和 `state`，以及本次读书的 `officer`、`result` 等一起传给回调。
+4. 成长强化修改武将的人德和结果提示。内政经验也可以监听同一事件，给同一武将加经验。两个模组共享这次操作的武将对象，各自的存档数据分开保存。
+
+菜单也用同一套登记方式。例如 `mod.ui.menu('faction', spec)` 登记到 `menu:faction`。战略地图重绘时，[按钮组件](../../engine/mod/ui/components.js)取出这些条目，生成按钮，点击后调用 `spec.onClick(ctx)`。注册一个新名字不会自动产生触发它的游戏代码。
+
+### 一局游戏内的生命周期
+
+用 `mod.lifecycle({ ... })` 一次登记需要的函数。除 `migrate` 外，下面的回调都接收 `ctx`。生命周期通知不会等待异步操作。
+
+| 回调 | 调用时机与用途 |
+| --- | --- |
+| `migrate(data, oldVersion)` | 旧记录版本与清单版本不同时，在读档回调前运行。同步返回迁移后的模组数据，详见第 10 节。 |
+| `new(ctx)` | 新游戏数据和模组设置就绪后，用于初始化本局计数、任务等。 |
+| `load(ctx)` | 读取记录或继续中断战斗时，恢复已有状态。与 `new` 二选一。 |
+| `ready(ctx)` | 战略界面初始化完成，进入开局消息或恢复战斗之前。需要游戏画面的操作放这里。 |
+| `save(ctx)` | 手动存档、自动存档、中断战斗等写入前。可能多次触发，避免在这里发奖励。 |
+| `exit(ctx)` | 返回标题或切换到另一局之前，清理本局的监听器和临时数据。 |
+| `dispose(ctx)` | 运行时主动清空插件表时调用，此时没有本局对象。浏览器关闭或刷新时不保证触发。 |
+
+[prepare](../../engine/mod/state.js) 在 `new` 或 `load` 前为普通模组建立 `game.mods[id]`。首次使用时读取管理器设置，已有存档沿用自己的设置，缺少的设置项用清单默认值补上。原版秘策的 `storage: "record"` 直接读写旧存档顶层字段，不创建普通模组的数据区。
+
+**加载即生效**的玩法直接注册回调，例如成长强化。**每局可选**的玩法还要注册秘策，并在回调里自己判断 `ctx.secrets`。普通模组在旧档里第一次建立整个模组记录时，秘策默认开启。已有记录的开关会保留。已有记录后新增的秘策按其声明的默认值初始化。
+
+### 排查挂载问题
+
+| 现象 | 先检查 |
+| --- | --- |
+| 管理器找不到模组 | 内置目录是否写入索引，ZIP 是否选了应用并重新加载，清单和语言表能否读取。 |
+| 列表中已勾选，回调没有执行 | 看管理器底部和控制台的 `[mod]` 提示，检查依赖、入口的具名导出 `register` 和事件拼写。 |
+| 修改源码后效果没变 | 同 ID 的 ZIP 是否覆盖了内置项，页面是否重载，当前存档是否仍使用旧设置。 |
+| 开新局有用，读旧档没用 | 初始化是否只写在 `new`，旧数据是否需要迁移，回调是否检查了本局秘策。 |
+| 一次招募给了两份奖励 | 同一动作可能产生多条通知。按[事件先后顺序](hooks.md#civil)只选一个结算点。 |
+
+## 4. 怎么选钩子
+
+完整清单见[钩子速查表](hooks.md)。下表以开发土地为例，区分改变结果、观察结果和新增操作。
+
+| 目标 | 接口 | 怎么用 |
+| --- | --- | --- |
+| 开发多得两点土地 | `mod.modify` | 修改 `city.developmentGain`，之后游戏仍会按城市上限截断。 |
+| 每次真正增加土地后记一次功 | `mod.on` | 监听 `city.developed`，判断 `action === 'land' && gain > 0`。 |
+| 给玩家加一个查看功劳的按钮 | `mod.ui.menu` | 在 `faction` 位置读取本局 `state`，打开对话框。 |
+| 改电脑挑选内政行动的方式 | `mod.rules.register` | 在 `ai.policy` 里保留已有策略，只替换相关决策函数。 |
+
+下面是可直接替换模板 `main.js` 的示例。它只统计玩家亲自开发土地的有效次数，不改变玩法。按钮名和提示文字沿用模板语言表，把 `count` 的中文改成「本局成功开发土地 {n} 次」。
+
+```js
+export function register(mod) {
+  mod.on('city.developed', ({ action, gain, source, state }) => {
+    if (source !== 'player' || action !== 'land' || gain <= 0) return;
+    state.set('landCount', (state.get('landCount') ?? 0) + 1);
+  });
+
+  mod.ui.menu('faction', {
+    id: 'land-count',
+    label: mod.t('name'),
+    onClick({ state, ui }) {
+      return ui.dialog({
+        title: mod.t('name'),
+        text: mod.t('count', { n: state.get('landCount') ?? 0 }),
+        choices: [mod.t('ok')],
+      });
+    },
+  });
+}
+```
+
+验证时先点按钮看初始值，再手动开发一次土地。数值确实增长时计数应加 1。开发产业、电脑开发、军团自动执行都不会增加计数。存档并重读，计数应保留。
+
+## 5. 游戏数据
+
+局内上下文的 `ctx.game` 是本局，`ctx.G` 提供查询和原版操作。例如 `ctx.G.citiesOf(ctx.game, ctx.game.player)` 返回玩家城市。需要随机数时使用 `ctx.random(n)`，沿用本局随机序列。
+
+[动作接口](../../engine/mod/actions.js)提供 `ctx.actions.city.develop`、`prevent`、`recruit` 和 `ctx.actions.officer.addExp` 等。经验接口使用内部值，50 对应界面 1 点。动作接口本身不扣玩家命令书。
+
+## 6. 数值修改
+
+把下面代码放进模板的 `register(mod)`，让所有势力的城市金收入增加一成。多个模组会按加载顺序接收上一个模组返回的数值。
+
+```js
+mod.modify('city.income', (amount, { kind }) =>
+  kind === 'gold' ? Math.floor(amount * 1.1) : amount);
+```
+
+其他可修改项包括 `officer.expGain`、`officer.stat`、`city.developmentGain`、`faction.directCities`。返回 `undefined` 时沿用原值。
+
+## 7. 界面扩展
+
+模板使用 `mod.ui.menu('faction', spec)` 在战略地图上加按钮。其他位置有 `title`、`setup`、`officer`、`war`。标题和开局菜单还没有本局数据。可用 `ui.dialog`、`ui.choice`、`ui.panel` 做交互。
+
+新增城市命令用 `mod.commands.register({ id, name, description, execute })`。执行函数收到 `city` 和 `cityId`，返回 `{ ok:true, msg }` 时由命令界面扣一本命令书。免费操作可返回 `noBook:true`。
+
+## 8. 战斗扩展
+
+`battle.damage`、`battle.morale` 和 `unit.actionCount` 是数值修改项。需要让玩家选择动作时，参考[手动白兵](../../mods/manual-tactical/main.js)的 `mod.tactical.registerController`。在 `onUnitTurn` 返回移动、攻击或待机动作，并在收到取消信号时清掉选格和监听器。
+
+## 9. 电脑策略
+
+用 `mod.rules.register('ai.policy', ctx => ...)` 调整策略。只修改需要的字段，保留 `ctx.previous` 中其他规则。参考[电脑好战](../../mods/official/warlike-ai/main.js)。区分玩家和电脑时优先看事件的 `source` 或 `faction`，避免一次操作重复结算。
+
+## 10. 存档和升级
+
+用 `ctx.state.get(key)`、`ctx.state.set(key,value)` 保存本局数据，数据写入 `game.mods[模组ID].data`。只存能写进 JSON 的内容，引用武将和城市时存编号。设置从 `ctx.settings` 读取。停用模组会保留已有数据。
+
+修改数据结构时更新清单版本，注册 `mod.lifecycle({ migrate(data, oldVersion) { return data; } })`，将返回值换成迁移后的数据。迁移函数接收旧数据副本和旧版本号。发布升级时保持 ID 不变。
+
+## 11. 可运行示例
+
+- [成长强化](../../mods/growth-stats/main.js)展示加载后直接生效、按设置限制成长。
+- [内政经验](../../mods/domestic-exp/main.js)展示多事件结算与每月去重。
+- [军团自治](../../mods/corps/main.js)展示菜单、跨月任务、命令书和模组间通信。
+
+修改后至少验证一次新开局、读旧档、保存再读、关闭模组。运行 `node --test tests/mods/mod-tools.test.mjs` 可以单独测试工具流程。

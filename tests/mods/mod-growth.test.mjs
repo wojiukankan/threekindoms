@@ -1,4 +1,4 @@
-// Optional setup rule: level-ups grow HP conservatively and successful study grows Virtue by bands.
+// Optional plugin: level-ups grow HP conservatively and successful study grows Virtue by bands.
 import { readOpening } from '../../tools/database/read_base.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,19 +13,22 @@ import * as rules from '../../mods/growth-stats/rules.js';
 G.setData(D);
 const catalog = await discover(mods, url => JSON.parse(readFileSync(url)));
 await loadPlugins(catalog, { 'growth-stats':{ enabled:true } });
-const enable = g => mods.start(g, false, {}, { 'growth-stats':{ growth:true } });
+const enable = g => mods.start(g, false);
 
 test('growth bands match the agreed thresholds', () => {
   assert.deepEqual([0, 50, 51, 70, 71, 80, 81, 89, 90].map(rules.growthHpGain), [3, 3, 2, 2, 1, 1, 1, 1, 0]);
   assert.deepEqual([0, 39, 40, 54, 55, 64, 65, 74, 75].map(rules.growthVirtueGain), [7, 7, 6, 6, 4, 4, 2, 2, 0]);
 });
 
-test('growth stats are unchanged unless the setup rule is enabled', () => {
+test('disabling the plugin restores original growth', async () => {
+  await loadPlugins(catalog, {});
   const plain = G.newGame(4, 1, 1), id = 0, o = plain.officers[id];
+  mods.start(plain,false);
   o.exp = D.rules.level_exp[o.level - 1];
   const hp = o.hp, max = G.maxHp(o), war = o.war;
   G.addExp(plain, id, 0);
   assert.equal(o.war, war + 5); assert.equal(o.hp, hp); assert.equal(G.maxHp(o), max);
+  await loadPlugins(catalog, { 'growth-stats':{ enabled:true } });
 });
 
 test('enabled level-up raises HP and preserves missing HP', () => {
@@ -57,7 +60,7 @@ test('study keeps the original Int 80 limit and does not grow Virtue on a reject
   const r = G.study(g, cid, id); assert.equal(r.ok, false); assert.equal(r.code, 'full'); assert.equal(o.virtue, 20);
 });
 
-test('computer study also grows Virtue only when the setup rule is enabled', () => {
+test('computer study also grows Virtue when loaded', () => {
   const g = G.newGame(4, 1, 17);
   enable(g);
   for (const c of g.cities) { c.gold = 9999; for (const id of c.officers) { g.officers[id].int = 50; g.officers[id].virtue = 39; } }
@@ -66,14 +69,20 @@ test('computer study also grows Virtue only when the setup rule is enabled', () 
   assert.ok(g.officers.some((o, i) => o.virtue > before[i]), 'enabled AI study should grow at least one Virtue value');
 });
 
-test('an old main campaign imports its growth switch once and leaves original caps intact', () => {
+test('old false flags cannot disable a loaded plugin, saved caps still apply', () => {
   const game = G.newGame(4,1,12);
-  game.growthStats = true;
-  mods.start(game, true);
-  const slot = game.mods['growth-stats'];
-  assert.equal(slot.secrets.growth, true);
-  assert.deepEqual(slot.settings, { hpCap:85, virtueCap:75 });
-  slot.secrets.growth = false;
-  mods.start(game, true);
-  assert.equal(slot.secrets.growth, false);
+  game.growthStats = false;
+  game.mods = { 'growth-stats': { version:'1.0.0', settings:{hpCap:81,virtueCap:41},
+    secrets:{growth:false}, data:{} } };
+  mods.start(game,true);
+  assert.ok(!mods.entries('secret').some(e => e.plugin.id === 'growth-stats'));
+  const c = game.cities.find(c => c.officers.length && D.cities[c.id].facilities.school);
+  const id = c.officers[0], o = game.officers[id];
+  Object.assign(o,{ int:40, virtue:39, maxHp:80, level:1, exp:D.rules.level_exp[0] });
+  c.gold = 500;
+  G.study(game,c.id,id);
+  assert.equal(o.virtue,41);
+  G.addExp(game,id,0);
+  assert.equal(o.maxHp,81);
+  assert.deepEqual(game.mods['growth-stats'].settings,{hpCap:81,virtueCap:41});
 });
