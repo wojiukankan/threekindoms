@@ -18,7 +18,7 @@
  "plugins.trust": "Choose campaigns in New Game. Maps load with campaigns. Toggle gameplay below. Select data packs on the title screen. Scripts can access saves. Import trusted files only.",
  "plugins.pack": "Data · ",
  "plugins.large": "Over 128 MB unpacked",
- "plugins.manifest": "Check mod.json, pack.json, map.json or scenario.json and the entry file",
+ "plugins.manifest": "Check bundle.json, component manifests and entry files",
  "plugins.resource": "Missing file or circular reference {path}",
  "plugins.unavailable": "Unavailable",
  "plugins.scenario": "Campaign · ",

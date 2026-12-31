@@ -2013,7 +2013,7 @@ export default {
 "plugins.failed":"Could not save preferences",
 "plugins.import":"Import ZIP",
 "plugins.large":"Over 128 MB unpacked",
-"plugins.manifest":"Check mod.json, pack.json, map.json or scenario.json and the entry file",
+"plugins.manifest":"Check bundle.json, component manifests and entry files",
 "plugins.map":"Map · ",
 "plugins.missing":"Dependency failed to load ",
 "plugins.mod":"Gameplay · ",

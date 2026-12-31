@@ -1978,7 +1978,7 @@ export default {
 "plugins.failed":"设置未能保存",
 "plugins.import":"导入 ZIP 模组",
 "plugins.large":"解压后超过 128 MB",
-"plugins.manifest":"请检查 mod.json、pack.json、map.json 或 scenario.json 和入口文件",
+"plugins.manifest":"请检查 bundle.json、组件清单和入口文件",
 "plugins.map":"地图 · ",
 "plugins.missing":"依赖加载失败 ",
 "plugins.mod":"玩法 · ",
