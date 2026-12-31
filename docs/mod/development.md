@@ -285,3 +285,5 @@ node --test tests/mods/extensions-ui.test.mjs
 ```
 
 [逐回合对照](../../tools/simulation/pack_parity.mjs)比较固定种子的整局状态。[存档对照](../../tools/mods/check_saves.mjs)覆盖原版和 sample-cities 两套地图，各跑七位君主和三个难度，双向检查手动存档和自动存档。最后一项是浏览器测试，需要项目测试环境中的 Playwright 和 Chrome。
+
+整套基础规则的接口、开发步骤和回归方法见[规则集开发](rulesets.md)。
