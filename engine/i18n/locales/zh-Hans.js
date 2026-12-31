@@ -2588,7 +2588,7 @@ export default {
 "tactical.tip_fire":"弓兵远射威力提升（{n}回合）",
 "tactical.tip_morale":"提升士兵攻击（{n}回合）",
 "tactical.tip_taunt":"邀敌将单挑",
-"tactical.tip_xbow":"弓兵射程增加2格（{n}回合）",
+"tactical.tip_xbow":"弓兵射程+2格（{n}回合）",
 "tactical.told_again":"　再点一次施展",
 "tactical.told_again_withdraw":"　再点「确认撤退」",
 "tactical.told_tactic":"{name}：{tip}",

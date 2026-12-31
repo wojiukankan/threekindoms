@@ -4,6 +4,7 @@ import {readOpening} from '../../tools/database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
 import {Tactical} from '../../engine/core/battle/tactical.js';
 import {mods} from '../../engine/mod/runtime.js';
+import {tn} from '../../engine/i18n/i18n.js';
 
 G.setData((await readOpening()).data);
 afterEach(()=>mods.dispose());
@@ -132,6 +133,21 @@ test('E06: crossbows extend both command modes, and a passive effect never locks
   assert.equal(b.xbowBonus(arc),1);
   assert.equal(b.xbowBonus(second),0);
   assert.equal(b.canTactic('a','morale'),true);
+});
+
+test('crossbows show the bonus and the actual duration with a range penalty or advantage',async()=>{
+  await mods.install({id:'range'},{register(m){
+    m.modify('battle.tacticDuration',(n,{id})=>id==='xbow'?2:n);
+    m.modify('unit.attackRange',(n,{unit})=>n+(unit.side==='a'?-1:1),{kinds:['arc']});
+  }});
+  const {b,arc,target}=board();
+  b.side.d.tp=40;
+  for (const [unit,range] of [[arc,3],[target,5]]) {
+    assert.equal(b.attackRange(unit),range);
+    assert.equal(tn('tactical.tip_xbow',b.tacticDuration(unit.side,'xbow')),'弓兵射程+2格（2回合）');
+    assert.ok(b.tactic(unit.side,'xbow').ok);
+    assert.equal(b.attackRange(unit),range+2);
+  }
 });
 
 test('E06: fire stacks increase one roll on a ranged shot only, without changing base counters',()=>{

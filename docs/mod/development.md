@@ -264,11 +264,11 @@ node tools/mods/bench_hooks.mjs compare-keys
 
 ```sh
 base=$(mktemp -d)
-git archive a477887 engine mods tools/legacy/game-data.json | tar -x -C "$base"
+git archive 473962e engine mods tools/legacy/game-data.json | tar -x -C "$base"
 node tools/mods/bench_hooks.mjs matrix "$base"
 ```
 
-`matrix` 用相同负载对比优化前的 `a477887` 和当前代码。每组预热 12 轮，计时 11 轮，取中位数。加 `--quick` 可以快速核对结果，样本不足以评估性能。计时前单独核对局面摘要、总回合数和实际武力调用次数。
+`matrix` 用相同负载对比优化前的 `473962e` 和当前代码。每组预热 12 轮，计时 11 轮，取中位数。加 `--quick` 可以快速核对结果，样本不足以评估性能。计时前单独核对局面摘要、总回合数和实际武力调用次数。
 
 | 组名 | 测量内容 |
 | --- | --- |

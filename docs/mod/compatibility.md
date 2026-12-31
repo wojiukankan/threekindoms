@@ -38,22 +38,22 @@ node --test tests/mods/{mod-baseline,vanilla,coalition-ai,warlike_ai,corps}.test
 
 ## 和旧版本逐场对比
 
-把基准版本的代码解到临时目录，不用切换当前分支。`306f095` 是本轮接口扩展前的版本。换其他版本时，两边应使用相同的剧本数据和原版规则。
+把基准版本的代码解到临时目录，不用切换当前分支。`846e53b` 是本轮接口扩展前的版本。换其他版本时，两边应使用相同的剧本数据和原版规则。
 
 ```sh
 base=$(mktemp -d)
-git archive 306f095 engine mods database tools/database tools/mods tools/legacy/game-data.json | tar -x -C "$base"
+git archive 846e53b engine mods database tools/database tools/mods tools/legacy/game-data.json | tar -x -C "$base"
 node tools/mods/compare_battle.mjs "$base" --bench
 node tools/mods/bench_hooks.mjs official "$base"
 ```
 
 [白兵对照工具](../../tools/mods/compare_battle.mjs)用 1000 到 1719 共 720 个种子覆盖 6 种地形，逐场核对战果、两位武将、随机调用顺序与取值、最终种子。出现差异时会打印前五个种子和差异字段。省略 `--bench` 只对比结果。计时排除开局和随机数记录，交替测试两个版本，预热 3 轮后取 7 轮中位数。
 
-本次在开发机上对比 `306f095`，720 场全部一致。每场白兵战的中位耗时从 167.15 微秒到 144.40 微秒。按[默认官方模组测电脑回合](development.md)，两版每轮都走了 6060 个势力回合，每回合从 11.04 微秒到 10.92 微秒。数字只反映这次 Node 测试，受机器负载影响，不包含界面和渲染。
+本次在开发机上对比 `846e53b`，720 场全部一致。每场白兵战的中位耗时从 167.15 微秒到 144.40 微秒。按[默认官方模组测电脑回合](development.md)，两版每轮都走了 6060 个势力回合，每回合从 11.04 微秒到 10.92 微秒。数字只反映这次 Node 测试，受机器负载影响，不包含界面和渲染。
 
 ## P01 到 P05 性能对比
 
-基准是接口扩展完成时的 `a477887`。在 Apple M4、Node.js v26.12.1 上用[开发指南中的命令](development.md#钩子的性能怎么测)测试。运行时逐轮交替测量，表中耗时为中位数，变化为同轮耗时比值的中位数。不同机器和负载下数字会波动。
+基准是接口扩展完成时的 `473962e`。在 Apple M4、Node.js v26.12.1 上用[开发指南中的命令](development.md#钩子的性能怎么测)测试。运行时逐轮交替测量，表中耗时为中位数，变化为同轮耗时比值的中位数。不同机器和负载下数字会波动。
 
 ### 同一版本挂载模组的额外耗时
 
