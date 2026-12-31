@@ -131,7 +131,15 @@ export class Runtime {
       ctx.governor ??= ctx.city.officers?.[0];
       ctx.faction ??= ctx.city.faction;
     }
-    ctx.officerId ??= ctx.officer?.id;
+    // Tactical squads carry a side and slot, not an officer ID.
+    const unit = ctx.unit ?? ctx.attacker ?? ctx.event?.u;
+    const side = ctx.battle?.side;
+    const actor = side?.[unit?.side ?? ctx.event?.side ?? ctx.side?.key ?? ctx.side];
+    const target = ctx.target ?? ctx.event?.t;
+    ctx.officerId ??= ctx.officer?.id ?? actor?.id ?? unit?.id ?? ctx.executor;
+    if (ctx.officerId != null) ctx.officer ??= game?.officers?.[ctx.officerId];
+    if (side && target?.side) ctx.targetOfficerId ??= side[target.side]?.id;
+    if (ctx.field && target?.id != null) ctx.targetOfficerId ??= target.id;
     return ctx;
   }
 
@@ -140,6 +148,8 @@ export class Runtime {
   }
 
   emit(name, game, detail) {
+    if (name==='officer.defected' && this.has('officer.factionChanged'))
+      this.emit('officer.factionChanged',game,{...detail,faction:detail.faction??detail.city?.faction});
     for (const { plugin, value } of this.entries('on:' + name)) {
       try { value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }

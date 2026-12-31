@@ -1,0 +1,30 @@
+# 武将和战斗接口
+
+[开发手册](development.md) · [基础钩子](hooks.md)
+
+## 属性和行动
+
+用 `G.officerStat(game,id,key)` 或 `ctx.actions.officer.stat(id,key)` 读武将属性。普通属性走 `officer.stat`，体力上限 `maxHp` 和带兵上限 `troopCap` 分别走各自的数值钩子。读原始值可用 `game.officers[id]`。写加成时直接用回调的第一个参数，避免递归查询同一属性。
+
+| 数值钩子 | 含义 |
+| --- | --- |
+| `officer.troopCap` | 默认 1000。分兵、征兵缺额、电脑和军团补兵共用 `G.troopCap(game,id)`，向下取整，最低 0。降低上限不主动删兵。超过千人仍按最多十队均分。 |
+| `officer.expGain` | 调整一次训练或战斗实际获得的经验。 |
+| `war.actionGain`、`war.actionCap` | 战争地图的每次行动力恢复量和上限。提供 field、war、side 及在场主将 unit。双方各有一份行动力，预测和实际恢复共用公式。单人移动消耗沿用 war.moveCost。 |
+| `battle.tacticPoints` | 白兵战双方初始计策点。提供 battle、side 对象、officer。 |
+| `battle.captureChance`、`battle.escapeChance` | 满足原版围降条件后被俘的概率、主将撤退时免于追击的概率，单位为百分数。战争整场自动结算的被俘率仍用 war.captureChance。 |
+
+分兵可用 `actions.city.assignTroops(cid,id,delta)`，正负值各调整一批。分兵或电脑常规补兵实际改变人数时，`officer.troopsChanged` 提供 officer、city、before、delta、source。战损与直接修改士兵数不算分兵。
+
+`actions.officer.equip(id,item)` 走换装流程，`unequip(id,'weapon'|'armor')` 换回该栏基础装备。换装、电脑购买或单挑掉落替换装备时，先通知 `officer.unequipped`（item 是旧编号，replacement 是新编号），再通知 `officer.equipped`（item 是新编号，previous 是旧编号）。同一件装备不触发卸下。
+
+## 归属、命中与伤害
+
+白兵小队本身没有武将编号。回调中的 `officerId` 和 `officer` 代表当前行动者所属武将，`targetOfficerId` 代表目标所属武将。武将 0 也是有效编号。单挑结束时 officerId 是胜者，平局可能没有胜者。
+
+1. 普通攻击先发 `unit.beforeAttack`，提供 battle、attacker、target、ranged。
+2. 原版伤害和 `battle.damage` 算完后，`unit.hitChance` 和 `unit.criticalChance` 依次决定命中和暴击，单位为百分数。默认 100、0，确定的结果不多抽随机数。`unit.criticalDamage` 的输入是两倍伤害。
+3. 扣血后依次通知 `unit.attack` 和 `unit.afterAttack`。两者是同一次攻击，选一个统计即可。可读 hit、critical、damage（实扣）、source（melee、ranged 或 fire）和原有 event。未命中为 0 伤害。
+4. 普攻击灭小队、击杀主将或爆炎击杀还会发 `unit.killed`。爆炎的 source 为 blast。被俘不算击杀。撤出地图时发 `unit.retreat`，主将追击结果见 event.pursuit。
+
+`officer.factionChanged` 通知诱纳、战场倒戈和战后确认改属的俘虏，提供 previous、faction、officer 和 source。占城通知提供 commander、ids 和 source（empty 或 war），俘虏通知提供俘获方的 side、captorFaction、commander。指挥官代表领军一方，不能据此推断他亲手击败了每个俘虏。

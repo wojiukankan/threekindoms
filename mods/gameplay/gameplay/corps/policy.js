@@ -41,7 +41,11 @@ function arm({game:g,G,t}, c) {
   const result = n ? G.conscript(g,c.id,n,'corps') : null;
   const reserve = c.reserve;
   for (const id of ids) {
-    while (g.officers[id].soldiers < 1000 && c.reserve >= 100) G.assignTroops(g,c.id,id,100);
+    const cap=G.troopCap?.(g,id) ?? 1000;
+    for (let last=-1; g.officers[id].soldiers < cap && c.reserve >= 100 && last!==g.officers[id].soldiers;) {
+      last=g.officers[id].soldiers;
+      G.assignTroops(g,c.id,id,100,'corps');
+    }
   }
   if (result || c.reserve < reserve) return result ?? {ok:true, msg:t('assign',{n:reserve-c.reserve})};
   for (const id of ids) {

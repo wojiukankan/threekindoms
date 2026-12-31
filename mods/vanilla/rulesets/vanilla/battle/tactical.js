@@ -51,6 +51,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     this.side = { a: mk(aId, 'a'), d: mk(dId, 'd') };
     this.side.a.foe = this.side.d; this.side.d.foe = this.side.a;
     this.castleDef = terrain === CASTLE;
+    if (mods.has('battle.tacticPoints')) for (const side of Object.values(this.side))
+      side.tp=Math.max(0,Math.floor(mods.modify('battle.tacticPoints',g,side.tp,{battle:this,side,officer:side.o})));
     if (!this.isHuman('a')) this.side.a.formation = r(4);
     if (!this.isHuman('d')) this.side.d.formation = r(4);
   }
@@ -59,7 +61,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   deploy() {
     const D = data();
     for (const s of ['a', 'd']) {
-      const S = this.side[s], o = S.o, n = o.soldiers, k = Math.ceil(n / 100);
+      const S = this.side[s], o = S.o, n = o.soldiers, k = Math.min(10,Math.ceil(n / 100));
       const band = stat(this.g,o,'war') >= 80 ? '80-99' : stat(this.g,o,'war') >= 50 ? '50-79' : '0-49';
       const comp = D.composition.find((c) => c.level === o.level && c.war === band) || { inf: 5, arc: 3, cav: 2 };
       const q = k ? Math.floor(n / k) : 0, rem = k ? n % k : 0, castle = s === 'd' && this.castleDef;
@@ -156,7 +158,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       const gu = this.gen(s), S = this.side[s];
       if (gu.dead || gu.out) continue;
       const adj = this.adjEnemies(gu).length, capT = this.captureGate(s), capP = [55, 50, 30][this.g.level];
-      if (capT != null && S.hp < capT && adj >= 2 && this.r(100) < capP) { gu.dead = true; S.fate = 'captured'; this.over = { why: 'capture', side: s }; return { type: 'capture', u: gu }; }
+      if (capT != null && S.hp < capT && adj >= 2 && this.r(100) < mods.modify('battle.captureChance',this.g,capP,{battle:this,side:S,officer:S.o})) { gu.dead = true; S.fate = 'captured'; this.over = { why: 'capture', side: s }; return { type: 'capture', u: gu }; }
     }
     // AI withdrawal (D32A/D067): troops <200 and enemy > own+400, from round 4, 30/40/45%.
     for (const s of ['a', 'd']) {
@@ -268,22 +270,35 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   attack(u, t, ranged) {
     const S = this.side[u.side], T = this.side[t.side];
+    const detail={battle:this,attacker:u,target:t,ranged,officer:S.o,targetOfficerId:T.id};
+    mods.emit('unit.beforeAttack',this.g,detail);
     let F = S.F; const fire = u.kind === 'arc' && ranged && S.fx.fire > 0; // 火矢 (S12): the view burns these arrows
     if (u.kind === 'arc') { F = Math.floor(((ranged ? 70 : 60) * F) / 100); if (fire) F = Math.min(100, F + this.r(10)); }
     const H = u.kind === 'gen' ? S.hp : u.hp;
     let D = Math.floor(((F + (u.kind === 'gen' ? S.eq.atk : 0)) * B(H)) / 100);
     if (t.kind === 'cav') D = Math.floor(D / 2) + Math.floor(D / 4);
     if (t.kind === 'gen') D = Math.max(0, Math.floor(D / 2) - T.eq.def);
-    D = Math.max(0, Math.floor(mods.modify('battle.damage', this.g, D, { battle:this, attacker:u, target:t, ranged })));
+    D = Math.max(0, Math.floor(mods.modify('battle.damage', this.g, D, detail)));
+    // A certain result must not consume the next draw in an unmodified campaign.
+    const roll = chance => chance>=100 || (chance>0 && this.r(100)<chance);
+    const hit = roll(mods.modify('unit.hitChance',this.g,100,detail));
+    const critical = hit && roll(mods.modify('unit.criticalChance',this.g,0,detail));
+    if (!hit) D=0;
+    if (critical) D=Math.max(0,Math.floor(mods.modify('unit.criticalDamage',this.g,D*2,detail)));
     const before = t.kind === 'gen' ? T.hp : t.hp, dealt = Math.min(before, D);
     if (t.kind === 'gen') { T.hp -= dealt; t.hp = T.hp; } else t.hp -= dealt;
-    addExp(this.g, S.id, Math.floor((t.hp <= 0 && !ranged ? D : dealt) / 2));
+    if (hit) addExp(this.g, S.id, Math.floor((t.hp <= 0 && !ranged ? D : dealt) / 2));
     const ev = { type: 'attack', u, t, dmg: dealt, ranged, fire, kill: false };
     if ((t.kind === 'gen' ? T.hp : t.hp) <= 0) {
       t.dead = true; ev.kill = true;
       if (t.kind === 'gen') { const how = this.fell(t.side); if (how !== 'dead') { ev.kill = false; ev.spared = how; } }
     }
-    mods.emit('unit.attack', this.g, { battle:this, event:ev });
+    if (!hit) ev.miss=true;
+    if (critical) ev.critical=true;
+    Object.assign(detail,{event:ev,damage:dealt,hit,critical,source:fire?'fire':ranged?'ranged':'melee'});
+    mods.emit('unit.attack',this.g,detail);
+    mods.emit('unit.afterAttack',this.g,detail);
+    if (ev.kill) mods.emit('unit.killed',this.g,detail);
     return ev;
   }
   // Axis-greedy step with one alternate try (S07).
@@ -300,6 +315,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       if (retreat && (nx < 0 || nx >= GW)) {
         u.out = true; const ev = { type: 'exit', u, from: [u.x, u.y] };
         if (u.kind === 'gen') { this.side[u.side].fate = 'retreat'; this.over = { why: 'retreat', side: u.side }; ev.pursuit = this.pursue(u.side); }
+        mods.emit('unit.retreat',this.g,{battle:this,unit:u,event:ev});
         return ev;
       }
       if (this.passable(u, nx, ny)) {
@@ -341,9 +357,12 @@ export const Tactical = ruleClass('Tactical', class Tactical {
         const [cx, cy] = at ?? [NaN, NaN];
         for (const e of at ? this.live.filter((e) => e.side !== s && Math.abs(e.x - cx) <= 1 && Math.abs(e.y - cy) <= 1) : []) {
           const d = Math.max(0, stat(this.g,S.o,'int') - r(10) - 2) + 1, dmg = e.kind === 'gen' ? Math.floor(d / 2) : e.kind === 'cav' ? 2 * Math.floor(d / 3) : d;
+          const before=e.hp;
           if (e.kind === 'gen') { F.hp = Math.max(0, F.hp - dmg); e.hp = F.hp; if (!F.hp) this.fell(e.side); }
           else { e.hp = Math.max(0, e.hp - dmg); if (!e.hp) e.dead = true; }
           addExp(this.g, S.id, Math.floor(dmg / 2)); ev.hits.push({ u: e, dmg });
+          if (e.dead && (e.kind!=='gen' || F.fate==='dead'))
+            mods.emit('unit.killed',this.g,{battle:this,attacker:gu,target:e,source:'blast',damage:before-e.hp});
         }
         break;
       }
@@ -420,7 +439,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     // A retreat and 说得's 结果 2 both leave result code 1 on the general who goes: his order turns to 退却, and he gets his
     // own next action to fall back before contact with him starts another duel (else the next step re-enters it at once).
     else if ((res.retreated ?? res.withdrew) != null) { const id = res.retreated ?? res.withdrew, s = this.side.a.id === id ? 'a' : 'd'; this.side[s].cmd.gen = 'retreat'; this.side[s].brokeOff = true; }
-    mods.emit('duel.end', this.g, { battle:this, result:res });
+    mods.emit('duel.end', this.g, { battle:this, result:res,officerId:res.winner });
     return { type: 'duelEnd', res };
   }
   autoDuel() { const d = this.duel; for (let t; (t = d.next()); ) d.act(t, d.aiCommand(t)); return this.resolveDuel(); }
@@ -439,7 +458,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   // docs/原版白兵撤退追击逻辑与修复交接_2026-11-07.md.
   pursue(s) {
     const S = this.side[s], gu = this.gen(s);
-    if (this.r(100) < 32) return (S.pursuit = { hit: false, dmg: 0 });
+    if (this.r(100) < mods.modify('battle.escapeChance',this.g,32,{battle:this,side:S,officer:S.o})) return (S.pursuit = { hit: false, dmg: 0 });
     const rolled = 5 + this.r(10), dmg = Math.min(S.hp, rolled);
     S.hp -= dmg; gu.hp = S.hp;
     const p = (S.pursuit = { hit: true, dmg, rolled, from: S.hp + dmg });

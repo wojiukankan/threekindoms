@@ -156,11 +156,14 @@ export const Field = ruleClass('Field', class Field {
 
   troops(s) { return this.side(s).reduce((a, u) => a + this.O(u.id).soldiers, 0); }
   recover() {
-    const D = data();
-    for (const s of ['att', 'def']) {
-      const q = Math.min(9, Math.floor(this.troops(s) / 1000));
-      this.pool[s] = Math.min(this.pool[s] + D.rules.mobility_recover[q], D.rules.mobility_cap[q]);
-    }
+    for (const s of ['att', 'def']) this.pool[s] = this.recoveredPool(s);
+  }
+  recoveredPool(side) {
+    const D=data(), q=Math.min(9,Math.floor(this.troops(side)/1000));
+    const commander=this.side(side).find(u=>u.role===0);
+    const gain=this.adjust('war.actionGain',D.rules.mobility_recover[q],commander,{side});
+    const cap=this.adjust('war.actionCap',D.rules.mobility_cap[q],commander,{side});
+    return Math.min(this.pool[side]+gain,cap);
   }
   cost(u, x, y) {
     const o = this.O(u.id), D = data();
@@ -198,8 +201,7 @@ export const Field = ruleClass('Field', class Field {
   // he has now; the attacker acts after the day turns, when both pools recover and are capped (recover(), endTurn()).
   poolWhenNext(side) {
     if (side === this.turn || side === 'def') return this.pool[side];
-    const D = data(), q = Math.min(9, Math.floor(this.troops(side) / 1000));
-    return Math.min(this.pool[side] + D.rules.mobility_recover[q], D.rules.mobility_cap[q]);
+    return this.recoveredPool(side);
   }
   // The cells a side's generals could strike when it next acts: every cell beside one a general can walk to with the pool
   // less the cost of an attack (his own cell counts: he strikes without moving). The pool is shared, so this is how far any one of

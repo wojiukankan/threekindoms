@@ -3543,16 +3543,17 @@ function troopsDialog(cid) {
   return modal(actName('troops'), (close) => {
     const list = h('div', {}), top = h('p', { class: 'hint' });
     const draw = () => {
-      top.innerHTML = t('act.troops_head', { n: c.reserve });
+      const custom = c.officers.some(id=>G.troopCap(g,id)!==G.PER_OFFICER);
+      top.innerHTML = t(custom?'act.troops_variable':'act.troops_head', { n: c.reserve });
       list.replaceChildren(...c.officers.map((id) => h('div', { class: 'row' },
         h('span', { style: { minWidth: '80px', fontWeight: 600 } }, name(id)),
         h('button', { class: 'btn', onclick: () => { G.assignTroops(g, cid, id, -1); draw(); } }, '−100'),
-        h('span', { class: 'val' }, g.officers[id].soldiers),
+        h('span', { class: 'val' }, g.officers[id].soldiers,custom?' / '+G.troopCap(g,id):''),
         h('button', { class: 'btn', onclick: () => { G.assignTroops(g, cid, id, 1); draw(); } }, '+100'),
-        h('button', { class: 'btn', onclick: () => { for (let k = 0; k < 10; k++) G.assignTroops(g, cid, id, 1); draw(); } }, t('act.troops_fill')),
+        h('button', { class: 'btn', onclick: () => { const steps=Math.ceil(G.troopCap(g,id)/100); for (let k = 0; k < steps; k++) G.assignTroops(g, cid, id, 1); draw(); } }, t('act.troops_fill')),
         // 清空 (82游戏电影圈的TONY老师@devblog #816): 补满's mirror, the same −100 steps until none is left; the 10000
         // reserve cap can stop it short, as it stops −100.
-        h('button', { class: 'btn', title: t('act.troops_clear_tip'), onclick: () => { for (let k = 0; k < 11; k++) G.assignTroops(g, cid, id, -1); draw(); } }, t('act.troops_clear')),
+        h('button', { class: 'btn', title: t('act.troops_clear_tip'), onclick: () => { for (let k = Math.ceil(g.officers[id].soldiers/100); k > 0; k--) G.assignTroops(g, cid, id, -1); draw(); } }, t('act.troops_clear')),
         h('small', { class: 'hint' }, t('act.troops_row', { army: G.armyName(g.officers[id].army), war: g.officers[id].war })))));
     };
     draw();

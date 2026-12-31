@@ -154,6 +154,7 @@ export default {
 "act.troops_fill":"补满",
 "act.troops_head":"预备兵 <b>{n}</b>　每将最多1000兵　（不消耗命令书）",
 "act.troops_row":"{army}军 武{war}",
+"act.troops_variable":"预备兵 <b>{n}</b>　带兵数 / 上限　（不消耗命令书）",
 "actpanel.aim":"定位目标",
 "actpanel.aim_flat":"平面战场全图可见",
 "actpanel.aim_tip":"镜头移到目标处（L）",

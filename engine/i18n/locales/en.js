@@ -158,6 +158,7 @@ export default {
 "act.troops_fill":"Fill",
 "act.troops_head":"Reserve <b>{n}</b> · up to 1000 per officer · no order used",
 "act.troops_row":"{army} · War {war}",
+"act.troops_variable":"Reserve <b>{n}</b> · troops / capacity · no order used",
 "actpanel.aim":"Find target",
 "actpanel.aim_flat":"The flat battlefield shows the whole map",
 "actpanel.aim_tip":"Move the camera to the target (L)",

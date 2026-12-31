@@ -7,7 +7,7 @@
 // original's. Measured numbers: README 「电脑好战」, docs/电脑好战增强方案_2026-11-18.md §6.1. The 阿会喃 march
 // (core/turn/ahuinan.js) keeps the original count.
 
-import { studyAllowed, data, relationship, draftRate, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../../engine/core/game/game.js';
+import { troopCap, studyAllowed, data, relationship, draftRate, conscriptNeed, conscript, conscriptMax, assignTroops, citiesOf, roads, NONE, SERVING, factionOf, troopsOf } from '../../../../engine/core/game/game.js';
 import { tier } from './tiers.js';
 export * from './tiers.js';
 
@@ -83,17 +83,17 @@ export function warlikePrelude(g, f, spend) {
       for (const id of c.officers) {
         const i = fought.indexOf(id);
         if (i < 0) continue;
-        if (g.officers[id].soldiers < 1000) g.officers[id].soldiers = 1000;
+        if (g.officers[id].soldiers < troopCap(g,id)) g.officers[id].soldiers = troopCap(g,id);
         fought.splice(i, 1);
       }
     }
     if (conscriptCity(g, c, t, spend) === null) return;
     // Reserve goes to the officers with the fewest soldiers first, +100 per assignTroops call (the player's own 分兵 command).
-    const order = c.officers.filter((id) => g.officers[id].soldiers < 1000).sort((a, b) => g.officers[a].soldiers - g.officers[b].soldiers);
+    const order = c.officers.filter((id) => g.officers[id].soldiers < troopCap(g,id)).sort((a, b) => g.officers[a].soldiers - g.officers[b].soldiers);
     for (const id of order.slice(0, t.refillPerMonth)) {
       // assignTroops hands the remainder (soldiers % 100) to the reserve first; at a full reserve it gives it back and the +100 step
       // fails, so an officer at 901-999 may not move: stop when a call makes no progress.
-      for (let s = -1; g.officers[id].soldiers < 1000 && c.reserve > 0 && g.officers[id].soldiers !== s;) { s = g.officers[id].soldiers; assignTroops(g, c.id, id, 100); }
+      for (let s = -1; g.officers[id].soldiers < troopCap(g,id) && c.reserve > 0 && g.officers[id].soldiers !== s;) { s = g.officers[id].soldiers; assignTroops(g, c.id, id, 100,'ai'); }
       if (c.reserve <= 0) break;
     }
   }

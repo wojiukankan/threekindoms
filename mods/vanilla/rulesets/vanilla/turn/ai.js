@@ -7,7 +7,7 @@ import { mods } from '../../../../../engine/mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
 // branches), then attack/vacant expansion, inner moves + BD7A reinforcement, diplomacy, or domestic work.
-import { studyAllowed, changeLoyalty } from '../commands.js';
+import { studyAllowed, changeLoyalty, changeEquipment, troopCap } from '../commands.js';
 import { stat, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, isRuler, officerCity, maxHp } from '../../../../../engine/core/game/context.js';
 import { recruitLoyalty, searchQueue, preferLost } from '../officers.js';
 import { books } from '../opening.js';
@@ -298,7 +298,7 @@ const cover = (g, f, c, k, need, spend) => { while (c[k] < need) { const t = req
 // A481 (and BD7A): fill one officer to 1000. Reserve strictly above the need transfers directly; otherwise buy
 // floor((need-reserve)/100)+1 hundreds at 20 gold each (an exact match still buys one extra hundred).
 function fillPlan(g,c,o) {
-  const need = 1000 - o.soldiers;
+  const need = troopCap(g,o.id) - o.soldiers;
   if (c.reserve > need) return { cost:0, reserve:c.reserve-need };
   const {gain,cost} = draftRate(g,c,'ai');
   if (!gain) return null;
@@ -308,7 +308,9 @@ function fillPlan(g,c,o) {
 function fill(g,c,o,plan,paid) {
   if (paid) c.gold -= plan.cost;
   c.reserve = Math.min(cityCap(g,c,'reserve',9999),plan.reserve);
-  o.soldiers = 1000;
+  const before=o.soldiers;
+  o.soldiers = troopCap(g,o.id);
+  if (before!==o.soldiers) mods.emit('officer.troopsChanged',g,{officer:o,city:c,before,delta:o.soldiers-before,source:'ai'});
 }
 
 // A79C: the first n officers by floor(war/2)+loyalty, loyalty 100 excluded, last slot on ties.
@@ -382,7 +384,7 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
   // no city can pay, the whole attack is dropped for domestic work (no one marches under strength).
   for (const id of [...src.officers]) {
     const o = g.officers[id];
-    if (o.soldiers >= 1000) continue;
+    if (o.soldiers >= troopCap(g,id)) continue;
     const draft = fillPlan(g,src,o);
     if (!draft) return false;
     const t = cover(g, f, src, 'gold', draft.cost, spend);
@@ -489,7 +491,7 @@ function reinforce(g, f, spend) {
   for (const c of citiesOf(g, f)) {
     if ((c.gold & 255) * 256 < 300) continue;
     c.officers.forEach((id, i) => {
-      if (g.officers[id].soldiers >= 1000) return;
+      if (g.officers[id].soldiers >= troopCap(g,id)) return;
       const s = i === 0 ? 100 : stat(g,g.officers[id],'war');
       if (s >= top) { top = s; best = { c, o: g.officers[id] }; }
     });
@@ -630,7 +632,7 @@ export const equip = rule('equip', function equip(g, c, r, spend) {
     const p = equipPick(g, c);
     if (p == null) return bought;
     c.gold -= p.price;
-    if (p.item < 24) g.officers[p.id].weapon = p.item; else g.officers[p.id].armor = p.item - 24;
+    changeEquipment(g,p.id,p.item,'ai');
     mods.emit('officer.equipped',g,{officer:g.officers[p.id],item:p.item,source:'ai'});
     bought = true;
     if (!spend(5)) return true;
