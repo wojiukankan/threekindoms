@@ -38,6 +38,11 @@ export function register(mod) {
     if (ctx.secrets.autonomy && ctx.faction === ctx.game.player)
       return count - reconcile(ctx).reduce((n,a) => n+a.ids.length,0);
   });
+  mod.providers.register('office.corpsLeaders',({secrets,state,game})=>secrets.autonomy
+    ? (state.get('groups')??[]).filter(a=>a.ids.some(id=>{
+        const c=game.cities[id];
+        return c?.faction===game.player && c.officers.includes(a.leader);
+      })).map(a=>a.leader) : []);
   mod.on('faction.turnStart',allocate);
   mod.on('war.end',({ game:g, state, war, result, secrets }) => {
     if (!secrets.autonomy || result.winner !== g.player || war.attacker !== g.player) return;

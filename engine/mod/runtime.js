@@ -1,3 +1,4 @@
+import { registerStats, statsFor, recordStats } from './statistics.js';
 import { instrument } from './diagnostics.js';
 import { definitionAPI } from './definitions.js';
 import { locale } from '../i18n/i18n.js';
@@ -28,6 +29,7 @@ export class Runtime {
     const officer=typeof id==='string' ? id : this.officerKey?.(id);
     return !!(this.innate.get(officer)?.includes(key) || this.grants.get(officer)?.has(key));
   }
+  statKeys = new Set();
   handlers = new Map();
   names = new Set();
   errors = [];
@@ -47,6 +49,7 @@ export class Runtime {
       emit:(name, game, detail) => this.emit(name, game, detail),
       t: (key, args = {}) => (meta.labels?.[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => args[k] ?? ''),
       lifecycle: handlers => Object.assign(plugin.lifecycle, handlers),
+      stats:registerStats(meta.id,register),
       ...this.api(register),
       ...definitionAPI(this,meta.id,register),
     });
@@ -56,6 +59,8 @@ export class Runtime {
 
   // Rebuild only when the set of plugins changes, never in a rule or render loop.
   reindex() {
+    this.statKeys.clear();
+    this.trackStats=false;
     this.handlers.clear();
     this.definitions.clear();
     this.grants.clear();
@@ -71,6 +76,8 @@ export class Runtime {
       this.names.add(name.split('.')[0] + '.*');
     }
     for (const list of this.handlers.values()) list.sort((a,b) => a.priority-b.priority);
+    for (const {value} of this.entries('statistics')) if (typeof value==='string') this.statKeys.add(value);
+    this.trackStats=this.handlers.has('statistics') || this.handlers.has('on:officer.statChanged');
     for (const {plugin,value} of this.entries('skillGrant')) {
       const key=this.skillKey(plugin.id,value.skill);
       if (!this.definition('skills',key)) continue;
@@ -144,10 +151,11 @@ export class Runtime {
   }
 
   context(plugin, game) {
-    return { game, ...this.services, actions: game && this.services.actions?.(game), ...stateContext(plugin, game), random: n => this.services.rng(game)(n) };
+    return { game, ...this.services, stats:statsFor(this,game,plugin), actions: game && this.services.actions?.(game), ...stateContext(plugin, game), random: n => this.services.rng(game)(n) };
   }
 
   emit(name, game, detail) {
+    if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
     if (name==='officer.defected' && this.has('officer.factionChanged'))
       this.emit('officer.factionChanged',game,{...detail,faction:detail.faction??detail.city?.faction});
     for (const { plugin, value } of this.entries('on:' + name)) {
@@ -157,6 +165,7 @@ export class Runtime {
   }
 
   async sequence(name, game, detail) {
+    if (this.trackStats && this.current===game) recordStats(this,game,name,detail);
     for (const { plugin, value } of this.entries('on:' + name)) {
       try { await value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
@@ -214,6 +223,8 @@ export class Runtime {
     this.notify('dispose');
     this.plugins.clear();
     this.names.clear();
+    this.statKeys.clear();
+    this.trackStats=false;
     this.handlers.clear();
     this.definitions.clear();
     this.grants.clear();

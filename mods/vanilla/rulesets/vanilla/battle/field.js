@@ -240,8 +240,17 @@ export const Field = ruleClass('Field', class Field {
     const humanIn = this.human && (a.side === this.human || d.side === this.human);
     const battle = new Tactical(this.g, a.id, d.id, this.terr(d.x, d.y), this.r, { human: humanIn ? (a.side === this.human ? 'a' : 'd') : null });
     const res = { battle };
-    res.settle = () => { Object.assign(res, battle.result()); delete res.pending; this.applySkirmish(a, d, res); return res; };
-    res.auto = () => { battle.runAuto(); return res.settle(); };
+    let settled=false;
+    res.settle = () => {
+      if (!settled) {
+        settled=true;
+        Object.assign(res,battle.result());
+        delete res.pending;
+        this.applySkirmish(a,d,res);
+      }
+      return res;
+    };
+    res.auto = () => { if (!settled) battle.runAuto(); return res.settle(); };
     if (humanIn) res.pending = battle; else res.auto();
     return res;
   }
@@ -259,6 +268,7 @@ export const Field = ruleClass('Field', class Field {
       if (info.fate === 'defected') this.defect(u, u.side === 'att' ? 'def' : 'att');
     }
     this.checkCommanders();
+    mods.emit('war.skirmishResolved',this.g,{field:this,war:this.war,attacker:a,defender:d,result:res});
   }
   // A change of side on the war map (`$C766` codes 4..7: 单挑说得 结果 4, 计略 倒戈): he stays where he stands with the men he
   // has, under the other banner, and his loyalty is recomputed at once by the new ruler's 人德 (`11:$CF3F`). A commander
@@ -445,6 +455,11 @@ export const Field = ruleClass('Field', class Field {
       && this.strategies(u,false).some((s) => s.id === id) && (id === 11 ? this.legal(u, 11) : this.legal(u, id, t));
   }
   cast(u, id, t, ai = false, quoted) {
+    const result=this.resolveStrategy(u,id,t,ai,quoted);
+    if (result.ok) mods.emit('war.strategyUsed',this.g,{field:this,war:this.war,unit:u,id,target:t,ai,result});
+    return result;
+  }
+  resolveStrategy(u,id,t,ai,quoted) {
     const S = strategy(id), r = this.r, a = this.O(u.id), U = (n) => r(n), lines = [], hits = [];
     if (!S) return {ok:false,hit:false,name:id,lines,hits};
     // As before, AI plugin tactics are checked at the player rate, then charged at the AI rate.
@@ -511,6 +526,7 @@ export const Field = ruleClass('Field', class Field {
     this.r(101);
     const d = Math.min(this.O(mover.id).soldiers, Math.floor((stat(this.g,a,'int') * (30 + this.r(11))) / 10) + offset);
     this.O(mover.id).soldiers -= d; this.ambush[foe] = null; addExp(this.g, am.u.id, Math.floor(d / 2));
+    mods.emit('war.ambushHit',this.g,{field:this,war:this.war,unit:am.u,target:mover,damage:d});
     return { by: am.u, damage: d };
   }
 
