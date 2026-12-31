@@ -125,6 +125,8 @@ gradle -p platforms/android assembleDebug
 gradle -p platforms/android assembleRelease
 ```
 
+安卓 Debug 包保留 `mods/examples` 示例合集，Release 包排除该目录和清单中的对应条目。
+
 Gradle 会先生成移动端资源。APK 在 `platforms/android/app/build/outputs/apk/` 下。发布包从环境变量 `APK_KEYSTORE`（绝对路径）、`APK_STORE_PASSWORD`、`APK_KEY_ALIAS`、`APK_KEY_PASSWORD` 读取原签名配置。用 `APK_VERSION_CODE` 指定新版本编号。覆盖安装时沿用之前的签名和包名，保留应用数据。
 
 ## 打包桌面版
@@ -135,10 +137,11 @@ Gradle 会先生成移动端资源。APK 在 `platforms/android/app/build/output
 npm --prefix platforms/desktop run dist:mac    # macOS dmg（arm64 与 x64）
 npm --prefix platforms/desktop run dist:win    # Windows x64 zip
 npm --prefix platforms/desktop run dist:dir    # 只出 macOS 的 .app 目录，最快
+npm --prefix platforms/desktop run build-app -- --debug  # 调试时保留示例合集
 npm --prefix platforms/desktop start           # 直接用 Electron 运行游戏（需要先执行一次 build-app）
 ```
 
-这几个命令都会先运行 `build-app.mjs`，把游戏快照到 `platforms/desktop/app/`，产物放在 `platforms/desktop/release/`。
+`dist:*` 默认排除 `mods/examples` 示例合集。打包时先运行 `build-app.mjs`，把游戏快照到 `platforms/desktop/app/`，产物放在 `platforms/desktop/release/`。调试示例时，先运行上面的 `build-app -- --debug`，再运行 `start`。
 
 ## 许可
 

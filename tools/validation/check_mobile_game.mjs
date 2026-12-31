@@ -1,18 +1,21 @@
 // Run against an extracted APK's assets/public. Fulfill requests directly
 // from those files, so a working development server cannot hide missing assets.
 import { resolve, sep } from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { launchChrome } from '../shared/headless.mjs';
 import { newCampaign } from '../../tests/shared/game.mjs';
 
 const root=resolve(process.argv[2]);
+const bundles=JSON.parse(readFileSync(resolve(root,'mods/index.json'),'utf8'));
+const openings=[['vanilla-189','none',30]];
+if (bundles.includes('examples')) openings.push(['sample-10','none',10],
+  ['sample-32','none',32],['vanilla-189','sample-cities',32]);
 const origin='http://localhost:8673';
 const browser=await launchChrome(origin);
 try {
   const desktop=process.argv.includes('--desktop');
-  for(const [scenario,pack,count] of [['vanilla-189','none',30],['sample-10','none',10],
-      ['sample-32','none',32],['vanilla-189','sample-cities',32]]) {
+  for(const [scenario,pack,count] of openings) {
     const page=await browser.newPage({viewport:desktop?{width:1280,height:800}:{width:844,height:390},hasTouch:!desktop});
     const errors=[],reports=[];
     page.on('console',line=>{if (line.text().startsWith('MAP_STATS ')) reports.push(JSON.parse(line.text().slice(10)));});

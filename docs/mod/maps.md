@@ -64,7 +64,7 @@ node tools/maps/map.mjs pack my-map /tmp/my-map.zip
 桌面端与安卓端共用 platforms/desktop/build-app.mjs。maps、scenarios、地图的语言文件及地图美术一并复制，地图地名参与字体裁剪。原版战场和底图只打包一份。旧素材包可继续导入。另有无城底图补充包时，在仓库根目录执行 `unzip -o map-terrain.zip`。
 
 ```sh
-node platforms/desktop/build-app.mjs --out /tmp/game-desktop
+node platforms/desktop/build-app.mjs --debug --out /tmp/game-desktop
 node tools/validation/check_mobile_game.mjs /tmp/game-desktop --desktop
 gradle -p platforms/android assembleDebug
 apkdir=$(mktemp -d)
@@ -72,7 +72,7 @@ unzip -q platforms/android/app/build/outputs/apk/debug/app-debug.apk 'assets/pub
 node tools/validation/check_mobile_game.mjs "$apkdir/assets/public"
 ```
 
-检查脚本仅从指定目录读取文件。它分别启动原版、十城、独立三十二城和原版搭配加城数据包的开局，检查存读档、领地渲染和进入战斗。输出的 `bootMs` 表示从页面导航到调试入口就绪的耗时，`fps` 表示浏览器动画帧回调速率。主机浏览器数据不能作为安卓真机基准。
+检查脚本仅从指定目录读取文件。普通包检查原版开局。桌面端加 `--debug` 或安卓端构建 Debug 包时会带上示例合集，额外检查十城、独立三十二城和原版搭配加城数据包的开局。各开局都会检查存读档、领地渲染和进入战斗。输出的 `bootMs` 表示从页面导航到调试入口就绪的耗时，`fps` 表示浏览器动画帧回调速率。主机浏览器数据不能作为安卓真机基准。
 
 ### 在安卓设备上测试
 

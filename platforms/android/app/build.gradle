@@ -2,9 +2,17 @@ plugins { id 'com.android.application' }
 
 def desktop = rootProject.file('../desktop')
 def generated = layout.buildDirectory.dir('generated/game')
+def releaseAssets = generated.get().dir('assets')
+def debugAssets = generated.get().dir('debug/assets')
 def buildGame = tasks.register('buildGame', Exec) {
     workingDir desktop
-    commandLine 'node', 'build-app.mjs', '--mobile', '--out', generated.get().dir('assets/public').asFile
+    commandLine 'node', 'build-app.mjs', '--mobile', '--out', releaseAssets.dir('public').asFile
+}
+def buildDebugGame = tasks.register('buildDebugGame', Exec) {
+    workingDir desktop
+    commandLine 'node', 'build-app.mjs', '--mobile', '--debug', '--out', debugAssets.dir('public').asFile
+    // The output trees are separate, but both encoders write the same content caches.
+    mustRunAfter buildGame
 }
 def gameIcon = tasks.register('gameIcon', Copy) {
     from new File(desktop, 'build/icon.png')
@@ -13,9 +21,10 @@ def gameIcon = tasks.register('gameIcon', Copy) {
 }
 
 android {
-    sourceSets.main {
-        assets.srcDir generated.get().dir('assets')
-        res.srcDir generated.get().dir('res')
+    sourceSets {
+        main.res.srcDir generated.get().dir('res')
+        debug.assets.srcDir debugAssets
+        release.assets.srcDir releaseAssets
     }
     namespace 'io.github.wojiukankan.threekindoms'
     compileSdk 35
@@ -37,7 +46,11 @@ android {
     buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
 }
 
-tasks.named('preBuild') { dependsOn buildGame, gameIcon }
+tasks.named('preBuild') { dependsOn gameIcon }
+tasks.configureEach {
+    if (name == 'preDebugBuild') dependsOn buildDebugGame
+    if (name == 'preReleaseBuild') dependsOn buildGame
+}
 
 dependencies {
     implementation 'androidx.core:core:1.13.1'
