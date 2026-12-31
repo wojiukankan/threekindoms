@@ -1,11 +1,11 @@
-// Node tools use the same sources and map merge as the game.
 import { readFileSync } from 'node:fs';
 import { readScenario } from '../../engine/core/entity/scenario.js';
-import { withBaseMap } from '../../engine/core/entity/pack.js';
+import { assemble } from '../../engine/core/entity/assembly.js';
 
-export const readOpening = () => readScenario(path => JSON.parse(readFileSync(new URL('../../' + path, import.meta.url))));
-
-export async function readBase() {
-  const { data, map, start } = await readOpening();
-  return { ...withBaseMap(data, map), start };
+function read(path) {
+  try { return JSON.parse(readFileSync(new URL('../../'+path,import.meta.url))); }
+  catch(error) { if (error.code!=='ENOENT' || !path.startsWith('mods/')) throw error; }
 }
+export const readOpening = () => readScenario(read);
+export const readContent = options => assemble(read,options);
+export const readBase = async () => (await readContent()).data;

@@ -1,6 +1,7 @@
 import { mods } from '../../mod/runtime.js';
-import { readScenario } from '../entity/scenario.js';
-import { withBaseMap, mergePack, readPack } from '../entity/pack.js';
+import { assemble, overlayPack } from '../entity/assembly.js';
+import { DEFAULT_SCENARIO } from '../entity/scenario.js';
+import { withBaseMap } from '../entity/pack.js';
 import { nameOf, namesOf, setExtra, t, locale } from '../../i18n/i18n.js';
 import { NONE, resolveEntity } from '../entity/identity.js';
 export const entity = (kind,ref) => resolveEntity(D,kind,ref);
@@ -25,23 +26,28 @@ export const officerTroops = (id, f) => {
 
 let D = null, BASE = null; // BASE is the opening before any data pack or session changes.
 export const data = () => D;
+let origin;
+export const contentSource = () => ({...origin});
 const readJson = async path => (await fetch(path)).json();
 export async function loadData(url) {
   // The former built-in URL still selects the original pair without shipping a duplicate export.
   if (url === undefined || url === 'data/game-data.json' || url === './data/game-data.json') {
-    const { data, map, start } = await readScenario(readJson);
-    D = withBaseMap(data, map);
-    if (url === undefined) D.start = start;
+    const content=await assemble(readJson,{legacy:url!==undefined});
+    D=content.data;
+    origin=content.source;
   } else {
     // Keep callers that explicitly supply the original two-file export working.
     const [data, map] = await Promise.all([url, url.replace(/game-data\.json$/, 'base-map.json')].map(readJson));
     D = withBaseMap(data, map);
+    origin={scenario:DEFAULT_SCENARIO,pack:null};
   }
-  BASE = structuredClone(D);
+  BASE = {data:structuredClone(D),source:origin};
   nameCities();
   return D;
 }
-export const setData = (d) => { D = d; nameCities(); return D; };
+export function setData(d,source={scenario:DEFAULT_SCENARIO,pack:d.pack?.id??null}) {
+  D=d; origin=source; nameCities(); return D;
+}
 // The data holds symbols only (core/entity/pack.js, locales/): what each one is called in the language shown is i18n/i18n.js's.
 // A pack's own names go over the base tables while its data is in play.
 // 地名 原版／考据 (佛砸米兰@qq, 2026-11-18): thirteen of the original thirty are named after a 州 or a 关 (幽州, 荆州, 西平关…); with
@@ -74,11 +80,10 @@ export const placeNamePairs = () => D.cities.filter((c) => c.hist != null && !c.
 // session's 阿会喃 copies stays behind. Returns the problems found; on any, the data is left as it was.
 export async function usePack(id, { regions, fetchJson = fetchOptional } = {}) {
   if (!BASE) throw Error('loadData first');
-  const { pack, errors } = await readPack(id, fetchJson);
-  if (errors.length) return errors;
-  const { data: merged, errors: bad } = mergePack(BASE, pack, { regions });
-  if (bad.length) return bad;
-  D = merged; nameCities(); return [];
+  const content=id && id!=='none' ? await overlayPack(BASE,id,fetchJson,regions) : structuredClone(BASE);
+  if (content.errors?.length) return content.errors;
+  setData(content.data,content.source);
+  return [];
 }
 // The pack the page plays on: ?pack=<id> (?pack=none for none), else the one chosen on the title screen (kept in the browser).
 // { pack, errors }: errors when it would not load, the data then being the base game's.
