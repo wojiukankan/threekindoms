@@ -1,7 +1,7 @@
 import { registerTitle, titleActive } from './titles.js';
 import { fullKey, traitActive } from './traits.js';
 // Definition keys belong to the registering plugin. Keep code out of saved games.
-export const collections = ['traits','titles','skills','strategies','items','equipment','troops',
+export const collections = ['traits','titles','skills','strategies','effects','items','equipment','troops',
   'buildings','technologies','events','officers','factions','scenarios'];
 
 export function definitionAPI(runtime,owner,register) {
@@ -28,6 +28,15 @@ export function definitionAPI(runtime,owner,register) {
         const active=ctx=>{
           if (kind==='titles' && !titleActive(runtime,entry,ctx)) return false;
           if (kind==='traits' && !traitActive(runtime,entry,ctx)) return false;
+          if (kind==='effects') {
+            const battle=ctx.battle;
+            if (!battle?.getEffectStacks) return false;
+            const target=entry.actor ? entry.actor(ctx) : ctx.unit ?? ctx.attacker ?? ctx.event?.u ?? ctx.side;
+            if (entry.actor && target == null) return false;
+            ctx.effectStacks=battle.getEffectStacks(key,target);
+            if (!ctx.effectStacks) return false;
+            ctx.effectStrength=battle.getEffectStrength(key,target);
+          }
           if (isSkill && runtime.has('assigned:'+key)) {
             const actor=entry.actor ? entry.actor(ctx) : ctx.unit?.id??ctx.executor??ctx.officerId??ctx.attacker?.id;
             if (!runtime.hasSkill(actor,key)) return false;

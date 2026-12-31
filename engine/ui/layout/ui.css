@@ -961,6 +961,7 @@ body.h-tq #ui-top.h-shade { z-index: 15; }
 /* tactic badges over the troop chip (tacticalview.js badges()): a corner mark in the effect's colour; a hindrance carries the rounds left */
 .tk .fxs { position: absolute; right: calc(100% + 3px); bottom: calc(50% + 10px); width: 17px; display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
 .tk .fxs b { position: relative; display: block; width: 15px; height: 15px; border-radius: 50%; font: 700 11px/15px var(--serif); text-align: center; color: #14100a; background: var(--fx); box-shadow: 0 0 0 1px rgba(0,0,0,.75), 0 0 6px var(--fx); text-shadow: none; }
+.tk .fxs b.fx-custom { --fx: #c070ff; }
 .tk .fxs b.bad { width: 17px; height: 17px; line-height: 17px; font-size: 12px; animation: tq-low .9s ease-in-out infinite alternate; }
 .tk .fxs b.bad::after { content: attr(data-n); position: absolute; left: -5px; top: -6px; min-width: 11px; height: 11px; padding: 0 1px; border-radius: 6px; font: 700 10px/11px var(--serif); color: #fff; background: #1a0f22; box-shadow: 0 0 0 1px var(--fx); }
 /* exact strength at the right end while paused or Alt is held */

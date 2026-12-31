@@ -369,8 +369,17 @@ export function createTacticalView(T, sprites) {
   // The tactic badges on a unit's tag (暴力倾向@devblog, 2026-11-13): one character over the troop chip for each effect that
   // works on it (core/battle/tactical.js effects()), a hindrance in red; the general's 咒缚 carries the rounds left. The character is
   // tactical.fx_<id>_char, the one the cards and tactic buttons wear (tacticalhud.js).
-  const badges = (u) => { const l = battle.effects(u.side).filter((e) => e.on === 'all' || e.on === u.kind);
-    return l.length ? `<span class="fxs">${l.map((e) => `<b class="fx-${e.id}${e.bad ? ' bad' : ''}"${e.bad ? ` data-n="${e.n}"` : ''}>${t(`tactical.fx_${e.id}_char`)}</b>`).join('')}</span>` : ''; };
+  const badges = (u) => {
+    const list = battle.effects(u.side).filter(e => (!e.unit || e.unit === u) && (e.on === 'all' || e.on === u.kind));
+    if (!list.length) return '';
+    return '<span class="fxs">' + list.map(e => {
+      const cls = e.name == null ? e.id : 'custom';
+      const mark = e.char ?? t(`tactical.fx_${e.id}_char`);
+      const char = String(mark).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+      const count = e.bad ? ` data-n="${e.n === Infinity ? '∞' : e.n}"` : '';
+      return `<b class="fx-${cls}${e.bad ? ' bad' : ''}"${count}>${char}</b>`;
+    }).join('') + '</span>';
+  };
   // Every tag again: a tactic took, a round ended (the counters tick down) or a 单挑 is over.
   function retag() { for (const [u, v] of units) if (v.g.visible && !u.dead && !u.out) tag(u); }
   function tag(u) {

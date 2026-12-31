@@ -39,3 +39,85 @@ mod.on('battle.tacticUsed', ({id, success, officerId, state}) => {
 ```
 
 战术标识为 `bind` 咒缚、`taunt` 挑发、`xbow` 强弩、`morale` 士气向上、`fire` 火矢、`blast` 爆炎。
+
+## 给白兵战添加效果
+
+`mod.effects.register` 登记效果，返回带 MOD 名的完整键，例如 `my-mod/focus`。只有调用 `battle.addEffect` 后才生效。效果只跟着当前白兵战，不会写进武将基础属性，下场白兵战从空白状态开始。
+
+下例让攻方弓兵在前两个回合每轮多行动一次。请把代码放进 `register(mod)`。如果改成监听 `battle.roundStart`，当轮行动顺序已经排好。
+
+```js
+const focus = mod.effects.register({
+  id:'focus', name:'专注', badge:'专', description:'每层多行动一次',
+  duration:2, stacking:'stack', maxStacks:2,
+  modifiers:{
+    'unit.actionCount':(count, {effectStacks}) => count + effectStacks,
+  },
+});
+
+mod.on('battle.deployed', ({battle}) => {
+  battle.addEffect(focus, {source:'training', side:'a', kind:'arc'});
+});
+```
+
+和特性一样，定义可写 `modifiers`、`on` 和 `when`。回调只在有匹配效果时运行，`effectStacks` 是总层数，`effectStrength` 是总强度。默认依次看 `unit`、`attacker`、`event.u` 和 `side`。给防守者减伤时写 `actor:ctx => ctx.target`。没有指定对象的回合事件按全场汇总，一次只调用一遍。
+
+### 效果作用在哪些人身上
+
+| 传给 `addEffect` 的参数 | 范围 |
+| --- | --- |
+| `{}` | 全场 |
+| `{side:'d'}` | 守方全军。也可以传 `battle.side.d` 作为 side 的值 |
+| `{kind:'arc'}` | 双方所有弓兵 |
+| `{side:'a', kind:'inf'}` | 攻方步兵 |
+| `{unit:battle.units[1]}` | 当前战斗里的这个小队 |
+| `{side:'a', kind:'gen'}` | 攻方主将 |
+
+`source` 用于区分装备、技能和其他来源，省略时等于效果键。不同来源各自计时、各自叠加。查询小队时会合计所有覆盖它的效果，包括全场和全军效果。查询一方时会合计覆盖该方及其下属小队的效果。省略筛选条件时查询整场。
+
+```js
+const unit = battle.gen('a');
+battle.addEffect(focus, {unit, source:'banner', duration:3, cooldown:4});
+battle.hasEffect(focus, unit);
+battle.getEffectStacks(focus, {unit, source:'banner'});
+battle.getEffectStrength(focus, unit);
+battle.removeEffect(focus, {unit, source:'banner'});
+battle.getEffectCooldown(focus, {unit, source:'banner'});
+```
+
+移除时只删除与指定条件相符的记录，返回删除条数。例如指定 `unit` 不会清除全军效果，指定 `source` 会删除这个来源在所有匹配对象上的效果。仅传效果键就会移除该键的所有来源，包括同名主动战术。
+
+### 计时和叠加
+
+在定义或添加时指定 `duration`、`cooldown` 和 `stacking`，添加时的选项优先。持续时间默认 1 回合，冷却默认 0。两者都从生效当轮开始，在回合结束时减一。冷却期间对同一来源、同一目标再次添加会返回 `undefined`，不会改变已有状态。提前移除效果不会重置冷却。正常添加会返回生效的记录。
+
+`stacks` 是初始层数，`strength` 是每层强度，两者默认都是 1。`maxStacks` 限制单条记录的层数，默认不限。同一效果、来源和作用范围再次相遇时，按下表处理。
+
+| stacking | 处理方式 |
+| --- | --- |
+| `refresh` | 默认方式，替换为这次的强度、层数和持续时间 |
+| `extend` | 延长剩余时间，保留原来的强度和层数 |
+| `stack` | 叠加层数和相应强度，到上限后不再增加，剩余时间取较长者 |
+| `independent` | 每次新增一条，各自到期 |
+| `max` | 保留总强度较高的记录。相同时保留较长的剩余时间 |
+| `permanent` | 本场常驻。也可以给其他叠加策略加 `permanent:true` |
+
+主将卡显示效果、层数和剩余回合，常驻显示 ∞。小队只显示自己受到的效果标记。`badge` 适合一个字，省略时用名字首字。`bad:true` 标记负面效果，`hidden:true` 隐藏标记。多语言名称和说明可用 `mod.t` 提供。
+
+### 和主动战术一起用
+
+三个原版战术可以直接作为效果键使用，无需登记。主动战术来源为 `tactic`，额外效果请使用其他来源。主动战术仍占用原来的战术位置，额外效果既不消耗战术点，也不占这个位置。两者在小队和主将卡上分开显示，各自到期。
+
+| 键 | 额外效果的默认强度 | 主动与被动同时存在时 |
+| --- | --- | --- |
+| `xbow` | 弓兵射程加 2 格 | 主动再加 2 格。手动选敌和电脑选敌共用 `battle.xbowBonus(unit)` |
+| `fire` | 弓兵远射火矢强度加 1 | 仍只抽一次原版火矢随机数，乘以总强度后向下取整。近战不触发 |
+| `morale` | 攻击计算中的基础值加 5 | 主动保留原版随机增量，额外强度另加。任一来源结束不清除另一来源 |
+
+```js
+mod.on('battle.deployed', ({battle}) => {
+  battle.addEffect('xbow', {side:'a', source:'equipment', strength:1, permanent:true});
+});
+```
+
+此时攻方弓兵平时射程 5 格，发动强弩后达到 7 格，主动战术到期后回到 5 格。

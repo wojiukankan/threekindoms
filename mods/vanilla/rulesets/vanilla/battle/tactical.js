@@ -11,6 +11,7 @@ import { mods } from '../../../../../engine/mod/runtime.js';
 import { stat, data } from '../../../../../engine/core/game/context.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
+import { addEffect, appendBadges, effectCooldown, effectValue, passiveStrength, removeEffect, tickEffects } from './effects.js';
 import { t } from '../../../../../engine/i18n/i18n.js';
 
 export const GW = 16, GH = 10, KINDS = ['inf', 'arc', 'cav', 'gen'];
@@ -181,6 +182,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       if (mine < 200 && foe > mine + 400 && this.r(100) < [30, 40, 45][this.g.level]) { this.side[s].withdraw = true; ev.withdraw = s; }
     }
     this.closeRound();
+    tickEffects(this);
     // effect counters tick down at the round end; 士气 restores F when it lapses
     for (const S of Object.values(this.side)) for (const [k, v] of Object.entries(S.fx)) {
       if (v > 0) S.fx[k] = v - 1;
@@ -226,10 +228,13 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     return [[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy]) => [u.x + dx, u.y + dy])
       .filter(([x,y]) => this.passable(u, x, y));
   }
+  xbowBonus(u) {
+    return (this.side[u.side].fx.xbow > 0 ? 2 : 0) + passiveStrength(this, 'xbow', u);
+  }
   getAvailableTargets(u) {
     const targets = this.adjEnemies(u).map(unit => ({ unit, ranged:false }));
     if (u.kind !== 'arc') return targets;
-    const range = this.side[u.side].fx.xbow > 0 ? 6 : 4;
+    const range = 4 + this.xbowBonus(u);
     for (const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]) {
       for (let d = 1; d <= range; d++) {
         const x = u.x + dx*d, y = u.y + dy*d;
@@ -260,9 +265,9 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     return this.wait(u);
   }
   pickTarget(u, cmd) {
-    const S = this.side[u.side], skipGen = cmd === 'surround';
+    const skipGen = cmd === 'surround';
     if (u.kind === 'arc') {
-      const range = S.fx.xbow > 0 ? 6 : 4;
+      const range = 4 + this.xbowBonus(u);
       // The original skips the right ray whenever the left one finds nothing (`$C463`), so the attacker's archers,
       // who face right, walk on past foes in range; all four rays are scanned here (playtest of 2026-10-30, T08).
       for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
@@ -287,8 +292,13 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     const S = this.side[u.side], T = this.side[t.side];
     const detail={battle:this,attacker:u,target:t,ranged,officer:S.o,targetOfficerId:T.id};
     mods.emit('unit.beforeAttack',this.g,detail);
-    let F = S.F; const fire = u.kind === 'arc' && ranged && S.fx.fire > 0; // 火矢 (S12): the view burns these arrows
-    if (u.kind === 'arc') { F = Math.floor(((ranged ? 70 : 60) * F) / 100); if (fire) F = Math.min(100, F + this.r(10)); }
+    let F = S.F + passiveStrength(this, 'morale', u);
+    const flames = u.kind === 'arc' && ranged ? (S.fx.fire > 0 ? 1 : 0) + passiveStrength(this, 'fire', u) : 0;
+    const fire = flames > 0;
+    if (u.kind === 'arc') {
+      F = Math.floor(((ranged ? 70 : 60) * F) / 100);
+      if (fire) F = Math.min(100, F + Math.floor(flames * this.r(10)));
+    }
     const H = u.kind === 'gen' ? S.hp : u.hp;
     let D = Math.floor(((F + (u.kind === 'gen' ? S.eq.atk : 0)) * B(H)) / 100);
     if (t.kind === 'cav') D = Math.floor(D / 2) + Math.floor(D / 4);
@@ -342,6 +352,13 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     }
     return { type: 'idle', u };
   }
+
+  addEffect(id, options) { return addEffect(this,id,options); }
+  removeEffect(id, target) { return removeEffect(this,id,target); }
+  hasEffect(id, target) { return this.getEffectStacks(id,target) > 0; }
+  getEffectStacks(id, target) { return effectValue(this,id,target); }
+  getEffectStrength(id, target) { return effectValue(this,id,target,'strength'); }
+  getEffectCooldown(id, target) { return effectCooldown(this,id,target); }
 
   // ---------- Tactics (S14–S18; AI order 2.8) ----------
   // The original lets no tactic through while one of the side's own runs (AAF0), and aiTactic keeps to that by asking
@@ -421,6 +438,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     const S = this.side[s], F = S.foe, out = [];
     if (F.fx.bind > 0 && !this.untold(F.key, 'bind')) out.push({ id: 'bind', n: F.fx.bind, on: 'gen', bad: true });
     for (const [id, on] of [['xbow', 'arc'], ['fire', 'arc'], ['morale', 'all']]) if (S.fx[id] > 0 && !this.untold(s, id)) out.push({ id, n: S.fx[id], on });
+    if (this.modEffects) appendBadges(this,s,out);
     return out;
   }
   aiTactic(s) {

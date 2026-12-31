@@ -203,6 +203,16 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     h('span', {}, t('tactical.hp_short', { hp: X.hp }), fate ? h('em', {}, t('tactical.hp_fate', { fate })) : low ? h('em', {}, t(mine ? 'tactical.hp_low_mine' : 'tactical.hp_low_foe', { soon })) : gate == null && !mine ? h('em', {}, t('tactical.hp_never')) : null));
   };
   let toldCapture = false, fxHold = null; // fxHold: the effects as they stood before our cast, shown until its performance has told the outcome
+  const effectBadge = e => {
+    const name = e.name ?? t(`tactical.fx_${e.id}_name`);
+    const mark = e.char ?? t(`tactical.fx_${e.id}_char`);
+    const does = e.description ?? t(`tactical.fx_${e.id}_does`, {range:e.strength ?? 2});
+    const label = e.n === Infinity ? name + ' ∞' : tn('tactical.fx_rounds', e.n, {name});
+    const tip = e.n === Infinity ? does : tn('tactical.fx_tip', e.n, {does});
+    const title = e.source == null ? tip : tip + ' · ' + e.source;
+    return h('span', {class:`fx-${e.name == null ? e.id : 'custom'} ${e.bad ? 'bad' : ''}`,title},
+      h('b', {}, mark), label, e.stacks > 1 ? ' ×' + e.stacks : null);
+  };
   const card = (s) => {
     const X = battle.side[s], troops = battle.troops(s), mine = s === hs;
     return h('div', { class: `tq-card ${mine ? 'me' : 'foe'} ${s === 'a' ? 'l' : 'r'} ${looks[s]}` },
@@ -213,7 +223,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         h('div', { class: 'tq-bar tr', title: t('tactical.troops_tip') }, h('i', { style: { width: `${Math.min(100, troops / 10)}%` } }), h('span', {}, t('tactical.troops_short', { n: troops }))),
         h('div', { class: 'tq-tp', title: t('tactical.tp_tip') }, ...Array.from({ length: Math.max(X.tp, 0) }, () => h('i')), h('em', {}, t('tactical.tp_short', { n: Math.max(0, X.tp) }))),
         // what works on this general's side (core/battle/tactical.js effects()): a foe's 咒缚 shows on the bound one's card, not the caster's
-        h('div', { class: 'tq-fx' }, ...(fxHold?.[s] ?? battle.effects(s)).map((e) => h('span', { class: `fx-${e.id} ${e.bad ? 'bad' : ''}`, title: tn('tactical.fx_tip', e.n, { does: t(`tactical.fx_${e.id}_does`) }) }, h('b', {}, t(`tactical.fx_${e.id}_char`)), tn('tactical.fx_rounds', e.n, { name: t(`tactical.fx_${e.id}_name`) }))))));
+        h('div', { class: 'tq-fx' }, ...(fxHold?.[s] ?? battle.effects(s)).map(effectBadge))));
   };
   // The cards stand over their own troops, as in the original: the attacker's on the left, the defender's on the right.
   const drawTop = () => top.replaceChildren(card('a'),
