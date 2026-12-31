@@ -15,3 +15,23 @@
 | 存档与中断恢复 | storageKeys、loadSnapshot、Field.restore | 按内容来源恢复局面，保留原版槽位 |
 
 [共同测试](../../tests/shared/ruleset-contract.mjs)在 Node 和浏览器分别调用引擎。189 年原版、刘备、难度 1、种子 42 应得到 30 城、237 人、3 本命令书。回归命令为 `node --test tests/engine/ruleset-contract.test.mjs`。同种子结果与 31ef3fb 比较。
+
+## P02 · 清单、选择与能力
+
+在项目的 bundle.json 写入 `"rulesets": ["my-rules"]`，在剧本 scenario.json 写入 `"ruleset": "my-rules"`。同一 ZIP 可以同时声明地图、剧本、规则集和玩法。也可以在另一包提供所需规则集。内置与 ZIP 使用相同的目录结构。项目清单只列出可用内容，由剧本选择其中一套，缺省使用 vanilla。预览或导入不会运行未选中的规则代码。
+
+`rulesets/my-rules/mod.json` 示例
+
+```json
+{
+  "id": "my-rules", "name": "自定义规则", "type": "ruleset",
+  "version": "1.0.0", "apiVersion": 1, "entry": "main.js",
+  "capabilities": ["faction.orders", "city.management", "war.expedition"]
+}
+```
+
+入口模块具名导出 `rules` 对象。普通函数接收原版函数 base，再接收原有参数。调用一次 base 可以沿用原结算，省略调用则自行实现。未声明的接口沿用原版。使用相对路径导入包内模块。规则集脚本与玩法脚本权限相同，只导入信任的文件。
+
+普通玩法可以在自己的 mod.json 写入 `"requires": {"capabilities":["faction.orders"]}`。模组管理、剧本预览和 `node tools/mods/check_mod.mjs --all` 提示缺项，旧玩法继续按原有开关和依赖加载。能力名称是双方约定，作者应列出实际支持的能力，参考[原版清单](../../mods/vanilla/rulesets/vanilla/mod.json)。
+
+Node 工具可先调用 `registerRuleset(meta,rules,state)`，再用 `selectRuleset(id)` 选择。切换前先结束上一局，按剧本重新设置数据。浏览器切换剧本会重新加载页面。

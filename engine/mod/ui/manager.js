@@ -5,6 +5,8 @@ import { mods } from '../runtime.js';
 import { preferences, PREF_KEY } from '../storage.js';
 import { unpack } from '../archive.js';
 import { activeComponents, contentKey, overlay, updateLibrary } from '../library.js';
+import { activeRuleset } from '../../core/ruleset.js';
+import { missingCapabilities } from '../bundle.js';
 import { plan } from '../order.js';
 import { savePolicy, sessionRequirements } from '../state.js';
 import { t } from '../../i18n/i18n.js';
@@ -96,6 +98,7 @@ export async function manage(bundled, initial = [], required = []) {
       };
       const policy = contentKey(p) !== p.id ? 'content' : required.includes(p.id) ? 'campaign'
         : linked.has(p.id) ? 'required' : savePolicy(p);
+      const needs=missingCapabilities(p,activeRuleset());
       const toggle = h('button', { class:'btn', disabled:contentKey(p)!==p.id, 'data-kind':p.kind??'mod', 'aria-pressed':String(d.enabled), 'data-mod':p.id,
         onclick() { d.enabled = !d.enabled; draw(); box.children[bundles.size + i].querySelector('button').focus(); } },
         h('span',{},(contentKey(p)!==p.id ? '' : d.enabled ? '☑ ' : '☐ ') + displayName(p)),
@@ -105,6 +108,7 @@ export async function manage(bundled, initial = [], required = []) {
           h('button', { class:'btn', disabled:i === 0, onclick:() => move(-1) }, '↑'),
           h('button', { class:'btn', disabled:i === list.length - 1, onclick:() => move(1) }, '↓')),
         h('p', {}, [local(p.description),local(p.author)].filter(Boolean).join(' · ')),
+        needs.length ? h('p',{class:'mod-save-note'},t('plugins.capabilityGap',{list:needs.join(', ')})) : null,
         p.dependencies?.length ? h('small', {}, t('plugins.requires'), p.dependencies.join(', ')) : null,
         Object.entries(p.settings ?? {}).map(([key,s]) => h('label', {}, local(s.name),
           h('input', { type:'number', min:s.min, max:s.max, value:d.settings[key] ?? s.default,

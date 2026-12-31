@@ -1,6 +1,8 @@
 import { h,modal } from '../components/ui.js';
 import { t,locale,table } from '../../i18n/i18n.js';
 import { campaignPlan } from '../../mod/order.js';
+import { rulesetId } from '../../core/ruleset.js';
+import { missingCapabilities } from '../../mod/bundle.js';
 import { assemble } from '../../core/entity/assembly.js';
 
 export const label=value=>typeof value==='string'?value:value?.[locale()]??value?.['zh-Hans']??value?.en??'';
@@ -42,7 +44,7 @@ function preview(data) {
   return h('div',{class:'campaign-preview'},canvas,h('div',{},legend));
 }
 
-export function chooseCampaign(rows,current,read,catalog,prefs) {
+export function chooseCampaign(rows,current,read,catalog,prefs,rulesets) {
   let selected, pending;
   return modal(t('campaign.title'),close=>{
     const list=h('div',{class:'campaign-list'}),detail=h('div',{class:'campaign-detail'});
@@ -56,6 +58,19 @@ export function chooseCampaign(rows,current,read,catalog,prefs) {
       const describe=id=>label(catalog.find(p=>p.id===id)?.name)||id;
       for(const [kind,ids] of Object.entries({required,recommended,missing})) {
         if(ids.length) detail.append(h('div',{},t('campaign.'+kind,{list:ids.map(describe).join(' · ')})));
+      }
+      const id=rulesetId(row.ruleset), rules=rulesets?.get(id);
+      if (rulesets && !rules) {
+        pending=null;
+        detail.append(h('p',{},t('plugins.restoreRules',{id})));
+        return;
+      }
+      if (rules) {
+        detail.append(h('small',{},t('plugins.ruleset'),label(rules.name)||id));
+        for (const p of catalog) if (required.includes(p.id) || (prefs[p.id]?.enabled ?? p.enabledByDefault)) {
+          const needs=missingCapabilities(p,rules);
+          if (needs.length) detail.append(h('p',{},describe(p.id),' · ',t('plugins.capabilityGap',{list:needs.join(', ')})));
+        }
       }
       const job=pending=assemble(read,{scenario:row.id});
       try {

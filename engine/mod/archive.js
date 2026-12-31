@@ -18,9 +18,9 @@ export function unpack(bytes) {
   if (roots.length !== 1) throw Error(t('plugins.manifest'));
   const meta = JSON.parse(text(files[roots[0]]));
   const prefix = roots[0].slice(0,-'bundle.json'.length);
-  const items = components(meta).filter(c=>c.kind!=='ruleset').map(({root,id}) => {
+  const items = components(meta).map(({root,id,kind}) => {
     const path = prefix + root;
-    const item = readComponent(files,path);
+    const item = readComponent(files,path,kind);
     if (item.id !== id) throw Error(path+' · '+item.id);
     return item;
   });
@@ -29,15 +29,15 @@ export function unpack(bytes) {
     description:meta.description,items};
 }
 
-function readComponent(files,root) {
+function readComponent(files,root,kind) {
   const dir = root.slice(0, root.lastIndexOf('/') + 1);
   const get = path => files[dir + relative(path)];
   const json = path => get(path) ? JSON.parse(text(get(path))) : undefined;
   const meta = json(root.slice(dir.length));
-  const kind=root.slice(dir.length,-5);
   const pack=kind==='pack';
   if (!validId(meta?.id) || !meta.version ||
       (meta.dependencies != null && !Array.isArray(meta.dependencies)) ||
+      (kind==='ruleset' && (meta.type!=='ruleset' || !get(meta.entry || 'main.js'))) ||
       (pack && !/^[a-z0-9][a-z0-9-]{0,39}$/.test(meta.id)) || (kind==='mod' && (!get(meta.entry || 'main.js') || meta.type === 'ruleset'))) throw Error(t('plugins.manifest'));
   if (kind==='scenario'||kind==='map') {
     const labels=meta.labels?json(meta.labels):{};

@@ -114,6 +114,9 @@ function main([command,...args]) {
   for (const p of b.items) {
     console.log(' ',p.kind,p.id,p.version);
     for (const dep of p.dependencies??[]) if (!mods.has(dep)) console.log('  外部玩法依赖',dep);
+    const rules=p.meta?.ruleset?.id??p.meta?.ruleset;
+    if (p.kind==='scenario' && rules && rules!=='vanilla' && !b.items.some(x=>x.kind==='ruleset'&&x.id===rules))
+      console.log('  外部规则集',rules);
     const map=p.meta?.map?.id??p.meta?.map;
     if (p.kind==='scenario' && map && !b.items.some(x=>x.kind==='map'&&x.id===map))
       console.log('  外部地图',map);

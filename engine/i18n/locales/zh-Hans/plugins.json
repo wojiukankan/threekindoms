@@ -23,7 +23,7 @@
  "plugins.unavailable": "当前不可用",
  "plugins.scenario": "剧本 · ",
  "plugins.map": "地图 · ",
- "plugins.types": "一包可含剧本、地图和玩法，支持多选。",
+ "plugins.types": "可导入剧本、地图、规则集和玩法，支持多选。",
  "plugins.mod": "玩法 · ",
  "plugins.enableAll": "开启包内玩法",
  "plugins.disableAll": "关闭包内玩法",
@@ -39,5 +39,8 @@
  "plugins.missingAbsent": "未安装",
  "plugins.missingFailed": "加载失败，请检查依赖",
  "plugins.restore": "请在标题画面的「模组管理」中重新开启或导入以上玩法，应用并重新加载后再读档。原存档已保留。",
- "plugins.openManager": "打开模组管理"
+ "plugins.openManager": "打开模组管理",
+ "plugins.ruleset": "规则集 · ",
+ "plugins.restoreRules": "请恢复规则集 {id}，然后重新加载。",
+ "plugins.capabilityGap": "当前规则集缺少能力 {list}"
 }

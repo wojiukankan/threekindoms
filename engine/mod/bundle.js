@@ -22,3 +22,10 @@ export function components(meta) {
   if (!entries.length) throw Error('bundle.json · '+Object.keys(folders).join(' / '));
   return entries;
 }
+
+// Capability gaps are diagnostics. Unannotated plugins retain their old behavior.
+export function missingCapabilities(plugin,ruleset) {
+  const needs=plugin.requires?.capabilities;
+  if (!Array.isArray(needs)) return [];
+  return needs.filter(name=>!ruleset?.capabilities?.includes(name));
+}

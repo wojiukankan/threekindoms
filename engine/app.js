@@ -80,6 +80,8 @@ const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 // The data pack in play (core/entity/pack.js, ?pack= or the title screen's choice): { pack, errors }, errors when it would not load.
 import { activeComponents, contentReader, library, overlay, packReader } from './mod/library.js';
 import { builtins } from './mod/catalog.js';
+import { discoverRulesets, activateRuleset } from './mod/rulesets.js';
+import { rulesetId } from './core/ruleset.js';
 const [bundles, shipped] = await Promise.all([
   library(error => mods.report('ZIP', error)), builtins(),
 ]);
@@ -91,14 +93,20 @@ const campaigns=allCampaigns.filter(row=>!row.sample || campaignParams.has('scen
 const localPacks = installed.filter(p => p.pack);
 let packLoad = null;
 // Officers' pictures (engine/assets/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
-const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundled] = await Promise.all([
+const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundled, rulesets] = await Promise.all([
   G.loadWithPack(undefined, packReader(localPacks,shipped),campaignRead).then((r) => { packLoad = r; return G.data(); }), loadManifest(), loadArt({ desk: !!window.desktop || nativeApp() }),
   fetch('assets/ui/title.webp', { method: 'HEAD' }).then((r) => r.ok, () => false),
   optional(json('assets/sprites/officers/index.json')), optional(json('assets/sprites/duel/index.json')),
   optional(json('assets/sprites/march/index.json')), optional(json('assets/sprites/troops/index.json')), discover(),
+  discoverRulesets(shipped,installed,json,(error,id)=>mods.report(id,error)),
 ]);
 const catalog = overlay(bundled, installed.filter(p => p.kind==='mod'));
 const activeCampaign=allCampaigns.find(row=>row.id===G.contentSource().scenario);
+const selectedRules=rulesetId(activeCampaign?.ruleset);
+const rulesReady=await activateRuleset(selectedRules,rulesets).catch(error=>{
+  mods.report(selectedRules,error);
+  return false;
+});
 const {effective:pluginPrefs,required:campaignMods}=campaignPlan(activeCampaign,catalog,preferences());
 const pluginsById=new Map(catalog.map(p=>[p.id,p]));
 const openModManager=()=>manage(bundled,bundles,campaignMods);
@@ -1939,13 +1947,18 @@ async function title() {
 async function newCampaign() {
   if (campaigns.length>1) {
     const current=G.contentSource().scenario;
-    const choice=await chooseCampaign(campaigns,current,campaignRead,catalog,preferences());
+    const choice=await chooseCampaign(campaigns,current,campaignRead,catalog,preferences(),rulesets);
     if (!choice) return;
     if (choice!==current) return switchCampaign(choice,'setup');
   }
   setup();
 }
 async function setup() {
+  if (!rulesReady) {
+    titleSeen=true;
+    await title();
+    return toast(escHtml(t('plugins.restoreRules',{id:selectedRules})),5500);
+  }
   clear(); document.body.dataset.screen = 'setup'; audio.playBgm('bgm-select');
   // The rule switches start as the player left them last time (engine/ui/prefs.js), each shown pressed or not; the 难度 and the 秘技 do not.
   const opts = (() => { try { const o = JSON.parse(readPref(PREF.setup)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } })();

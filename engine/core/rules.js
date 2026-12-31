@@ -1,3 +1,4 @@
-// Base rules are available synchronously, including to tools without a plugin loader.
-// Optional plugins extend them via the shared mod runtime.
+// The vanilla functions provide defaults for all rulesets. Their exported
+// bindings dispatch to the selected implementation, including internal calls.
 export * from '../../mods/vanilla/rulesets/vanilla/main.js';
+export {activeRuleset, registerRuleset, selectRuleset} from './ruleset.js';

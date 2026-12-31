@@ -5,7 +5,7 @@ import { components } from './bundle.js';
 export function createCatalog(rows) {
   const roots = new Map();
   const indices = new Map([
-    ['maps/index.json',[]], ['scenarios/index.json',[]],
+    ['rulesets/index.json',[]], ['maps/index.json',[]], ['scenarios/index.json',[]],
     ['mods/index.json',[]], ['mods/plugins.json',[]],
   ]);
   for (const {folder,meta} of rows) {
@@ -15,7 +15,6 @@ export function createCatalog(rows) {
         indices.get('mods/plugins.json').push(dir);
         continue;
       }
-      if (kind==='ruleset') continue; // Static rules are imported synchronously.
       const type = kind==='pack' ? 'mods' : kind+'s';
       roots.set(type+'/'+id,'mods/'+dir);
       const {name,version,author}=meta;

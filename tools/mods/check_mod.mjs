@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, renameSync, statSync, writeFileS
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { components, validId } from '../../engine/mod/bundle.js';
+import { components, validId, missingCapabilities } from '../../engine/mod/bundle.js';
 import { parse } from '../../engine/mod/vendor/zip.js';
 
 const root = fileURLToPath(new URL('../../mods/',import.meta.url));
@@ -89,6 +89,7 @@ function main(args) {
   const all = args.includes('--all'), update = args.includes('--index');
   check(all ? args.every(a => ['--all','--index'].includes(a)) : args.length === 1 && !args[0].startsWith('-'),usage);
   const errors = new Set(), bundles = scanBundles(), scripts = new Map();
+  const rulesets=bundles.flatMap(b=>b.items.filter(i=>i.kind==='ruleset').map(i=>json(join(root,b.folder,i.root))));
   for (const {folder,items} of bundles) for (const item of items) {
     if (item.kind !== 'mod') continue;
     const key = join(folder,dirname(item.root));
@@ -105,6 +106,10 @@ function main(args) {
     try {
       const meta = json(join(root,key,'mod.json'));
       inspect(key,meta);
+      for (const rules of rulesets) {
+        const needs=missingCapabilities(meta,rules);
+        if (needs.length) console.warn(id+' · '+rules.id+' 缺少能力 '+needs.join(', '));
+      }
       for (const dep of meta.dependencies ?? []) {
         check(scripts.has(dep),'找不到可加载的依赖 '+dep);
         visit(dep);

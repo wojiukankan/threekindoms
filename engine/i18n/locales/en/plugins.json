@@ -23,7 +23,7 @@
  "plugins.unavailable": "Unavailable",
  "plugins.scenario": "Campaign · ",
  "plugins.map": "Map · ",
- "plugins.types": "One or more bundles with campaigns, maps and gameplay.",
+ "plugins.types": "Import campaigns, maps, rulesets and gameplay. Multiple files supported.",
  "plugins.mod": "Gameplay · ",
  "plugins.enableAll": "Enable gameplay",
  "plugins.disableAll": "Disable gameplay",
@@ -39,5 +39,8 @@
  "plugins.missingAbsent": "Not installed",
  "plugins.missingFailed": "Failed to load. Check dependencies",
  "plugins.restore": "Enable or import the listed mods in Mods on the title screen, then apply and reload. Your save is intact.",
- "plugins.openManager": "Open Mods"
+ "plugins.openManager": "Open Mods",
+ "plugins.ruleset": "Ruleset · ",
+ "plugins.restoreRules": "Restore ruleset {id} and reload.",
+ "plugins.capabilityGap": "Missing ruleset capabilities · {list}"
 }
