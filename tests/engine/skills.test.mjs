@@ -144,3 +144,19 @@ test('E15 declarative equipment bonuses and loot disappear on unload',async t=>{
   assert.equal(battleEquipment(g,o).atk,before.atk-4);
   assert.equal(o.weapon,5);
 });
+
+test('E16 AI opts into a learned tactic with a separate fee and default visual',async t=>{
+  t.after(()=>mods.dispose());
+  const {strategyVisual}=await import('../../engine/core/battle/field.js');
+  const {field,casters:[u]}=battlefield();
+  await mods.install({id:'auto'},{register(m){
+    m.strategies.register({id:'burn',ai:true,aiCost:7,cost:4,range:50,chance:100,
+      cast:({loss,target})=>loss(target,10)});
+  }});
+  field.pool.att=10;
+  const act=field.aiStrategy(u,true);
+  assert.equal(act.id,'auto/burn');
+  assert.equal(strategyVisual(act.id),0);
+  assert.equal(field.pool.att,3);
+  assert.equal(act.res.hits[0].soldiers,-10);
+});

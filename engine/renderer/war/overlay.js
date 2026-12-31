@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { canvasTex } from '../pixel.js';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { W, H, MOUNT, CASTLE, RIVER, ATTACK_COST, STRATS } from '../../core/battle/field.js';
+import { W, H, MOUNT, CASTLE, RIVER, ATTACK_COST, strategy as lookupStrategy } from '../../core/battle/field.js';
 import { name, data } from '../../core/game/game.js';
 import { equipIcon } from '../../assets/assets.js';
 import { FIGURE_STENCIL } from './shared.js';
@@ -230,7 +230,7 @@ export function makeOverlay(wv) {
   function tipAt(c, key, u, occ, mine) {
     const wid = occ ? field.O(occ.id).weapon : null;   // his weapon's picture closes the line, after 兵 and 体
     const info = occ ? `${t('war.tip_unit', { who: `${occ.commander ? '★' : ''}${name(occ.id)}`, troops: field.O(occ.id).soldiers, hp: field.O(occ.id).hp })}${wid != null && data().equipment[wid] ? `${t('war.gap')}<img class="eqi" src="${equipIcon(wid)}" alt="">` : ''}` : null;
-    if (mine && wv.st.cast != null) return occ && field.legal(u, wv.st.cast, occ) ? `${STRATS[wv.st.cast].name} → ${name(occ.id)}` : info;
+    if (mine && wv.st.cast != null) return occ && field.legal(u, wv.st.cast, occ) ? `${lookupStrategy(wv.st.cast).name} → ${name(occ.id)}` : info;
     if (mine && occ && occ.side !== human && field.adjacentEnemies(u).includes(occ))
       return field.pool[human] >= ATTACK_COST ? `${info}<br>${t('war.tip_attack', { cost: ATTACK_COST, left: field.pool[human] - ATTACK_COST })}` : `${info}<br>${t('war.tip_attack_short')}`;
     if (mine && !occ && wv.st.reach?.dist.has(key)) {

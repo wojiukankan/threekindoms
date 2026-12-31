@@ -3,7 +3,7 @@
 // fx2d and endHuman are reassigned here (the flat map's effects list, the human turn's resolver): they are wv.fx2d and
 // wv.endHuman, never copied; done is interact.js's, read and written as wv.done.
 import * as THREE from 'three';
-import { W, H, STRATS, stratCount } from '../../core/battle/field.js';
+import { W, H, STRATS, strategy as lookupStrategy, strategyVisual } from '../../core/battle/field.js';
 import { slash, sparkBurst, dustPuff, STRATEGY_FX, levelUp } from '../effects/fx.js';
 import { name, cityName, takeLevelUps, DEAD } from '../../core/game/game.js';
 import { playVignette } from '../../ui/panels/vignette.js';
@@ -145,9 +145,9 @@ export function makePlay(wv) {
       const gain = lu.war - lu.warFrom;
       ui.log(`${t('war.level_up', { who: name(lu.id), n: lu.to })}${gain ? t('war.level_up_war', { from: lu.warFrom, to: lu.war }) : ''}`);
       await ui.levelUp?.({ id: lu.id, from: lu.from, to: lu.to, warFrom: lu.warFrom, war: lu.war });
-      const was = stratCount(lu.id, { ...o, level: lu.from }), now = stratCount(lu.id, o);
-      if (now > was) {
-        const learnt = STRATS.slice(was, now).map((S) => S.name);
+      const was = field.originalStrategies(lu.id,{...o,level:lu.from});
+      const learnt = field.originalStrategies(lu.id,o).filter(s=>!was.includes(s)).map(s=>s.name);
+      if (learnt.length) {
         ui.log(t('war.learnt', { who: name(lu.id), list: learnt.join(t('war.list_sep')) }));
         await ui.learnStrategies?.({ id: lu.id, names: learnt });
       }
@@ -229,10 +229,10 @@ export function makePlay(wv) {
   // (Enter or a click still closes it); the board keeps the original's beat after it.
   const ROW = 450;
   async function playRun(u, tg, id, run) {
-    const name0 = STRATS[id].name, steps = run.steps, hit = steps.some((s) => s.hit), cast = tg ? t('war.cast_on', { who: name(u.id), strat: name0, target: name(tg.id) }) : t('war.cast', { who: name(u.id), strat: name0 });
+    const visual=strategyVisual(id), name0 = lookupStrategy(id).name, steps = run.steps, hit = steps.some((s) => s.hit), cast = tg ? t('war.cast_on', { who: name(u.id), strat: name0, target: name(tg.id) }) : t('war.cast', { who: name(u.id), strat: name0 });
     ui.log(cast);
-    const cue = () => { if (!audio.cue(STRAT_CUE[id])) audio.sfx('sfx-horn'); };
-    const shown = await playVignette({ scene: STRAT_SCENE[id], caption: t('war.cast_caption', { who: name(u.id), strat: name0 }), audio, duration: paced(ORIGINAL.strategyShow), onShow: cue, part: hit ? undefined : 'attempt' });
+    const cue = () => { if (!audio.cue(STRAT_CUE[visual])) audio.sfx('sfx-horn'); };
+    const shown = await playVignette({ scene: STRAT_SCENE[visual], caption: t('war.cast_caption', { who: name(u.id), strat: name0 }), audio, duration: paced(ORIGINAL.strategyShow), onShow: cue, part: hit ? undefined : 'attempt' });
     if (!shown) { cue(); await ui.stratBanner?.(name0); }
     const t0 = performance.now();
     // A line a time; failures in a row share one (第 2–4 次：失败). Past six lines they stand in two columns, so the longest run the
@@ -247,7 +247,7 @@ export function makePlay(wv) {
     const extra = ROW * (lines.length + (tail ? 1 : 0) - 1);
     const told = ui.stratResult?.(`${name0} ×${steps.length}`, `<span class="runrows${lines.length > 6 ? ' many' : ''}">${lines.join('')}</span>${tail}`, u.id, hit ? 'joy' : 'grief', { extra });
     const v = tg && views.get(tg);
-    if (v && hit) { const at = v.g.position.clone(); at.y += 0.8; STRATEGY_FX[STRAT_FX[id]](scene, at); audio.sfx('sfx-clash'); }
+    if (v && hit) { const at = v.g.position.clone(); at.y += 0.8; STRATEGY_FX[STRAT_FX[visual]](scene, at); audio.sfx('sfx-clash'); }
     const struck = [...new Set(steps.flatMap((s) => (s.hit ? s.hits.map((h) => h.u) : [])))];
     for (const x of struck) recoil(x, u);
     // Each one's losses over the whole run, one number a kind: 兵 bare, 体 and 米 named.
@@ -265,15 +265,15 @@ export function makePlay(wv) {
   }
   async function playStrategy(u, tg, id, res) {
     if (res.steps) return playRun(u, tg, id, res);
-    const name0 = STRATS[id].name;
+    const visual=strategyVisual(id), name0 = lookupStrategy(id).name;
     ui.log(tg ? t('war.cast_on', { who: name(u.id), strat: name0, target: name(tg.id) }) : t('war.cast', { who: name(u.id), strat: name0 }));
-    const cue = () => { if (!audio.cue(STRAT_CUE[id])) audio.sfx('sfx-horn'); }; // its phrase, then the war theme from the top (T13)
+    const cue = () => { if (!audio.cue(STRAT_CUE[visual])) audio.sfx('sfx-horn'); }; // its phrase, then the war theme from the top (T13)
     // The player has just picked the target on the view he has and keeps it; an enemy's 计略 is shown to him (devblog #96, 2026-11-03).
     if (u.side !== human) focusOn(tg || u);
     // The original's beats (engine/ui/pace.js): the cast animation names the 计略 and plays its phrase, then a window
     // tells what it did while the effect lands on the board, then the board has the rest of the 3.48 s. Without
     // the picture (演出 off) a banner stands in for the cast.
-    const shown = await playVignette({ scene: STRAT_SCENE[id], caption: t('war.cast_caption', { who: name(u.id), strat: name0 }), audio, duration: paced(ORIGINAL.strategyShow), onShow: cue, part: res.hit ? undefined : 'attempt' }); // a 计略 that fails stops short of the outcome
+    const shown = await playVignette({ scene: STRAT_SCENE[visual], caption: t('war.cast_caption', { who: name(u.id), strat: name0 }), audio, duration: paced(ORIGINAL.strategyShow), onShow: cue, part: res.hit ? undefined : 'attempt' }); // a 计略 that fails stops short of the outcome
     if (!shown) { cue(); await ui.stratBanner?.(name0); }
     const t0 = performance.now(); // the window and the board keep the original's time after the show, however long it ran
     // The face the original's window wears (bank 12 $AACD / $AAE5, bank 13 $C0B6 / $C0C0): the player's caster, 喜 when
@@ -283,7 +283,7 @@ export function makePlay(wv) {
     const v = tg && views.get(tg);
     if (v && res.hit) {
       const at = v.g.position.clone(); at.y += 0.8;
-      STRATEGY_FX[STRAT_FX[id]](scene, at);
+      STRATEGY_FX[STRAT_FX[visual]](scene, at);
       audio.sfx('sfx-clash');
     }
     if (res.hit) for (const h of res.hits) recoil(h.u, u);

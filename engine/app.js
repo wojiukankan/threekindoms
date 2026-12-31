@@ -39,7 +39,7 @@ import { aiTurn, aiDomestic } from './core/turn/ai.js';
 import { suspend, peekSuspend, takeSuspend, dropSuspend, withSuspendLock } from './core/save/suspend.js';
 import { warFate } from './ui/panels/warreport.js';
 import { autoBattle, canMarch, setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
-import { Field, STRAT_INFO } from './core/battle/field.js';
+import { Field, strategyInfo } from './core/battle/field.js';
 import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui/components/ui.js';
 import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './assets/artset.js';
 import { MONTH_NAMES, SEASON_OF, WEATHER_OF } from './renderer/environment/seasons.js';
@@ -3802,7 +3802,7 @@ function actPanel(info, was) {
     if (fresh) stratArmed = null;
     const idle = phoneTouch() ? t('actpanel.idle_phone') : idle0;
     const cannot = (x) => t('actpanel.cannot_now', { why: x.why || t('actpanel.cannot_cast') });
-    const tell = (x) => { if (!x) { info2.textContent = idle; return; } const i = STRAT_INFO[x.id]; info2.replaceChildren(h('b', {}, x.name), t('actpanel.does_where', { does: i.does, where: i.where }), x.usable ? (phoneTouch() ? h('i', { class: 'again' }, t('actpanel.tap_again')) : '') : h('em', {}, cannot(x))); };
+    const tell = (x) => { if (!x) { info2.textContent = idle; return; } const i = strategyInfo(x.id); info2.replaceChildren(h('b', {}, x.name), t('actpanel.does_where', { does: i.does, where: i.where }), x.usable ? (phoneTouch() ? h('i', { class: 'again' }, t('actpanel.tap_again')) : '') : h('em', {}, cannot(x))); };
     // (the second tap of a quick pair is the pick: it does not pass fresh2, which refuses the second click of a double click)
     const arm = (x, e) => {
       stratArmed = x.id;
@@ -3817,7 +3817,7 @@ function actPanel(info, was) {
       return code === 'mobility' ? t('actpanel.short_mobility') : code === 'no_target' ? t('actpanel.short_no_target') : x.why || t('actpanel.cannot_cast');
     };
     body = h('div', { class: 'ap-body strats', role: 'menu', 'aria-label': t('actpanel.strats'), onpointerleave: PHONE ? null : () => tell(null) },
-      ...strategies.map((x) => h('button', { class: `btn${PHONE && stratArmed === x.id ? ' on' : ''}${PHONE && !x.usable ? ' off' : ''}`, role: 'menuitem', disabled: !!busy || (!PHONE && !x.usable), 'aria-disabled': PHONE && !x.usable ? 'true' : null, 'data-sid': x.id, title: `${STRAT_INFO[x.id].does}\n${t('actpanel.cond', { where: STRAT_INFO[x.id].where })}${x.usable ? '' : `\n${cannot(x)}`}`,
+      ...strategies.map((x) => h('button', { class: `btn${PHONE && stratArmed === x.id ? ' on' : ''}${PHONE && !x.usable ? ' off' : ''}`, role: 'menuitem', disabled: !!busy || (!PHONE && !x.usable), 'aria-disabled': PHONE && !x.usable ? 'true' : null, 'data-sid': x.id, title: `${strategyInfo(x.id).does}\n${t('actpanel.cond', { where: strategyInfo(x.id).where })}${x.usable ? '' : `\n${cannot(x)}`}`,
         // (a phone's pad picks at once, as a desktop's: phoneTouch; a 计略 it cannot cast only tells why, its row not being greyed there)
         onclick: (e) => { const taps = phoneTouch(); if ((taps && stratArmed !== x.id) || !x.usable) return arm(x, e); if (taps || fresh2(e)) war.chooseStrategy(x.id); }, onfocus: () => { if (!phoneTouch()) tell(x); }, onkeydown: walk },
       h('span', {}, x.name, x.last ? h('i', { class: 'lasttag' }) : null), h('small', {}, t('actpanel.cost', { n: x.cost })), x.usable ? null : h('em', {}, short(x)))));
@@ -3871,7 +3871,7 @@ function actPanel(info, was) {
       tgt ? h('p', {}, ...rich(t('actpanel.confirm_chance', { loyalty: confirm.loyalty != null ? t('actpanel.loyalty_of', { who: name(tgt.id), n: confirm.loyalty }) : '', first: confirm.n > 1 ? t('actpanel.first_time') : '', chance: confirm.chance, note: confirm.n > 1 ? t('actpanel.level_note') : '' }))) : null,
       confirm.max > 1 ? null : h('p', {}, ...rich(tn('actpanel.cost_left', confirm.attacks, { cost: confirm.cost, left: confirm.left }))), // with a count, said under it
       confirm.n > 1 && !confirm.until ? h('p', { class: 'ap-runnote' }, t('actpanel.run_note')) : null,
-      h('p', { class: 'ap-does' }, STRAT_INFO[confirm.id].does),
+      h('p', { class: 'ap-does' }, strategyInfo(confirm.id).does),
     ] : [h('p', {}, ...rich(tn('actpanel.cost_left', Math.max(0, Math.floor((pool - targets.cost) / 2)), { cost: targets.cost, left: pool - targets.cost }))),
       h('p', { class: 'hint' }, pad.active ? padText((k) => t('actpanel.pick_target_pad', { a: k('a') })) : t('actpanel.pick_target'))];
     // 施展 stands in its place from the start, greyed until a target is picked, so the buttons never move between the steps.

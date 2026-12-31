@@ -30,6 +30,10 @@ export function strategy(id) {
   const cost=Number.isFinite(spec.cost) ? Math.max(1,Math.floor(spec.cost)) : 6;
   return {id,name:spec.name??id,cost,ai:Number.isFinite(spec.aiCost)?Math.max(1,Math.floor(spec.aiCost)):cost};
 }
+export function strategyVisual(id) {
+  if (typeof id==='number') return id;
+  return Math.max(0,STRAT_KEYS.indexOf(mods.definition('strategies',id)?.visual));
+}
 export function strategyInfo(id) {
   const spec=mods.definition('strategies',id);
   return STRAT_INFO[id]??{does:spec?.does??'',where:spec?.where??''};
@@ -354,9 +358,13 @@ export class Field {
       && (!spec.skill || mods.hasSkill(u.id,mods.skillKey(spec.owner,spec.skill)))
       && (!spec.when || invoke(spec,'when',this,u,null,{},false));
   }
+  originalStrategies(id,officer) {
+    const list=STRATS.slice(0,stratCount(id,officer,this.g));
+    for (const extra of grantedStrategies(id)) if (STRATS[extra] && !list.includes(STRATS[extra])) list.push(STRATS[extra]);
+    return list;
+  }
   strategies(u) {
-    const list = STRATS.slice(0, stratCount(u.id, this.O(u.id),this.g));
-    for (const id of grantedStrategies(u.id)) if (STRATS[id] && !list.includes(STRATS[id])) list.push(STRATS[id]);
+    const list=this.originalStrategies(u.id,this.O(u.id));
     for (const {value} of mods.entries('definition:strategies')) {
       if (this.knows(u,value)) list.push(strategy(value.key));
     }
@@ -708,8 +716,14 @@ export class Field {
     let order;
     if (special) {
       const n = stat(this.g,o,'int') < aiSpecialInt ? 0 : specialCount(u.id, o.level); // the AI alone asks for 知力 92
-      if (!n) return null;
-      order = [10, 11, 12, 13, 14, 15].filter((x) => x < n);
+      const extra=grantedStrategies(u.id);
+      order = [10, 11, 12, 13, 14, 15].filter(x=>x<n || extra.includes(x));
+      const learned=[];
+      for (const {value} of mods.entries('definition:strategies')) {
+        if (value.ai && this.knows(u,value)) learned.push(value.key);
+      }
+      order.unshift(...learned);
+      if (!order.length) return null;
     } else {
       const n = normalCount(this.g,o);
       order = [6, 5, 8, 9, 7, 'rnd', 4, 0].filter((x) => x === 'rnd' || x < n);
@@ -718,11 +732,18 @@ export class Field {
       const next=mods.rule('ai.strategyDecision',this.g,order.slice(),{field:this,unit:u,special});
       if (Array.isArray(next)) order=next.filter(id=>order.includes(id));
     }
-    const targets = this.side(foe).filter((e) => this.dist(u, e) < 6).sort((a, b) => this.O(b.id).soldiers - this.O(a.id).soldiers);
+    const extended=order.some(id=>typeof id==='string' && id!=='rnd');
+    const targets = this.side(foe).filter(e=>extended || this.dist(u,e)<6).sort((a, b) => this.O(b.id).soldiers - this.O(a.id).soldiers);
     const needTroops = [0, 3, 4, 6, 7, 9, 12, 13, 14];
     for (let id of order) {
       if (id === 11) { if (this.pool[s] >= this.strategyCost(u,11) && this.legal(u, 11)) return this.doCast(u, 11, null); continue; }
       for (const t of targets) {
+        if (typeof id==='string' && id!=='rnd') {
+          const spec=mods.definition('strategies',id);
+          if (this.canCast(u,id,t) && invoke(spec,'ai',this,u,t,{},false)) return this.doCast(u,id,t);
+          continue;
+        }
+        if (extended && this.dist(u,t)>=6) continue;
         let sid = id;
         if (id === 'rnd') {
           const tt = this.terr(t.x, t.y); if (tt !== FOREST && tt !== MOUNT) break;

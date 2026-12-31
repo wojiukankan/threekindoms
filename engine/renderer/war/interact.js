@@ -2,7 +2,7 @@
 // the HUD and the unit panel kept in step with it, a click on a cell, Esc, the 攻击 and 计略 questions and their answers, undo, 退却,
 // the village's shop and clinic, and the 布阵. What it sets playing (a march, a 白兵, a 计略) is play.js's, read as wv.name when used.
 // endDeploy and done are reassigned (play.js's loop and check): they are wv.endDeploy and wv.done, never copied.
-import { CASTLE, ATTACK_COST, MAX_DAY, STRATS, terrainName } from '../../core/battle/field.js';
+import { CASTLE, ATTACK_COST, MAX_DAY, STRATS, strategy as lookupStrategy, terrainName } from '../../core/battle/field.js';
 import { name, cityName, factionName, maxHp } from '../../core/game/game.js';
 import { STRATEGY_FX } from '../effects/fx.js';
 import { stage, fresh } from '../../ui/components/commitguard.js';
@@ -77,7 +77,7 @@ export function makeInteract(wv) {
     if (st.strike && !st.strike.entering && (st.strike.a !== u || !attackable(u, st.strike.t))) { st.strike = null; st.ask = null; }
     if (st.atkList && (!u || !attackTargets(u).length)) st.atkList = false;
     const stage = shown !== u || !u || u.side !== human ? null : stepOf();
-    ui.warUnit(shown ? { u: shown, stage, chosen: stage === 'strats' ? st.chosen ?? null : null, confirm: shown === u ? confirmInfo() : null, strike: shown === u ? strikeInfo() : null, attacks: stage === 'attacks' || stage === 'strike' ? attackRows(u) : null, canAttack: shown === u && stage === 'cmds' && attackTargets(u).length > 0, canUndoHim: !!st.last && st.last.u === shown, recast: again ? { id: again.id, name: STRATS[again.id].name, cost: STRATS[again.id].cost, usable: castable(shown, again.id), why: field.whyNot(shown, again.id) } : null, o: field.O(shown.id), mine: shown.side === human, village: field.village(shown)?.kind, canRetreat: shown.side === human && field.retreatTargets(shown).length > 0, canUndo: !!st.last, busy: st.busy, flash: st.flash, asking: !!st.peek, targets: shown === u ? castTargets() : null,
+    ui.warUnit(shown ? { u: shown, stage, chosen: stage === 'strats' ? st.chosen ?? null : null, confirm: shown === u ? confirmInfo() : null, strike: shown === u ? strikeInfo() : null, attacks: stage === 'attacks' || stage === 'strike' ? attackRows(u) : null, canAttack: shown === u && stage === 'cmds' && attackTargets(u).length > 0, canUndoHim: !!st.last && st.last.u === shown, recast: again ? { id: again.id, name: lookupStrategy(again.id).name, cost: field.strategyCost(shown,again.id), usable: castable(shown, again.id), why: field.whyNot(shown, again.id) } : null, o: field.O(shown.id), mine: shown.side === human, village: field.village(shown)?.kind, canRetreat: shown.side === human && field.retreatTargets(shown).length > 0, canUndo: !!st.last, busy: st.busy, flash: st.flash, asking: !!st.peek, targets: shown === u ? castTargets() : null,
       strategies: shown.side === human ? field.strategies(shown).map((x) => ({ ...x, usable: castable(shown, x.id), why: field.whyNot(shown, x.id), last: x.id === again?.id })) : [] } : null);
     st.flash = false; syncCompare(true);
     if (!u || u.side !== human || field.turn !== human || field.over || st.busy) return;
@@ -103,7 +103,7 @@ export function makeInteract(wv) {
   // attacks are for all n. until: 虚兵, 笼络, 连环, 奇门遁甲, whose n is "at most, the first that takes ends it". No count for 十面埋伏.
   function confirmInfo() {
     const c = st.confirm; if (!c) return null;
-    const S = STRATS[c.id], chance = c.t ? field.odds(c.u, c.id, c.t) : null, max = runMax(c.id), n = Math.min(c.n ?? 1, max), left = field.pool[human] - field.strategyCost(c.u,c.id) * n;
+    const S = lookupStrategy(c.id), chance = c.t ? field.odds(c.u, c.id, c.t) : null, max = runMax(c.id), n = Math.min(c.n ?? 1, max), left = field.pool[human] - field.strategyCost(c.u,c.id) * n;
     return { id: c.id, name: S.name, t: c.t, cost: field.strategyCost(c.u,c.id), pool: field.pool[human], left, attacks: Math.max(0, Math.floor(left / ATTACK_COST)), chance, loyalty: c.t && c.id === 8 ? field.O(c.t.id).loyalty : null,
       n, max, until: UNTIL_HIT.includes(c.id) };
   }
@@ -122,7 +122,7 @@ export function makeInteract(wv) {
     if (id == null || !u || u.gone || u.side !== human || field.turn !== human || field.over) return null;
     const rows = field.alive.filter((e) => field.legal(u, id, e)).map((e) => ({ u: e, o: field.O(e.id), chance: field.odds(u, id, e), dist: field.dist(u, e), commander: !!e.commander, last: lastCast.get(u)?.t === e }))
       .sort((a, b) => b.chance - a.chance || a.dist - b.dist);
-    return { id, name: STRATS[id].name, cost: field.strategyCost(u,id), rows };
+    return { id, name: lookupStrategy(id).name, cost: field.strategyCost(u,id), rows };
   }
   // The target under the pointer or the pad's cursor, lit in the panel's list (app.js warHot).
   const hot = (c) => { const e = c && (st.cast != null || st.atkList || st.strike) && st.sel ? field.unitAt(c.x, c.y) : null; ui.warHot?.(e && (st.cast != null ? field.legal(st.sel, st.cast, e) : attackable(st.sel, e)) ? e.id : null); };
@@ -253,7 +253,7 @@ export function makeInteract(wv) {
     if (st.atkList) { st.atkList = false; showOptions(); return true; }
     if (st.peek) { st.peek = null; showOptions(); return true; }
     if (st.confirm) { const c = st.confirm; st.confirm = null; st.ask = null; if (!c.t) { st.cast = null; st.menu = true; } stage(); showOptions(); return true; }
-    if (st.cast != null) { const id = st.cast; st.cast = null; st.menu = true; st.chosen = id; st.hoverCell = null; st.through = null; cursor.visible = false; ui.log(t('war.strat_cancel', { strat: STRATS[id].name })); showOptions(); return true; } // the list's row may have pointed at a target: his card goes with it
+    if (st.cast != null) { const id = st.cast; st.cast = null; st.menu = true; st.chosen = id; st.hoverCell = null; st.through = null; cursor.visible = false; ui.log(t('war.strat_cancel', { strat: lookupStrategy(id).name })); showOptions(); return true; } // the list's row may have pointed at a target: his card goes with it
     if (st.menu) { st.menu = false; showOptions(); return true; }
     if (st.sel) { st.sel = null; showOptions(); return true; }
     return false;
@@ -268,7 +268,7 @@ export function makeInteract(wv) {
     st.menu = false;
     if (!castable(u, id)) return refuse(u, id);
     if (id === 11) return askCast(u, 11, null);
-    st.cast = id; st.peek = null; st.confirm = null; st.ask = null; frameCast(u, id); stage(); showOptions(); ui.log(t(document.body.dataset.input === 'pad' || PHONE ? 'war.pick_target' : 'war.pick_target_esc', { strat: STRATS[id].name })); // (on a pad the panel's 返回 shows its button)
+    st.cast = id; st.peek = null; st.confirm = null; st.ask = null; frameCast(u, id); stage(); showOptions(); ui.log(t(document.body.dataset.input === 'pad' || PHONE ? 'war.pick_target' : 'war.pick_target_esc', { strat: lookupStrategy(id).name })); // (on a pad the panel's 返回 shows its button)
   }
   // 再施: the 计略 the selected general cast last, again; its target is chosen and confirmed as for any other.
   function recast() { const l = recastOf(st.sel); if (l) chooseStrategy(l.id); }
@@ -277,7 +277,7 @@ export function makeInteract(wv) {
   // back to choosing a target for the same 计略 (十面埋伏, which has none, back to the unit's options).
   function refuse(u, id) {
     st.cast = null;
-    ui.log(field.pool[human] < field.strategyCost(u,id) ? t('war.strat_short', { strat: STRATS[id].name, cost: field.strategyCost(u,id), left: field.pool[human] }) : t('war.strat_cannot', { who: name(u.id), strat: STRATS[id].name }));
+    ui.log(field.pool[human] < field.strategyCost(u,id) ? t('war.strat_short', { strat: lookupStrategy(id).name, cost: field.strategyCost(u,id), left: field.pool[human] }) : t('war.strat_cannot', { who: name(u.id), strat: lookupStrategy(id).name }));
     showOptions();
   }
   // A target picked (t null for 十面埋伏): the action panel states the cast and asks for it (D32 §4–5). Nothing is spent until

@@ -52,3 +52,9 @@ mod.strategies.register({
 `mod.equipment.register({id:'blade',base:'qinggang_sword',bonus:{atk:4},drop:{from:'guan_yu',chance:30,maxLevel:2}})`
 
 base 对应数据库已有装备 key。bonus 可对 atk、def、weight 做加法，手动和自动白兵战共用。drop 可指定单挑斩杀对象、百分比、胜者最高等级，省略概率时必掉。同一对象按注册优先级顺序最后一条覆盖。停用后已获得的装备仍在，额外属性消失。[原版配置](../../mods/vanilla/data/duel-rewards.js)独立保留君主掉落的一次性标记。
+
+## E16 · 界面、AI 和特效
+
+菜单、目标选择、确认、连放和再施计通过完整键读取 name、does、where 和实际费用。visual 填[原版计策键](../../mods/vanilla/data/strategies.js)，例如 fire_arrows。省略或找不到时使用 fire 的动画、场景与音效。
+
+电脑默认不主动选择扩展计策。设置 ai:true 或提供 ai:({field,unit,target})=>布尔值，可在特殊计策阶段优先考虑它。电脑按敌军兵力从高到低检查合法目标，沿用玩家费用判断能否出手，扣除 aiCost。ai.strategyDecision 可以调整候选顺序。
