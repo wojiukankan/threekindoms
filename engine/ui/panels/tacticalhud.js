@@ -34,8 +34,6 @@ const kindName = (k) => t(`tactical.kind_${k}`);
 const CMD_ICON = { advance: '▶', retreat: '◀', wait: '■', surround: '◎' };
 // One-character order names for the compact console (the full name is in each button's tooltip): tactical.cmd_short_*.
 const cmdShort = (c) => t(`tactical.cmd_short_${c}`);
-// What each tactic does (tactical.tip_*).
-const tacticTip = (id) => t(`tactical.tip_${id}`);
 // The battle's ground by core/battle/tactical.js terrain index, for its label under the round (tactical.field_*).
 const FIELD = ['forest', 'sand', 'plain', 'river', 'mountain', 'castle'];
 // Each formation's line on its card (tactical.form_note_*), by index of core/battle/tactical.js FORMATIONS.
@@ -58,6 +56,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // warm: run once the field is first laid, before anything shows on it (app.js: its shaders compile while the cut-in covers it).
 export async function runTactical({ battle, hs, looks, troopLooks = {}, view, duel: stage, audio, face, name, D, banner, message, profiles = null, warm = null }) {
   const S = battle.side[hs], E = S.foe, es = hs === 'a' ? 'd' : 'a';
+  const tacticTip = id => tn(`tactical.tip_${id}`, battle.tacticDuration(hs, id));
   const root = h('div', { class: 'tq', 'data-side': looks[hs] });
   document.body.append(root);
   // The battle opens paused: orders and tactics (定身 first, say) can be set before anything moves, and
@@ -115,8 +114,8 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   // ownOnly: while the formation is being chosen only our men stand on the field, as the original shows none of
   // the enemy's until both are chosen (analysis/runtime/skirmish-natural/skirmish-entry.png); pointing at a
   // formation lines ours up in it. The field stays laid, so only the men are made again (tacticalview sameField).
-  const redeploy = (ownOnly = false) => {
-    battle.units = []; battle.deploy();
+  const redeploy = ({ ownOnly = false, preview = true } = {}) => {
+    battle.deploy({ preview });
     if (ownOnly) battle.units = battle.units.filter((u) => u.side === hs);
     view.build(battle, looks, troopLooks);
   };
@@ -126,7 +125,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   // pointed at. The picker opens on the formation he (else the army) deployed last, 长蛇 the first time.
   let selected = choosing ? lastForm.get(S.id) ?? armyForm ?? 0 : 0;
   S.formation = selected;
-  redeploy(choosing);
+  redeploy({ ownOnly:choosing });
   await warm?.();
   if (choosing) {
     // The squads this general fields and each one's troop type (the split is the same in every formation: core/battle/tactical.js deploy()).
@@ -134,7 +133,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const count = (k) => kinds.filter((x) => x === k).length;
     let framePick = () => {}; // fits the field between the picker's two bands
     let shown = selected, note = () => {}; // note: what is picked and what is only looked at, set once the picker is made
-    const look = (i) => { if (i === shown) return; shown = i; S.formation = i; redeploy(true); note(); };
+    const look = (i) => { if (i === shown) return; shown = i; S.formation = i; redeploy({ ownOnly:true }); note(); };
     S.formation = await new Promise((resolve) => {
       const duelist = (X, cls) => h('div', { class: `tq-vs-side ${cls}` }, figure(X.id), h('b', {}, name(X.id)), h('span', {}, t('tactical.vs_stats', { troops: X.o.soldiers, war: X.o.war, int: X.o.int })));
       const cards = FORMATIONS.map((n, i) => h('button', { class: 'tq-form', 'aria-pressed': 'false', onmouseenter: () => look(i), onfocus: () => look(i),
@@ -184,7 +183,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     S.formation = 0;
     log0 = t('tactical.log_castle', { who: name(S.id) });
   }
-  redeploy();
+  redeploy({ preview:false });
   battle.aiCommands(es); battle.aiTactic(es);
 
   // ---------- Console ----------
@@ -272,15 +271,16 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const landing = battle.blastAt?.(hs) ?? null; let blastOk = false;
     let running = null; // (phone) the tactic of ours in force, worn by the folded strip
     const tacs = TACTICS.map((tac) => {
+      const cost = battle.tacticCost(hs, tac.id);
       const edge = tac.id === 'blast' && !landing && !!battle.blastAt;
-      const ok = S.tp >= tac.cost && battle.canTactic(hs, tac.id) && !edge && !auto && !battle.over && !queued && !casting && !battle.duel;
+      const ok = S.tp >= cost && battle.canTactic(hs, tac.id) && !edge && !auto && !battle.over && !queued && !casting && !battle.duel;
       if (tac.id === 'blast') blastOk = ok;
       const aimAt = (on) => { if (tac.id !== 'blast') return; aiming = on && ok; view.aim?.(aiming ? landing : null); };
       const live = battle.untold(hs, tac.id) ? 0 : Math.max(0, (fxHold?.fx ?? S.fx)[tac.id] || 0); // ours running: the button wears the rounds left on its corner (not before a cast under 自动 is told)
       if (live && !running) running = [tac, live];
-      return h('button', { class: `tq-tac ${live ? `live fx-${tac.id}` : ''}${PHONE && armed === tac.id ? ' armed' : ''}`, disabled: !ok, title: [tacticTip(tac.id), S.tp < tac.cost ? t('tactical.tac_cost_short', { cost: tac.cost, tp: S.tp }) : t('tactical.tac_cost', { cost: tac.cost }), live ? tn('tactical.tac_live', live) : !battle.canTactic(hs, tac.id) ? t('tactical.tac_busy') : edge ? t('tactical.tac_edge') : null].filter((x) => x != null).join('\n'),
+      return h('button', { class: `tq-tac ${live ? `live fx-${tac.id}` : ''}${PHONE && armed === tac.id ? ' armed' : ''}`, disabled: !ok, title: [tacticTip(tac.id), S.tp < cost ? t('tactical.tac_cost_short', { cost, tp: S.tp }) : t('tactical.tac_cost', { cost }), live ? tn('tactical.tac_live', live) : !battle.canTactic(hs, tac.id) ? t('tactical.tac_busy') : edge ? t('tactical.tac_edge') : null].filter((x) => x != null).join('\n'),
         onmouseenter: () => aimAt(true), onfocus: () => aimAt(true), onmouseleave: () => aimAt(false), onblur: () => aimAt(false), onclick: () => { if (queued || casting || battle.duel) return; if (phoneTouch() && armed !== tac.id) { arm(tac.id); unfold('tac'); return; } armed = null; control.interrupt(); queued = tac.id; if (PHONE) open = null; drawConsole(); resume(); } },
-        h('b', {}, tac.name), h('span', {}, tac.cost), live ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.tac_live', live) }, tn('tactical.rounds_short', live)) : null);
+        h('b', {}, tac.name), h('span', {}, cost), live ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.tac_live', live) }, tn('tactical.rounds_short', live)) : null);
     });
     const fold = PHONE ? h('button', { class: `tq-tac tq-tacfold${running ? ` live fx-${running[0].id}` : ''}`, 'aria-expanded': String(open === 'tac'), title: t('tactical.tactics'),
       onclick: () => { if (open === 'tac') armed = null; unfold(open === 'tac' ? null : 'tac'); } },

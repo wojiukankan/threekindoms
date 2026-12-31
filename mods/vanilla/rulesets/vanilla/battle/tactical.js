@@ -22,6 +22,7 @@ export const COMMANDS = {
 // The six tactics; name: tacticalcore.tactic_<id>, looked up when read.
 export const TACTICS = [['bind', 3], ['taunt', 5], ['xbow', 7], ['morale', 8], ['fire', 10], ['blast', 12]]
   .map(([id, cost]) => ({ id, get name() { return t(`tacticalcore.tactic_${id}`); }, cost }));
+const DURATION = { bind:4, xbow:3, morale:4, fire:3 };
 // The four formations by index (D.formations 0-3), each its name in the language shown (tacticalcore.formation_<key>).
 const FORMATION_KEYS = ['long_snake', 'wild_geese', 'wedge', 'fish_scale'];
 export const FORMATIONS = FORMATION_KEYS.map(() => '');
@@ -58,7 +59,13 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   isHuman(s) { return this.human === s; }
   // Squads: k=ceil(N/100), even split, infantry→archers→cavalry by level × war band (S02/S03).
-  deploy() {
+  deploy({ preview = false } = {}) {
+    this.units = []; this.preview = preview;
+    const opening = !preview && !this.deployed;
+    if (opening) {
+      this.deployed = true;
+      mods.emit('battle.start', this.g, { battle:this, round:this.round });
+    }
     const D = data();
     for (const s of ['a', 'd']) {
       const S = this.side[s], o = S.o, n = o.soldiers, k = Math.min(10,Math.ceil(n / 100));
@@ -78,6 +85,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
         this.units.push({ side: s, kind, idx: i + 1, x, y, hp: q + (i < rem ? 1 : 0), face: [...face] });
       }
     }
+    if (preview) return;
+    if (opening) mods.emit('battle.deployed', this.g, { battle:this, round:this.round });
     this.buildQueue();
   }
   get live() { return this.units.filter((u) => !u.dead && !u.out); }
@@ -151,6 +160,11 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   // commands is never taken by encirclement, even with 委任 on, as that only hands his orders to the AI
   // (feedback D213, 2026-12-12).
   captureGate(s) { return this.isHuman(s) || this.side[s].o.loyalty === 100 ? null : [45, 40, 30][this.g.level]; }
+  closeRound(partial = false) {
+    if (this.closedRound === this.round) return;
+    this.closedRound = this.round;
+    mods.emit('battle.roundEnd', this.g, { battle:this, round:this.round, partial });
+  }
   endRound() {
     const ev = { type: 'round', round: this.round };
     // capture (S19): computer side only, from round 4, HP below the difficulty gate, ≥2 adjacent enemies, loyalty ≠100
@@ -158,7 +172,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       const gu = this.gen(s), S = this.side[s];
       if (gu.dead || gu.out) continue;
       const adj = this.adjEnemies(gu).length, capT = this.captureGate(s), capP = [55, 50, 30][this.g.level];
-      if (capT != null && S.hp < capT && adj >= 2 && this.r(100) < mods.modify('battle.captureChance',this.g,capP,{battle:this,side:S,officer:S.o})) { gu.dead = true; S.fate = 'captured'; this.over = { why: 'capture', side: s }; return { type: 'capture', u: gu }; }
+      if (capT != null && S.hp < capT && adj >= 2 && this.r(100) < mods.modify('battle.captureChance',this.g,capP,{battle:this,side:S,officer:S.o})) { gu.dead = true; S.fate = 'captured'; this.over = { why: 'capture', side: s }; this.closeRound(); return { type: 'capture', u: gu }; }
     }
     // AI withdrawal (D32A/D067): troops <200 and enemy > own+400, from round 4, 30/40/45%.
     for (const s of ['a', 'd']) {
@@ -166,6 +180,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       const mine = this.fielded(s), foe = this.fielded(s === 'a' ? 'd' : 'a');
       if (mine < 200 && foe > mine + 400 && this.r(100) < [30, 40, 45][this.g.level]) { this.side[s].withdraw = true; ev.withdraw = s; }
     }
+    this.closeRound();
     // effect counters tick down at the round end; 士气 restores F when it lapses
     for (const S of Object.values(this.side)) for (const [k, v] of Object.entries(S.fx)) {
       if (v > 0) S.fx[k] = v - 1;
@@ -332,21 +347,45 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   // The original lets no tactic through while one of the side's own runs (AAF0), and aiTactic keeps to that by asking
   // without an id. The player's 爆炎, an instant blow with no duration, may be thrown over a running effect (devblog #131).
   canTactic(s, id) { const S = this.side[s]; return (id === 'blast' || !Object.values(S.fx).some((v) => v > 0)) && !S.usedThisRound; }
-  tactic(s, id) {
+  tacticValue(name, base, s, id, ai) {
+    if (!mods.has(name)) return base;
+    const side = this.side[s];
+    return Math.max(0, Math.floor(mods.modify(name, this.g, base, {
+      battle:this, round:this.round, side, officer:side.o, id, ai,
+    })));
+  }
+  tacticCost(s, id, ai = false) {
+    const T = TACTICS.find(t => t.id === id);
+    return T ? this.tacticValue('battle.tacticCost', T.cost, s, id, ai) : Infinity;
+  }
+  tacticDuration(s, id, ai = false) {
+    return DURATION[id] ? this.tacticValue('battle.tacticDuration', DURATION[id], s, id, ai) : 0;
+  }
+  tactic(s, id, ai = false) {
+    const cost = this.tacticCost(s, id, ai);
     const S = this.side[s], F = S.foe, T = TACTICS.find((t) => t.id === id), r = this.r;
-    if (!T || S.tp < T.cost || !this.canTactic(s, id)) return { type: 'tactic', side: s, id, ok: false, msg: t('tacticalcore.cannot_use') };
-    S.tp -= T.cost;
+    if (!T || S.tp < cost || !this.canTactic(s, id)) return { type: 'tactic', side: s, id, ok: false, msg: t('tacticalcore.cannot_use') };
+    const duration = this.tacticDuration(s, id, ai);
+    S.tp -= cost;
     const ev = { type: 'tactic', side: s, id, name: T.name, ok: true };
     switch (id) {
-      case 'bind': ev.ok = !!(r(256) & 1); if (ev.ok) S.fx.bind = 4; break;
-      case 'xbow': S.fx.xbow = 3; break;
-      case 'fire': S.fx.fire = 3; break;
-      case 'morale': S.fx.morale = 4; S.baseF = S.F; S.F += mods.modify('battle.morale', this.g, 5 + r(5), { battle:this, side:S }); break;
+      case 'bind': ev.ok = !!(r(256) & 1); if (ev.ok) S.fx.bind = duration; break;
+      case 'xbow':
+      case 'fire': S.fx[id] = duration; break;
+      case 'morale':
+        if (duration) {
+          S.fx.morale = duration; S.baseF = S.F;
+          S.F += mods.modify('battle.morale', this.g, 5 + r(5), { battle:this, side:S, officer:S.o });
+        }
+        break;
       case 'taunt': {
-        if (s === 'a' && this.castleDef) { ev.ok = false; break; }
+        if (!ai && s === 'a' && this.castleDef) { ev.ok = false; break; }
         const p = 32 + 2 * Math.max(0, S.o.level - F.o.level) - Math.floor(stat(this.g,F.o,'int') / 10);
-        ev.ok = r(100) < p;
-        if (ev.ok) { ev.duel = true; return Object.assign(ev, this.startDuel(s)); }
+        ev.ok = !(s === 'a' && this.castleDef) && r(100) < p;
+        if (ai && this.isHuman(F.key)) {
+          ev.ask = ev.ok;
+          if (ev.ok) this.awaitTaunt = s;
+        } else if (ev.ok) { ev.duel = true; Object.assign(ev, this.startDuel(s)); }
         break;
       }
       case 'blast': {
@@ -367,6 +406,10 @@ export const Tactical = ruleClass('Tactical', class Tactical {
         break;
       }
     }
+    mods.emit('battle.tacticUsed', this.g, {
+      battle:this, round:this.round, side:S, officer:S.o, id, ai, cost,
+      duration:ev.ok ? duration : 0, success:ev.ok, event:ev,
+    });
     return ev;
   }
   // What works on side s this round, for the views' badges: the foe's 咒缚 on its general (the counter is kept on the caster,
@@ -385,17 +428,9 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     if (!this.canTactic(s) || gu.dead || gu.out) return;
     const foeUnits = this.live.filter((e) => e.side !== s);
     const tryT = (id, p) => {
-      const T = TACTICS.find((t) => t.id === id); if (S.tp < T.cost) return false;
-      if (r(100) >= p) return false;
-      // an AI 挑发 against the player waits for the player's answer (D77F)
-      if (id === 'taunt' && this.isHuman(s === 'a' ? 'd' : 'a')) {
-        S.tp -= T.cost; const q = 32 + 2 * Math.max(0, S.o.level - F.o.level) - Math.floor(stat(this.g,F.o,'int') / 10);
-        const ok = !(s === 'a' && this.castleDef) && r(100) < q;
-        (this.events ||= []).push({ type: 'tactic', side: s, id, name: T.name, ok, ask: ok });
-        if (ok) this.awaitTaunt = s;
-        return true;
-      }
-      (this.events ||= []).push(this.tactic(s, id)); return true;
+      const cost = this.tacticCost(s, id, true);
+      if (S.tp < cost || r(100) >= p) return false;
+      (this.events ||= []).push(this.tactic(s, id, true)); return true;
     };
     // 爆炎: the foes in the nine cells one to three ahead of the general, three wide (the original's tables at D4AA, by his
     // facing). The original's tables for up and down are swapped: facing up it counts the nine cells below him, and the
@@ -483,11 +518,17 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     };
     const res = { a: out('a'), d: out('d'), rounds: this.round, why: this.over?.why, duels: this.duels || 0 };
     res.lossA = this.side.a.start - res.a.soldiers; res.lossD = this.side.d.start - res.d.soldiers;
+    // The UI and Field.settle both read the result. Only the first final read notifies MODs.
+    if (this.over && !this.reportedEnd) {
+      this.reportedEnd = true;
+      if (this.startedRound === this.round) this.closeRound(true);
+      mods.emit('battle.end', this.g, { battle:this, round:this.closedRound ?? this.round, result:res });
+    }
     return res;
   }
   // Run to the end with AI on both sides (AI-only wars and tests).
   runAuto(max = 2000) {
-    if (!this.units.length) this.deploy();
+    if (!this.units.length || this.preview) this.deploy();
     for (const s of ['a', 'd']) { this.aiCommands(s); }
     for (let i = 0; i < max && !this.over; i++) {
       if (this.awaitTaunt) this.answerTaunt(true);
