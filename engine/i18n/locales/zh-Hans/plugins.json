@@ -15,12 +15,14 @@
  "plugins.missing": "依赖加载失败 ",
  "plugins.import": "导入 ZIP 模组",
  "plugins.remove": "卸载 ZIP",
- "plugins.trust": "脚本可读写存档，请只导入可信来源。数据包请在标题画面选择。",
+ "plugins.trust": "剧本在「新的征程」选择，地图随剧本加载，玩法在下方开关。数据包在标题画面选择。脚本可读写存档，请只导入可信来源。",
  "plugins.pack": "数据包 · ",
  "plugins.large": "解压后超过 128 MB",
  "plugins.manifest": "请检查 mod.json、pack.json、map.json 或 scenario.json 和入口文件",
  "plugins.resource": "文件缺失或循环引用 {path}",
  "plugins.unavailable": "当前不可用",
  "plugins.scenario": "剧本 · ",
- "plugins.map": "地图 · "
+ "plugins.map": "地图 · ",
+ "plugins.types": "剧本、地图、玩法均可导入，支持多选。",
+ "plugins.mod": "玩法 · "
 }

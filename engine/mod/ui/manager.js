@@ -13,8 +13,9 @@ export const local = text => typeof text === 'string' ? text : (english && text?
 
 export async function manage(bundled, installed = []) {
   const changes = new Map();
+  const displayName = p => (p.installed ? t('plugins.'+p.kind) : '') + local(p.name) + ' · ' + p.version;
   const catalog = overlay(bundled, installed);
-  const status = h('small', { role:'status' });
+  const status = h('small', { role:'status', style:{display:'block'} });
   const input = h('input', { type:'file', hidden:true, multiple:true, accept:'.zip,application/zip,application/x-zip-compressed', onchange:async () => {
     const notes = [];
     for (const file of input.files) {
@@ -34,7 +35,7 @@ export async function manage(bundled, installed = []) {
         changes.set(storageKey,bytes);
         if (p.storageKey && p.storageKey!==storageKey) changes.set(p.storageKey,null);
         p.storageKey=storageKey;
-        notes.push(local(p.name) + ' · ' + p.version);
+        notes.push(displayName(p));
         draw();
         box.children[i < 0 ? list.length-1 : i].scrollIntoView({block:'nearest'});
       } catch (error) { notes.push(file.name + ' · ' + error.message); }
@@ -62,7 +63,7 @@ export async function manage(bundled, installed = []) {
       };
       const toggle = h('button', { class:'btn', disabled:contentKey(p)!==p.id, 'data-kind':p.kind??'mod', 'aria-pressed':String(d.enabled), 'data-mod':p.id,
         onclick() { d.enabled = !d.enabled; draw(); box.children[i].querySelector('button').focus(); } },
-        (contentKey(p)!==p.id ? t('plugins.'+p.kind) : d.enabled ? '☑ ' : '☐ ') + local(p.name) + ' · ' + p.version);
+        (contentKey(p)!==p.id ? '' : d.enabled ? '☑ ' : '☐ ') + displayName(p));
       return h('section', {},
         h('div', { class:'mod-row' }, toggle,
           h('button', { class:'btn', disabled:i === 0, onclick:() => move(-1) }, '↑'),
@@ -89,7 +90,7 @@ export async function manage(bundled, installed = []) {
   };
   draw();
   const apply = await modal(managerTitle, close => [
-    h('div', {}, input, h('button', { class:'btn', onclick:() => input.click() }, t('plugins.import')), status),
+    h('div', {}, input, h('button', { class:'btn', onclick:() => input.click() }, t('plugins.import')), h('small',{},' ',t('plugins.types')), status),
     h('small', {}, t('plugins.trust')), box, ...slot('settings',mods.current,{draft}), h('div', { class:'foot' },
     h('button', { class:'btn', onclick:() => close(true) }, t('plugins.apply')),
     h('button', { class:'btn', onclick:() => close(null) }, t('plugins.back')))], { id:'mod-manager' });

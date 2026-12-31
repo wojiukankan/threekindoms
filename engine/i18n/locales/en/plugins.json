@@ -15,12 +15,14 @@
  "plugins.missing": "Dependency failed to load ",
  "plugins.import": "Import ZIP",
  "plugins.remove": "Remove ZIP",
- "plugins.trust": "Scripts can access saves. Import trusted files only. Select data packs on the title screen.",
+ "plugins.trust": "Choose campaigns in New Game. Maps load with campaigns. Toggle gameplay below. Select data packs on the title screen. Scripts can access saves. Import trusted files only.",
  "plugins.pack": "Data · ",
  "plugins.large": "Over 128 MB unpacked",
  "plugins.manifest": "Check mod.json, pack.json, map.json or scenario.json and the entry file",
  "plugins.resource": "Missing file or circular reference {path}",
  "plugins.unavailable": "Unavailable",
  "plugins.scenario": "Campaign · ",
- "plugins.map": "Map · "
+ "plugins.map": "Map · ",
+ "plugins.types": "Select one or more campaign, map or gameplay ZIPs.",
+ "plugins.mod": "Gameplay · "
 }

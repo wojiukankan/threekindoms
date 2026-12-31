@@ -98,7 +98,21 @@ test('install, update, transport, suspend, uninstall and restore an independent 
     G.save(G.newGame(4,1,12),1);
   });
   const archives=[fixture('maps'),fixture('scenarios')];
-  await install(archives);
+  const script={name:'gameplay.zip',mimeType:'application/zip',buffer:zipOf({
+    'mod.json':Buffer.from(JSON.stringify({id:'trial',name:'Trial',version:'1.0.0'})),
+    'main.js':Buffer.from('export function register(mod){mod.skills.register({id:"demo"})}'),
+  })};
+  await open();
+  const manager=p.locator('[data-modal="mod-manager"]');
+  await manager.locator('input[type=file]').setInputFiles([...archives,script]);
+  await manager.locator('[data-kind="mod"][data-mod="trial"]').waitFor();
+  const report=await manager.locator('[role="status"]').innerText();
+  for(const kind of ['地图','剧本','玩法']) assert.ok(report.includes(kind),report);
+  await apply();
+  assert.ok(await p.evaluate(async()=>{
+    const {mods}=await import('./engine/mod/runtime.js');
+    return !!mods.definition('skills','trial/demo');
+  }));
   await install([fixture('scenarios','1.1.0')]);
   await p.getByText('新的征程').click();
   await p.locator('[data-campaign="trial"]').click();
