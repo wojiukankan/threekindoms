@@ -63,6 +63,7 @@ export class Runtime {
 
   // Rebuild only when the set of plugins changes, never in a rule or render loop.
   reindex() {
+    this.bindings = new WeakMap();
     this.statKeys.clear();
     this.stableStats=true;
     this.trackStats=false;
@@ -176,27 +177,33 @@ export class Runtime {
     return ctx;
   }
 
-  // Bind the three APIs together, once per game and installed plugin.
-  // Keep a fresh event payload and use the current settings even after loading.
-  officerAPIs = new WeakMap();
-  context(plugin, game) {
-    let api;
-    if (game) {
-      let cache = this.officerAPIs.get(game);
-      if (!cache) {
-        cache = new WeakMap();
-        this.officerAPIs.set(game,cache);
-      }
-      api = cache.get(plugin);
-      if (!api) {
-        api = { stats:statsFor(this,game,plugin), traits:traitAPI(this,game,plugin.id), titles:titleAPI(this,game,plugin.id) };
-        cache.set(plugin,api);
-      }
+  // Only bindings have campaign lifetime. Keep the payload, the active
+  // service list, settings and the secret values local to each dispatch.
+  bindings = new WeakMap();
+  binding(plugin,game,slot) {
+    let cache = this.bindings.get(game);
+    if (!cache) {
+      cache = new WeakMap();
+      this.bindings.set(game,cache);
     }
-    const {settings,secrets,state} = stateContext(plugin,game);
-    return { game, ...this.services, actions:game && this.services.actions?.(game),
-      settings, secrets, state, stats:api?.stats, traits:api?.traits, titles:api?.titles,
-      random:n => this.services.rng(game)(n) };
+    let api = cache.get(plugin);
+    if (!api || api.slot !== slot || api.factory !== this.services.actions) {
+      api = {slot, factory:this.services.actions, actions:this.services.actions?.(game),
+        state:stateContext(plugin,game).state, random:n => this.services.rng(game)(n),
+        stats:statsFor(this,game,plugin), traits:traitAPI(this,game,plugin.id), titles:titleAPI(this,game,plugin.id)};
+      cache.set(plugin,api);
+    }
+    return api;
+  }
+
+  context(plugin, game) {
+    if (!game) return { ...this.services, game, actions:undefined, ...stateContext(plugin,game),
+      stats:undefined, traits:undefined, titles:undefined, random:n => this.services.rng(game)(n) };
+    const slot = game.mods?.[plugin.id];
+    const api = this.binding(plugin,game,slot);
+    return { ...this.services, game, actions:api.actions, settings:slot?.settings ?? {},
+      secrets:plugin.storage === 'record' ? game : slot?.secrets ?? {}, state:api.state,
+      stats:api.stats, traits:api.traits, titles:api.titles, random:api.random };
   }
 
   emit(name, game, detail) {
@@ -250,6 +257,7 @@ export class Runtime {
 
   start(game, loaded, prefs, secrets, required) {
     this.exit();
+    this.bindings.delete(game);
     this.current = game;
     rememberRequirements(game, this.plugins, required);
     for (const p of this.plugins.values()) {
@@ -267,6 +275,7 @@ export class Runtime {
   dispose() {
     this.exit();
     this.notify('dispose');
+    this.bindings = new WeakMap();
     this.plugins.clear();
     this.names.clear();
     this.statKeys.clear();
