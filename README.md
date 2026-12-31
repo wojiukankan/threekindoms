@@ -157,6 +157,8 @@ npm --prefix platforms/desktop start           # 直接用 Electron 运行游戏
 
 ## 开源项目与剧本鸣谢
 
+- 感谢 [jicki/threekindoms](https://github.com/jicki/threekindoms/tree/b875b18186eee56d106a831fa0baa1f6d9deae9d) 分享「君主列传」的玩法设计。该项目基于 tianlin 的原作，参考版本 [b875b18](https://github.com/jicki/threekindoms/commit/b875b18186eee56d106a831fa0baa1f6d9deae9d) 的提交署名为 zhihuanzhu。我们参考了武将特性、主辅兵种和战场天气等设计，详见[移植建议与许可说明](docs/mod/jicki.md)。
+
 - CtxPilot · [Late-Eastern-Han-Dynasty](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/tree/8170b22097bb4658960446d0909ca5b9a44cf284/server/src/data)，提交 `8170b22097bb4658960446d0909ca5b9a44cf284`，[MIT 许可](tools/scenarios/sources/ctxpilot/LICENSE)。本项目的[八剧本合集](mods/ctxpilot-scenarios/README.md)参考了 scenarios.json 中第 1～3、5～9 号开局及 officers.json 与 cities.json 的人名和地名编号。按本项目 30 城地图重新安排驻军、兵力、经济、搜索与继承，未使用该项目的美术或音乐。见[来源和对照说明](tools/scenarios/sources/README.md)。
 
 ## 特别鸣谢
