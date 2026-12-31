@@ -59,7 +59,7 @@ export async function manage(bundled, initial = []) {
     draw();
   }
 
-  function bundleRow(b) {
+  function bundleRow(b, owners) {
     const scripts = b.items.filter(p=>p.kind==='mod');
     const enabled = scripts.every(p=>draft[p.id].enabled);
     return h('section', {'data-bundle':b.id},
@@ -71,13 +71,21 @@ export async function manage(bundled, initial = []) {
         }},t(enabled?'plugins.disableAll':'plugins.enableAll')),
         h('button',{class:'btn',onclick:()=>change(b,null)},t('plugins.remove'))),
       h('p',{},[local(b.description),local(b.author)].filter(Boolean).join(' · ')),
-      h('small',{},b.items.map(displayName).join(' / ')));
+      h('small',{},b.items.map(p=>{
+        const owner = owners.get(contentKey(p));
+        return displayName(p)+(owner===b ? '' : ' → '+local(owner.name));
+      }).join(' / ')));
   }
 
   const draw = () => {
     list.forEach((p,i) => { draft[contentKey(p)].order = i; });
     const { ordered, unresolved } = plan(list.filter(p => !p.kind || p.kind==='mod'), draft);
-    box.replaceChildren(...[...bundles.values()].map(bundleRow), ...list.map((p,i) => {
+    const active = new Set(list);
+    const owners = new Map();
+    for (const b of bundles.values()) {
+      for (const p of b.items) if (active.has(p)) owners.set(contentKey(p),b);
+    }
+    box.replaceChildren(...[...bundles.values()].map(b=>bundleRow(b,owners)), ...list.map((p,i) => {
       const d = draft[contentKey(p)];
       const move = delta => {
         list.splice(i,1); list.splice(i + delta,0,p);

@@ -25,3 +25,14 @@ test('only bundles import and a missing component never returns a partial bundle
   assert.throws(()=>unpack(zipOf({...files,'bundle.json':json({...row,mods:['demo','absent']})})));
   assert.throws(()=>unpack(zipOf({...files,'maps/demo/map.json':json({...row,id:'wrong'})})));
 });
+
+import {activeComponents} from '../../engine/mod/library.js';
+test('shared components resolve by version and survive replacement or removal',()=>{
+  const a={id:'a',items:[{...row,kind:'mod',version:'1.9'},{...row,kind:'map'}]};
+  const b={id:'b',items:[{...row,kind:'mod',version:'1.10'}]};
+  for (const pair of [[a,b],[b,a]]) assert.deepEqual(activeComponents(pair),[b.items[0],a.items[1]]);
+  assert.deepEqual(activeComponents([a]),a.items);
+  const updated={...a,items:[{...b.items[0]}]};
+  assert.equal(activeComponents([b,updated])[0],updated.items[0]);
+  assert.deepEqual(activeComponents([b]),b.items);
+});

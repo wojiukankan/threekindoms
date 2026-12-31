@@ -2,13 +2,13 @@ import { unpack } from './archive.js';
 
 function transact(mode, run) {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('hd2d-bundles', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('bundles');
+    const request = indexedDB.open('hd2d-local-mods', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('zips');
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
-      const db = request.result, tx = db.transaction('bundles', mode);
+      const db = request.result, tx = db.transaction('zips', mode);
       tx.onabort = () => reject(tx.error);
-      const result = run(tx.objectStore('bundles'));
+      const result = run(tx.objectStore('zips'));
       tx.oncomplete = () => resolve(result?.result);
       db.close();
     };
@@ -27,7 +27,7 @@ export async function library(report = console.warn) {
   const bundles = [];
   try {
     const archives = globalThis.desktop?.readMods ? await desktop.readMods()
-      : await transact('readonly',store=>store.getAll());
+      : await transact('readonly',store=>store.getAll(IDBKeyRange.bound('bundle.','bundle.\uffff')));
     for (const bytes of archives) {
       try { bundles.push(unpack(bytes)); }
       catch (error) { report(error); }
@@ -37,7 +37,17 @@ export async function library(report = console.warn) {
 }
 
 export function activeComponents(bundles) {
-  return overlay([], bundles.flatMap(b=>b.items));
+  // Resolve from the surviving archives, never delete another bundle's copy.
+  // A fixed tie-break keeps staged installs and disk reloads identical.
+  const byKey = new Map();
+  for (const bundle of [...bundles].sort((a,b)=>a.id<b.id ? -1 : a.id>b.id ? 1 : 0)) {
+    for (const item of bundle.items) {
+      const key = contentKey(item), current = byKey.get(key);
+      if (!current || String(item.version).localeCompare(String(current.version),'en',{numeric:true})>0)
+        byKey.set(key,item);
+    }
+  }
+  return [...byKey.values()];
 }
 
 export const contentKey = p => p.kind && p.kind!=='mod' ? p.kind+'.'+p.id : p.id;
