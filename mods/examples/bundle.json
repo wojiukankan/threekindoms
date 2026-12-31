@@ -1,0 +1,26 @@
+{
+  "id": "examples",
+  "version": "1.0.0",
+  "name": {
+    "zh-Hans": "MOD 示例合集",
+    "en": "Mod examples"
+  },
+  "description": {
+    "zh-Hans": "关羽火攻、十城试局、江南扩城和加城数据包。",
+    "en": "Guan Yu’s skill, two maps with campaigns, and a city expansion data pack."
+  },
+  "gameplay": [
+    "skill-demo"
+  ],
+  "maps": [
+    "sample-10",
+    "sample-32"
+  ],
+  "scenarios": [
+    "sample-10",
+    "sample-32"
+  ],
+  "packs": [
+    "sample-cities"
+  ]
+}

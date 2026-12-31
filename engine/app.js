@@ -2,7 +2,7 @@
 // io bridge the rules core (core/game/game.js run loop) calls for events, AI turns, wars and the player turn.
 // lang.js first: in 繁體 it patches the page's text sinks before any module below writes to them.
 import { toHans, lang, savedLang, setLang, LANGS, rawText } from './i18n/lang.js';
-import { t, tn, has } from './i18n/i18n.js';
+import { t, tn, has, locale } from './i18n/i18n.js';
 import { actName } from './ui/components/acts.js';
 import { viewport } from './ui/layout/viewport.js';
 import { syncHas } from './ui/layout/hasstate.js'; // the state classes phone.css and ui.css select in place of :has() (old Android WebViews)
@@ -1795,7 +1795,16 @@ async function pendingLoad() {
 const packMenu = () => localPacks.length || !!G.data().pack || new URLSearchParams(location.search).has('packs');
 async function pickPack() {
   const desktopPacks = window.desktop ? await optional(json('user-packs.json')) : [];
-  const basePacks = shipped.index('mods/index.json');
+  // A mixed bundle has its own title. Read the pack's details only when this menu opens.
+  const read=shipped.reader(json);
+  const basePacks=await Promise.all(shipped.index('mods/index.json').map(async p=>{
+    if (localPacks.some(pack=>pack.id===p.id)) return p;
+    const dir='mods/'+p.id+'/';
+    const labels=language=>optional(read(dir+'locales/'+language+'.json'));
+    const [meta,strings]=await Promise.all([optional(read(dir+'pack.json')),labels(locale())]);
+    const name=strings?.['pack.name'] ?? (locale()!=='zh-Hans' ? (await labels('zh-Hans'))?.['pack.name'] : undefined);
+    return {id:p.id,name:name??meta?.name??p.name,version:meta?.version??p.version,author:meta?.author??p.author};
+  }));
   const list = overlay(basePacks,[
     ...(desktopPacks??[]).filter(p=>!basePacks.some(base=>base.id===p.id)),
     ...localPacks.map(({id,name,version,author})=>({id,name,version,author,local:true})),

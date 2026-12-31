@@ -23,11 +23,10 @@
   mods/               内置 MOD 项目，见 mods/README.md
     vanilla/          原版基础规则、七项秘策、30 城地图与 189 年开局
     gameplay/         四项自研玩法，各自开关
-    sample-10/        十城地图与剧本
-    sample-32/        32 城地图与剧本
+    examples/         关羽火攻、十城和 32 城地图与剧本、加城样例
+    heroes-gathering/ 英雄集结
+    coalition-190/    190 关东义兵
   dist/mods/          本地生成的发布 ZIP
-    vanilla/          原版基础规则（开局、内政、外交、回合、AI、战斗）
-    official/         原版秘策和隐藏秘技
   assets/             美术、3D 模型与音效（素材包，见下文）；manifest.json 列出可选资源
     characters/       立绘、表情与旧版画风
     maps/             沙盘与战场地图
@@ -144,7 +143,7 @@ npm --prefix platforms/desktop start           # 直接用 Electron 运行游戏
 
 代码注释里提到的 `research/`、`analysis/` 等路径，指向作者没有公开的逆向研究资料。原版数据库和剧本来自这些资料的导出文件。要加城、加势力、加武将或改开局，请写数据包，不要直接改它：
 
-- 在项目 bundle.json 的 packs 中登记包名，在 `mods/<项目>/packs/<包名>/` 放 `pack.json`、需要的 `cities.json`、`roads.json`、`factions.json`、`officers.json`，以及写名字的 `locales/<语言>.json`，写法照 `mods/sample-cities/packs/sample-cities/` 和 `mods/README.md`（[English](mods/README.en.md)）；
+- 在项目 bundle.json 的 packs 中登记包名，在 `mods/<项目>/packs/<包名>/` 放 `pack.json`、需要的 `cities.json`、`roads.json`、`factions.json`、`officers.json`，以及写名字的 `locales/<语言>.json`，写法照 `mods/examples/packs/sample-cities/` 和 `mods/README.md`（[English](mods/README.en.md)）；
 - 用 `node tools/mods/check_pack.mjs mods/<项目>` 校验，`node tools/mods/check_pack.mjs --all --index` 把它登记进标题画面的数据包列表；
 - 打开 `?pack=<包名>` 载入它；数据包还在试验阶段，标题画面的「数据包」按钮默认隐藏，网址加 `?packs` 才显示。
 

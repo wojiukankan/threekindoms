@@ -4,9 +4,11 @@
 
 每个项目使用独立目录，在根目录放 `bundle.json`。玩法放 `gameplay/<id>/`，地图放 `maps/<id>/`，剧本放 `scenarios/<id>/`，数据包放 `packs/<id>/`。原版规则由 [vanilla](vanilla/bundle.json) 的 rulesets 提供。公共模板和美术继续使用仓库根目录的 database 和 assets。
 
-- [玩法制作](../docs/mod/development.md) · [关羽火攻示例](skill-demo/readme.md)
-- [地图与剧本制作](../docs/mod/map-scenario-tools.md) · [十城试局](sample-10/README.md) · [32 城示例](sample-32/README.md)
+- [玩法制作](../docs/mod/development.md) · [关羽火攻示例](examples/gameplay/skill-demo/readme.md)
+- [地图与剧本制作](../docs/mod/map-scenario-tools.md) · [十城试局](examples/scenarios/sample-10/README.md) · [32 城示例](examples/scenarios/sample-32/README.md)
 - [单包与合集打包](../docs/mod/author-tools.md) · [游戏内安装](../docs/mod/zip.md)
+
+[示例合集](examples/README.md)把关羽火攻、两个测试剧本和各自的地图、加城数据包放在同一项目。运行 `node tools/mods/bundle.mjs pack examples` 可打成一个 ZIP。
 
 ## 首批可选剧本
 
@@ -31,7 +33,7 @@ node tools/mods/bundle.mjs combine heroes-gathering coalition-190 --id first-cam
 - [内政经验](gameplay/gameplay/domestic-exp/readme.md) · 通过内政、搜索和外交获得经验。
 - [军团自治](gameplay/gameplay/corps/readme.md) · 划分辖区，委任军团长处理内政、运输和出征。
 
-另见[玩法 MOD 开发指南](../docs/mod/development.md)、[原版基础规则](vanilla/readme.md)、[加城样例](sample-cities/readme.md)、[ZIP 安装与制作](../docs/mod/zip.md)。
+另见[玩法 MOD 开发指南](../docs/mod/development.md)、[原版基础规则](vanilla/readme.md)、[加城样例](examples/packs/sample-cities/readme.md)、[ZIP 安装与制作](../docs/mod/zip.md)。
 
 内置项目在 [index.json](index.json) 登记，项目的 bundle.json 列出玩法、地图、剧本和增量数据包。参见[打包工具](../docs/mod/author-tools.md)和[地图与剧本](../docs/mod/map-scenario-tools.md)。每个目录的 mod.json 指定入口和文字表，入口导出 register(mod)。脚本与游戏在同一页面运行，只加载信任的代码。关闭模组会保留已有存档数据。
 
@@ -39,7 +41,7 @@ node tools/mods/bundle.mjs combine heroes-gathering coalition-190 --id first-cam
 
 数据包只写 JSON，用来加城、加路、加势力、加武将，或者改原版城和武将的开局状态。不能写脚本，不能改规则公式，不需要跑任何美术流水线。
 
-项目清单的 packs 列出增量数据包 ID，组件文件夹名就是包的 ID。范本见 [`sample-cities/`](sample-cities/)。
+项目清单的 packs 列出增量数据包 ID，组件文件夹名就是包的 ID。范本见 [`sample-cities/`](examples/packs/sample-cities/)。
 
 ```
 mods/<项目>/packs/<包名>/

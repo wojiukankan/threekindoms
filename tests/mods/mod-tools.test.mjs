@@ -77,6 +77,10 @@ test('pack and combine from real source directories into a separate output tree'
   const game=load('gameplay');
   assert.equal(game.id,'gameplay');
   assert.deepEqual(game.items.map(p=>p.id),['growth-stats','manual-tactical','domestic-exp','corps']);
+  run('pack','examples');
+  assert.equal(load('examples').items.length,6);
+  run('pack','sample-10');
+  assert.deepEqual(load('sample-10').items.map(p=>p.kind).sort(),['map','scenario']);
   run('pack','corps');
   assert.equal(load('corps').id,'mod-corps');
   assert.deepEqual(load('corps').items.map(p=>p.id),['corps']);

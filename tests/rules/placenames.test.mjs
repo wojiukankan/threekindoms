@@ -54,7 +54,7 @@ test('a new game\'s state holds no city name (cities go by id), so a record made
 });
 
 test('a pack is read against the original symbols with the switch on, and its own city keeps a name the switch would give', () => {
-  const B = base(), sample = readDir('mods/sample-cities/packs/sample-cities/'), yang = B.cities.findIndex((c) => c.key === 'yang_zhou');
+  const B = base(), sample = readDir('mods/examples/packs/sample-cities/'), yang = B.cities.findIndex((c) => c.key === 'yang_zhou');
   G.setData(structuredClone(B)); G.setPlaceNames(true);
   const { data: D, errors } = P.mergePack(B, sample); // 会稽 like jian_an, roads to jian_ye and jian_an
   assert.deepEqual(errors, []);

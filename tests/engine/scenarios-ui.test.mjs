@@ -54,7 +54,7 @@ import {zipOf} from '../shared/zip.mjs';
 import {closeMessages} from '../shared/game.mjs';
 
 function fixture(folder,version='1.0.0') {
-  const dir='mods/sample-10/'+folder+'/sample-10/';
+  const dir='mods/examples/'+folder+'/sample-10/';
   const files={};
   for(const path of readdirSync(dir,{recursive:true}).filter(p=>p.endsWith('.json'))) {
     const row=JSON.parse(readFileSync(dir+path));

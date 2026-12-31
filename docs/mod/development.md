@@ -12,7 +12,7 @@
 
 | 想做什么 | 从哪里开始 |
 | --- | --- |
-| 给武将分配技能、扩展战场计策和单挑掉落 | [技能接口](skills.md)和[可运行示例](../../mods/skill-demo/gameplay/skill-demo/main.js) |
+| 给武将分配技能、扩展战场计策和单挑掉落 | [技能接口](skills.md)和[可运行示例](../../mods/examples/gameplay/skill-demo/main.js) |
 | 做历史事件、每月发放物资 | [年月和回合事件](hooks.md#turns)，用 `state` 记录是否已触发 |
 | 做武将成长、特性、招募奖励 | [内政、人才和武将事件](hooks.md#civil)，按来源和实际收益筛选 |
 | 改收入、经验倍率、伤害或行动次数 | [数值修改](hooks.md#numbers)，在公式结算前返回新值 |
@@ -47,6 +47,8 @@ node tools/mods/check_mod.mjs --all --index
 - `--all` 只检查。加上 `--index` 后，检查通过才更新 [mods/index.json](../../mods/index.json)。保留已有顺序，追加新项，移除已删除的路径。索引只含项目目录名。游戏运行时不会自动调用这些工具。
 
 ## 2. 目录和清单
+
+[示例合集](../../mods/examples/README.md)演示如何把技能、地图、剧本和增量数据包放进同一项目。查看[清单](../../mods/examples/bundle.json)和各组件目录，使用 `node tools/mods/bundle.mjs pack examples` 打包。
 
 [四项玩法合集](../../mods/gameplay/README.md)是多玩法项目示例。`mods/gameplay/bundle.json` 的 gameplay 数组列出四个组件。目录中的第一个 gameplay 是项目名，第二个是组件类型。每个组件保留自己的 mod.json、入口和语言表。添加新玩法只需追加组件目录和清单项，不必在总入口手动注册。运行 `node tools/mods/bundle.mjs pack gameplay` 即可发布。
 

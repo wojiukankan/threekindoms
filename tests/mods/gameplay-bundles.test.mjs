@@ -55,3 +55,40 @@ test('a single gameplay ZIP retains separate component switches on reload',async
   }
   assert.deepEqual(page.errors,[]);
 });
+
+test('examples keep the data pack name and expose both campaigns independently of the skill',async t=>{
+  const server=await startGame();
+  t.after(()=>server.close());
+  const openPacks=async page=>{
+    await skipIntro(page);
+    await page.locator('.tt-menu > button',{hasText:'数据包'}).click();
+    const titles=page.locator('.slots.packs b');
+    await titles.first().waitFor();
+    assert.deepEqual(await titles.allTextContents(),['本体','加城样例']);
+  };
+  const builtin=await server.open('&flat&packs');
+  await openPacks(builtin);
+  assert.deepEqual(builtin.errors,[]);
+  await builtin.close();
+
+  const page=await server.open('&flat',{setup:officialOnly});
+  page.setDefaultTimeout(12000);
+  await installBundles(page,['examples']);
+  await openPacks(page);
+  await page.getByText('取消',{exact:true}).click();
+  await page.locator('[data-mod-manager]').click();
+  await page.locator('[data-mod="skill-demo"]').click();
+  await Promise.all([page.waitForEvent('load'),page.getByText('应用并重新加载').click()]);
+  await page.waitForFunction(()=>window.__game?.debug);
+  await skipIntro(page);
+  await page.getByText('新的征程').click();
+  await page.locator('[data-campaign="sample-10"]').click();
+  await page.locator('[data-campaign="sample-32"]').click();
+  await page.locator('[data-campaign-go]').click();
+  await page.locator('.ruler').first().waitFor();
+  assert.deepEqual(await page.evaluate(()=>{
+    const {G}=window.__game;
+    return [G.data().cities.length,G.hasSkill('guan_yu','skill-demo/fire_master')];
+  }),[32,false]);
+  assert.deepEqual(page.errors,[]);
+});

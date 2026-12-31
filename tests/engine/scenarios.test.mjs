@@ -139,17 +139,24 @@ test('localized house names are scoped to an independent campaign',async t=>{
 });
 
 import {buildBundle} from '../../tools/mods/bundle.mjs';
-test('both sample releases open with only vanilla and the imported archive',async()=>{
+test('one examples ZIP supplies both campaigns, their maps, a skill and the city pack',async()=>{
+  const dir='mods/examples';
+  const zip=buildBundle(JSON.parse(readFileSync(dir+'/bundle.json')),dir);
+  const {id,items}=unpack(zip);
+  assert.equal(id,'examples');
+  assert.deepEqual(items.map(p=>p.kind+'/'+p.id).sort(),[
+    'map/sample-10','map/sample-32','mod/skill-demo','pack/sample-cities','scenario/sample-10','scenario/sample-32',
+  ]);
+  const reader=contentReader(items,path=>{
+    if(path==='maps/index.json') return ['vanilla-30'];
+    if(path==='scenarios/index.json') return ['vanilla-189'];
+    assert.ok(!path.includes('sample-'),path);
+    return read(path);
+  });
+  const campaigns=await scenarioCatalog(reader);
   for (const n of [10,32]) {
-    const id='sample-'+n, dir='mods/'+id;
-    const zip=buildBundle(JSON.parse(readFileSync(dir+'/bundle.json')),dir);
-    const reader=contentReader(unpack(zip).items,path=>{
-      if(path==='maps/index.json') return ['vanilla-30'];
-      if(path==='scenarios/index.json') return ['vanilla-189'];
-      assert.ok(!path.includes(id),path);
-      return read(path);
-    });
+    const id='sample-'+n;
     assert.equal((await readScenario(reader,id)).data.cities.length,n);
-    assert.ok((await scenarioCatalog(reader)).some(s=>s.id===id));
+    assert.ok(campaigns.some(s=>s.id===id));
   }
 });

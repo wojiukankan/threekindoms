@@ -11,7 +11,7 @@ test('skill demo loads into an old campaign, casts through the UI and can be dis
   const server=await startGame();
   t.after(()=>server.close());
   const page=await server.open('&flat&fixedseed',{save:JSON.stringify(old),setup:officialOnly});
-  await installBundles(page,['mod-skill-demo']);
+  await installBundles(page,['examples']);
   await resumeCampaign(page);
   const active=await page.evaluate(async()=>{
     (await import('./engine/ui/pace.js')).setPace(4);

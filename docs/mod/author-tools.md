@@ -17,7 +17,7 @@ node tools/mods/check_mod.mjs --all --index
 ## 检查其他组件
 
 ```sh
-node tools/mods/check_pack.mjs mods/sample-cities
+node tools/mods/check_pack.mjs mods/examples/packs/sample-cities
 node tools/mods/check_pack.mjs --all
 node tools/maps/map.mjs check --all
 node tools/scenarios/check_scenario.mjs --all
@@ -30,12 +30,14 @@ node tools/scenarios/check_scenario.mjs --all
 ```sh
 node tools/mods/bundle.mjs pack my-mod
 node tools/mods/bundle.mjs pack gameplay
+node tools/mods/bundle.mjs pack examples
 node tools/mods/bundle.mjs combine sample-10 gameplay --id ten-cities --name "十城试局" --version 1.0.0
 node tools/mods/bundle.mjs check dist/mods/ten-cities.zip
 ```
 
 - `pack` 接受项目名、目录或清单路径。运行 `pack gameplay` 生成包含四个玩法的 `dist/mods/gameplay.zip`。
 - `pack` 和 `combine` 也保留原来的组件名用法。比如 `pack corps` 只打包军团自治，生成 `dist/mods/corps.zip`。同名时优先使用项目。
+- `pack examples` 一次发布[所有示例](../../mods/examples/README.md)。只需要十城地图和剧本时用 `pack sample-10`。上面的 `combine sample-10 gameplay` 将十城和四个玩法合并，不带其他示例。
 - `combine` 可以同时选择多个项目。组件重复时沿用游戏的版本选择规则。默认版本是 1.0.0，未指定 `--id` 时优先取合法的输出文件名（去掉 .zip），否则使用 gameplay。默认路径是 `dist/mods/<合集 ID>.zip`。更新已发布的合集时沿用原来的 ID。
 - 只打包组件目录里的非隐藏文件。发布前检查是否夹带无关文件。依赖的其他项目需要显式列入合集，或由玩家另外安装。`check` 复用游戏解析器，列出组件及包外依赖。
 - 原版项目 vanilla 含引擎同步引用的基础规则和秘策，随游戏发布。第三方可独立发布玩法、地图、剧本与数据包。生成的 ZIP 不参加源码索引，按需重新打包即可。

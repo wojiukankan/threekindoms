@@ -61,7 +61,7 @@ base 对应数据库已有装备 key。bonus 可对 atk、def、weight 做加法
 
 ## E17 · 跑通示例
 
-[技能示例 · 关羽火攻](../../mods/skill-demo/readme.md)已列入内置 MOD 目录，默认关闭。可以直接查看[注册脚本](../../mods/skill-demo/gameplay/skill-demo/main.js)。启用后读取原先的刘备存档，关羽参战即可使用飞焰。只有启用的 MOD 提供脚本，已有战果跟随存档。
+[技能示例 · 关羽火攻](../../mods/examples/gameplay/skill-demo/readme.md)已列入内置 MOD 目录，默认关闭。可以直接查看[注册脚本](../../mods/examples/gameplay/skill-demo/main.js)。启用后读取原先的刘备存档，关羽参战即可使用飞焰。只有启用的 MOD 提供脚本，已有战果跟随存档。
 
 本地检查可用以下命令，第二条需要项目测试环境的 Playwright。
 

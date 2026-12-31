@@ -79,7 +79,7 @@ dependencies 列出剧本必需的玩法 MOD。按已有依赖顺序加载，临
 
 内置剧本放入 mods/<项目>/scenarios/<id> 并在项目的 bundle.json 里声明。应用、编辑器和模拟使用相同的装配规则。浏览器、桌面端和安卓调试包也能从本地 ZIP 目录发现新剧本。随包构建时保留各剧本的 locales 子目录并参与字体裁剪。ZIP 外加字符使用系统字体回退。原版语言表仍随基础引擎发布；新剧本的词条不合入全局表。
 
-[十城试局](../../mods/sample-10/scenarios/sample-10/scenario.json)演示语言文件和势力名称。MOD 的角色图复用原游戏美术时指定 like 或 art 的武将 key。地图共享资源按地图清单引用。命令行读取项目目录中的数据，不读取玩家浏览器中的私人 ZIP 库。
+[十城试局](../../mods/examples/scenarios/sample-10/scenario.json)演示语言文件和势力名称。MOD 的角色图复用原游戏美术时指定 like 或 art 的武将 key。地图共享资源按地图清单引用。命令行读取项目目录中的数据，不读取玩家浏览器中的私人 ZIP 库。
 
 ```sh
 node tools/simulation/sim_core.mjs --list
