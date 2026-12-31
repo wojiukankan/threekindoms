@@ -3,7 +3,7 @@ import { assemble, overlayPack } from '../entity/assembly.js';
 import { DEFAULT_SCENARIO } from '../entity/scenario.js';
 import { withBaseMap } from '../entity/pack.js';
 import { nameOf, namesOf, setExtra, t, locale } from '../../i18n/i18n.js';
-import { NONE, resolveEntity } from '../entity/identity.js';
+import { NONE, houseColor, resolveEntity } from '../entity/identity.js';
 export const entity = (kind,ref) => resolveEntity(D,kind,ref);
 export const entityId = (kind,ref) => entity(kind,ref)?.id;
 export const entityKey = (kind,ref) => {
@@ -14,7 +14,7 @@ export { NONE }; // city owner value for "no faction"; with a pack's factions (8
 export const DEAD = 3, SERVING = 2, UNAPPEARED = 1, RONIN = 0;
 export const FACTION_COLORS = ['#5a5a66', '#c8402f', '#7a4ad0', '#e0a020', '#3f8f4f', '#c060a0', '#2f9fb0'];
 // A faction's banner colour: the original seven's, a pack faction's own (core/entity/pack.js).
-export const factionColor = (f) => D?.factions[f]?.colors?.flag ?? FACTION_COLORS[f];
+export const factionColor = (f) => D?.factions[f]?.colors?.flag ?? FACTION_COLORS[f] ?? (f>NONE ? houseColor(f) : undefined);
 // A pack faction's 白兵 troop looks ({ soldier: 'ashigaru', … }, core/entity/pack.js TROOP_LOOKS), or null: the original kinds' looks.
 export const factionTroops = (f) => D?.factions[f]?.troops ?? null;
 // The troop looks of the squads an officer leads into a 白兵: his own (officers.json troops), kind by kind over those of the

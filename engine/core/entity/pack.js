@@ -12,8 +12,8 @@ import { t, t as tr, table } from '../../i18n/i18n.js'; // tr: in checkTroops, w
 // (still read, fromLegacy).
 export const PACK_FORMAT = 2;
 export const PACK_FILES = ['cities.json', 'roads.json', 'factions.json', 'officers.json']; // all optional; pack.json is required
-export const FIRST_MOD_FACTION = 8, MAX_MOD_FACTIONS = 8; // 7 is NONE (no owner) and stays a placeholder: 8–15 fit 4 territory bits
-import { NONE } from './identity.js';
+export const FIRST_MOD_FACTION = 8, MAX_MOD_FACTIONS = OWNER_SLOTS - FIRST_MOD_FACTION; // 7 stays unowned
+import { NONE, OWNER_SLOTS } from './identity.js';
 export const TIERS = ['capital', 'major', 'county', 'pass'];
 // The building style a new city's sand-table model is drawn in (docs/城池风格模型_方案_2026-11-22.md): looks only, no rule
 // reads it, so it is not in the save format. han is the default and is left out of the merged record.

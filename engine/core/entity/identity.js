@@ -23,3 +23,20 @@ export function resolveEntity(data,kind,ref) {
   const row=rows[id]?.id===id ? rows[id] : rows.find(r=>r?.id===id);
   if (row && !row.placeholder) return row;
 }
+
+// 3 low bits in the original mesh, plus up to 3 high bits on large maps.
+export const OWNER_SLOTS = 64;
+export function ownerLayout(size) {
+  const high = size>32 ? 3 : size>16 ? 2 : size>8 ? 1 : 0;
+  return {high,slots:8<<high};
+}
+
+// A deterministic fallback for a scenario with no custom banner palette.
+export function houseColor(id) {
+  const hue = (id*137.508)%360;
+  const channel = n => {
+    const k = (n+hue/30)%12;
+    return Math.round(255*(0.5-0.31*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0');
+  };
+  return '#'+channel(0)+channel(8)+channel(4);
+}

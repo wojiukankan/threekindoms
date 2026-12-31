@@ -1909,9 +1909,10 @@ async function setup() {
   };
   const drawRulers = () => {
     const ids = houses();
+    rulers.classList.toggle('many-houses',ids.length>15);
     rulers.style.removeProperty('--n');
     rulers.style.removeProperty('--rows');
-    if (ids.length > 7) rulers.style.setProperty('--n',ids.length <= 10 ? ids.length : Math.ceil(ids.length/2));
+    if (ids.length > 7) rulers.style.setProperty('--n',ids.length <= 10 ? ids.length : Math.min(8,Math.ceil(ids.length/2)));
     if (ids.length > 10) rulers.style.setProperty('--rows', 2); // ui.css: the rulers' height in the setup's column
     rulers.replaceChildren(...ids.map((f) => {
     const fac = opening.factions[f], cs = opening.cities.filter((c) => c.faction === f), offs = cs.reduce((a, c) => a + c.officers.length, 0);
@@ -2029,7 +2030,7 @@ function hud() {
     // The faction standings over the log (阿拉神丁@qq, 2026-11-19): they stay put however long the log grows. A ruler there is a
     // button: his 势力范围 alone on the map (territoryOf); the log folds to its newest line, as last left (PREF.logFold).
     h('div', { class: 'rightcol' },
-      h('div', { class: 'panel legend' }, ...g.factions.filter((f) => f.ruler != null).sort((a, b) => G.citiesOf(g, b.id).length - G.citiesOf(g, a.id).length).map((f) =>
+      h('div', { class: g.factions.length>16 ? 'panel legend many-houses' : 'panel legend' }, ...g.factions.filter((f) => f.ruler != null).sort((a, b) => G.citiesOf(g, b.id).length - G.citiesOf(g, a.id).length).map((f) =>
         h('button', { type: 'button', 'data-f': f.id, class: `lg ${f.id === g.player ? 'me' : ''} ${f.id === g.current ? 'now' : ''} ${strategy.territoryOnly === f.id ? 'only' : ''}`, 'aria-pressed': String(strategy.territoryOnly === f.id),
           title: tn('game.legend_tip', G.citiesOf(g, f.id).length, { house: factionName(f.id), moving: f.id === g.current ? t('game.legend_moving') : '' }), onclick: () => territoryOf(f.id) }, avatar(f.ruler), h('i', { style: { background: colorOf(f.id) } }),
           h('span', {}, factionName(f.id)), h('b', {}, G.citiesOf(g, f.id).length), G.relationship(g,g.player,f.id) ? h('em', {}, t('game.ally')) : null))),

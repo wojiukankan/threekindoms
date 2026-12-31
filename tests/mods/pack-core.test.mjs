@@ -75,7 +75,7 @@ test('each kind of mistake is named', () => {
   has(edit((p) => { p.factions[0].colors.flag = 'red'; }), 'colors 应为');
   has(edit((p) => { p.factions[0].ruler = 'liu_bei'; }), 'liu_bei 已是别的势力的君主');
   has(edit((p) => { p.factions[0].like = 'yue'; }), '不存在于原版');
-  has(edit((p) => { p.factions = Array.from({ length: 9 }, (_, i) => ({ ...p.factions[0], key: `house${i}` })); }), '最多 8 个新势力');
+  has(edit((p) => { p.factions = Array.from({ length: P.MAX_MOD_FACTIONS+1 }, (_, i) => ({ ...p.factions[0], key: `house${i}` })); }), '最多 56 个新势力');
   has(edit((p) => { p.factions.push({ ...p.factions[0], ruler: 'fan_li' }); }), '势力 key「yue」重复');
   has(edit((p) => { p.officers.add[0].like = 'diao_chan'; }), '武将「diao_chan」不存在');
   has(edit((p) => { p.officers.add[0].key = 'guan_yu'; }), '武将 key「guan_yu」重复');
