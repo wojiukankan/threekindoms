@@ -368,8 +368,8 @@ for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute
 import { scenarioCatalog } from './engine/core/entity/scenario.js';
 import { campaignRecords } from './engine/core/save/source.js';
 import { pickCampaignRecord,switchCampaign } from './engine/ui/panels/campaign.js';
-import { contentReader, library, packReader } from './engine/mod/library.js';
-const installed=await library(), editorRead=contentReader(installed);
+import { activeComponents, contentReader, library, packReader } from './engine/mod/library.js';
+const installed=activeComponents(await library()), editorRead=contentReader(installed);
 await G.loadWithPack(undefined, packReader(installed),editorRead);
 const D = G.data();
 const sources=await scenarioCatalog(editorRead,{samples:true});

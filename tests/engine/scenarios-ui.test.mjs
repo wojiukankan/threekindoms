@@ -67,9 +67,18 @@ function fixture(folder,version='1.0.0') {
     }
     if(folder==='scenarios'&&path==='cities.json') row[4].faction=4;
     if(path==='officers.json') for(const o of row) if(o.city===4&&o.appear==='initial') o.faction=4;
-    files['trial/'+path]=Buffer.from(JSON.stringify(row));
+    files[folder+'/trial/'+path]=Buffer.from(JSON.stringify(row));
   }
-  return {name:folder+'.zip',mimeType:'application/zip',buffer:zipOf(files)};
+  return files;
+}
+
+function trial(version='1.0.0') {
+  return {name:'trial.zip',mimeType:'application/zip',buffer:zipOf({
+    'bundle.json':Buffer.from(JSON.stringify({id:'trial',version,maps:['trial'],scenarios:['trial'],mods:['trial']})),
+    ...fixture('maps'),...fixture('scenarios',version),
+    'mods/trial/mod.json':Buffer.from(JSON.stringify({id:'trial',name:'Trial',version})),
+    'mods/trial/main.js':Buffer.from('export function register(mod){mod.skills.register({id:"demo"})}'),
+  })};
 }
 
 test('install, update, transport, suspend, uninstall and restore an independent campaign',async t=>{
@@ -97,14 +106,10 @@ test('install, update, transport, suspend, uninstall and restore an independent 
     const {G}=window.__game;
     G.save(G.newGame(4,1,12),1);
   });
-  const archives=[fixture('maps'),fixture('scenarios')];
-  const script={name:'gameplay.zip',mimeType:'application/zip',buffer:zipOf({
-    'mod.json':Buffer.from(JSON.stringify({id:'trial',name:'Trial',version:'1.0.0'})),
-    'main.js':Buffer.from('export function register(mod){mod.skills.register({id:"demo"})}'),
-  })};
+  const archives=[trial()];
   await open();
   const manager=p.locator('[data-modal="mod-manager"]');
-  await manager.locator('input[type=file]').setInputFiles([...archives,script]);
+  await manager.locator('input[type=file]').setInputFiles(archives);
   await manager.locator('[data-kind="mod"][data-mod="trial"]').waitFor();
   const report=await manager.locator('[role="status"]').innerText();
   for(const kind of ['地图','剧本','玩法']) assert.ok(report.includes(kind),report);
@@ -113,7 +118,7 @@ test('install, update, transport, suspend, uninstall and restore an independent 
     const {mods}=await import('./engine/mod/runtime.js');
     return !!mods.definition('skills','trial/demo');
   }));
-  await install([fixture('scenarios','1.1.0')]);
+  await install([trial('1.1.0')]);
   await p.getByText('新的征程').click();
   await p.locator('[data-campaign="trial"]').click();
   await p.locator('[data-campaign-go]').click();
@@ -148,11 +153,17 @@ test('install, update, transport, suspend, uninstall and restore an independent 
   assert.deepEqual(result,['1.1.0','trial',[4],true,true,true,true,true]);
   await p.reload(); await title();
   await open();
-  for (const kind of ['scenario','map']) await p.locator('section').filter({has:p.locator('[data-kind="'+kind+'"][data-mod="trial"]')}).getByText('卸载 ZIP').click();
+  await p.locator('[data-bundle="trial"]').getByText('卸载整合包').click();
   await apply();
   assert.equal(await p.evaluate(()=>window.__game.G.load(1).cities.length),30);
   await install(archives);
   assert.equal(await p.evaluate(()=>window.__game.G.load(1).cities.length),10);
+  const editor=await p.context().newPage();
+  await editor.goto(new URL('/tools/editor/save-editor.html',p.url()).href);
+  await editor.locator('[data-campaign-records]:visible').click({timeout:10000});
+  await editor.locator('[data-record-source="trial"]').click({timeout:10000});
+  await editor.waitForFunction(()=>window.__editor?.g?.cities.length===10,null,{timeout:10000});
+  await editor.close();
   await p.getByText('继续战斗',{exact:false}).click();
   await p.waitForFunction(()=>window.__game.war?.field?.resumed);
   assert.deepEqual(await p.evaluate(()=>{
@@ -162,29 +173,60 @@ test('install, update, transport, suspend, uninstall and restore an independent 
   assert.deepEqual(p.errors,[]);
 });
 
-test('a legacy pack and a new script with the same id keep separate files',async t=>{
-  const server=await startGame();
+test('existing ZIP records stay untouched while two bundles share a gameplay component',async t=>{
+  const server=await startGame({width:844,height:390});
   t.after(()=>server.close());
-  const p=await server.open('&flat');
+  const p=await server.open('&flat',{hasTouch:true});
+  p.setDefaultTimeout(15000);
   await skipIntro(p);
-  const pack=zipOf({'pack.json':Buffer.from('{"id":"paired","version":"1.0.0","game":2}')});
-  await p.evaluate(async bytes=>{
+  await p.evaluate(async()=>{
     const {updateLibrary}=await import('./engine/mod/library.js');
-    await updateLibrary(new Map([['paired',new Uint8Array(bytes).buffer]]));
-  },[...pack]);
-  await p.reload(); await skipIntro(p);
-  await p.locator('[data-mod-manager]').click();
-  const script=zipOf({'mod.json':Buffer.from('{"id":"paired","version":"1.0.0"}'),
-    'main.js':Buffer.from('export function register(){}')});
-  await p.locator('[data-modal="mod-manager"] input[type=file]').setInputFiles({
-    name:'paired.zip',mimeType:'application/zip',buffer:script});
-  await p.locator('[data-mod="paired"][data-kind="mod"]').waitFor();
-  await Promise.all([p.waitForEvent('load'),p.getByText('应用并重新加载').click()]);
-  await p.waitForFunction(()=>window.__game?.debug);
-  const entries=await p.evaluate(async()=>{
-    const {library}=await import('./engine/mod/library.js');
-    return (await library()).map(row=>row.storageKey).sort();
+    await updateLibrary(new Map([['paired',new Uint8Array([1,2,3]).buffer]]));
+    localStorage.setItem('haou-hd2d-save@paired:2','preserve');
   });
-  assert.deepEqual(entries,['mod.paired','paired']);
+  const open=()=>p.locator('[data-mod-manager]').click();
+  const apply=async()=>{
+    await Promise.all([p.waitForEvent('load'),p.getByText('应用并重新加载').click()]);
+    await skipIntro(p);
+  };
+  await open();
+  const extra={name:'extra.zip',mimeType:'application/zip',buffer:zipOf({
+    'bundle.json':Buffer.from(JSON.stringify({id:'extra',version:'1',mods:['corps','paired']})),
+    ...Object.fromEntries(['corps','paired'].flatMap(id=>[
+      ['mods/'+id+'/mod.json',Buffer.from(JSON.stringify({id,version:'0.1'}))],
+      ['mods/'+id+'/main.js',Buffer.from('export function register(){}')],
+    ])),
+  })};
+  const sample={name:'ten.zip',mimeType:'application/zip',buffer:readFileSync('docs/mod/examples/ten-cities/ten-cities.zip')};
+  const manager=p.locator('[data-modal="mod-manager"]');
+  await manager.locator('input[type=file]').setInputFiles([sample,extra]);
+  await manager.locator('[data-bundle="extra"]').waitFor();
+  assert.equal(await manager.locator('[data-mod="corps"]').count(),1);
+  await manager.locator('[data-bundle="ten-cities"]').getByText('关闭包内玩法').click();
+  await manager.locator('[data-mod="corps"]').click();
+  await apply();
+  const state=()=>p.evaluate(async()=>{
+    const {mods}=await import('./engine/mod/runtime.js');
+    return ['corps','domestic-exp','paired'].map(id=>mods.plugins.get(id)?.version??null);
+  });
+  assert.deepEqual(await state(),['1.0.0',null,'0.1']);
+  await open();
+  await manager.locator('[data-bundle="ten-cities"]').getByText('卸载整合包').click();
+  await apply();
+  assert.deepEqual(await state(),['0.1',null,'0.1']);
+  assert.deepEqual(await p.evaluate(async()=>{
+    const {library}=await import('./engine/mod/library.js');
+    const errors=[];
+    const ids=(await library(e=>errors.push(e.message))).map(b=>b.id);
+    const old=await new Promise(resolve=>{
+      const req=indexedDB.open('hd2d-local-mods');
+      req.onsuccess=()=>{
+        const get=req.result.transaction('zips').objectStore('zips').get('paired');
+        get.onsuccess=()=>resolve([...new Uint8Array(get.result)]);
+        req.result.close();
+      };
+    });
+    return [ids,errors,old,localStorage.getItem('haou-hd2d-save@paired:2')];
+  }),[['extra'],[],[1,2,3],'preserve']);
   assert.deepEqual(p.errors,[]);
 });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { startGame, skipIntro, zipOf } from '../shared/game.mjs';
+import { singleBundle } from '../../tools/mods/bundle.mjs';
+import { startGame, skipIntro } from '../shared/game.mjs';
 
 test('install ZIP with nested modules, apply, read legacy campaign and uninstall', async () => {
   const server = await startGame();
@@ -14,10 +14,9 @@ test('install ZIP with nested modules, apply, read legacy campaign and uninstall
     };
     const apply = () => Promise.all([page.waitForEvent('load'),page.getByText('应用并重新加载').click()]);
     await open();
-    const buffer = zipOf(Object.fromEntries(['main.js','rules.js','locales/strings.json','mod.json'].map(path =>
-      ['growth-stats/' + path,readFileSync('mods/growth-stats/' + path)])));
+    const buffer = singleBundle('mods','growth-stats','mods');
     await page.locator('[data-modal="mod-manager"] input[type=file]').setInputFiles({name:'growth.zip',mimeType:'application/zip',buffer});
-    await page.getByText('卸载 ZIP').waitFor();
+    await page.getByText('卸载整合包').waitFor();
     await apply();
     await open();
     assert.deepEqual(await page.evaluate(async () => {
@@ -35,7 +34,7 @@ test('install ZIP with nested modules, apply, read legacy campaign and uninstall
       G.study(game,city.id,id);
       return [mods.plugins.get('growth-stats').installed,before > 10,o.virtue > before];
     }),[true,true,true]);
-    await page.getByText('卸载 ZIP').click();
+    await page.getByText('卸载整合包').click();
     await apply();
     await open();
     assert.equal(await page.locator('[data-mod="growth-stats"]').getAttribute('aria-pressed'),'false');

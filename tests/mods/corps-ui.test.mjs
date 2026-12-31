@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { startGame, skipIntro, closeMessages, zipOf } from '../shared/game.mjs';
+import { singleBundle } from '../../tools/mods/bundle.mjs';
+import { startGame, skipIntro, closeMessages } from '../shared/game.mjs';
 
 test('two ZIP mods, campaign switches, district selection on strategy map and saved orders', async () => {
   const server = await startGame({width:915,height:480});
@@ -10,12 +10,10 @@ test('two ZIP mods, campaign switches, district selection on strategy map and sa
     await skipIntro(page);
     await page.locator('[data-mod-manager]').click();
     const files = ['corps','domestic-exp'].map(id => {
-      const root = 'mods/' + id + '/';
-      const paths = readdirSync(root).filter(p => /\.(js|json)$/.test(p)).concat('locales/strings.json');
-      return {name:id+'.zip',mimeType:'application/zip',buffer:zipOf(Object.fromEntries(paths.map(p => [p,readFileSync(root+p)])))};
+      return {name:id+'.zip',mimeType:'application/zip',buffer:singleBundle('mods',id,'mods')};
     });
     await page.locator('[data-modal="mod-manager"] input[type=file]').setInputFiles(files);
-    await page.getByText('卸载 ZIP').nth(1).waitFor();
+    await page.getByText('卸载整合包').nth(1).waitFor();
     await Promise.all([page.waitForEvent('load'),page.getByText('应用并重新加载').click()]);
     await page.waitForFunction(() => window.__game?.debug);
     await skipIntro(page);

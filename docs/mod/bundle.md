@@ -41,3 +41,20 @@ node tools/mods/bundle.mjs check docs/mod/examples/ten-cities/ten-cities.zip
 - 整合包 ID 决定更新对象。重新导入同 ID 包会替换整个包，删去新版不再提供的组件。保留仍在使用的玩法开关和设置。点应用前可以返回放弃。
 - 组件按类型和 ID 共享，同名地图、剧本、玩法互不覆盖。同类型同 ID 只加载一份，按组件版本字符串自然排序取较高版本（1.10 高于 1.9），相同时取 ID 字典序靠前的包。箭头指向实际提供组件的包。共享玩法开关对所有包生效。独立改版请换组件 ID。
 - 卸载后重新从剩余包选取组件，最后一份移除后恢复同 ID 内置项。卸载不删除存档。已有 ZIP 和设置留在原位置，管理器只读 bundle. 前缀的安装记录。旧 ZIP 要由作者补齐目录和清单后重新发布。
+
+## 回归与性能
+
+```sh
+node --test tests/mods/{zip,bundle}.test.mjs tests/engine/{maps,scenarios}.test.mjs
+node --test tests/engine/scenarios-ui.test.mjs tests/mods/{zip,corps}-ui.test.mjs
+node tools/mods/bench_bundle.mjs
+```
+
+浏览器测试使用 Playwright，覆盖整包更新、跨包组合、共享玩法回退、旧数据保留、剧本读档、编辑器和中断战斗。性能脚本用十城示例预热 30 次，再测 300 次。一次本地测试（macOS arm64，Node 26.12.1）的结果如下。
+
+| 操作 | 中位数 | P95 |
+| --- | ---: | ---: |
+| 解析一个 26,522 字节的整合包 | 0.432 ms | 0.869 ms |
+| 从 20 个包中选出 4 个共享组件 | 0.104 ms | 0.230 ms |
+
+这些数字仅覆盖内存中的解析和筛选，不含磁盘读取、脚本执行、界面绘制和安卓设备耗时。整合包在启动或管理时处理，游戏回合仍走原有组件和钩子。
