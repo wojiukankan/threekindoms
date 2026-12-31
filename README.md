@@ -22,7 +22,7 @@
     i18n/             显示文字、语言选择、繁体转换和生成的语言表
   mods/               内置 MOD 项目，见 mods/README.md
     vanilla/          原版基础规则、七项秘策、30 城地图与 189 年开局
-    gameplay/         四项自研玩法，各自开关
+    gameplay/         我就看看 · 五项玩法合集，各自开关
     examples/         关羽火攻、速战规则、两张地图、三个剧本和加城样例
     ctxpilot-scenarios/ CtxPilot · 八剧本合集（英雄集结和七个历史开局）
   dist/mods/          本地生成的发布 ZIP

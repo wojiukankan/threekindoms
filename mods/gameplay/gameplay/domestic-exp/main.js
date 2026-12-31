@@ -1,7 +1,7 @@
 const points = { land:4, industry:4, pop:4, disaster:4, gov:2, supplies:2, hire:8, study:2, sow:4, lure:10, ally:10 };
 
 export function register(mod) {
-  mod.secrets.register({ id:'experience', default:false, name:mod.t('name'), description:mod.t('description') });
+  mod.secrets.register({ id:'experience', default:false, name:mod.t('shortName'), description:mod.t('description') });
 
   function award({ game, G, secrets, source, log, ui }, id, points) {
     const o = game.officers[id];

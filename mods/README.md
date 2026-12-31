@@ -36,16 +36,17 @@ node tools/mods/bundle.mjs pack rivals-194
 
 标题画面打开「模组管理」，选择模组后应用并重新加载。原版秘策和新增玩法可以配合一个地图数据包使用。
 
-原版秘策默认加载，在开局或游戏内「系统」菜单切换。君主城秘技只在开局时使用。
+七项原版玩法默认加载，在「模组管理」中显示作者前缀，例如「tianlin · 武将不老」。开局或在游戏内「系统」菜单切换秘策时，仍会看到原名「武将不老」。君主城秘技只在开局时使用。
 
 [武将不老](vanilla/gameplay/ageless/readme.md)、[武将不战死](vanilla/gameplay/no-war-death/readme.md)、[三顾模式](vanilla/gameplay/three-visits/readme.md)、[电脑好战](vanilla/gameplay/warlike-ai/readme.md)、[敌我武将不能读书](vanilla/gameplay/no-study/readme.md)、[记录免耗命令书](vanilla/gameplay/free-save/readme.md)、[君主城金米9999](vanilla/gameplay/max-ruler-city/readme.md)。
 
-[四项玩法合集](gameplay/README.md)共用一份清单。内置玩法默认关闭，点击名称查看开启方法和具体规则。
+[我就看看 · 五项玩法合集](gameplay/README.md)的内置版默认关闭，五项玩法可以分别启用。点击名称查看开启方法和具体规则。
 
-- [成长强化](gameplay/gameplay/growth-stats/readme.md) · 加载即生效，升级增加体力，读书增加人德。
-- [手动白兵](gameplay/gameplay/manual-tactical/readme.md) · 在白兵战中点格移动、攻击或待机。
-- [内政经验](gameplay/gameplay/domestic-exp/readme.md) · 通过内政、搜索和外交获得经验。
-- [军团自治](gameplay/gameplay/corps/readme.md) · 划分辖区，委任军团长处理内政、运输和出征。
+- [我就看看 · 成长强化](gameplay/gameplay/growth-stats/readme.md) · 加载即生效，升级增加体力，读书增加人德。
+- [我就看看 · 手动白兵](gameplay/gameplay/manual-tactical/readme.md) · 在白兵战中点格移动、攻击或待机。
+- [我就看看 · 内政经验](gameplay/gameplay/domestic-exp/readme.md) · 通过内政、搜索和外交获得经验。
+- [我就看看 · 军团自治](gameplay/gameplay/corps/readme.md) · 划分辖区，委任军团长处理内政、运输和出征。
+- [我就看看 · 讨伐联盟](gameplay/gameplay/coalition/readme.md) · 一方占城达到三分之一时，与它接壤且没有盟约的电脑势力至少有两家，就会结盟讨伐 36 个月。
 
 另见[玩法 MOD 开发指南](../docs/mod/development.md)、[原版基础规则](vanilla/readme.md)、[加城样例](examples/packs/sample-cities/readme.md)、[ZIP 安装与制作](../docs/mod/zip.md)。
 

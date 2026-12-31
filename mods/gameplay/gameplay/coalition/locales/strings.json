@@ -1,0 +1,24 @@
+{
+  "zh-Hans": {
+    "name": "我就看看 · 讨伐联盟",
+    "author": "我就看看",
+    "description": "一方占据天下至少三分之一城池时，相邻电脑可结盟讨伐 36 个月。联盟获得额外钱粮和预备兵，优先进攻目标。可与电脑好战同用。",
+    "menu": "讨伐联盟",
+    "separator": "、",
+    "formed": "{members}结盟，共讨{target}，盟期 {months} 个月。",
+    "ended": "讨伐{target}的联盟结束，停止增援。",
+    "status": "{members}共同讨伐{target}，还剩 {months} 个月。",
+    "bonuses": "盟军金米收入翻倍，进攻权重变为 3 倍。每城每月增兵 200，与目标接壤的城每月另得 100 金、150 米。"
+  },
+  "en": {
+    "name": "我就看看 · Coalition",
+    "author": "我就看看",
+    "description": "When one faction holds at least a third of all cities, neighboring AI factions can unite against it for 36 months. Members receive supplies and reserves and prioritize the target. Works with Warlike AI.",
+    "menu": "Coalition",
+    "separator": ", ",
+    "formed": "{members} formed a coalition against {target} for {months} months.",
+    "ended": "The coalition against {target} has ended. Reinforcements have stopped.",
+    "status": "{members} are campaigning against {target}. Months left: {months}.",
+    "bonuses": "Members earn double gold and rice income and have triple attack weight. Each city receives 200 reserves per month. Cities bordering the target also receive 100 gold and 150 rice per month."
+  }
+}

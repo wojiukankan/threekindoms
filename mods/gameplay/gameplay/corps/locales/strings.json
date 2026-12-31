@@ -1,6 +1,7 @@
 {
   "zh-Hans": {
-    "name": "军团自治",
+    "name": "我就看看 · 军团自治",
+    "shortName": "军团自治",
     "description": "委任军团治理辖区，每两城每月获得一本命令书，不足两城按两城算。",
     "author": "我就看看",
     "menu": "军团",
@@ -60,7 +61,8 @@
     "promotion": "{who} 升至 Lv{lv}，武力 +{war}"
   },
   "en": {
-    "name": "Corps autonomy",
+    "name": "我就看看 · Corps autonomy",
+    "shortName": "Corps autonomy",
     "description": "Delegate cities. Each corps receives one order per two cities, rounded up.",
     "author": "我就看看",
     "menu": "Corps",

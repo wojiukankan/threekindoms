@@ -50,7 +50,7 @@ node tools/mods/check_mod.mjs --all --index
 
 [示例合集](../../mods/examples/README.md)演示如何把[规则集](rulesets.md)、技能、地图、剧本和增量数据包放进同一项目。查看[清单](../../mods/examples/bundle.json)和各组件目录，使用 `node tools/mods/bundle.mjs pack examples` 打包。
 
-[四项玩法合集](../../mods/gameplay/README.md)是多玩法项目示例。`mods/gameplay/bundle.json` 的 gameplay 数组列出四个组件。目录中的第一个 gameplay 是项目名，第二个是组件类型。每个组件保留自己的 mod.json、入口和语言表。添加新玩法只需追加组件目录和清单项，不必在总入口手动注册。运行 `node tools/mods/bundle.mjs pack gameplay` 即可发布。
+[我就看看 · 五项玩法合集](../../mods/gameplay/README.md)是多玩法项目示例。`mods/gameplay/bundle.json` 的 gameplay 数组列出五个组件。目录中的第一个 gameplay 是项目名，第二个是组件类型。每个组件保留自己的 mod.json、入口和语言表。添加新玩法只需追加组件目录和清单项，不必在总入口手动注册。运行 `node tools/mods/bundle.mjs pack gameplay` 即可发布。
 
 [创建、检查和发布命令](author-tools.md) · [地图与剧本](map-scenario-tools.md)
 
@@ -91,7 +91,7 @@ node tools/mods/check_mod.mjs --all --index
 
 ### 从注册到执行
 
-用「成长强化」追踪一次读书操作。这里有两个不同的对象，`mod` 是入口收到的注册接口，`mods` 是游戏持有的运行时。普通模组只需要前者。
+用「我就看看 · 成长强化」追踪一次读书操作。这里有两个不同的对象，`mod` 是入口收到的注册接口，`mods` 是游戏持有的运行时。普通模组只需要前者。
 
 1. [成长强化入口](../../mods/gameplay/gameplay/growth-stats/main.js) 调用 `mod.on('officer.studySuccess', fn)`。运行时把函数登记在这个 MOD 的 `on:officer.studySuccess` 下。此时还没有人读书。
 2. 玩家进书馆读书。[study](../../mods/vanilla/rulesets/vanilla/commands.js) 检查书馆、智力和钱，成功后扣钱、加智力，再调用 `mods.emit('officer.studySuccess', g, detail)`。读书失败会提前返回。
@@ -201,7 +201,7 @@ mod.modify('city.income', (amount, { kind }) =>
 
 | 值 | 管理页标记 | 适用情况 |
 | --- | --- | --- |
-| `optional` 或省略 | 可中途开关 | 关掉后可以读档，已有数据继续保留。四项玩法合集和关羽火攻都属于这一类。 |
+| `optional` 或省略 | 可中途开关 | 关掉后可以读档，已有数据继续保留。「我就看看 · 五项玩法合集」和关羽火攻都属于这一类。 |
 | `setup` | 仅开局生效 | 只改变开局条件，如君主城金米。作者需在开局回调中实现，读档时不重发奖励。 |
 | `required` | 存档必需 | 玩法写入后续回合必须解释的数据。若缺少该玩法或它依赖的玩法，玩家要先恢复模组再继续。 |
 

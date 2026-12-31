@@ -20,7 +20,13 @@ export async function discover(runtime = mods, json = read) {
         const labels = tables[locale()] ?? tables['zh-Hans'] ?? {};
         const local = key => labels[key] ?? key;
         for (const spec of Object.values(meta.settings ?? {})) spec.name = local(spec.name);
-        catalog[index] = { ...meta, id, base, official:path.startsWith('vanilla/gameplay/'), labels, name:meta.gameLabels ? t(meta.name) : local(meta.name), description:meta.gameLabels ? t(meta.description) : local(meta.description), author:local(meta.author) };
+        const official = path.startsWith('vanilla/gameplay/');
+        const author = local(meta.author);
+        const name = meta.gameLabels ? t(meta.name) : local(meta.name);
+        // Keep the original short labels in the campaign options and save records.
+        catalog[index] = { ...meta, id, base, official, labels, author,
+          name:official && author ? author + ' · ' + name : name,
+          description:meta.gameLabels ? t(meta.description) : local(meta.description) };
       } catch (error) { runtime.report(id, error); }
     }));
   } catch (error) { runtime.report('mods/index.json', error); }

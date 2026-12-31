@@ -27,7 +27,7 @@
 
 ## 源码与发布
 
-每个项目只有一份源码，放在 `mods/<目录名>/` 下。内置项目按 [mods/index.json](../../mods/index.json) 中的目录顺序发现。每个目录的 `bundle.json` 提供项目 ID 和各组件列表。项目 ID 用于安装和更新，玩法 ID 决定设置、依赖和存档键。例如[四项玩法合集](../../mods/gameplay/bundle.json)的项目 ID 是 gameplay，军团自治的玩法 ID 仍为 corps。整包安装、更新与卸载，成长强化、手动白兵、内政经验、军团自治的开关和设置各自保存。
+每个项目只有一份源码，放在 `mods/<目录名>/` 下。内置项目按 [mods/index.json](../../mods/index.json) 中的目录顺序发现。每个目录的 `bundle.json` 提供项目 ID 和各组件列表。项目 ID 用于安装和更新，玩法 ID 决定设置、依赖和存档键。例如[我就看看 · 五项玩法合集](../../mods/gameplay/bundle.json)的项目 ID 是 `gameplay`，「我就看看 · 军团自治」的玩法 ID 仍为 `corps`。整包安装、更新与卸载，五个玩法的开关和设置各自保存。
 
 [示例合集](../../mods/examples/bundle.json)演示混合内容的目录结构。关羽火攻在 gameplay 下，十城试局和江南扩城各有一份地图和一份剧本。这两个剧本通过 map 字段绑定地图。「五城决胜」复用十城地图，选用速战规则集。加城样例在 packs 下，单独从标题画面选择。运行 `pack examples` 发布全部示例，运行 `pack sample-10` 只发布十城地图和同名剧本。
 

@@ -28,7 +28,7 @@ export async function manage(ctx) {
   for (;;) {
     const groups = reconcile(ctx), direct = own.filter(id => !owner(groups,id));
     const selected = groups.find(a => a.id === active);
-    const action = await ui.panel(t('name'),close => {
+    const action = await ui.panel(t('shortName'),close => {
       const view = h('div',{class:'corps-view'});
       function draw() {
         const a = selected;

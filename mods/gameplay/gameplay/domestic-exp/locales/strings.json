@@ -1,13 +1,15 @@
 {
   "zh-Hans": {
-    "name": "内政经验",
+    "name": "我就看看 · 内政经验",
+    "shortName": "内政经验",
     "description": "成功执行内政、搜索和外交可获得经验。军团执行者获得一半经验，太守和军团长每月另计治理经验。",
     "author": "我就看看",
     "exp": "{who} 经验 +{n}",
     "level": " · 升至 Lv{lv}，武力 +{war}，体力上限 +{hp}"
   },
   "en": {
-    "name": "Civil experience",
+    "name": "我就看看 · Civil experience",
+    "shortName": "Civil experience",
     "description": "Earn experience from successful civil work and diplomacy. Delegates earn half, governors and commanders earn monthly bonuses.",
     "author": "我就看看",
     "exp": "{who} XP +{n}",
