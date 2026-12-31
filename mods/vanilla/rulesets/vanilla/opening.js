@@ -1,3 +1,4 @@
+import { rule } from '../../../../engine/core/ruleset.js';
 import { defaults, setupBalance } from './balance.js';
 import { rotation, setupRealm } from './realm.js';
 import { openingFor } from '../../../../engine/mod/scenarios.js';
@@ -7,7 +8,7 @@ import { stampSource } from '../../../../engine/core/save/source.js';
 import { SAVE_VERSION } from '../../../../engine/core/save/version.js';
 
 // ---------- New game ----------
-export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, scenarioKey) {
+export const newGame = rule('newGame', function(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, scenarioKey) {
   const scenario = scenarioKey && mods.definition('scenarios',scenarioKey);
   const opening = openingFor(D,scenario);
   const g = { version: SAVE_VERSION, level, player: playerFaction, year: opening.start?.year ?? defaults.year, month: opening.start?.month ?? defaults.month, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
@@ -36,13 +37,17 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
   if (mods.has('officer.created')) for (const officer of g.officers)
     mods.emit('officer.created',g,{officer,source:'opening'});
   return g;
-}
+});
 
 // The table ends at 30 cities (13 books); a pack's realm past that keeps the last entry.
-export const books = (g, f) => {
-  const count = mods.modify('faction.directCities', g, citiesOf(g, f).length, { faction:f });
+const directCities=(g,f)=>mods.modify('faction.directCities',g,citiesOf(g,f).length,{faction:f});
+const budget = rule('books', (g,f,count=directCities(g,f)) => {
   const table=g.balance?.books?.length ? g.balance.books : D.rules.books;
-  const base = table[Math.max(0,Math.min(Math.floor(count),table.length-1))];
+  return table[Math.max(0,Math.min(Math.floor(count),table.length-1))];
+});
+export const books = (g, f) => {
+  const count=directCities(g,f);
+  const base=budget(g,f,count);
   if (!mods.has('faction.bookCount')) return base;
   return Math.max(0,Math.floor(mods.modify('faction.bookCount',g,base,{faction:f,count})));
 };

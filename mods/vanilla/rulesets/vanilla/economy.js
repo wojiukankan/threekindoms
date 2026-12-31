@@ -1,3 +1,4 @@
+import { rule } from '../../../../engine/core/ruleset.js';
 import { riotProtected } from './balance.js';
 import { cityCap, resourceGain } from './city-hooks.js';
 import { mods } from '../../../../engine/mod/runtime.js';
@@ -8,7 +9,7 @@ import { NONE, D, rng } from '../../../../engine/core/game/context.js';
 // every year, and the AI's vacant expansion subtracts them from what it must bring (B1FD). Skipping them made the AI
 // take far fewer empty cities (docs/dev/pitfalls/rules.md, 123@devblog).
 const GOV_C = (t) => (t <= 50 ? 50 : t <= 70 ? 60 : t <= 80 ? 70 : t <= 90 ? 80 : t <= 99 ? 90 : 100);
-export function income(g, kind) {
+export const income = rule('income', function(g, kind) {
   const [A, B] = D.rules.income_ab[g.level];
   const out = [];
   for (const c of [...g.cities].reverse()) {
@@ -21,7 +22,7 @@ export function income(g, kind) {
     out.push([c.id, inc]);
   }
   return out;
-}
+});
 
 // ---------- Disasters and riots (5.5) ----------
 function disasterK(c, r) {
@@ -34,7 +35,7 @@ function disasterK(c, r) {
 // k is the mitigation share in tenths (0, 2, 4, 6, 8, 10); the remaining (10 - k) / 10 of the base loss applies.
 const qLoss = (v, k) => Math.floor((Math.floor(v / 4) * (10 - k)) / 10);
 const hLoss = (v, k) => Math.floor((Math.floor(v / 2) * (10 - k)) / 10);
-export function disaster(g, kind) {
+export const disaster = rule('disaster', function(g, kind) {
   const r = rng(g), list = kind === 'drought' ? D.rules.drought_cities : D.rules.flood_cities, hit = [];
   for (const cid of [...list, null]) {
     const c = g.cities[cid];
@@ -56,8 +57,8 @@ export function disaster(g, kind) {
   }
   for (const [id, mitigation] of hit) mods.emit('city.disaster', g, { city:g.cities[id], kind, mitigation });
   return hit;
-}
-export function riots(g) {
+});
+export const riots = rule('riots', function(g) {
   if (riotProtected(g)) return [];
   const r = rng(g), out = [];
   for (const c of g.cities) {
@@ -75,4 +76,4 @@ export function riots(g) {
     out.push([c.id, type]);
   }
   return out;
-}
+});

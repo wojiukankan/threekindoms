@@ -35,3 +35,11 @@
 普通玩法可以在自己的 mod.json 写入 `"requires": {"capabilities":["faction.orders"]}`。模组管理、剧本预览和 `node tools/mods/check_mod.mjs --all` 提示缺项，旧玩法继续按原有开关和依赖加载。能力名称是双方约定，作者应列出实际支持的能力，参考[原版清单](../../mods/vanilla/rulesets/vanilla/mod.json)。
 
 Node 工具可先调用 `registerRuleset(meta,rules,state)`，再用 `selectRuleset(id)` 选择。切换前先结束上一局，按剧本重新设置数据。浏览器切换剧本会重新加载页面。
+
+## P03 · 开局、回合和结局
+
+- `newGame(base, player, level, seed, scenarioKey)` 返回开局。异步的 `run` 和 `rotate` 分别负责整局和回合轮转。
+- `books(base, game, faction, count)` 的 count 已包含直辖城修正。调用 `base(game,faction,count)` 可查原表，返回值继续接受玩法的 faction.bookCount 修正。界面和实际发放共用这个数值。
+- `income`、`disaster`、`riots` 负责月初结算。调用原版函数会直接修改本局城市并返回结果列表。
+- `autoJoin`、`naturalDeaths`、`heirCandidates`、`autoHeir`、`crown`、`destroyFaction`、`succession` 和 `checkFactions` 管理人物和势力更替。
+- `unified(base,game,faction)` 判断胜利。未传 faction 时使用 game.player。计分可替换 unificationParts、unificationScore、evaluator，人才结局可替换 talentCount。见[最小测试](../../tests/mods/p03-turn.test.mjs)。

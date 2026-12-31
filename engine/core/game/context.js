@@ -1,3 +1,4 @@
+import { rule } from '../ruleset.js';
 import { neighbours, firstHop } from '../entity/roads.js';
 import { mods } from '../../mod/runtime.js';
 import { assemble, overlayPack } from '../entity/assembly.js';
@@ -152,7 +153,7 @@ export const activeCities = g => g.cities.filter(c=>c && !c.placeholder);
 export const servingOfficers = (g,f) => activeCities(g)
   .filter(c=>f==null || c.faction===f)
   .flatMap(c=>c.officers.map(id=>g.officers[id]).filter(o=>o?.status===SERVING));
-export function unified(g,f=g.player) {
+export const unified = rule('unified', function(g,f=g.player) {
   if (f===NONE || f<0) return false;
   let any=false;
   for (const c of g.cities) {
@@ -161,7 +162,7 @@ export function unified(g,f=g.player) {
     any=true;
   }
   return any;
-}
+});
 export const citiesOf = (g, f) => g.cities.filter((c) => c.faction === f);
 export const alive = (g, f) => g.factions[f].ruler != null;
 export const isRuler = (g, id) => g.factions.some((f) => f.ruler === id);

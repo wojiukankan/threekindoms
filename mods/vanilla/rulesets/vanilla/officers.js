@@ -1,3 +1,4 @@
+import { rule } from '../../../../engine/core/ruleset.js';
 import { mods } from '../../../../engine/mod/runtime.js';
 import { stat, NONE, DEAD, D, maxHp, rng, officerCity, citiesOf, SERVING, UNAPPEARED, RONIN, roads } from '../../../../engine/core/game/context.js';
 
@@ -35,7 +36,7 @@ export function cityTalent(g, cid) {
   };
 }
 
-export function autoJoin(g, f) {
+export const autoJoin = rule('autoJoin', function(g, f) {
   const head = queueHead(g, joinQueue(f));
   if (!head?.ready) return null;
   const id = head.id;
@@ -45,7 +46,7 @@ export function autoJoin(g, f) {
   g.officers[id].status = SERVING; c.officers.push(id);
   mods.emit('officer.recruited', g, { officer:g.officers[id], city:c });
   return { id, city: c.id };
-}
+});
 // A ruler taken prisoner (D49, smdqj@devblog, 2026-11-13). The original gates every capture on loyalty 100, so this
 // needs a ruler whose loyalty was edited down; its own answer there is an anomaly (he stays his house's ruler while
 // serving his captor, and the house's queue joins the captor's city: docs/曹操被俘后自动出仕的原版对照_2026-11-13.md).
@@ -94,7 +95,7 @@ const prefHouse = (id) => { const f = Object.entries(D.rules.search_preference).
 // The house an officer favours in this game, or null (none, or lapsed).
 export const preferOf = (g, id) => { const f = prefHouse(id); return f == null || preferLost(g, f) ? null : f; };
 // 武将不老 (officer.aging): nobody dies of age; war deaths stay.
-export function naturalDeaths(g, f) {
+export const naturalDeaths = rule('naturalDeaths', function(g, f) {
   if (!mods.rule('officer.aging', g, g.balance?.aging??defaults.aging, { faction:f })) return [];
   const r = rng(g), dead = [], ruler = g.factions[f].ruler;
   for (const c of citiesOf(g, f)) {
@@ -111,7 +112,7 @@ export function naturalDeaths(g, f) {
     const chances=g.balance?.deathChance??defaults.deathChance;
     return d >= 0 && r(200) < chances[Math.min(chances.length-1,d)] && deathAllowed(g,id,'aging');
   }
-}
+});
 export function kill(g, id) {
   const o = g.officers[id], c = officerCity(g, id);
   if (o.status !== DEAD) mods.emit('officer.beforeDeath',g,{officer:o,city:c});
@@ -120,18 +121,18 @@ export function kill(g, id) {
   if (c) { c.officers = c.officers.filter((x) => x !== id); if (!c.officers.length) c.faction = NONE; }
 }
 
-export function heirCandidates(g, f) {
+export const heirCandidates = rule('heirCandidates', function(g, f) {
   return citiesOf(g, f).flatMap((c) => c.officers);
-}
-export function autoHeir(g, f) {
+});
+export const autoHeir = rule('autoHeir', function(g, f) {
   const cands = heirCandidates(g, f);
   const pref = heirsOf(g,D,f).find((id) => cands.includes(id));
   if (pref != null) return pref;
   let best = null;
   for (const id of cands) if (best == null || stat(g,g.officers[id],'virtue') >= stat(g,g.officers[best],'virtue')) best = id;
   return best;
-}
-export function crown(g, f, heir, oldRuler) {
+});
+export const crown = rule('crown', function(g, f, heir, oldRuler) {
   const r = rng(g), fac = g.factions[f], c = officerCity(g, heir), quit = [];
   fac.ruler = heir; fac.city = c.id;
   c.officers = [heir, ...c.officers.filter((x) => x !== heir)];
@@ -148,18 +149,18 @@ export function crown(g, f, heir, oldRuler) {
   for (const id of quit) toRonin(g, id);
   mods.emit('faction.rulerChanged',g,{faction:f,oldRuler,ruler:heir,city:c,quit});
   return quit;
-}
+});
 export function toRonin(g, id) {
   const c = officerCity(g, id), o = g.officers[id];
   o.status = RONIN; o.loc = c?.id ?? o.loc;
   if (c) { c.officers = c.officers.filter((x) => x !== id); if (!c.officers.length) c.faction = NONE; }
 }
-export function destroyFaction(g, f) {
+export const destroyFaction = rule('destroyFaction', function(g, f) {
   const oldRuler = g.factions[f].ruler;
   g.factions[f].fallen = g.factions[f].ruler; g.factions[f].ruler = null;
   for (const c of citiesOf(g, f)) { for (const id of [...c.officers]) toRonin(g, id); c.faction = NONE; }
   if (oldRuler != null) mods.emit('faction.destroyed',g,{faction:f,oldRuler});
-}
+});
 
 // Recruit loyalty (CF3F): 8-bit subtraction wrap, then clamp 10..90.
 export const recruitLoyalty = (rulerVirtue, old) => Math.min(90, Math.max(10, (70 + Math.floor(rulerVirtue / 10) - old) & 255));
