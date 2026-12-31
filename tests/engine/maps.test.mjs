@@ -89,3 +89,35 @@ test('exported 32-city geography matches the old pack without applying it twice'
   await opening('sample-32');
   assert.equal(G.cityName(30),'会稽');
 });
+
+import {inspect,createMap,bundleMap} from '../../tools/maps/map.mjs';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+
+test('author diagnostics name broken routes, duplicate keys, invalid sites and battles',async()=>{
+  const d=await readMap(read,'sample-10');
+  assert.deepEqual(inspect(d,()=>true),[]);
+  d.cities[1].key=d.cities[0].key;
+  d.roads.bing_zhou=['missing'];
+  d.sites.cities[4].lon=-180;
+  d.bindings.cheng_du.terrain=888;
+  d.roads.liang_zhou=[];
+  const log=inspect(d,()=>false).join('\n');
+  for(const reason of ['duplicate key','coordinates','battle 888','road bing_zhou','disconnected','missing assets'])
+    assert.ok(log.includes(reason),reason);
+});
+
+test('fork and package only map files, outside the working tree',async t=>{
+  const out=mkdtempSync(join(tmpdir(),'map-'));
+  t.after(()=>rmSync(out,{recursive:true,force:true}));
+  const dir=createMap('trial','sample-10',out);
+  const m=JSON.parse(readFileSync(join(dir,'map.json')));
+  assert.equal(m.files.cities,'maps/trial/cities.json');
+  const archive=join(out,'map.zip');
+  bundleMap('sample-10',archive);
+  const names=execFileSync('unzip',['-Z1',archive],{encoding:'utf8'}).trim().split('\n');
+  assert.ok(names.includes('maps/sample-10/map.json'));
+  assert.ok(names.every(n=>n.startsWith('maps/sample-10/')));
+});

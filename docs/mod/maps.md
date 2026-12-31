@@ -43,3 +43,18 @@ node tools/maps/export_map.mjs my-map vanilla-189 sample-cities /tmp/export
 输出在 /tmp/export/maps/my-map。第一个参数是新地图 id，第二个参数选用底图所属剧本，第三个是旧包。省略输出根目录时写入当前项目，使用新的 id 以免覆盖已有文件。导出只包含地理和城市名称，不包含开局资产和新增人物。地图清单中的 includes 标出已合入的包，加载时不会再加一次。
 
 [32 城示例](../../maps/sample-32/map.json)使用相同的城路。测试入口为 ?scenario=sample-32。它的独立剧本定义 cities.json，shared 指向原版剧本的武将、事件和策略文件。旧包仍可用 ?pack=sample-cities 打开，沿用旧包存档。
+
+## MAP07 · 制作、检查和发布
+
+在项目根目录使用 Node 和系统 zip 工具。
+
+```sh
+node tools/maps/map.mjs create my-map sample-10
+node tools/maps/map.mjs check my-map
+node tools/maps/map.mjs check --all
+node tools/maps/map.mjs pack my-map /tmp/my-map.zip
+```
+
+1. create 从模板复制可编辑资料，默认用 sample-10。编辑城市、城址、道路、布阵引用和地名，新增地名可照 sample-32 的 locales.json 写。calamity 可选 drought 或 flood。
+2. check 报出重复编号、重复 key、坐标越界、断路、单向路、缺少战场、无效布阵与撤退方向、缺失资源。只在制作工具里检查，游戏加载流程不调用。
+3. pack 输出地图目录 ZIP。共享模板和已有美术按路径复用。接收方解压到游戏源码根目录，把 id 加入 maps/index.json，绑定剧本并登记到 scenarios/index.json，重新构建。此 ZIP 用于地图作者交换，游戏内玩法 MOD 导入器不处理独立地图。
