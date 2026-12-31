@@ -311,6 +311,7 @@ mod.modify('alliance.duration', (months, { source }) =>
 ## 战争地图与单挑
 
 - `war.beforeStart` 规则在玩家、军团或电脑准备出征时收到 from、to、ids、commander、gold、rice 和 source，返回 false 可放弃本次出征。AI 之前的调兵筹粮仍保留。
+- [计策作用目标](strategy-area.md)用规则 `war.strategyTargets` 返回受影响的敌军及各自伤害倍率。
 - [计策射程](strategy-range.md)用 `war.strategyRange` 调整，选敌、电脑、命中预览和结算共用。
 - `war.dayStart` 和 `war.dayEnd` 事件提供 field、war、day。第一天部署完触发开始，守方结束行动换日时触发结束。读战场中断档不会重复发。
 - 数值 `war.foodCost` 按 side 调整每日耗粮，`war.moveCost` 按 unit、x、y、terrain 调整移动消耗，`war.attackRange` 调整普通攻击的横纵格数之和。

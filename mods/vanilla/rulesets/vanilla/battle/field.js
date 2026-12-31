@@ -53,6 +53,23 @@ function invoke(spec,method,field,unit,target,extra,fallback) {
 const TARGET_WHERE = { 9: 'field.target_rockfall', 13: 'field.target_repeater' };
 const STRATEGY_RANGE = 5;
 const RANDOM_STRATEGIES = [2, 1, 3];
+const DIRECT_DAMAGE = new Set([0,1,3,4,6,7,9,12,13,14]);
+const CHAIN_DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+const CHAIN_DIAGONALS = [...CHAIN_DIRS,[1,1],[-1,1],[1,-1],[-1,-1]];
+
+// The original orders differ. Each loss pays experience and can level the
+// caster before rolling for the next target, so visit first and roll in place.
+function visitTargets(field,id,t,visit) {
+  if (id === 12 || id === 14) {
+    for (const v of field.component(t)) if (id === 14 || field.terr(v.x,v.y) === RIVER) visit(v);
+    return;
+  }
+  visit(t);
+  if (id === 7) for (const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+    const v = field.unitAt(t.x+dx,t.y+dy);
+    if (v && v.side === t.side) visit(v);
+  }
+}
 import { stratCount, specialCount, normalCount, grantedStrategies } from '../skills.js';
 import { aiSpecialInt } from '../data/strategist-levels.js';
 export { stratCount };
@@ -422,12 +439,17 @@ export const Field = ruleClass('Field', class Field {
       case 4: return T(t) === RIVER;
       case 5: return t.commander;
       case 6: return T(t) === CASTLE && this.adjacent(u, t);
-      case 7: return (T(t) === FOREST || T(t) === MOUNT) && this.enemyNeighbours(t).length > 0;
+      case 7: return (T(t) === FOREST || T(t) === MOUNT) && (mods.has('war.strategyTargets')
+        ? this.strategyTargets(u,id,t).length > 1 : this.enemyNeighbours(t).length > 0);
       case 8: return T(t) !== CASTLE;
       case 9: return (T(u) === MOUNT || T(u) === CASTLE) && this.adjacent(u, t) && T(t) !== CASTLE;
-      case 10: case 12: return T(t) === RIVER && this.enemyNeighbours(t, (e) => T(e) === RIVER).length > 0;
+      case 10: case 12:
+        if (T(t) !== RIVER) return false;
+        if (id === 12 && mods.has('war.strategyTargets')) return this.strategyTargets(u,id,t).some(({unit}) => this.adjacent(t,unit));
+        return this.enemyNeighbours(t, (e) => T(e) === RIVER).length > 0;
       case 13: return T(u) === CASTLE && this.adjacent(u, t);
-      case 14: return T(t) !== CASTLE && this.enemyNeighbours(t, (e) => T(e) !== CASTLE).length > 0;
+      case 14: return T(t) !== CASTLE && (mods.has('war.strategyTargets')
+        ? this.strategyTargets(u,id,t).length > 1 : this.enemyNeighbours(t, (e) => T(e) !== CASTLE).length > 0);
       case 15: return T(t) !== RIVER && T(t) !== CASTLE;
     }
     return false;
@@ -466,13 +488,36 @@ export const Field = ruleClass('Field', class Field {
   // compared with; the original's roll (core/random/origrng.js) comes under them more often than that many times in 100.
   odds(u, id, t) { return Math.round(realChance(this.strategyChance(u,id,t))); }
   // Connected enemy component from t (right,left,down,up), castles excluded (`$B8A1`).
-  component(t) {
+  component(t, diagonal = false) {
+    const dirs = diagonal ? CHAIN_DIAGONALS : CHAIN_DIRS;
     const out = [t], seen = new Set([t]);
-    for (let i = 0; i < out.length; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (let i = 0; i < out.length; i++) for (const [dx, dy] of dirs) {
       const n = this.unitAt(out[i].x + dx, out[i].y + dy);
       if (n && n.side === t.side && !seen.has(n) && this.terr(n.x, n.y) !== CASTLE) { seen.add(n); out.push(n); }
     }
     return out;
+  }
+  // Projection only. Check the primary target separately in legal(), which
+  // also consults this list when a strategy needs a second affected enemy.
+  strategyTargets(u,id,t) {
+    if (!DIRECT_DAMAGE.has(id) || !t || t.gone || t.side === u.side) return [];
+    const base = [];
+    visitTargets(this,id,t,unit => base.push({unit,scale:1}));
+    if (!mods.has('war.strategyTargets')) return base;
+    const rows = mods.rule('war.strategyTargets',this.g,base,{field:this,war:this.war,unit:u,id,target:t});
+    if (!Array.isArray(rows)) return base;
+    const primary = {unit:t,scale:1}, targets = [primary], seen = new Set();
+    for (const row of rows) {
+      const unit = row?.unit ?? row, scale = row?.scale ?? 1;
+      if (!this.units.includes(unit) || unit.gone || unit.side !== t.side || seen.has(unit)) continue;
+      if (!Number.isFinite(scale) || scale <= 0) continue;
+      if ((id === 14 || id === 9) && this.terr(unit.x,unit.y) === CASTLE) continue;
+      if ((id === 4 || id === 12) && this.terr(unit.x,unit.y) !== RIVER) continue;
+      seen.add(unit);
+      if (unit === t) primary.scale = scale;
+      else targets.push({unit,scale});
+    }
+    return targets;
   }
   // Whether the side to move may cast this 计略 now: one the unit knows, the mobility it costs still in the pool,
   // a legal target. The original admits a 计略 by its cost before it runs; a menu opened earlier does not count.
@@ -491,6 +536,8 @@ export const Field = ruleClass('Field', class Field {
     // As before, AI plugin tactics are checked at the player rate, then charged at the AI rate.
     const cost = quoted ?? this.strategyCost(u,id,ai && typeof id !== 'string');
     if ((!ai || typeof id==='string') && !this.canCast(u, id, t, cost)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < cost ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
+    // Project before spending, just as the target preview sees the board.
+    const area = mods.has('war.strategyTargets') && DIRECT_DAMAGE.has(id) ? this.strategyTargets(u,id,t) : null;
     this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
     // Each general hurt pays at once: `$B68B` adds his loss to the cast's running total and hands that total to `$D7FB`, which
     // halves it into the caster's experience and checks his level, one level a call. So a cast on several may raise him more than
@@ -509,7 +556,6 @@ export const Field = ruleClass('Field', class Field {
       o.hp = SPARED_HP; v.gone = true; v.fate = 'captured'; v.capturedBy = u.side; lines.push(tr('field.line_captured', { who: nm(v) }));
     };
     const nm = (v) => name(v.id);
-    const fire = (v) => loss(v, ((Math.floor((stat(this.g,a,'int') * (9 + U(5))) / 10) + 10 * L()) & 255) + 30);
     if (id === 11) {
       a.soldiers -= 100; (this.ambush ||= {})[u.side] = { u, x: u.x, y: u.y, days: 5 };
       return { ok: true, hit: true, name: S.name, lines: [tr('field.line_ambush_set', { who: nm(u) })], hits };
@@ -521,23 +567,34 @@ export const Field = ruleClass('Field', class Field {
         (t.effects??=[]).push({id,caster:u.id,days:Math.floor(days),data});
       };
       invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,loss,hp,effect,lines,hits,sustain},null);
+    } else if (DIRECT_DAMAGE.has(id)) {
+      const strike = (v,scale=1) => {
+        if (id === 1 || id === 9) {
+          const amount = Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10);
+          hp(v,Math.floor(amount*scale));
+          if (id === 1 || v.gone) return;
+        }
+        let amount;
+        switch (id) {
+          case 0: case 6: case 7:
+            amount = ((Math.floor((stat(this.g,a,'int') * (9 + U(5))) / 10) + 10 * L()) & 255) + 30; break;
+          case 3: case 9: amount = Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10); break;
+          case 4: case 12: amount = Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7; break;
+          case 13: amount = 150 + U(200) + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 2); break;
+          case 14: amount = Math.floor((stat(this.g,a,'int') * (30 + U(6))) / 10); break;
+        }
+        loss(v,Math.floor(amount*scale));
+      };
+      if (area) for (const {unit,scale} of area) strike(unit,scale);
+      else visitTargets(this,id,t,strike);
     } else switch (id) {
-      case 0: case 6: fire(t); break;
-      case 1: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); break;
       case 2: t.stop = effect(t,'stop',u.side === 'def' ? 2 : 3); t.stopBy = 2; lines.push(tr('field.line_decoy', { who: nm(t) })); break;
-      case 3: loss(t, Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10)); break;
-      case 4: loss(t, Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7); break;
       case 5: { const ch = this.chest(t.side), d = Math.min(ch.rice, effect(t,'rice',Math.floor((ch.rice * (10 + U(5))) / 100) + Math.floor(stat(this.g,a,'int') / 5))); ch.rice -= d; hits.push({ u: t, rice: -d }); lines.push(tr('field.line_rice_burnt', { n: d })); break; }
-      case 7: fire(t); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const n = this.unitAt(t.x + dx, t.y + dy); if (n && n.side === t.side) fire(n); } break;
       case 8: {
         this.defect(t, u.side);
         lines.push(tr('field.line_defect', { who: nm(t) })); break;
       }
-      case 9: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); if (!t.gone) loss(t, Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10)); break;
       case 10: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) { v.stop = effect(v,'stop',3 + U(2) + (u.side === 'att' ? 1 : 0)); v.stopBy = 10; lines.push(tr('field.line_chained', { who: nm(v) })); } break;
-      case 12: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) loss(v, Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7); break;
-      case 13: loss(t, 150 + U(200) + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 2)); break;
-      case 14: for (const v of this.component(t)) loss(v, Math.floor((stat(this.g,a,'int') * (30 + U(6))) / 10)); break;
       case 15: t.qimenCaster=u.id; t.qimen = effect(t,'qimen',5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0)); lines.push(tr('field.line_qimen', { who: nm(t) })); break;
     }
     this.checkCommanders();

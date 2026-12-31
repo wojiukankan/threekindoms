@@ -13,6 +13,8 @@
 | realm、AI、战场角色 | 势力按 like 映射原版战术性格 | 性格属于势力，技能归武将，转投和任命不转移技能 |
 | MOD、存档、战场中断 | 注册的数据按来源区分，战场单位以编号恢复 | 存档只放普通数据，脚本由启用的 MOD 提供 |
 
+调整原版计策时，先查[施放射程](strategy-range.md)和[作用目标](strategy-area.md)。前者控制能选哪一格，后者控制选定以后波及哪些部队。
+
 ## 注册和分配
 
 在 register(mod) 中调用 `mod.skills.register({id:'heat', name:'火师'})`，再用 `mod.skills.assign('guan_yu','heat')` 分配给人物。可重复分配，不会重复触发。分配使用人物 key，查询可用 key、数字编号或武将对象。
