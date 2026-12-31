@@ -2,7 +2,14 @@ import { mods } from '../../mod/runtime.js';
 import { readScenario } from '../entity/scenario.js';
 import { withBaseMap, mergePack, readPack } from '../entity/pack.js';
 import { nameOf, namesOf, setExtra, t, locale } from '../../i18n/i18n.js';
-export const NONE = 7; // city owner value for "no faction"; with a pack's factions (8 on, core/entity/pack.js) its slot is a placeholder
+import { NONE, resolveEntity } from '../entity/identity.js';
+export const entity = (kind,ref) => resolveEntity(D,kind,ref);
+export const entityId = (kind,ref) => entity(kind,ref)?.id;
+export const entityKey = (kind,ref) => {
+  const row=entity(kind,ref);
+  return row?.clone ? undefined : row?.key;
+};
+export { NONE }; // city owner value for "no faction"; with a pack's factions (8 on, core/entity/pack.js) its slot is a placeholder
 export const DEAD = 3, SERVING = 2, UNAPPEARED = 1, RONIN = 0;
 export const FACTION_COLORS = ['#5a5a66', '#c8402f', '#7a4ad0', '#e0a020', '#3f8f4f', '#c060a0', '#2f9fb0'];
 // A faction's banner colour: the original seven's, a pack faction's own (core/entity/pack.js).
