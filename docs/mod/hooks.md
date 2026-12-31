@@ -258,6 +258,8 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 
 ## 城市、征兵和运输
 
+[统一内政收益与单城征收预览](civil-queries.md)覆盖电脑、玩家及军团的结算流程。
+
 | 钩子 | 类型和用法 |
 | --- | --- |
 | `city.turnStart`、`city.turnEnd` | 同步事件。每座城每月各一次，包括空城，收到 `city, year, month`。月初在全局月初事件后、收支结算前，月末在最后一个势力行动后、日期推进前。 |
@@ -323,6 +325,8 @@ mod.modify('alliance.duration', (months, { source }) =>
 <a id="ai"></a>
 
 ## 电脑决策
+
+[内政收益、城市收入预览与电脑选城](civil-queries.md)说明 `city.civilGain`、`G.previewCityIncome` 和 `ai.targetScore` 的原始分数与首选路线。
 
 - [部队编成、补给和自动战斗](troops.md)包含 `ai.battleOrders`、`ai.battleTactic`、`war.foodCost`、`war.autoTroopStrength`、`war.autoOfficerStrength` 和 `war.autoStrength`。玩家指挥、电脑指挥和整场自动结算的区别见[联调指南](compatibility.md)。
 

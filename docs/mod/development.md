@@ -31,7 +31,7 @@
 | 改每月命令书、停战期限、外交结果 | [势力与外交](hooks.md#factions)，查询剩余条约和签约通知分开处理 |
 | 控制多个 MOD 的先后顺序、收集其他 MOD 的数据 | [优先级和提供者](hooks.md#providers) |
 | 改行军耗粮、计策效果和单挑伤害 | [战争与单挑](hooks.md#combat) |
-| 改 AI 调防、选将和出兵目标 | [AI 决策](hooks.md#ai) |
+| 改 AI 调防、选将和出兵目标 | [AI 决策](hooks.md#ai) · [收入预览、内政收益与选城](civil-queries.md) |
 | 增加武将属性、城市面板和地图标记 | [界面扩展](hooks.md#ui-extensions) |
 | 定义特性、物品、建筑或历史事件 | [数据注册](hooks.md#registry) |
 | 开局时换一套君主、兵力和物资 | [剧本注册](hooks.md#scenarios)和[数据库说明](scenarios.md) |

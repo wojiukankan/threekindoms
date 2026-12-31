@@ -13,7 +13,7 @@ export {
   checkFactions, cityTalent, conscript, conscriptMax, conscriptNeed, crown, debutInfo, destroyFaction,
   devCost, devCostRange, develop, disaster, disasterCost, disasterCostRange, equipBlock, evaluator,
   followJoin, heal, heirCandidates, hire, income, joinQueue, kill, lure, moveOfficers, naturalDeaths,
-  newGame, officerStat, payAlliance, preferLost, preferOf, prevent, queueHead, recruitLoyalty, reward,
+  newGame, officerStat, payAlliance, preferLost, preferOf, prevent, previewCityIncome, queueHead, recruitLoyalty, reward,
   riots, rulerTaken, run, search, searchQueue, sellRice, sellTreasure, sow, spared, statFull, study,
   studyAllowed, studyFee, succession, takeLevelUps, talentCount, toRonin, transport, unificationParts,
   unificationScore, wearEquip

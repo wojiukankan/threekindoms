@@ -2,7 +2,7 @@ import { bindRule, rule } from '../../../../../engine/core/ruleset.js';
 import { canInvade, debutYear } from '../balance.js';
 import { aiAttempt, endDiplomacy, relationship, treaty } from '../relations.js';
 import { successRate } from '../command-hooks.js';
-import { draftRate, cityCap, resourceGain, delivered, population } from '../city-hooks.js';
+import { draftRate, cityCap, resourceGain, delivered, civilGain } from '../city-hooks.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
@@ -365,8 +365,9 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
     for (const city of citiesOf(g,f)) for (const n of roads(city.id)) {
       const t=g.cities[n];
       if (t.faction===NONE || t.faction===f || relationship(g,f,t.faction)>0) continue;
-      const base = preferred?.target===n && preferred.source===city.id ? 100 : -t.officers.length;
-      const score = mods.modify('ai.targetScore',g,base,{faction:f,city,target:n});
+      const isPreferred = preferred?.target===n && preferred.source===city.id;
+      const baseScore = isPreferred ? 100 : -t.officers.length;
+      const score = mods.modify('ai.targetScore',g,baseScore,{faction:f,city,target:n,baseScore,preferred:isPreferred});
       if (score>best || (score===best && (n!==target || city.officers.length>=g.cities[source].officers.length))) {
         best=score; target=n; source=city.id;
       }
@@ -541,7 +542,7 @@ function develop(field) {
   return (g, c, r) => {
     const cost = 10 + r(14);
     if (c.gold < cost) return false;
-    const gain = devGain(g, c, cost);
+    const gain = civilGain(g,c,field,devGain(g,c,cost),'ai',c.officers[0]);
     c.gold -= cost;
     c.gov = Math.min(cityCap(g,c,'gov'), c.gov + (gain >= 31 ? 2 : 1));
     const before = c[field];
@@ -566,7 +567,7 @@ export const DO = {
     const gain = devGain(g, c, cost);
     c.gold -= cost;
     c.gov = Math.min(cityCap(g,c,'gov'), c.gov + 1);
-    c.pop = Math.min(cityCap(g,c,'pop'), c.pop + population(g,c,Math.floor(gain/2),'ai',c.officers[0]));
+    c.pop = Math.min(cityCap(g,c,'pop'), c.pop + civilGain(g,c,'pop',Math.floor(gain/2),'ai',c.officers[0]));
     developed(g, c, 'pop', cost, before);
     return true;
   },
@@ -575,7 +576,9 @@ export const DO = {
     const before = c.disaster;
     const cost = 10 + r(10);
     if (c.gold < cost) return false;
-    c.gold -= cost; c.disaster = Math.min(cityCap(g,c,'disaster'), c.disaster + Math.floor((cost * data().rules.ai_domestic.disaster_multiplier_tenths[g.level]) / 10));
+    const gain = Math.floor((cost * data().rules.ai_domestic.disaster_multiplier_tenths[g.level]) / 10);
+    c.gold -= cost;
+    c.disaster = Math.min(cityCap(g,c,'disaster'), c.disaster + civilGain(g,c,'disaster',gain,'ai',c.officers[0]));
     developed(g, c, 'disaster', cost, before);
     return true;
   },
@@ -584,7 +587,8 @@ export const DO = {
     const before = c.gov;
     const gc = 30 + r(30); if (c.gold < gc) return false; c.gold -= gc;
     const rc = 30 + r(30); if (c.rice < rc) return false; c.rice -= rc; // gold already spent is not refunded
-    c.gov = Math.min(cityCap(g,c,'gov',99), c.gov + Math.floor((gc + rc) / [25, 20, 15][g.level]));
+    const gain = Math.floor((gc + rc) / [25, 20, 15][g.level]);
+    c.gov = Math.min(cityCap(g,c,'gov',99), c.gov + civilGain(g,c,'gov',gain,'ai',c.officers[0]));
     developed(g, c, 'gov', gc, before, rc);
     return true;
   },

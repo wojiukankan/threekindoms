@@ -1,5 +1,5 @@
 import { rule } from '../../../../engine/core/ruleset.js';
-import { cityCap, population, resourceGain, draftRate, delivered } from './city-hooks.js';
+import { cityCap, civilGain, resourceGain, draftRate, delivered } from './city-hooks.js';
 import { command, commandCost, effect } from './command-hooks.js';
 import { mods } from '../../../../engine/mod/runtime.js';
 import { t, tn } from '../../../../engine/i18n/i18n.js';
@@ -41,7 +41,7 @@ function developImpl(g, cid, executor, field, cost, source = 'player') {
   const want = field === 'pop' ? Math.max(1, Math.floor(d / 2)) : d;
   const before = c[field], gain = mods.modify('city.developmentGain', g,
     effect(g,want,'develop',c,executor,source,field), { city:c, source, action:field, executor });
-  c[field] = Math.min(cap,before + (field === 'pop' ? population(g,c,gain,source,executor) : gain));
+  c[field] = Math.min(cap,before + civilGain(g,c,field,gain,source,executor));
   const a = c[field] - before;
   c.gov = Math.min(cityCap(g,c,'gov'), c.gov + 1 + (a >= 31 ? 1 : 0));
   mods.emit('city.developed', g, { city:c, executor, action:field, cost:paid, gain:a, source });
@@ -55,8 +55,10 @@ function preventImpl(g, cid, executor, cost, source = 'player') {
   if (c.gold < paid) return { ok:false, code:'gold', msg:t('rules.no_gold') };
   c.gold -= paid;
   const q = Math.floor((cost * officerStat(g, executor, 'int')) / 100), d = Math.max(1, Math.floor((q * (6 + r(5))) / 10));
-  const before = c.disaster; c.disaster = Math.min(cityCap(g,c,'disaster'), before + mods.modify('city.developmentGain', g,
-    effect(g,d,'prevent',c,executor,source,'disaster'), { city:c, source, action:'disaster', executor:executor }));
+  const before = c.disaster, cap = cityCap(g,c,'disaster');
+  const gain = mods.modify('city.developmentGain', g,
+    effect(g,d,'prevent',c,executor,source,'disaster'), { city:c, source, action:'disaster', executor });
+  c.disaster = Math.min(cap,before + civilGain(g,c,'disaster',gain,source,executor));
   mods.emit('city.developed', g, { city:c, executor, action:'disaster', cost:paid, gain:c.disaster - before, source });
   return { ok: true, gain: c.disaster - before, msg: t('rules.prevent_done', { n: c.disaster - before }) };
 }
@@ -79,8 +81,10 @@ function charityImpl(g, cid, gold, rice, source = 'player') {
   c.gold -= paid; c.rice -= food;
   const Vg = stat(g,g.officers[c.officers[0]],'virtue');
   const q = Math.floor(((gold + rice) * Vg) / 2000), d = Math.floor((q * (10 + r(7))) / 10);
-  const before = c.gov; c.gov = Math.min(cityCap(g,c,'gov'), before + mods.modify('city.developmentGain', g,
-    effect(g,d,'alms',c,c.officers[0],source,'gov'), { city:c, source, action:'gov', executor:c.officers[0] }));
+  const before = c.gov, cap = cityCap(g,c,'gov'), executor = c.officers[0];
+  const gain = mods.modify('city.developmentGain', g,
+    effect(g,d,'alms',c,executor,source,'gov'), { city:c, source, action:'gov', executor });
+  c.gov = Math.min(cap,before + civilGain(g,c,'gov',gain,source,executor));
   mods.emit('city.developed', g, { city:c, executor:c.officers[0], action:'gov', cost:paid, rice:food, gain:c.gov - before, source });
   return { ok: true, gain: c.gov - before, msg: t('rules.gov_up', { n: c.gov - before }) };
 }
