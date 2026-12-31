@@ -308,6 +308,30 @@ mod.modify('alliance.duration', (months, { source }) =>
 
 ## 界面扩展
 
+要让玩家在模组管理页调参数，先看[参数类型、分组和预设](settings.md)。下列接口在游戏界面重绘时调用。可以返回文字、DOM 节点、`{label,value}`、`{label,render(close)}` 或这些内容组成的数组。没有要显示的内容时可以不返回。涉及扣费、加成或写入存档的操作放到点击回调或对应事件里。
+
+| 注册入口 | 显示位置 | 附加参数 |
+| --- | --- | --- |
+| `mod.ui.officer.badges(fn)` | 武将详情的势力、等级标签旁 | `officer, officerId, live`，平时 live 为空，战时可读 live.side 和当前兵力 |
+| `mod.ui.officer.composition(fn)` | 武将资料的编成区域 | [原版编成、当前编成与保存方法](troops.md) |
+| `mod.ui.battle.actions(fn)` | 白兵操作栏，手动控制模式也显示 | `battle, side, officer, officerId, round, paused, auto`，side 为玩家一方 a 或 d |
+| `mod.ui.battle.results(fn)` | 白兵结算的返回按钮上方 | `battle, side, officer, officerId, round, result`，result 是本次白兵结算 |
+| `mod.ui.war.results(fn)` | 大地图战争的双方战损表下方 | `war, side, win, result, settlement, before, start`。side 为 att 或 def，result 和 settlement 同 war.end，before 是双方结算前的武将编号列表，start 按编号记录开战兵数 |
+
+自动结算没有打开战报时，界面回调不会执行。要在两条路径上记录战绩，用[战绩统计](statistics.md)和结算事件。武将卡对相同兵种、效果、来源、强度、层数和剩余时间的多个小队只显示一枚标记，每队的实际效果仍独立结算。
+
+```js
+export function register(mod) {
+  mod.ui.battle.actions(({ui, battle, side}) => ui.h('button', {
+    class:'tq-btn',
+    onclick:() => ui.toast(String(battle.side[side].tp)),
+  }, '查计策点'));
+  mod.ui.battle.results(({side, result}) => ({
+    label:'我方损兵', value:side === 'a' ? result.lossA : result.lossD,
+  }));
+}
+```
+
 在 register 中调用 `mod.ui.officer.fields(fn)`、`mod.ui.city.fields(fn)`，返回 {label,value} 或 DOM 节点。`mod.ui.officer.tabs`、`mod.ui.city.tabs`、`mod.ui.faction.tabs` 返回 {label,render(close)}，点击后在独立面板展示 render 返回的节点。城市详情沿用侦察限制。也可用 `mod.ui.slot('city.fields', fn, {priority:10})`。
 
 `mod.ui.map.markers` 返回 [{cityId,label}]，`mod.ui.map.overlays` 返回不拦截点击的地图覆盖节点。`mod.ui.hud.widgets` 在顶栏显示节点。`mod.ui.settings` 给管理页增加节点，收到 draft 设置草稿。`mod.ui.scenarioSelect` 给开局页增加节点。界面重绘时会再次调用，避免在里面发奖励。标题页的 game 可以为空。

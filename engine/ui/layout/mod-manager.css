@@ -199,3 +199,27 @@
   .mod-top .btn { font-size:12px; padding-inline:4px; }
   .modal .mod-top h3 { font-size:18px; letter-spacing:0; }
 }
+
+.mod-presets, .mod-setting-group {
+  flex: 0 0 100%; display: flex; align-items: center; flex-wrap: wrap;
+  min-width: 0; gap: 6px 12px; font-size: 14px; overflow-wrap: anywhere;
+}
+.mod-presets > span, .mod-setting-group > b { color: var(--mm-gilt); }
+.mod-setting-group { align-items: flex-start; gap: 10px 24px; padding-block: 6px; }
+.mod-setting-group + .mod-setting-group { border-top: 1px solid var(--mm-border); }
+.mod-setting-group > b { flex-basis: 100%; }
+.mod-field.mod-described { display: grid; grid-template-columns: minmax(0,auto) auto; gap: 4px 9px; }
+.mod-field.mod-described small { grid-column: 1/-1; max-width: 24em; overflow-wrap: anywhere; }
+.mod-field .mod-switch { grid-column: auto; padding: 3px; }
+.mod-field select {
+  font: inherit; color: var(--ink); background: #2b1d11;
+  border: 1px solid var(--gold2); border-radius: 3px; padding: 4px 8px; max-width: 14em;
+}
+.mod-number > span { padding-inline: 4px; color: var(--dim); }
+.mod-slider { display: inline-flex; align-items: center; gap: 6px; }
+.mod-slider output { color: var(--mm-gilt); font-variant-numeric: tabular-nums; min-width: 2.5em; }
+.modal .mod-slider input[type=range] { width: min(160px, 23vw); accent-color: var(--mm-gilt); }
+@media(max-width:720px), (max-height:500px) {
+  .mod-setting-group { gap: 6px 12px; }
+  .mod-field select { max-width: 9em; }
+}

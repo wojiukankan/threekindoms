@@ -11,6 +11,14 @@ for (const side of ['def', 'att']) test(`${side}: rice defeat without escape rep
   const stop = closeMessages(page);
   try {
     await newCampaign(page, '曹操');
+    if (side === 'def') await page.evaluate(async () => {
+      const { mods } = await import('./engine/mod/runtime.js');
+      await mods.install({id:'ledger-test',version:'1'}, { register(m) {
+        m.ui.war.results(({ui,war,side,win,result,settlement,before,start}) =>
+          ui.h('small',{'data-extra-ledger':'1'},[side,win,result.loser === war.defender,
+            settlement.loser,before[side].length,start[before[side][0]]].join('/')));
+      }});
+    });
     const ids = await page.evaluate(side => {
       const { g, G, debug } = window.__game, ruler = g.factions[2].ruler, general = g.cities.flatMap(c => c.officers).find(id => id !== ruler && !G.isRuler(g, id)), enemy = g.factions[1].ruler;
       for (const c of g.cities) { c.faction = 1; c.officers = []; }
@@ -34,6 +42,8 @@ for (const side of ['def', 'att']) test(`${side}: rice defeat without escape rep
     });
     await page.locator('.ledgers').waitFor({ timeout: 30000 });
     assert.deepEqual(await sounds(), ['bgm-result']);
+    if (side === 'def') assert.equal(await page.locator('[data-extra-ledger]').innerText(),'def/false/true/def/2/500');
+    else assert.equal(await page.locator('[data-extra-ledger]').count(),0);
     const rulerRow = page.locator('.lrow').filter({ hasText: ids.rulerName }), generalRow = page.locator('.lrow').filter({ hasText: ids.generalName });
     assert.match(await rulerRow.locator('.fate').textContent(), /无路可退.*身亡/);
     assert.match(await generalRow.locator('.fate').textContent(), /下野.*豫州/);

@@ -111,7 +111,7 @@ export class Runtime {
       ui: {
         menu:bind('menu'), slot:bind('provider'),
         officer:{
-          ...slots('officer',['fields','tabs']),
+          ...slots('officer',['fields','tabs','badges']),
           composition:(fn,opts) => register('provider:officer.composition', ctx => {
             const { G, game, officer, live } = ctx;
             const options = { soldiers:live?.soldiers, side:live?.side };
@@ -120,6 +120,8 @@ export class Runtime {
               setComposition:slots => G.setTroopComposition(game,officer,slots,owner) });
           },opts),
         },
+        battle:slots('battle',['actions','results']),
+        war:slots('war',['results']),
         city:slots('city',['fields','tabs']),
         faction:slots('faction',['tabs']),
         map:slots('map',['markers','overlays']),

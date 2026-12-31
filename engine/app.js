@@ -2662,7 +2662,8 @@ function officerSheet(id, { live = null, history = null } = {}) {
       h('div', { class: 'ocard-tags' },
         live?.side ? h('span', { class: `tagc ocard-side ${live.mine ? 'me' : 'foe'}` }, t(`game.side_${live.mine ? 'ours' : 'theirs'}_${live.side === 'a' ? 'attack' : 'defend'}`)) : null,
         o.status === G.SERVING ? h('span', { class: 'owner', style: { background: colorOf(f) } }, factionName(f)) : h('span', { class: 'owner' }, { [G.RONIN]: t('game.state_ronin'), [G.UNAPPEARED]: t('game.state_unseen'), [G.DEAD]: t('game.state_dead') }[o.status]),
-        G.isRuler(g, id) ? h('span', { class: 'tagc' }, t('game.ruler')) : null, h('span', { class: 'tagc' }, t('game.army_tag', { army: G.armyName(o.army) })), h('span', { class: 'tagc' }, t('game.level_tag', { n: o.level }))),
+        G.isRuler(g, id) ? h('span', { class: 'tagc' }, t('game.ruler')) : null, h('span', { class: 'tagc' }, t('game.army_tag', { army: G.armyName(o.army) })), h('span', { class: 'tagc' }, t('game.level_tag', { n: o.level })),
+        ...slot('officer.badges',g,{officer:o,live})),
       ...modButtons('officer', g, { officer:o, live }),
       ...slot('officer.fields',g,{officer:o,live}), ...slot('officer.tabs',g,{officer:o,live}),
       ...slot('officer.composition',g,{officer:o,live}),
@@ -3742,6 +3743,7 @@ async function fieldWar(w, humanSide, { after = { kind: humanSide === 'att' ? 'a
     h('div', { class: `result ${win ? 'win' : 'lose'}` }, h('h2', {}, win ? t('warui.result_win') : t('warui.result_lose')), h('p', {}, t('warui.result_line', { city: cityName(w.city), day: field.day, why: t(`warui.why_${over.why}`) })),
       h('p', { class: 'result-owner' }, t('warui.result_owner', { city: cityName(w.city), house: factionName(g.cities[w.city].faction) }))),
     h('div', { class: 'ledgers' }, ledger(humanSide), ledger(humanSide === 'att' ? 'def' : 'att')),
+    ...slot('war.results',g,{war:w,side:humanSide,win,before,start,result:out,settlement:res}),
     h('div', { class: 'foot' }, h('button', { class: 'btn primary', onclick: () => close(true) }, t('warui.back_to_map')))], { wide: true, label: win ? t('warui.win') : t('warui.lose') });
   await fade(true);
   warNav?.dispose(); warNav = null; warRoster?.dispose(); warRoster = null; war?.dispose?.(); war = null; document.body.dataset.screen = 'strategy'; setMode(strategy);

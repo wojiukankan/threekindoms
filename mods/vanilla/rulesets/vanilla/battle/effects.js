@@ -136,7 +136,7 @@ export function passiveStrength(battle, id, unit) {
 
 export function appendBadges(battle, side, out) {
   for (const row of battle.modEffects ?? []) {
-    if (row.side != null && row.side !== side) continue;
+    if (row.unit?.out || row.unit?.dead || (row.side != null && row.side !== side)) continue;
     const spec = mods.definition('effects',row.id);
     if (spec?.hidden || (!spec && !Object.hasOwn(native,row.id))) continue;
     const badge = {id:row.id,n:row.remaining,on:row.kind ?? 'all',unit:row.unit,stacks:row.stacks,strength:row.strength,source:row.source};

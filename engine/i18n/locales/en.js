@@ -2059,6 +2059,7 @@ export default {
 "plugins.policy.required":"Required for saves",
 "plugins.policy.setup":"New game only",
 "plugins.policyHint":"Changes take effect on reload. Re-enable required mods to continue their saves.",
+"plugins.presets":"Presets",
 "plugins.readme":"Readme",
 "plugins.remove":"Remove bundle",
 "plugins.requires":"Requires ",

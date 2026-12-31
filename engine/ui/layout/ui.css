@@ -938,7 +938,7 @@ body.h-tq #ui-top.h-shade { z-index: 15; }
 .tq-ask small { font-size: 14px; color: var(--dim); letter-spacing: .04em; }
 .tq-start { bottom: auto; top: 15%; padding: 8px 16px; }
 .tq-start .tq-btn.primary { padding: 8px 22px; font-size: 18px; } .tq-start kbd { margin-left: 8px; font-size: 12px; opacity: .75; }
-.tq-result { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: min(560px, 92vw); padding: 26px 30px; text-align: center; border-radius: 20px; z-index: 3;
+.tq-result { max-height: calc(var(--vh) - 16px); overflow-y: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: min(560px, 92vw); padding: 26px 30px; text-align: center; border-radius: 20px; z-index: 3;
   background: linear-gradient(160deg, rgba(40,26,14,.94), rgba(12,8,5,.96)); border: 1px solid var(--tq-gold2); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 60px rgba(246,160,60,.12); animation: tqPop .45s cubic-bezier(.2,.9,.3,1.2) both; }
 .tq-result h2 { font: 54px/1.1 var(--brush); margin: 6px 0 18px; color: #ffe08a; letter-spacing: .14em; text-shadow: 0 4px 0 #3a1008; }
 .tq-res-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }

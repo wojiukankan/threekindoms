@@ -1,3 +1,4 @@
+import { slot } from '../../mod/ui/slots.js';
 import { controllers } from '../../mod/ui/controllers.js';
 // 白兵 command console and battle loop. The player commands one side of a core/battle/tactical.js battle:
 // formation, standing orders per troop type (前进/后退/待机/包围), six tactics, pause / speed / auto,
@@ -215,6 +216,20 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     h('span', {}, t('tactical.hp_short', { hp: X.hp }), fate ? h('em', {}, t('tactical.hp_fate', { fate })) : low ? h('em', {}, t(mine ? 'tactical.hp_low_mine' : 'tactical.hp_low_foe', { soon })) : gate == null && !mine ? h('em', {}, t('tactical.hp_never')) : null));
   };
   let toldCapture = false, fxHold = null; // fxHold: the effects as they stood before our cast, shown until its performance has told the outcome
+  // Identical effects on several squads get a single chip on the officer card.
+  // Keep per-unit rows intact for the map and the effect API.
+  const cardEffects = side => {
+    const rows = fxHold?.[side] ?? battle.effects(side);
+    if (!rows.some(e => e.unit)) return rows;
+    const seen = new Set();
+    return rows.filter(e => {
+      if (!e.unit) return true;
+      const key = JSON.stringify([e.id,e.source,e.on,e.strength,e.stacks,e.n]);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
   const effectBadge = e => {
     const name = e.name ?? t(`tactical.fx_${e.id}_name`);
     const mark = e.char ?? t(`tactical.fx_${e.id}_char`);
@@ -235,7 +250,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         h('div', { class: 'tq-bar tr', title: t('tactical.troops_tip') }, h('i', { style: { width: `${100 * troops / Math.max(1000, X.start)}%` } }), h('span', {}, t('tactical.troops_short', { n: troops }))),
         h('div', { class: 'tq-tp', title: t('tactical.tp_tip') }, ...Array.from({ length: Math.max(X.tp, 0) }, () => h('i')), h('em', {}, t('tactical.tp_short', { n: Math.max(0, X.tp) }))),
         // what works on this general's side (core/battle/tactical.js effects()): a foe's 咒缚 shows on the bound one's card, not the caster's
-        h('div', { class: 'tq-fx' }, ...(fxHold?.[s] ?? battle.effects(s)).map(effectBadge))));
+        h('div', { class: 'tq-fx' }, ...cardEffects(s).map(effectBadge))));
   };
   // The cards stand over their own troops, as in the original: the attacker's on the left, the defender's on the right.
   const drawTop = () => top.replaceChildren(card('a'),
@@ -308,9 +323,10 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       onclick: () => { if (open === 'tac') armed = null; unfold(open === 'tac' ? null : 'tac'); } },
       h('b', {}, t('tactical.tactics')), h('span', { 'aria-label': t('tactical.tp_tip') }, S.tp), running ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.fold_live', running[1], { name: running[0].name }) }, `${running[0].name}${running[1]}`) : null) : null;
     const tactics = h('div', { class: `tq-tactics${PHONE && open === 'tac' ? ' open' : ''}` }, ...tacs, fold);
+    const extra = slot('battle.actions',battle.g,{battle,side:hs,officer:S.o,round:battle.round,paused,auto});
     if (control.active) {
       con.replaceChildren(control.panel ?? h('div', { class:'tq-controller-panel' }), tactics,
-        h('div', { class:'tq-ctrl' },
+        h('div', { class:'tq-ctrl' }, ...extra,
           h('button', { class:'tq-btn', 'data-pad':'start', onclick:e => begun ? setPaused(!(paused || holding)) : begin(e) },
             t(paused || holding ? 'tactical.resume' : 'tactical.pause')),
           h('button', { class:'tq-btn', 'data-orders':'1', onclick:() => switchMode(null) }, t('tactical.orders')),
@@ -325,7 +341,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         h('div', { class: 'tq-ctrl' },
           h('button', { class: `tq-btn ${paused || holding ? 'on' : ''}${holding ? ' pending' : ''}`, title: t('tactical.pause_tip'), 'data-pad': 'start', onclick: (e) => (begun ? setPaused(!(paused || holding)) : begin(e)) }, paused || holding ? t('tactical.resume') : t('tactical.pause'), h('kbd', { class: 'pad-only' })),
           h('div', { class: 'tq-speed' }, h('kbd', { class: 'pad-only', 'data-glyph': 'lt' }), ...[0.5, 1, 2, 4].map((v) => h('button', { class: `tq-btn ${speed === v ? 'on' : ''}`, title: v < 1 ? t('tactical.slow_tip') : null, onclick: () => { speed = v; view.setSpeed(rate()); drawConsole(); } }, `${v}×`)), h('kbd', { class: 'pad-only', 'data-glyph': 'rt' })),
-          ...control.controls(switchMode),
+          ...control.controls(switchMode), ...extra,
           h('button', { class: `tq-btn ${auto ? 'on' : ''}`, title: t('tactical.auto_tip'), 'data-pad': 'y', onclick: () => { auto = !auto; if (auto) { battle.aiCommands(hs); } drawConsole(); } }, t('tactical.auto'), h('kbd', { class: 'pad-only' })),
           h('button', { class: `tq-btn warn${PHONE && armed === 'withdraw' ? ' armed' : ''}`, onclick: () => { if (PHONE && armed !== 'withdraw') { arm('withdraw'); return; } armed = null; battle.withdrawAll(hs); log(t('tactical.log_withdraw_all')); drawConsole(); } }, PHONE && armed === 'withdraw' ? t('tactical.confirm_withdraw') : t('tactical.withdraw_all')))),
       ...(told ? [h('div', { class: 'tq-told' }, told, h('b', {}, t(armed === 'withdraw' ? 'tactical.told_again_withdraw' : 'tactical.told_again')))] : []));
@@ -682,6 +698,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       h('span', {}, t('tactical.res_lost', { n: s === 'a' ? res.lossA : res.lossD })), h('span', {}, t('tactical.res_left', { troops: res[s].soldiers, hp: res[s].hp })),
       battle.side[s].pursuit ? h('span', { class: 'tq-res-note' }, battle.side[s].pursuit.hit ? t('tactical.res_pursued', { dmg: battle.side[s].pursuit.dmg }) : t('tactical.res_escaped')) : null,
       res[s].fate ? h('em', {}, t(`tactical.fate_${res[s].fate}`)) : null))),
+    ...slot('battle.results',battle.g,{battle,side:hs,officer:S.o,round:battle.round,result:res}),
     h('button', { class: 'tq-btn primary', onclick: () => done?.() }, t('tactical.back_to_war')));
   con.inert = true; con.setAttribute('aria-hidden', 'true'); for (const b of con.querySelectorAll('button')) { b.dataset.oldTab = b.hasAttribute('tabindex') ? String(b.tabIndex) : ''; b.tabIndex = -1; } // The orders fade out under the result and must leave keyboard and pad navigation (including Chromium 101).
   root.append(sum);

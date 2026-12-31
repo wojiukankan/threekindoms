@@ -46,6 +46,11 @@ test('create, check, index and play a mod without touching the project catalog',
   assert.match(open(),/2/);
 
   const meta = json('a-mod/gameplay/a-mod/mod.json');
+  write('a-mod/gameplay/a-mod/mod.json',{...meta,settings:{
+    sound:{type:'boolean',default:false}, mode:{type:'enum',default:'simple',options:['simple',{value:'full'}]},
+    rate:{type:'percent',default:30}, speed:{type:'range',min:1,max:10,step:0.5,default:1.5},
+  }});
+  ok(run('check','a-mod'));
   write('a-mod/gameplay/a-mod/mod.json',{...meta,dependencies:['missing']});
   assert.match(run('check','a-mod').stderr,/missing/);
   write('a-mod/gameplay/a-mod/mod.json',{...meta,dependencies:['z-mod']});

@@ -61,6 +61,7 @@
  "plugins.readme": "Readme",
  "plugins.bundleReadme": "Bundle guide",
  "plugins.default": "Reset",
+ "plugins.presets": "Presets",
  "plugins.settings": "Settings",
  "plugins.configHint": "New games use these values. Existing saves keep their settings.",
  "plugins.up": "Move up",

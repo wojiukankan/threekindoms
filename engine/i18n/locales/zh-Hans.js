@@ -2024,6 +2024,7 @@ export default {
 "plugins.policy.required":"存档必需",
 "plugins.policy.setup":"仅开局生效",
 "plugins.policyHint":"开关在重新加载后生效。关闭存档必需的玩法后，相关记录暂时无法继续。",
+"plugins.presets":"参数预设",
 "plugins.readme":"说明",
 "plugins.remove":"卸载整合包",
 "plugins.requires":"依赖 ",
