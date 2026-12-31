@@ -1,3 +1,4 @@
+import { instrument } from './diagnostics.js';
 import { definitionAPI } from './definitions.js';
 import { locale } from '../i18n/i18n.js';
 import { prepare, stateContext } from './state.js';
@@ -41,7 +42,9 @@ export class Runtime {
     for (const plugin of this.plugins.values()) for (const {type,value,priority} of plugin.entries) {
       if (type.startsWith('definition:')) this.definitions.set(type+':'+value.key,value);
       if (!this.handlers.has(type)) this.handlers.set(type,[]);
-      this.handlers.get(type).push({plugin,value,priority});
+      const row={plugin,value,priority};
+      if (this.debug) instrument(type,row);
+      this.handlers.get(type).push(row);
       const name = type.slice(type.indexOf(':') + 1);
       this.names.add(name);
       this.names.add(name.split('.')[0] + '.*');

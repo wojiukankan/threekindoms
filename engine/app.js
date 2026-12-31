@@ -53,6 +53,7 @@ import { createPad, sendKey, walk, focusFirst, firstIn, focusables, isControl, s
 import { fresh as freshInput, padPressed, GUARD } from './ui/components/commitguard.js';
 import { PREF, readFlag, writeFlag, readPref, writePref } from './ui/prefs.js';
 
+import { debugPanel } from './mod/ui/debug.js';
 import { slot, mapLayer } from './mod/ui/slots.js';
 import { ui as modUI, buttons as modButtons } from './mod/ui/components.js';
 import { actions } from './mod/actions.js';
@@ -109,6 +110,7 @@ mods.services.log = addLog;
 mods.services.ui = modUI;
 mods.services.rng = G.rng;
 mods.services.actions = game => actions(G, game);
+mods.debug = new URLSearchParams(location.search).has('modDebug');
 await loadPlugins(catalog, pluginPrefs);
 if (titleArt) files.titleArt = 'assets/ui/title.webp';
 const T = terrainTextures();
@@ -1565,6 +1567,7 @@ function sysButtons() {
       !g && updater ? item(() => t('update.check'), () => { close(); updateDialog({ check: true }); }, t('update.check_title'), 'other') : '',
       shellQuit() ? item(() => t('title.quit'), () => { close(); quitGame(); }, t(g ? 'title.quit_title_game' : 'title.quit_title', { keys: quitKeys() }), 'other') : '') : '',
     ), group('other',
+    mods.debug && item(()=>t('plugins.debug'),()=>{ close(); debugPanel(); },t('plugins.debug'),'other'),
     // 地名 shares a row (with 欣赏模式 in a game, 记录编辑 on the title): the right column is at its height in a war in a 1024x600
     // window (tests/ui/sysmenu.test.mjs).
     h('div', { class: 'sysmenu-pair' },

@@ -1,4 +1,9 @@
 {
+ "plugins.debug": "MOD debug",
+ "plugins.debug_plugins": "Loaded",
+ "plugins.debug_hooks": "Hooks and timing",
+ "plugins.debug_errors": "Errors",
+ "plugins.debug_data": "Save data",
  "plugins.title": "Mods",
  "plugins.requires": "Requires ",
  "plugins.order": "Load order ",

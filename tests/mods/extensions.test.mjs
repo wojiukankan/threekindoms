@@ -100,3 +100,17 @@ test('H10 scenario opening is isolated and reloads without its provider',async()
   assert.equal(G.load(1).scenario,'test/late');
   assert.equal(G.newGame(1,1,42).year,189);
 });
+
+test('H11 debug traces ordered values only when requested',async()=>{
+  mods.debug=true;
+  const g=await game(m=>{
+    m.modify('test.n',n=>n+1);
+    m.modify('test.n',n=>n*2,{priority:-1});
+  });
+  assert.equal(mods.modify('test.n',g,3),7);
+  const rows=mods.entries('modify:test.n');
+  assert.deepEqual(rows.map(({stats:s})=>[s.count,s.before,s.after]),[[1,3,6],[1,6,7]]);
+  mods.debug=false;
+  mods.reindex();
+  assert.equal(mods.entries('modify:test.n')[0].stats,undefined);
+});

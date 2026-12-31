@@ -1,4 +1,9 @@
 {
+ "plugins.debug": "MOD 调试",
+ "plugins.debug_plugins": "已加载",
+ "plugins.debug_hooks": "钩子与耗时",
+ "plugins.debug_errors": "异常",
+ "plugins.debug_data": "存档数据",
  "plugins.title": "模组管理",
  "plugins.requires": "依赖 ",
  "plugins.order": "加载顺序 ",
