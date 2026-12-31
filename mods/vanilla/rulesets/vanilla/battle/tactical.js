@@ -9,6 +9,7 @@ import { mods } from '../../../../../engine/mod/runtime.js';
 // their costs and effects, AI command schedule and tactic priorities, capture and AI withdrawal.
 // The engine is stepped by the UI (one event per call) or run to the end for AI-only battles.
 import { stat, data } from '../../../../../engine/core/game/context.js';
+import { troopComposition } from '../../../../../engine/core/battle/troops.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
 import { addEffect, appendBadges, effectCooldown, effectValue, passiveStrength, removeEffect, tickEffects } from './effects.js';
@@ -69,9 +70,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     }
     const D = data();
     for (const s of ['a', 'd']) {
-      const S = this.side[s], o = S.o, n = o.soldiers, k = Math.min(10,Math.ceil(n / 100));
-      const band = stat(this.g,o,'war') >= 80 ? '80-99' : stat(this.g,o,'war') >= 50 ? '50-79' : '0-49';
-      const comp = D.composition.find((c) => c.level === o.level && c.war === band) || { inf: 5, arc: 3, cav: 2 };
+      const S = this.side[s], o = S.o, n = o.soldiers;
+      const slots = troopComposition(this.g, o, { battle:this, side:s }), k = slots.length;
       const q = k ? Math.floor(n / k) : 0, rem = k ? n % k : 0, castle = s === 'd' && this.castleDef;
       const place = (idx, kind) => {
         const f = castle ? D.formations[kind === 'arc' ? 4 : 5] : D.formations[S.formation];
@@ -79,9 +79,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       };
       const [gx, gy] = place(0, 'gen'), face = s === 'a' ? [1, 0] : [-1, 0]; // B548: the attacker faces right, the defender left
       this.units.push({ side: s, kind: 'gen', idx: 0, x: gx, y: gy, hp: S.hp, id: S.id, face });
-      for (let i = 0; i < k && i < 10; i++) {
-        let kind = i < comp.inf ? 'inf' : i < comp.inf + comp.arc ? 'arc' : 'cav';
-        if (castle && kind === 'inf') kind = 'arc';
+      for (let i = 0; i < k; i++) {
+        const kind = slots[i];
         const [x, y] = place(i + 1, kind);
         this.units.push({ side: s, kind, idx: i + 1, x, y, hp: q + (i < rem ? 1 : 0), face: [...face] });
       }

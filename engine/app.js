@@ -2664,6 +2664,7 @@ function officerSheet(id, { live = null, history = null } = {}) {
         G.isRuler(g, id) ? h('span', { class: 'tagc' }, t('game.ruler')) : null, h('span', { class: 'tagc' }, t('game.army_tag', { army: G.armyName(o.army) })), h('span', { class: 'tagc' }, t('game.level_tag', { n: o.level }))),
       ...modButtons('officer', g, { officer:o, live }),
       ...slot('officer.fields',g,{officer:o,live}), ...slot('officer.tabs',g,{officer:o,live}),
+      ...slot('officer.composition',g,{officer:o,live}),
       live ? meters : h('div', { class: 'ocard-ability' }, officerRadar(id), h('div', { class: 'ocard-meters' }, ...meters)),
       h('div', { class: 'stats ocard-gear' },
         h('div', {}, h('span', {}, t('game.troops')), h('b', {}, soldiers)), h('div', {}, h('span', {}, t('game.exp')), h('b', {}, expText(o))),

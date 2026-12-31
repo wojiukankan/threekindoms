@@ -53,7 +53,7 @@ export class Runtime {
       t: (key, args = {}) => (meta.labels?.[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => args[k] ?? ''),
       lifecycle: handlers => Object.assign(plugin.lifecycle, handlers),
       stats:registerStats(meta.id,register),
-      ...this.api(register),
+      ...this.api(register,meta.id),
       ...definitionAPI(this,meta.id,register),
     });
     this.plugins.set(meta.id, plugin);
@@ -95,7 +95,7 @@ export class Runtime {
   entries(type) { return this.handlers.get(type) ?? empty; }
   has(name) { return this.names.has(name); }
 
-  api(register) {
+  api(register,owner) {
     const slots = (group,keys) => Object.fromEntries(keys.map(key=>[
       key,(fn,opts)=>register('provider:'+group+'.'+key,fn,opts),
     ]));
@@ -110,7 +110,16 @@ export class Runtime {
       commands: { register: (spec,opts) => register('menu:' + (spec.category ?? 'city'), spec,opts) },
       ui: {
         menu:bind('menu'), slot:bind('provider'),
-        officer:slots('officer',['fields','tabs']),
+        officer:{
+          ...slots('officer',['fields','tabs']),
+          composition:(fn,opts) => register('provider:officer.composition', ctx => {
+            const { G, game, officer, live } = ctx;
+            const options = { soldiers:live?.soldiers, side:live?.side };
+            return fn({ ...ctx, base:G.baseTroopComposition(game,officer,options),
+              composition:G.troopComposition(game,officer,options),
+              setComposition:slots => G.setTroopComposition(game,officer,slots,owner) });
+          },opts),
+        },
         city:slots('city',['fields','tabs']),
         faction:slots('faction',['tabs']),
         map:slots('map',['markers','overlays']),

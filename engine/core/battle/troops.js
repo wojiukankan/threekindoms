@@ -1,0 +1,73 @@
+import { data, stat } from '../game/context.js';
+import { mods } from '../../mod/runtime.js';
+
+// A formation has ten squad positions plus the general. Larger armies occupy
+// the same positions, with the remainder distributed over the first squads.
+const limit = 10;
+const kinds = ['inf', 'arc', 'cav'];
+const officerOf = (game, ref) => typeof ref === 'number' ? game.officers[ref] : ref;
+
+// Optional policy for authors. Composition itself need not follow this ladder.
+export function canDowngradeTroop(from, to) {
+  return from === 'cav' && to === 'arc' || from === 'arc' && to === 'inf';
+}
+
+export function downgradeTroop(slots, index, to) {
+  const next = slots.slice();
+  if (canDowngradeTroop(slots[index], to)) next[index] = to;
+  return next;
+}
+
+function deployment(game, ref, options) {
+  const officer = officerOf(game, ref);
+  const { battle, side, soldiers = officer.soldiers, terrain = battle?.terrain,
+    formation = battle?.side[side]?.formation } = options;
+  return { officer, battle, side, soldiers, terrain, formation, castle:side === 'd' && terrain === 5 };
+}
+
+function original(game, { officer, soldiers, castle }) {
+  const war = stat(game, officer, 'war');
+  const band = war >= 80 ? '80-99' : war >= 50 ? '50-79' : '0-49';
+  const row = data().composition.find(c => c.level === officer.level && c.war === band) ?? { inf:5, arc:3 };
+  const length = Math.min(limit, Math.ceil(soldiers / 100));
+  return Array.from({ length }, (_, i) =>
+    i < row.inf && !castle ? 'inf' : i < row.inf + row.arc ? 'arc' : 'cav');
+}
+
+export function baseTroopComposition(game, ref, options = {}) {
+  return original(game, deployment(game, ref, options));
+}
+
+function overlay(slots, choices) {
+  if (!Array.isArray(choices)) return slots;
+  return slots.map((key, i) => kinds.includes(choices[i]) ? choices[i] : key);
+}
+
+// Use only active plugins, in load order. A dormant mod's saved orders remain
+// available if the player later re-enables it. Rules and previews get copies.
+export function troopComposition(game, ref, options = {}) {
+  const detail = deployment(game, ref, options);
+  const base = original(game, detail);
+  let slots = base;
+  if (game.mods) for (const id of mods.plugins.keys()) {
+    slots = overlay(slots, game.mods[id]?.troopCompositions?.[detail.officer.id]);
+  }
+  if (!mods.has('battle.composition')) return slots;
+  return overlay(slots, mods.rule('battle.composition', game, slots.slice(), { ...detail, base:base.slice() }));
+}
+
+// Save keys only, separately from the author's own state and migration schema.
+export function setTroopComposition(game, ref, slots, modId) {
+  const officer = officerOf(game, ref), record = game.mods?.[modId];
+  if (!record || !mods.plugins.has(modId) || !officer) return false;
+  const previous = record.troopCompositions?.[officer.id] ?? [];
+  const next = Array.isArray(slots) ? Array.from(slots.slice(0, limit), key => typeof key === 'string' ? key : null) : [];
+  while (next.length && next.at(-1) === null) next.pop();
+  if (previous.length === next.length && next.every((key, i) => key === previous[i])) return false;
+  if (next.length) (record.troopCompositions ??= {})[officer.id] = next;
+  else delete record.troopCompositions[officer.id];
+  mods.emit('officer.compositionChanged', game, {
+    officer, modId, previous:previous.slice(), composition:next.slice(),
+  });
+  return true;
+}

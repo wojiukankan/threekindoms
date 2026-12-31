@@ -77,6 +77,8 @@
 
 ## 战争、白兵和单挑事件
 
+[部队编成](troops.md)介绍编成查询、逐队调整和保存。
+
 [白兵战事件和战术](effects.md)列出了正式部署、回合结束、战术使用和白兵结算的时机。
 
 [战争结算](../../mods/vanilla/rulesets/vanilla/battle/warcore.js)处理出征和城池归属，[白兵规则](../../mods/vanilla/rulesets/vanilla/battle/tactical.js)处理单位行动和单挑。自动结算战争不会逐步模拟白兵动作。

@@ -18,3 +18,4 @@ export {
   studyAllowed, studyFee, succession, takeLevelUps, talentCount, toRonin, transport, unificationParts,
   unificationScore, wearEquip
 } from '../rules.js';
+export { baseTroopComposition, troopComposition, setTroopComposition, canDowngradeTroop, downgradeTroop } from '../battle/troops.js';
