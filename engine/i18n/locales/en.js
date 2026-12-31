@@ -1924,7 +1924,7 @@ export default {
 "pack.hills":"it touches the sand table's {list}: its walls would cut into the hills; better move it onto flat land",
 "pack.id_mismatch":"the id \"{id}\" in pack.json does not match the folder name \"{dir}\"",
 "pack.in_water":"its seat {lon}, {lat} is in the water",
-"pack.initial_year":"an officer with appear initial must have year 189",
+"pack.initial_year":"an officer with appear initial must have year {year}",
 "pack.int_range":"{k} must be an integer from {lo} to {hi}",
 "pack.japan_style":"on the japan region its model is a Han town; for a Japanese or Korean one, write \"style\": \"japan\" or \"korea\"",
 "pack.join_faction_required":"faction is required when appear is join",

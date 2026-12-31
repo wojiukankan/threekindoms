@@ -45,7 +45,7 @@
  "pack.join_faction_required": "appear 为 join 时 faction 必填",
  "pack.faction_join_only": "faction 只用于 appear 为 join；开局所属由所在城决定",
  "pack.city_required": "city 必填",
- "pack.initial_year": "appear 为 initial 的武将 year 应为 189",
+ "pack.initial_year": "appear 为 initial 的武将 year 应为 {year}",
  "pack.city_like_required": "like 必填：借用哪座原版城的战争地图、布阵和村庄",
  "pack.lonlat_required": "lon、lat 必填（治所经纬度）",
  "pack.lonlat_outside": "经纬度 {lon}, {lat} 落在原版沙盘之外",

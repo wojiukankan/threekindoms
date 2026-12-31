@@ -24,12 +24,15 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
   const cities = combine(places, holdings, ({ id, key, ...site }, state) => ({ id, key, ...state, ...site }));
   const { books, ...common } = shared.rules;
   const { turn_orders, ...policy } = strategy;
+  const byId = rows => rows.slice().sort((a,b)=>a.id-b.id);
   const data = {
-    source: shared.source, factions: scenario.factions, officers, cities, equipment, ...events,
+    source: shared.source, factions:byId(scenario.factions), officers, cities, equipment:byId(equipment), ...events,
     search_outcomes: shared.search_outcomes, terrain_names: fields.terrain_names, maps,
     deploy: fields.deploy, villages: fields.villages, composition, persuade: shared.persuade,
     skirmish_maps, formations, rules: { books, turn_orders, ...common, ...policy },
   };
+  if (scenario.balance) data.rules.balance=scenario.balance;
+  if (scenario.houseOrder) data.rules.houseOrder=scenario.houseOrder;
   const {version,map:binding,ruleset}=scenario;
   return { data, map, start:scenario.start, manifest:{version,map:binding,ruleset} };
 }

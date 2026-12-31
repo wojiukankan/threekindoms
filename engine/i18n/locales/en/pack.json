@@ -45,7 +45,7 @@
  "pack.join_faction_required": "faction is required when appear is join",
  "pack.faction_join_only": "faction is only for appear join; at the start an officer belongs to his city's house",
  "pack.city_required": "city is required",
- "pack.initial_year": "an officer with appear initial must have year 189",
+ "pack.initial_year": "an officer with appear initial must have year {year}",
  "pack.city_like_required": "like is required: the original city whose war map, deployment and villages it borrows",
  "pack.lonlat_required": "lon and lat are required (the seat's longitude and latitude)",
  "pack.lonlat_outside": "longitude/latitude {lon}, {lat} lies outside the original sand table",

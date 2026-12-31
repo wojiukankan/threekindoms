@@ -105,7 +105,8 @@ function weights(g, f) {
     if (nc.faction === f || nc.faction === NONE) { den++; if (c.officers.length < 4) { num++; break; } }
   }
   const ratio = den ? Math.floor((100 * num) / den) : 0, bucket = ratio < 31 ? 0 : ratio < 71 ? 1 : 2;
-  const e = D.rules.ai_dispatch.find((d) => d.difficulty_index === g.level && d.faction_id === aiProfile(g,D,f) && d.ratio_bucket === bucket);
+  const personality=aiProfile(g,D,f);
+  const e = D.rules.ai_dispatch.find((d) => d.difficulty_index === g.level && d.faction_id === personality && d.ratio_bucket === bucket);
   return e ? e.weights : [6, 4, 6];
 }
 

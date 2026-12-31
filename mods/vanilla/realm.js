@@ -17,8 +17,12 @@ export function setupRealm(g,opening,orders,spec) {
   if (orders!==opening.rules.turn_orders) realm.turnOrder=orders[g.order];
   for (const f of playableFactions(opening)) {
     const id=f.id, model=profile(f);
-    if (model!==(f.like??id) || spec?.factions?.some(row=>row.id===id && row.like!=null)) (realm.profiles??={})[id]=model;
-    const heirs=f.heirs ?? spec?.succession?.[id];
+    const patch=spec?.factions?.find(row=>row.id===id);
+    if (model!==(f.like??id) || patch?.like!=null) (realm.profiles??={})[id]=model;
+    // Reusing a vanilla seat for a different house does not give it the previous
+    // house's heirs. An explicit list, including an empty one, takes precedence.
+    const changed=patch?.key && patch.key!==original[id];
+    const heirs=f.heirs ?? spec?.succession?.[id] ?? (changed ? [] : null);
     if (heirs) (realm.succession??={})[id]=[...heirs];
     for (const [other,months] of Object.entries(f.alliance??{})) {
       const target=Number(other);

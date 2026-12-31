@@ -216,6 +216,9 @@ export function mergePack(base, pack, opts = {}) {
   const claimed = new Set(['pack.name', 'pack.description']); // strings that name something the pack adds (the rest are typos)
 
   // ---------- Symbols and references ----------
+  const startYear=base.start?.year??189;
+  const limits={...OFFICER_NUM,year:[Math.min(189,startYear),Math.max(300,startYear)],
+    death:[Math.min(189,startYear),Math.max(400,startYear)]};
   const nOfficers = base.officers.length, nCities = base.cities.length, nFactions = base.factions.length;
   const cityByKey = new Map(base.cities.map((c) => [c.key, c.id])), officerByKey = new Map(base.officers.map((o) => [o.key, o.id]));
   const factionByKey = new Map(base.factions.map((f) => [f.key, f.id]));
@@ -291,7 +294,7 @@ export function mergePack(base, pack, opts = {}) {
   newOfficers.forEach((o, i) => {
     const id = nOfficers + i, where = `officers.json add[${i}]${o?.key ? ` ${o.key}` : ''}`;
     if (!o) { d.officers.push({ ...structuredClone(base.officers[0]), id, key: `#${id}`, art: 0 }); return; }
-    nums(where, o, OFFICER_NUM);
+    nums(where, o, limits);
     const like = o.like == null ? (err(where, t('pack.officer_like_required')), 0) : (officerRef(where, o.like, true) ?? 0);
     const L = base.officers[like], appear = o.appear ?? 'initial';
     if (!['initial', 'search', 'join'].includes(appear)) err(where, t('pack.bad_appear'));
@@ -302,14 +305,14 @@ export function mergePack(base, pack, opts = {}) {
       id, key: o.key, hp: pick('hp'), war: pick('war'), int: pick('int'), loyalty: pick('loyalty'), virtue: pick('virtue'), exp: pick('exp'),
       soldiers: pick('soldiers'), weapon: pick('weapon'), armor: pick('armor'), level: pick('level'), army: pick('army'),
       appear: { initial: 'initial', search: 'search_city', join: 'automatic_faction' }[appear] ?? 'initial',
-      year: o.year ?? 189, city: null, faction: null, death: pick('death'), portrait: L.portrait, profile: L.profile, art: L.art ?? like, mod: true,
+      year: o.year ?? startYear, city: null, faction: null, death: pick('death'), portrait: L.portrait, profile: L.profile, art: L.art ?? like, mod: true,
     };
     if (Object.hasOwn(HEROINE_LOOKS, o.look ?? '')) rec.look = o.look; // looks only: no rule reads it
     checkTroops(where, o.troops); if (isObj(o.troops)) rec.troops = { ...o.troops }; // the squads he leads, looks only too
     if (rec.death < rec.year) err(where, t('pack.death_early', { death: String(rec.death), year: String(rec.year) }));
     if (appear === 'join') { if (o.city != null) err(where, t('pack.join_no_city')); rec.faction = factionRef(where, o.faction ?? null); if (o.faction == null) err(where, t('pack.join_faction_required')); }
     else { if (o.faction != null) err(where, t('pack.faction_join_only')); rec.city = o.city == null ? (err(where, t('pack.city_required')), null) : cityRef(where, o.city); }
-    if (appear === 'initial' && rec.year > 189) err(where, t('pack.initial_year'));
+    if (appear === 'initial' && rec.year > startYear) err(where, t('pack.initial_year',{year:startYear}));
     d.officers.push(rec);
   });
 
@@ -393,7 +396,7 @@ export function mergePack(base, pack, opts = {}) {
   editOfficers.forEach((o, i) => {
     const where = `officers.json edit[${i}]${o?.officer != null ? ` ${o.officer}` : ''}`;
     if (!isObj(o)) return err(where, t('pack.want_object'));
-    unknown(where, o, OFFICER_EDIT); nums(where, o, OFFICER_NUM);
+    unknown(where, o, OFFICER_EDIT); nums(where, o, limits);
     const id = o.officer == null ? (err(where, t('pack.officer_required')), null) : officerRef(where, o.officer, true);
     if (id == null) return;
     const rec = d.officers[id];

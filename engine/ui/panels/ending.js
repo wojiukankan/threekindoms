@@ -174,7 +174,8 @@ export async function playUnification({ g, D, ruler, score, parts, officers, lis
   const stage = makeStage();
   onReady?.();
   try {
-    const years = g.year - 189;
+    const start = g.balance?.start ?? ((D.start?.year??189)*12+(D.start?.month??0));
+    const years = Math.floor((g.year*12+g.month-start)/12);
     if (score >= 70) await scene(stage, ART.dusk, [years > 0 ? tn('ending.dusk_years', years, { years: cnYears(years) }) : t('ending.dusk_under_year'), t('ending.dusk_2')]);
     if (score >= 40) {
       await scene(stage, ART.dawn, [t('ending.dawn_1'), t('ending.dawn_2', { who: name(ruler) })]);

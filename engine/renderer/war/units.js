@@ -6,7 +6,7 @@ import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { unitTex, canvasTex } from '../pixel.js';
 import { litSprite, shadowCaster, sunYaw, silhouetteNormals } from '../sprite3d.js';
 import { xraySprite } from '../effects/seethrough.js';
-import { name, maxHp } from '../../core/game/game.js';
+import { entityKey, name, maxHp } from '../../core/game/game.js';
 import { genericArt } from '../../core/entity/pack.js';
 import { markFigure, tween, holdName, nameMark } from './shared.js';
 import { labelK } from '../../ui/layout/labelsize.js';
@@ -269,7 +269,7 @@ export function makeUnits(wv) {
   function removeGone() {
     let kongLeft = false;
     for (const [u, v] of views) if (u.gone && v.g.parent && !v.fading) {
-      if (u.id === 109) kongLeft = true;
+      if (entityKey('officers',u.id)==='zhuge_liang') kongLeft = true;
       v.fading = true; if (v.rnd) v.rnd.visible = false; v.ring.forEach((m) => { m.visible = false; }); v.caster.visible = false; v.xray.visible = false; v.g.traverse((o) => o.isCSS2DObject && o.element.remove());
       v.body.material.transparent = true; v.body.material.alphaTest = 0.05;
       const y0 = v.g.position.y;

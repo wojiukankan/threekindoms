@@ -1889,7 +1889,7 @@ export default {
 "pack.hills":"贴着沙盘上的{list}，城墙会和山体穿插，最好挪到平地上",
 "pack.id_mismatch":"pack.json 的 id「{id}」与文件夹名「{dir}」不一致",
 "pack.in_water":"治所 {lon}, {lat} 在水里",
-"pack.initial_year":"appear 为 initial 的武将 year 应为 189",
+"pack.initial_year":"appear 为 initial 的武将 year 应为 {year}",
 "pack.int_range":"{k} 应为 {lo}–{hi} 的整数",
 "pack.japan_style":"在 japan 地块上，模型是汉式城池；要日式或朝鲜式的，写 \"style\": \"japan\" 或 \"korea\"",
 "pack.join_faction_required":"appear 为 join 时 faction 必填",

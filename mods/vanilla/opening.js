@@ -26,7 +26,7 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
   }));
   const n = opening.factions.length; // 7, or with a pack's factions their last number + 1 (NONE's slot stays empty: core/entity/pack.js)
   g.factions = opening.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : opening.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
-  setupBalance(g,scenario);
+  setupBalance(g,scenario,opening);
   setupRealm(g,opening,orders,scenario);
   g.aiCursor = new Array(n).fill(0);
   if (D.pack) g.pack = { id: D.pack.id, version: D.pack.version };

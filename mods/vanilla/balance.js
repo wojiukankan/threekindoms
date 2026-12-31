@@ -6,11 +6,14 @@ export const defaults = Object.freeze({
 });
 
 // Only deviations travel with a game. A missing field keeps H12 records unchanged.
-export function setupBalance(g,spec) {
+export function setupBalance(g,spec,opening) {
   const options={...D.rules.balance,...spec?.balance};
   if (g.year!==defaults.year || g.month!==defaults.month)
     options.start=g.year*12+g.month;
-  if (g.officers.length<60) options.talentFloor??=Math.floor(g.officers.length/2);
+  const houses=opening.factions.filter(f=>f.ruler!=null).length;
+  const available=g.officers.length-Math.max(0,houses-1);
+  if (available<2*defaults.talentFloor)
+    options.talentFloor??=Math.max(0,Math.floor(available/2));
   if (Object.keys(options).length) g.balance=structuredClone(options);
   for (const {id,year,death} of spec?.officers??[]) {
     const o=g.officers[id];

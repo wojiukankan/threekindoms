@@ -3,6 +3,7 @@
 export function openingFor(base,spec) {
   if (!spec) return base;
   const result={...base,start:{...base.start,...spec.start}};
+  if (spec.houseOrder) result.rules={...base.rules,houseOrder:spec.houseOrder};
   for (const type of ['cities','officers','factions']) {
     const changes=new Map((spec[type] ?? []).map(row=>[row.id,row]));
     result[type]=base[type].map(row=>({...row,...changes.get(row.id)}));
