@@ -11,7 +11,8 @@ test('default catalog leaves test openings opt-in',async()=>{
   assert.equal(original.ruleset,'vanilla');
   assert.equal(original.map,'vanilla-30');
   const all=await scenarioCatalog(read,{samples:true});
-  assert.deepEqual(all.map(row=>row.cityCount),[30,10,32]);
+  assert.deepEqual(all.slice(0,3).map(row=>row.cityCount),[30,10,32]);
+  assert.deepEqual(all.map(row=>row.id),read('scenarios/index.json'));
   for(const row of all) {
     assert.ok(row.name.en && row.description['zh-Hans']);
     assert.equal((await readScenario(read,row.id)).data.cities.length,row.cityCount);

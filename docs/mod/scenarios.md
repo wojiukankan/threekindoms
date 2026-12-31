@@ -101,3 +101,16 @@ node --test tests/engine/scenarios-ui.test.mjs
 浏览器用例需 Playwright。测试临时生成同 ID 的地图和剧本 ZIP，给刘备增加一座城作为运输起点。验证同主版本更新、军团运金、秘策状态、原版与测试剧本同槽独立、第三天中断战斗、卸载、重新安装和继续战斗。测试局与用户存档隔离。
 
 对照版本为 6818925。原版固定种子对照共 48 局、32,599 个回合，未发现状态差异。原版和旧加城包各 21 组手动、自动存档往返通过。离线检查从桌面构建目录及解包后的 APK 读取资源，覆盖原版、两张独立测试地图和旧加城包。本机浏览器检查未覆盖安卓真机和 Electron 原生窗口。
+
+## S11 · 英雄集结
+
+[英雄集结](../../mods/heroes-gathering/README.md)使用原版地图。四家为曹操、刘备、孙权和吕布，寿命规则只在这个剧本中关闭。预览使用 `?scenarios`，发布使用以下命令。玩家导入生成的 ZIP 后在「新的征程」选择，未导入时保留原有直接开局流程。
+
+```sh
+node tools/scenarios/build_opening.mjs heroes-gathering
+node tools/scenarios/check_scenario.mjs heroes-gathering
+node tools/mods/bundle.mjs pack heroes-gathering
+node tools/simulation/check_opening.mjs heroes-gathering --months 120 --seeds 3
+```
+
+生成器依照[固定来源对照](../../tools/scenarios/sources/README.md)和同名配置重新写入剧本目录。自定义版本请修改配置或另存项目。发布包中的剧本目录附 README 和许可原文。

@@ -33,3 +33,31 @@ test('both source excerpts resolve into local geography, officers or documented 
       assert.ok(cities.has(site),site);
   }
 });
+
+import {readContent} from '../../tools/database/read_base.mjs';
+import * as G from '../../engine/core/game/game.js';
+import {mods} from '../../engine/mod/runtime.js';
+import '../../tools/mods/load_official.mjs';
+import {checkScenario} from '../../tools/scenarios/check_scenario.mjs';
+
+test('heroes share one era without changing vanilla longevity, options or roster',async()=>{
+  const scenario='heroes-gathering';
+  assert.deepEqual(await checkScenario(scenario),[]);
+  const {data,source}=await readContent({scenario});
+  G.setData(data,source);
+  const game=G.newGame(1,1,42);
+  mods.start(game,false);
+  assert.equal(game.balance.aging,false);
+  assert.equal(data.officers.length,241);
+  assert.equal(game.content.scenario,scenario);
+  assert.deepEqual(data.factions.map(f=>data.officers[f.ruler].key),['cao_cao','liu_bei','sun_quan','lv_bu']);
+  assert.equal(G.cityName(game.factions[1].city),'成都');
+  assert.equal(mods.plugins.size,7);
+  assert.deepEqual(mods.errors,[]);
+  const original=await readContent();
+  G.setData(original.data,original.source);
+  const old=G.newGame(4,1,42);
+  assert.equal(G.data().officers.length,237);
+  assert.equal(old.balance?.aging??true,true);
+  assert.equal(old.content,undefined);
+});

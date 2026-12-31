@@ -1,0 +1,13 @@
+{
+  "name":{"zh-Hans":"英雄集结","en":"Gathering of Heroes"},
+  "description":{
+    "zh-Hans":"架空四方。曹操据洛阳，刘备从成都与荆州两路出兵，孙权坐镇江东，吕布扼守徐州。跨年代名将同场，不因寿命退场，仍可能战死。",
+    "en":"A four-way what-if. Cao Cao holds Luoyang, Liu Bei commands Chengdu and Jing, Sun Quan rules the lower Yangtze and Lü Bu defends Xu. Heroes from different eras can fall in battle but do not die of old age."
+  },
+  "profiles":[2,4,3,0],
+  "moves":{"liu_bei":"cheng_du","zhang_ni":"fu_ling","zang_ba":"qing_zhou","sun_ce":"yang_zhou","zhou_tai":"yang_zhou","xu_sheng":"jian_an","yuan_shao":"yu_zhou"},
+  "reinforcements":{"xu_zhou":["zhang_liao","hou_cheng"],"qing_zhou":["song_xian","gao_lan"],"cheng_du":["fa_zheng","yan_yan"],"chang_an":["xiahou_yuan"]},
+  "heirs":[["cao_ren","xun_yu"],["zhuge_liang","guan_yu","zhang_fei"],["sun_ce","sun_jian","zhou_yu"],["gao_shun","zhang_liao","zang_ba"]],
+  "alliances":[],
+  "notes":"刘备移驻成都，保留江陵一线。吴郡与建业合并，孙策等分驻扬州、建安。臧霸从南方飞地移到青州，与下邳互援。原资料中平原和剧县映射到同一城，本版青州交吕布。仅保留有驻将的据点，其他城市可争夺。"
+}
