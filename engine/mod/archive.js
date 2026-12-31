@@ -13,22 +13,28 @@ export function unpack(bytes) {
     if (size > 128 * 1024 * 1024) throw Error(t('plugins.large'));
     return true;
   } });
-  const roots = Object.keys(files).filter(k => /^(?:[^/]+\/)?(?:mod|pack)\.json$/.test(k));
+  const roots = Object.keys(files).filter(k => /^(?:[^/]+\/)?(?:mod|pack|map|scenario)\.json$|^(?:maps\/[^/]+\/map|scenarios\/[^/]+\/scenario)\.json$/.test(k));
   if (roots.length !== 1) throw Error(t('plugins.manifest'));
   const root = roots[0], dir = root.slice(0, root.lastIndexOf('/') + 1);
   const get = path => files[dir + relative(path)];
   const json = path => get(path) ? JSON.parse(text(get(path))) : undefined;
   const meta = json(root.slice(dir.length));
-  const pack = root.endsWith('pack.json');
+  const kind=root.slice(dir.length,-5);
+  const pack=kind==='pack';
   if (!/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(meta?.id ?? '') || typeof meta.id !== 'string' ||
       !meta.version || Object.hasOwn(Object.prototype, meta.id) ||
       (meta.dependencies != null && !Array.isArray(meta.dependencies)) ||
-      (pack && !/^[a-z0-9][a-z0-9-]{0,39}$/.test(meta.id)) || (!pack && (!get(meta.entry || 'main.js') || meta.type === 'ruleset'))) throw Error(t('plugins.manifest'));
+      (pack && !/^[a-z0-9][a-z0-9-]{0,39}$/.test(meta.id)) || (kind==='mod' && (!get(meta.entry || 'main.js') || meta.type === 'ruleset'))) throw Error(t('plugins.manifest'));
+  if (kind==='scenario'||kind==='map') {
+    return {id:meta.id,version:meta.version,kind,installed:true,meta,json,
+      name:meta.name??meta.id,description:meta.description,author:meta.author,
+      dependencies:meta.dependencies};
+  }
   const tables = meta.labels ? json(meta.labels) : {};
   if (pack) {
     const labels = json('locales/' + locale() + '.json') ?? json('locales/zh-Hans.json');
     return { id:meta.id, version:meta.version, name:labels?.['pack.name'] ?? meta.name ?? meta.id,
-      author:meta.author, description:labels?.['pack.description'] ?? '', installed:true, pack, json };
+      author:meta.author, description:labels?.['pack.description'] ?? '', installed:true, kind, pack, json };
   }
   const labels = tables?.[locale()] ?? tables?.['zh-Hans'] ?? tables?.en ?? {};
   const local = key => labels[key] ?? key;
@@ -65,6 +71,6 @@ export function unpack(bytes) {
   }
   const entry = meta.entry || 'main.js';
   return { ...meta, entry, labels, name:local(meta.name) || meta.id, author:local(meta.author) || '',
-    description:local(meta.description) || '', installed:true, enabledByDefault:true, pack, asset:resource,
+    description:local(meta.description) || '', installed:true, kind, enabledByDefault:true, pack, asset:resource,
     json, load:() => import(resource(entry)), release:() => { for (const url of urls.values()) URL.revokeObjectURL(url); urls.clear(); } };
 }

@@ -27,17 +27,26 @@ export async function library(report = console.warn) {
   const installed = [];
   try {
     const archives = globalThis.desktop?.readMods ? await desktop.readMods()
-      : await transact('readonly', store => store.getAll());
-    for (const bytes of archives) {
-      try { installed.push(unpack(bytes)); } catch (error) { report(error); }
+      : await transact('readonly',store=>{
+          const keys=store.getAllKeys(), values=store.getAll();
+          return {get result(){return values.result.map((bytes,i)=>({bytes,key:keys.result[i]}));}};
+        });
+    for (const archive of archives) {
+      try {
+        const item=unpack(archive.bytes??archive);
+        item.storageKey=archive.key??item.id;
+        installed.push(item);
+      } catch (error) { report(error); }
     }
   } catch (error) { report(error); }
   return installed;
 }
 
+export const contentKey = p => p.kind && p.kind!=='mod' ? p.kind+'.'+p.id : p.id;
+
 export function overlay(builtin, installed) {
-  const byId = new Map(builtin.map(p => [p.id, p]));
-  for (const p of installed) byId.set(p.id, p);
+  const byId = new Map(builtin.map(p => [contentKey(p), p]));
+  for (const p of installed) byId.set(contentKey(p), p);
   return [...byId.values()];
 }
 
@@ -45,5 +54,36 @@ export function packReader(installed) {
   return id => {
     const pack = installed.find(p => p.pack && p.id === id);
     if (pack) return path => pack.json(path.slice(('mods/' + id + '/').length));
+  };
+}
+
+// A zip owns its directory. Shared art and battle templates can still point
+// to another map. Reparse every read so previews cannot mutate later games.
+export function contentReader(installed,read=async path=>(await fetch(path)).json()) {
+  const sources=new Map();
+  for(const p of installed) if(['map','scenario'].includes(p.kind))
+    sources.set(p.kind+'s/'+p.id,p);
+  return async path=>{
+    const [folder,id,...parts]=path.split('/');
+    if ((folder==='maps'||folder==='scenarios') && id==='index.json') {
+      const ids=new Set(await read(path));
+      for(const [prefix,p] of sources) if(prefix.startsWith(folder+'/')) ids.add(p.id);
+      if(folder==='scenarios' && sources.size) {
+        const maps=new Set(await read('maps/index.json'));
+        for(const p of sources.values()) if(p.kind==='scenario') {
+          const map=p.meta.map?.id??p.meta.map;
+          if(map && !maps.has(map) && !sources.has('maps/'+map)) ids.delete(p.id);
+        }
+      }
+      return [...ids];
+    }
+    const p=sources.get(folder+'/'+id);
+    if(!p) return read(path);
+    const file=parts.join('/'), d=p.json(file);
+    if(file==='scenario.json' && d) delete d.sample;
+    if(file==='map.json' && d?.files) for(const [key,src] of Object.entries(d.files)) {
+      if(!src.includes('/')||src.startsWith('./')) d.files[key]=folder+'/'+id+'/'+src.replace(/^\.\//,'');
+    }
+    return d;
   };
 }

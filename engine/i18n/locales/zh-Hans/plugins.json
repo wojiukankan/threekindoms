@@ -18,7 +18,9 @@
  "plugins.trust": "脚本可读写存档，请只导入可信来源。数据包请在标题画面选择。",
  "plugins.pack": "数据包 · ",
  "plugins.large": "解压后超过 128 MB",
- "plugins.manifest": "请检查 mod.json 或 pack.json 及入口文件",
+ "plugins.manifest": "请检查 mod.json、pack.json、map.json 或 scenario.json 和入口文件",
  "plugins.resource": "文件缺失或循环引用 {path}",
- "plugins.unavailable": "当前不可用"
+ "plugins.unavailable": "当前不可用",
+ "plugins.scenario": "剧本 · ",
+ "plugins.map": "地图 · "
 }

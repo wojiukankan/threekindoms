@@ -57,7 +57,7 @@ node tools/maps/map.mjs pack my-map /tmp/my-map.zip
 
 1. create 从模板复制可编辑资料，默认用 sample-10。编辑城市、城址、道路、布阵引用和地名，新增地名可照 sample-32 的 locales.json 写。calamity 可选 drought 或 flood。
 2. check 报出重复编号、重复 key、坐标越界、断路、单向路、缺少战场、无效布阵与撤退方向、缺失资源。只在制作工具里检查，游戏加载流程不调用。
-3. pack 输出地图目录 ZIP。共享模板和已有美术按路径复用。接收方解压到游戏源码根目录，把 id 加入 maps/index.json，绑定剧本并登记到 scenarios/index.json，重新构建。此 ZIP 用于地图作者交换，游戏内玩法 MOD 导入器不处理独立地图。
+3. pack 输出地图目录 ZIP。共享模板和已有美术按路径复用。接收方解压到游戏源码根目录，把 id 加入 maps/index.json，绑定剧本并登记到 scenarios/index.json，重新构建。游戏内也可[分别导入地图与剧本 ZIP](zip.md)。
 
 ## MAP08 · 构建与离线检查
 

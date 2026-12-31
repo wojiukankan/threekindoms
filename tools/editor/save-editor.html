@@ -368,10 +368,10 @@ for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute
 import { scenarioCatalog } from './engine/core/entity/scenario.js';
 import { campaignRecords } from './engine/core/save/source.js';
 import { pickCampaignRecord,switchCampaign } from './engine/ui/panels/campaign.js';
-import { library, packReader } from './engine/mod/library.js';
-await G.loadWithPack(undefined, packReader(await library()));
+import { contentReader, library, packReader } from './engine/mod/library.js';
+const installed=await library(), editorRead=contentReader(installed);
+await G.loadWithPack(undefined, packReader(installed),editorRead);
 const D = G.data();
-const editorRead=path=>fetch(path).then(r=>r.json());
 const sources=await scenarioCatalog(editorRead,{samples:true});
 const otherRecords=campaignRecords(sources).filter(({row})=>row.id!==G.contentSource().scenario);
 // The same art the game loads (app.js, engine/assets/artset.js): the shipped set, or the 旧版立绘包 when chosen in the desktop window or the Android package.

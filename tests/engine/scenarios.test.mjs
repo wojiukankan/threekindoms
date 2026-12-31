@@ -97,3 +97,24 @@ test('local names do not leak into a later vanilla campaign',async()=>{
   G.setData((await readScenario(read)).data);
   assert.equal(G.name(38),'关羽');
 });
+
+import {zipOf} from '../shared/zip.mjs';
+import {unpack} from '../../engine/mod/archive.js';
+import {contentKey,contentReader,overlay} from '../../engine/mod/library.js';
+import {bundleMap} from '../../tools/maps/map.mjs';
+test('four archive types coexist, one update replaces only its own type',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'catalog-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,'map.zip');
+  bundleMap('sample-10',file);
+  const map=unpack(readFileSync(file)), scenario=unpack(scenarioZip('sample-10'));
+  const zip=(name,v)=>unpack(zipOf({['folder/'+name+'.json']:Buffer.from(JSON.stringify({id:'sample-10',version:v})),
+    'folder/main.js':Buffer.from('export function register(){}')}));
+  const all=overlay([map,scenario,zip('mod','1'),zip('pack','1')],[zip('mod','2')]);
+  assert.equal(new Set(all.map(contentKey)).size,4);
+  assert.equal(all.find(p=>p.kind==='mod').version,'2');
+  assert.equal(map.load,undefined);
+  const reader=contentReader(all,read);
+  assert.equal((await scenarioCatalog(reader)).length,2);
+  assert.equal((await readScenario(reader,'sample-10')).data.cities.length,10);
+});

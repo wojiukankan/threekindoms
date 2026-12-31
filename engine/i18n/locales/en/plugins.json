@@ -18,7 +18,9 @@
  "plugins.trust": "Scripts can access saves. Import trusted files only. Select data packs on the title screen.",
  "plugins.pack": "Data · ",
  "plugins.large": "Over 128 MB unpacked",
- "plugins.manifest": "Check mod.json or pack.json and entry point",
+ "plugins.manifest": "Check mod.json, pack.json, map.json or scenario.json and the entry file",
  "plugins.resource": "Missing file or circular reference {path}",
- "plugins.unavailable": "Unavailable"
+ "plugins.unavailable": "Unavailable",
+ "plugins.scenario": "Campaign · ",
+ "plugins.map": "Map · "
 }

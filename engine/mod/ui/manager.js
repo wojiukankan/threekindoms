@@ -4,7 +4,7 @@ import { english } from '../../i18n/lang.js';
 import { mods } from '../runtime.js';
 import { preferences, PREF_KEY } from '../storage.js';
 import { unpack } from '../archive.js';
-import { overlay, updateLibrary } from '../library.js';
+import { contentKey, overlay, updateLibrary } from '../library.js';
 import { plan } from '../order.js';
 import { t } from '../../i18n/i18n.js';
 
@@ -20,11 +20,17 @@ export async function manage(bundled, installed = []) {
     for (const file of input.files) {
       try {
         const bytes = await file.arrayBuffer(), p = unpack(bytes);
-        const i = list.findIndex(x => x.id === p.id);
+        const key=contentKey(p);
+        const i = list.findIndex(x => contentKey(x) === contentKey(p));
         if (i < 0) list.push(p);
-        else list[i] = p;
-        draft[p.id] = { enabled:true, settings:draft[p.id]?.settings ?? {} };
-        changes.set(p.id, bytes);
+        else {
+          p.storageKey=list[i].storageKey;
+          list[i]=p;
+        }
+        draft[contentKey(p)] = { enabled:true, settings:draft[contentKey(p)]?.settings ?? {} };
+        changes.set(key,bytes);
+        if (p.storageKey && p.storageKey!==key) changes.set(p.storageKey,null);
+        p.storageKey=key;
         notes.push(local(p.name) + ' · ' + p.version);
         draw();
         box.children[i < 0 ? list.length-1 : i].scrollIntoView({block:'nearest'});
@@ -34,36 +40,36 @@ export async function manage(bundled, installed = []) {
     input.value = '';
   } });
   const prefs = preferences();
-  const rank = p => prefs[p.id]?.order ?? p.priority ?? 100;
+  const rank = p => prefs[contentKey(p)]?.order ?? p.priority ?? 100;
   const list = [...catalog].sort((a,b) => rank(a) - rank(b));
-  const draft = Object.fromEntries(list.map(p => [p.id, {
-    enabled: prefs[p.id]?.enabled ?? p.enabledByDefault ?? false,
-    settings: { ...prefs[p.id]?.settings },
+  const draft = Object.fromEntries(list.map(p => [contentKey(p), {
+    enabled: prefs[contentKey(p)]?.enabled ?? p.enabledByDefault ?? false,
+    settings: { ...prefs[contentKey(p)]?.settings },
   }]));
   const box = h('div', { class:'mod-list' });
   const draw = () => {
-    list.forEach((p,i) => { draft[p.id].order = i; });
-    const { ordered, unresolved } = plan(list.filter(p => !p.pack), draft);
+    list.forEach((p,i) => { draft[contentKey(p)].order = i; });
+    const { ordered, unresolved } = plan(list.filter(p => !p.kind || p.kind==='mod'), draft);
     box.replaceChildren(...list.map((p,i) => {
-      const d = draft[p.id];
+      const d = draft[contentKey(p)];
       const move = delta => {
         list.splice(i,1); list.splice(i + delta,0,p);
         draw();
         box.children[i + delta].querySelector('button').focus();
       };
-      const toggle = h('button', { class:'btn', disabled:p.pack, 'aria-pressed':String(d.enabled), 'data-mod':p.id,
+      const toggle = h('button', { class:'btn', disabled:contentKey(p)!==p.id, 'data-kind':p.kind??'mod', 'aria-pressed':String(d.enabled), 'data-mod':p.id,
         onclick() { d.enabled = !d.enabled; draw(); box.children[i].querySelector('button').focus(); } },
-        (p.pack ? t('plugins.pack') : d.enabled ? '☑ ' : '☐ ') + local(p.name) + ' · ' + p.version);
+        (contentKey(p)!==p.id ? t('plugins.'+p.kind) : d.enabled ? '☑ ' : '☐ ') + local(p.name) + ' · ' + p.version);
       return h('section', {},
         h('div', { class:'mod-row' }, toggle,
           h('button', { class:'btn', disabled:i === 0, onclick:() => move(-1) }, '↑'),
           h('button', { class:'btn', disabled:i === list.length - 1, onclick:() => move(1) }, '↓')),
         h('p', {}, local(p.description), ' · ', local(p.author), p.installed && h('button', { class:'btn', onclick:() => {
-          changes.set(p.id,null);
-          const original = bundled.find(x => x.id === p.id);
+          changes.set(p.storageKey??contentKey(p),null);
+          const original = bundled.find(x => contentKey(x) === contentKey(p));
           if (original) list[i] = original; else list.splice(i,1);
-          delete draft[p.id];
-          if (original) draft[p.id] = {enabled:original.enabledByDefault,settings:{}};
+          delete draft[contentKey(p)];
+          if (original) draft[contentKey(p)] = {enabled:original.enabledByDefault,settings:{}};
           status.textContent = ''; draw();
         } }, t('plugins.remove'))),
         p.dependencies?.length ? h('small', {}, t('plugins.requires'), p.dependencies.join(', ')) : null,
@@ -89,7 +95,7 @@ export async function manage(bundled, installed = []) {
     await updateLibrary(changes);
     for (const [id, bytes] of changes) if (!bytes) {
       delete prefs[id];
-      if (localStorage.getItem('haou-hd2d-pack') === id) localStorage.removeItem('haou-hd2d-pack');
+      if (installed.some(p=>p.pack && (p.storageKey??contentKey(p))===id && localStorage.getItem('haou-hd2d-pack')===p.id)) localStorage.removeItem('haou-hd2d-pack');
     }
     localStorage.setItem(PREF_KEY, JSON.stringify({ ...prefs, ...draft })); }
   catch { return toast(t('plugins.failed')); }

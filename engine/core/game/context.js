@@ -92,11 +92,11 @@ export async function usePack(id, { regions, fetchJson = fetchOptional } = {}) {
 // The pack the page plays on: ?pack=<id> (?pack=none for none), else the one chosen on the title screen (kept in the browser).
 // { pack, errors }: errors when it would not load, the data then being the base game's.
 export const PACK_CHOICE = 'haou-hd2d-pack';
-export async function loadWithPack(search = globalThis.location?.search ?? '', reader) {
+export async function loadWithPack(search = globalThis.location?.search ?? '', reader, read=readJson) {
   try { histNames = localStorage.getItem(PLACE_NAMES) === '1'; } catch {}
   const params = new URLSearchParams(search), requested = params.get('scenario');
-  const scenario = requested && (await readJson('scenarios/index.json')).includes(requested) ? requested : DEFAULT_SCENARIO;
-  await loadData(undefined,scenario);
+  const scenario = requested && (await read('scenarios/index.json')).includes(requested) ? requested : DEFAULT_SCENARIO;
+  await loadData(undefined,scenario,read);
   let id = params.get('pack');
   if (scenario!==DEFAULT_SCENARIO && !id) id='none';
   if (id == null) { try { id = localStorage.getItem(PACK_CHOICE); } catch {} }
