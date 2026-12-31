@@ -1,3 +1,4 @@
+import {officialOnly,installBundles} from '../shared/gameplay-bundles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startGame, resumeCampaign, closeMessages, castGo} from '../shared/game.mjs';
@@ -9,9 +10,8 @@ test('skill demo loads into an old campaign, casts through the UI and can be dis
   const old=Object.assign(G.newGame(4,1,42),{current:4,monthDone:true,slot:1,savedAt:1000});
   const server=await startGame();
   t.after(()=>server.close());
-  const page=await server.open('&flat&fixedseed',{save:JSON.stringify(old),setup:ctx=>ctx.addInitScript(()=>{
-    localStorage.setItem('hd2d-plugins-v1',JSON.stringify({'skill-demo':{enabled:true}}));
-  })});
+  const page=await server.open('&flat&fixedseed',{save:JSON.stringify(old),setup:officialOnly});
+  await installBundles(page,['mod-skill-demo']);
   await resumeCampaign(page);
   const active=await page.evaluate(async()=>{
     (await import('./engine/ui/pace.js')).setPace(4);

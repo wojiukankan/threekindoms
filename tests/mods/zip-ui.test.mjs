@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { singleBundle } from '../../tools/mods/bundle.mjs';
 import { startGame, skipIntro } from '../shared/game.mjs';
 
 test('install ZIP with nested modules, apply, read legacy campaign and uninstall', async () => {
@@ -14,8 +13,7 @@ test('install ZIP with nested modules, apply, read legacy campaign and uninstall
     };
     const apply = () => Promise.all([page.waitForEvent('load'),page.getByText('应用并重新加载').click()]);
     await open();
-    const buffer = singleBundle('mods','growth-stats','mods');
-    await page.locator('[data-modal="mod-manager"] input[type=file]').setInputFiles({name:'growth.zip',mimeType:'application/zip',buffer});
+    await page.locator('[data-modal="mod-manager"] input[type=file]').setInputFiles('bundles/mod-growth-stats.zip');
     await page.getByText('卸载整合包').waitFor();
     await apply();
     await open();

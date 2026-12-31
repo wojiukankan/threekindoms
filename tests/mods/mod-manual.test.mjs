@@ -1,18 +1,20 @@
+import {officialOnly,installBundles} from '../shared/gameplay-bundles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startGame, skipIntro } from '../shared/game.mjs';
 
-for (const phone of [false,true]) test('manual controller, cell selection and return to orders ' + (phone ? 'phone' : 'desktop'), async () => {
+for (const [phone,bundle] of [[false,false],[true,false],[true,true]]) test('manual controller, cell selection and return to orders ' + (bundle ? 'phone bundle' : phone ? 'phone' : 'desktop'), async () => {
   const game = await startGame(phone ? { width:667, height:360 } : {});
   try {
     const page = await game.open(phone ? '&phone' : '&pack=sample-cities', {
       hasTouch:phone,
-      setup:ctx => ctx.addInitScript(both => {
+      setup:bundle ? officialOnly : ctx => ctx.addInitScript(both => {
         localStorage.setItem('hd2d-plugins-v1', JSON.stringify({
           'manual-tactical':{ enabled:true }, 'growth-stats':{ enabled:both },
         }));
       }, !phone),
     });
+    if (bundle) await installBundles(page,['mod-manual-tactical']);
     await skipIntro(page);
     await page.evaluate(() => { window.__game.debug.quickTactical(51,38,2); });
     await page.locator('.tq-form').first().click();

@@ -1,21 +1,13 @@
+import {officialOnly,installBundles} from '../shared/gameplay-bundles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { singleBundle } from '../../tools/mods/bundle.mjs';
 import { startGame, skipIntro, closeMessages } from '../shared/game.mjs';
 
 test('two ZIP mods, campaign switches, district selection on strategy map and saved orders', async () => {
   const server = await startGame({width:915,height:480});
   try {
-    const page = await server.open('');
-    await skipIntro(page);
-    await page.locator('[data-mod-manager]').click();
-    const files = ['corps','domestic-exp'].map(id => {
-      return {name:id+'.zip',mimeType:'application/zip',buffer:singleBundle('mods',id,'mods')};
-    });
-    await page.locator('[data-modal="mod-manager"] input[type=file]').setInputFiles(files);
-    await page.getByText('卸载整合包').nth(1).waitFor();
-    await Promise.all([page.waitForEvent('load'),page.getByText('应用并重新加载').click()]);
-    await page.waitForFunction(() => window.__game?.debug);
+    const page = await server.open('',{setup:officialOnly});
+    await installBundles(page,['mod-corps','mod-domestic-exp']);
     await skipIntro(page);
     await page.getByText('新的征程').click();
     for (const secret of ['corps/autonomy','domestic-exp/experience']) await page.locator('[data-secret="'+secret+'"]').click();

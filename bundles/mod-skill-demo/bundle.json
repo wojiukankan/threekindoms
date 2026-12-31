@@ -1,0 +1,16 @@
+{
+  "id": "mod-skill-demo",
+  "version": "1.0.0",
+  "name": {
+    "zh-Hans": "技能示例 · 关羽火攻",
+    "en": "Skill demo · Guan Yu"
+  },
+  "description": {
+    "zh-Hans": "关羽获得火师技能，可用 6 点行动力施放飞焰。电脑也会用。",
+    "en": "Guan Yu learns Spark, costing 6 mobility. The AI can use it too."
+  },
+  "author": "我就看看",
+  "mods": [
+    "skill-demo"
+  ]
+}
