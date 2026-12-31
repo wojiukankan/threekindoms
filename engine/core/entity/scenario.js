@@ -30,5 +30,6 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
     deploy: fields.deploy, villages: fields.villages, composition, persuade: shared.persuade,
     skirmish_maps, formations, rules: { books, turn_orders, ...common, ...policy },
   };
-  return { data, map, start: scenario.start };
+  const {version,map:binding,ruleset}=scenario;
+  return { data, map, start:scenario.start, manifest:{version,map:binding,ruleset} };
 }

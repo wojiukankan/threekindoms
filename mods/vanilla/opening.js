@@ -3,6 +3,7 @@ import { rotation, setupRealm } from './realm.js';
 import { openingFor } from '../../engine/mod/scenarios.js';
 import { D, rng, citiesOf, SERVING, UNAPPEARED } from '../../engine/core/game/context.js';
 import { mods } from '../../engine/mod/runtime.js';
+import { stampSource } from '../../engine/core/save/source.js';
 import { SAVE_VERSION } from '../../engine/core/save/version.js';
 
 // ---------- New game ----------
@@ -10,6 +11,7 @@ export function newGame(playerFaction, level, seed = (Date.now() ^ (Math.random(
   const scenario = scenarioKey && mods.definition('scenarios',scenarioKey);
   const opening = openingFor(D,scenario);
   const g = { version: SAVE_VERSION, level, player: playerFaction, year: opening.start?.year ?? defaults.year, month: opening.start?.month ?? defaults.month, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
+  stampSource(g);
   if (scenario) g.scenario = scenario.key;
   const r = rng(g);
   const orders=rotation(opening,scenario);

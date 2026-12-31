@@ -19,12 +19,8 @@ const MIGRATIONS = {
 };
 // A pack's records live under their own keys (`haou-hd2d-save@<pack>:1` …), so the original's slots never see them; a record
 // carries its pack ({ id, version }) and loads while the pack's major version is the same (design §5.3).
-let KEY = 'haou-hd2d-save', QUICK_KEY = `${KEY}:quick`, QUICK_BAK = `${QUICK_KEY}:bak`, AUTO_KEY = `${KEY}:auto`;
-const slotKey = (n) => `${KEY}:${n}`, bakKey = (n) => `${KEY}:${n}:bak`;
-const keys = () => {
-  const k = D?.pack ? `haou-hd2d-save@${D.pack.id}` : 'haou-hd2d-save';
-  if (k !== KEY) { KEY = k; QUICK_KEY = `${KEY}:quick`; QUICK_BAK = `${QUICK_KEY}:bak`; AUTO_KEY = `${KEY}:auto`; }
-};
+import { storageKeys } from './source.js';
+export { recordSource, storageKeys } from './source.js';
 const majorOf = (v) => Number(String(v ?? '').split('.')[0]);
 export const samePack = (g) => (g.pack?.id ?? null) === (D?.pack?.id ?? null) && (!g.pack || majorOf(g.pack.version) === majorOf(D.pack.version));
 // Why a record cannot be played with the data in use, for the load screen and the editor (null when it can).
@@ -53,15 +49,15 @@ export function upgrade(g) {
 }
 const fromBak = new WeakSet();
 export const restored = (g) => fromBak.has(g);
-function migrate() {
-  keys();
+function migrate(game) {
+  const {root:KEY,slot:slotKey}=storageKeys(game);
   try {
     const old = localStorage.getItem(KEY); if (!old) return;
     for (let n = 1; n <= SLOTS; n++) if (!localStorage.getItem(slotKey(n))) { localStorage.setItem(slotKey(n), old); localStorage.removeItem(KEY); return; }
   } catch {}
 }
 export function save(g, slot = g.slot ?? 1) {
-  keys();
+  const {slot:slotKey,backup:bakKey}=storageKeys(g);
   try {
     const k = slotKey(slot), prev = localStorage.getItem(k);
     if (prev && upgrade(parse(prev))) localStorage.setItem(bakKey(slot), prev);
@@ -72,20 +68,22 @@ export function save(g, slot = g.slot ?? 1) {
 // The phone's 自动续玩 (engine/app.js): the campaign as it stood when the page went out of sight, kept apart from the eight records
 // and the quick one. It is written when the page is hidden and dropped when the page comes back, so it only outlives a page the
 // system threw away; continuing from it takes it. It is no record: nothing is spent, and it cannot be loaded a second time.
-export function saveAuto(g) { keys(); try { lift(g); mods.notify('save', g); localStorage.setItem(AUTO_KEY, JSON.stringify({ ...g, savedAt: Date.now() })); return true; } catch { return false; } }
-export function loadAuto() { keys(); const g = upgrade(read(AUTO_KEY)); if (g) { registerClones(g); g.auto = true; } return g; }
-export function dropAuto() { keys(); try { localStorage.removeItem(AUTO_KEY); } catch {} }
+export function saveAuto(g) { const {auto:AUTO_KEY}=storageKeys(g); try { lift(g); mods.notify('save', g); localStorage.setItem(AUTO_KEY, JSON.stringify({ ...g, savedAt: Date.now() })); return true; } catch { return false; } }
+export function loadAuto(game) { const {auto:AUTO_KEY}=storageKeys(game); const g = upgrade(read(AUTO_KEY)); if (g) { registerClones(g); g.auto = true; } return g; }
+export function dropAuto(game) { const {auto:AUTO_KEY}=storageKeys(game); try { localStorage.removeItem(AUTO_KEY); } catch {} }
 // Why a numbered slot that holds something gives no record (load returns null): another pack's, an older major version, or damaged.
 // null for an empty slot. The load and save lists show it, so a record is never taken for an empty place and written over unawares.
-export function unreadable(slot) {
-  migrate();
+export function unreadable(slot,game) {
+  migrate(game);
+  const {slot:slotKey}=storageKeys(game);
   let raw = null; try { raw = localStorage.getItem(slotKey(slot)); } catch {}
-  if (!raw || load(slot)) return null;
+  if (!raw || load(slot,game)) return null;
   const g = parse(raw);
   return packMismatch(g) ?? (Number.isInteger(g?.version) && g.version > SAVE_VERSION ? t('rules.save_newer') : t('rules.save_damaged'));
 }
-export function load(slot) {
-  migrate();
+export function load(slot,game) {
+  migrate(game);
+  const {slot:slotKey,backup:bakKey}=storageKeys(game);
   let raw = null; try { raw = localStorage.getItem(slotKey(slot)); } catch {}
   let g = upgrade(parse(raw));
   if (!g && raw && (g = upgrade(read(bakKey(slot))))) fromBak.add(g); // an empty slot stays empty
@@ -121,10 +119,10 @@ function quickUpgrade(g) {
   return g;
 }
 // The raw value is also a change token while an overwrite confirmation is open in another tab.
-export function quickToken() { keys(); try { return localStorage.getItem(QUICK_KEY); } catch { return undefined; } }
-export function hasQuick() { return !!quickToken(); }
+export function quickToken(game) { const {quick:QUICK_KEY}=storageKeys(game); try { return localStorage.getItem(QUICK_KEY); } catch { return undefined; } }
+export function hasQuick(game) { return !!quickToken(game); }
 export function saveQuick(g) {
-  keys();
+  const {quick:QUICK_KEY}=storageKeys(g);
   try {
     const id = g.quickId || newQuickId();
     lift(g);
@@ -132,7 +130,7 @@ export function saveQuick(g) {
     const text = JSON.stringify({ ...g, quickId: id, savedAt: Date.now() });
     if (!quickUpgrade(parse(text))) return false;
     const prev = localStorage.getItem(QUICK_KEY);
-    if (prev && quickUpgrade(parse(prev))) localStorage.setItem(QUICK_BAK, prev);
+    if (prev && quickUpgrade(parse(prev))) localStorage.setItem(QUICK_KEY+':bak', prev);
     localStorage.setItem(QUICK_KEY, text);
     g.quickId = id; // never change the running game or its current numbered slot on a failed write
     return true;
@@ -141,32 +139,32 @@ export function saveQuick(g) {
 // Every game/editor writer checks and writes inside the same origin-wide lock. A token check outside
 // the lock alone cannot protect two tabs that both see the empty slot at the same instant.
 export async function saveQuickChecked(g, expected, { isCurrent = () => true, onSaved = () => {} } = {}) {
-  keys();
+  const {quick:QUICK_KEY}=storageKeys(g);
   const locks = globalThis.navigator?.locks;
   if (!locks?.request) return 'unavailable';
   const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 5000);
   try {
     return await locks.request(QUICK_KEY, { signal: abort.signal }, () => {
-      const token = quickToken();
+      const token = quickToken(g);
       if (token === undefined) return 'failed';
       if (token !== expected) return 'changed';
       if (!isCurrent()) return 'cancelled';
       if (!saveQuick(g)) return 'failed';
-      try { onSaved(quickToken()); } catch { /* the record was already written */ }
+      try { onSaved(quickToken(g)); } catch { /* the record was already written */ }
       return 'saved';
     });
   } catch (err) { return err?.name === 'AbortError' ? 'busy' : 'failed'; }
   finally { clearTimeout(timer); }
 }
-export function loadQuick() {
-  keys();
+export function loadQuick(game) {
+  const {quick:QUICK_KEY}=storageKeys(game);
   let raw = null; try { raw = localStorage.getItem(QUICK_KEY); } catch {}
   if (!raw) return null;
   const parsed = parse(raw);
   // An unknown future layout is not a damaged record: do not silently offer an older backup in its place.
   if (Number.isInteger(parsed?.version) && parsed.version > SAVE_VERSION) return null;
   let g = quickUpgrade(parsed), backup = false;
-  if (!g && (g = quickUpgrade(read(QUICK_BAK)))) backup = true;
+  if (!g && (g = quickUpgrade(read(QUICK_KEY+':bak')))) backup = true;
   // The numbered slot saved in the snapshot may since have been replaced by another campaign. A manual
   // save after loading must ask before overwriting it, just as for any other occupied slot.
   return g && loadSnapshot(g, { quick: true, backup });
@@ -186,7 +184,7 @@ export function registerClones(g) {
   return g;
 }
 // Every slot in order, null where empty; latest() is the one saved most recently (a migrated record has no time).
-export function saves() { migrate(); return Array.from({ length: SLOTS }, (_, i) => load(i + 1)); }
+export function saves(game) { return Array.from({ length: SLOTS }, (_, i) => load(i+1,game)); }
 export function latest(list = saves()) { return list.filter(Boolean).sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0))[0] ?? null; }
 // A resumed game draws a fresh seed, so loading the same record and doing the same thing does not replay the
 // same events. The original's random cursor drifted with idle frames instead (waiting changed the outcome);

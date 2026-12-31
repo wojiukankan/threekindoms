@@ -3,10 +3,10 @@ import { withBaseMap, mergePack, readPack } from './pack.js';
 
 // Metadata travels beside the opening. The legacy JSON and save layout stay intact.
 export async function assemble(read,{scenario=DEFAULT_SCENARIO,pack,regions,legacy=false}={}) {
-  const {data,map,start}=await readScenario(read,scenario);
+  const {data,map,start,manifest}=await readScenario(read,scenario);
   const base=withBaseMap(data,map);
   if (!legacy) base.start=start;
-  const content={data:base,source:{scenario,pack:null},errors:[]};
+  const content={data:base,source:{scenario,pack:null,...(scenario===DEFAULT_SCENARIO?{}:manifest)},errors:[]};
   return pack ? overlayPack(content,pack,read,regions) : content;
 }
 
