@@ -51,6 +51,8 @@ function invoke(spec,method,field,unit,target,extra,fallback) {
 }
 // The condition on the target alone, for the two whose `where` starts with one on the caster (whyNot names only the target's).
 const TARGET_WHERE = { 9: 'field.target_rockfall', 13: 'field.target_repeater' };
+const STRATEGY_RANGE = 5;
+const RANDOM_STRATEGIES = [2, 1, 3];
 import { stratCount, specialCount, normalCount, grantedStrategies } from '../skills.js';
 import { aiSpecialInt } from '../data/strategist-levels.js';
 export { stratCount };
@@ -102,9 +104,21 @@ export const Field = ruleClass('Field', class Field {
     const cost = ai ? s.ai : s.cost;
     return mods.has('war.strategyCost') ? Math.max(1,this.adjust('war.strategyCost',cost,u,{id,ai})) : cost;
   }
+  strategyRange(u,id) {
+    if (id === 11) return 0; // 十面埋伏 is placed on the caster's own square.
+    const adjacent = id === 6 || id === 9 || id === 13;
+    const spec = typeof id === 'string' && mods.definition('strategies',id);
+    const base = adjacent ? 1 : spec?.range ?? STRATEGY_RANGE;
+    if (!mods.has('war.strategyRange')) return base;
+    const range = this.adjust('war.strategyRange',base,u,{id});
+    return adjacent ? Math.min(1,range) : range;
+  }
   strategyChance(u,id,target) {
     const spec=typeof id==='string' && mods.definition('strategies',id);
-    const raw = spec && spec.chance!=null ? invoke(spec,'chance',this,u,target,{},0)
+    if (id === 11 && !target) return 100;
+    // Keep the threshold hook even for a scripted cast with a zero base.
+    const raw = !target || this.dist(u,target) > this.strategyRange(u,id) ? 0
+      : spec && spec.chance!=null ? invoke(spec,'chance',this,u,target,{},0)
       : id === 8 ? this.lureChance(u,target) : this.hitChance(u,target);
     return mods.has('war.strategyChance') ? this.adjust('war.strategyChance',raw,u,{id,target}) : raw;
   }
@@ -392,16 +406,16 @@ export const Field = ruleClass('Field', class Field {
     const custom = this.strategyCost !== Field.prototype.strategyCost || mods.has('war.strategyCost');
     return prices && custom ? list.map(s=>({...s,cost:this.strategyCost(u,s.id)})) : list;
   }
-  // Terrain/adjacency gate `$AD80` plus distance <6; target null for 十面埋伏.
+  // Terrain/adjacency gate `$AD80` plus casting range; target null for 十面埋伏.
   legal(u, id, t) {
     if (typeof id==='string') {
       const spec=mods.definition('strategies',id);
       return !!t && !t.gone && t.side!==u.side && this.knows(u,spec)
-        && this.dist(u,t)<=(spec.range??5) && (!spec.legal || !!invoke(spec,'legal',this,u,t,{},false));
+        && this.dist(u,t)<=this.strategyRange(u,id) && (!spec.legal || !!invoke(spec,'legal',this,u,t,{},false));
     }
     const T = (v) => this.terr(v.x, v.y);
     if (id === 11) return T(u) === FOREST && this.O(u.id).soldiers >= 100 && !this.ambush?.[u.side];
-    if (!t || t.gone || t.side === u.side || this.dist(u, t) >= 6) return false;
+    if (!t || t.gone || t.side === u.side || this.dist(u,t) > this.strategyRange(u,id)) return false;
     switch (id) {
       case 0: return T(t) === FOREST || T(t) === PLAIN;
       case 1: case 2: case 3: return T(t) === FOREST || T(t) === MOUNT;
@@ -435,7 +449,9 @@ export const Field = ruleClass('Field', class Field {
     return why('no_target', { cond: TARGET_WHERE[id] ? t(TARGET_WHERE[id]) : strategyInfo(id).where });
   }
   hitChance(u, t) {
-    const d = this.dist(u, t); if (d >= 6) return 0;
+    // Range is checked by legal/strategyChance. Longer shots reuse the last
+    // entry so custom chance callbacks can still use this base formula.
+    const d = Math.min(STRATEGY_RANGE,this.dist(u,t));
     const a = this.O(u.id), b = this.O(t.id), D = u.side === this.human || !this.human ? 10 : [5, 10, 20][this.g.level];
     let s = ([15, 10, 5, 0, -5, -10][d] + Math.max(stat(this.g,a,'int') - stat(this.g,b,'int'), 0) + 2 * Math.max(a.level - b.level, 0) + D) & 255;
     if (s & 128) s = 0;
@@ -443,7 +459,7 @@ export const Field = ruleClass('Field', class Field {
   }
   lureChance(u, t) {
     const a = this.O(u.id), b = this.O(t.id);
-    if (this.dist(u, t) >= 6 || b.loyalty >= 71) return 0;
+    if (b.loyalty >= 71) return 0;
     return (b.loyalty <= 30 ? 60 : b.loyalty <= 50 ? 30 : 10) + Math.floor(((stat(this.g,a,'int') + stat(this.g,a,'virtue')) & 255) / 10) + 2 * Math.max(a.level - b.level, 0);
   }
   // What the player is told: the chance the cast really has. hitChance / lureChance are the numbers the roll is
@@ -769,23 +785,28 @@ export const Field = ruleClass('Field', class Field {
       const next=mods.rule('ai.strategyDecision',this.g,order.slice(),{field:this,unit:u,special});
       if (Array.isArray(next)) order=next.filter(id=>order.includes(id));
     }
-    const extended=order.some(id=>typeof id==='string' && id!=='rnd');
-    const targets = this.side(foe).filter(e=>extended || this.dist(u,e)<6).sort((a, b) => this.O(b.id).soldiers - this.O(a.id).soldiers);
+    const extended=mods.has('war.strategyRange') || this.strategyRange !== Field.prototype.strategyRange
+      || order.some(id=>typeof id==='string' && id!=='rnd');
+    const targets = this.side(foe).filter(e=>extended || this.dist(u,e)<=STRATEGY_RANGE).sort((a, b) => this.O(b.id).soldiers - this.O(a.id).soldiers);
     const needTroops = [0, 3, 4, 6, 7, 9, 12, 13, 14];
     for (let id of order) {
       if (id === 11) { if (this.pool[s] >= this.strategyCost(u,11) && this.legal(u, 11)) return this.doCast(u, 11, null); continue; }
+      // Before the random pick, skip enemies beyond every possible choice.
+      // Otherwise an unrelated distant target could consume a draw or end the search.
+      const range = !extended ? STRATEGY_RANGE : id === 'rnd'
+        ? Math.max(...RANDOM_STRATEGIES.map(sid => this.strategyRange(u,sid))) : this.strategyRange(u,id);
       for (const t of targets) {
+        if (extended && this.dist(u,t)>range) continue;
         if (typeof id==='string' && id!=='rnd') {
           const spec=mods.definition('strategies',id);
           if (this.canCast(u,id,t) && invoke(spec,'ai',this,u,t,{},false)) return this.doCast(u,id,t);
           continue;
         }
-        if (extended && this.dist(u,t)>=6) continue;
         let sid = id;
         if (id === 'rnd') {
           const tt = this.terr(t.x, t.y); if (tt !== FOREST && tt !== MOUNT) break;
           const k = this.r(256) & 3; if (!k) break;
-          sid = [0, 2, 1, 3][k]; if (sid === 3 && !this.O(t.id).soldiers) break;
+          sid = RANDOM_STRATEGIES[k-1]; if (sid === 3 && !this.O(t.id).soldiers) break;
           if (sid >= (stat(this.g,o,'int') < 40 ? 2 : stat(this.g,o,'int') < 60 ? 4 : 10)) break;
         }
         if (this.pool[s] < this.strategyCost(u,sid) || !this.legal(u, sid, t)) continue;
