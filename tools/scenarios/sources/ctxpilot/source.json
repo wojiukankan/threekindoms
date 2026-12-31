@@ -1,0 +1,13 @@
+{
+  "project": "https://github.com/CtxPilot/Late-Eastern-Han-Dynasty",
+  "author": "CtxPilot",
+  "commit": "8170b22097bb4658960446d0909ca5b9a44cf284",
+  "license": "MIT",
+  "directory": "server/src/data",
+  "sha256": {
+    "cities.json": "6855acba73b33946a5a332305de91a9a82424b40c950d7e0f38afc232d6d1692",
+    "officers.json": "76be90287d978b680fd7a35f5743f7af748bcc3c24d8a167527b3a07b9cdb10a",
+    "scenarios.json": "8d431d4f4504c4d61765aaf3a27a7c85ff96281238f22a6ad8c530403ba3003a"
+  },
+  "openings": {"1": "heroes-gathering", "2": "coalition-190"}
+}
