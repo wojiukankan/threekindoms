@@ -242,7 +242,13 @@ export const Field = ruleClass('Field', class Field {
   attack(a, d) {
     this.pool[a.side] -= ATTACK_COST;
     const humanIn = this.human && (a.side === this.human || d.side === this.human);
-    const battle = new Tactical(this.g, a.id, d.id, this.terr(d.x, d.y), this.r, { human: humanIn ? (a.side === this.human ? 'a' : 'd') : null });
+    const battle = new Tactical(this.g, a.id, d.id, this.terr(d.x, d.y), this.r, {
+      human:humanIn ? (a.side === this.human ? 'a' : 'd') : null,
+      field:this, attacker:a, defender:d,
+    });
+    if (mods.has('war.skirmishStart')) mods.emit('war.skirmishStart',this.g,{
+      field:this, war:this.war, day:this.day, attacker:a, defender:d, battle,
+    });
     const res = { battle };
     let settled=false;
     res.settle = () => {

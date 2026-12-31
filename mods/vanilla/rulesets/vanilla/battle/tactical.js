@@ -44,7 +44,7 @@ export { duelLoot } from './equipment.js';
 import { battleEquipment, duelLoot } from './equipment.js';
 
 export const Tactical = ruleClass('Tactical', class Tactical {
-  constructor(g, aId, dId, terrain, r, { human = null } = {}) {
+  constructor(g, aId, dId, terrain, r, { human = null, field, attacker, defender } = {}) {
     const D = data();
     this.g = g; this.r = r; this.terrain = terrain; this.human = human; this.round = 1;
     this.map = D.skirmish_maps[terrain] || D.skirmish_maps[2];
@@ -54,6 +54,15 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       return { key, id, o, F: Math.floor((C(stat(this.g,o,'war')) * stat(this.g,o,'war')) / 100) + 9 - r(9), eq, hp: o.hp, start: o.soldiers, tp: Math.floor((stat(this.g,o,'int') * 13) / 100), fx: {}, cmd: { gen: 'advance', cav: 'advance', arc: 'advance', inf: 'advance' }, formation: 0 };
     };
     this.side = { a: mk(aId, 'a'), d: mk(dId, 'd') };
+    // Tactical sides follow the initiator, even when the besieged army strikes first.
+    if (field) {
+      this.field = field;
+      this.war = field.war;
+      for (const [side, unit] of [[this.side.a, attacker], [this.side.d, defender]]) {
+        side.fieldUnit = unit;
+        side.faction = field.faction(unit.side);
+      }
+    }
     this.side.a.foe = this.side.d; this.side.d.foe = this.side.a;
     this.castleDef = terrain === CASTLE;
     if (mods.has('battle.tacticPoints')) for (const side of Object.values(this.side))
@@ -86,6 +95,15 @@ export const Tactical = ruleClass('Tactical', class Tactical {
         const [x, y] = place(i + 1, kind);
         this.units.push({ side: s, kind, troop, idx: i + 1, x, y, hp: q + (i < rem ? 1 : 0), face: [...face] });
       }
+    }
+    // Resolve requests in deployment order once the complete board is known.
+    if (mods.has('battle.deployPosition')) for (const unit of this.units) {
+      const side = this.side[unit.side];
+      const point = mods.rule('battle.deployPosition',this.g,[unit.x,unit.y],{
+        battle:this, unit, side, officer:side.o, faction:side.faction, preview,
+      });
+      if (Array.isArray(point) && Number.isInteger(point[0]) && Number.isInteger(point[1]) &&
+          this.passable(unit,point[0],point[1])) [unit.x,unit.y] = point;
     }
     if (preview) return;
     if (opening) {

@@ -34,3 +34,15 @@
 - `mod.modify('war.victoryReward',fn)` 调整胜方入城的钱粮。输入是胜方战后军资，按 resource 的 gold、rice 各算一次。提供 war、settlement、city、side、faction、主将 officer。结果取非负整数，入库仍受原有上限限制。守住城也算胜利。
 - `mod.rules.register('duel.loot',fn)` 只在单挑确定斩杀后计算，previous 是原版或装备定义抽出的装备编号，无掉落为 null。可读 winner、dead 和胜者 officer，返回装备编号、null 或 undefined。换装统一通知，替换掉的一次性宝物不消耗原版标记。
 - [兵种和电脑](troops.md)介绍单队、个人和全军的战力钩子、补给、将令与施计决策。
+
+## 战争地图与白兵布阵
+
+从战争地图正式发起一次交战，创建白兵对象、算完初始战术点后触发一次 `war.skirmishStart` 事件。参数为 `field, war, day, attacker, defender, battle`。attacker 和 defender 是本次接战的地图单位。随后可能反复预览阵型，最后才触发正式部署的 `battle.start`。电脑交战同样走这条路径，整场自动结算没有接战事件。
+
+- 通过 `battle.field`、`battle.war` 查战场和本次战争。单独构造的练习战可以没有这些字段。不要把对象引用写进存档。
+- 在 `battle.tacticPoints` 调用时就能读 `battle.side.a.faction` 与 `battle.side.d.faction`。单挑使用相同的两方数据。每方的 `fieldUnit` 指向本次交战的战争地图单位。白兵 a 表示先出手的一方，守城军主动接战时也可能为 a。判断势力用 faction，判断电脑操作用控制状态。
+- 编成回调 `battle.composition` 也可读 `war, faction`。从白兵战传入时按所在方判断，整场自动战斗、战场耗粮或出征估粮按战争攻守方判断。未提供战争信息时可能为空。也可在 `G.troopComposition` 的第三个参数显式传入这两个值。
+
+### 调整开局位置
+
+`mod.rules.register('battle.deployPosition', fn)` 在双方主将与小队生成后、应用自带效果前，按战场单位顺序逐个查询。回调收到 `battle, unit, side, officer, officerId, faction, preview, previous`。side 为白兵一方对象，previous 初值是 `[x,y]`。返回坐标对或沿用前一个结果。可用 `battle.passable(unit,x,y)` 查询空位与地形。越界、占用或不能通过的目标保留原位，先落位的单位占据新格。预览和正式部署用同一规则，勿在这里抽随机数、发奖励或消耗次数。需要一次性处理时放在 `battle.deployed`。

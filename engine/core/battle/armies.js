@@ -5,8 +5,8 @@ import { troopInfo, troopCounter } from './troop-types.js';
 
 // A whole army has no selected skirmish formation or castle tile. Use its
 // normal line-up and the same integer split as Tactical.deploy().
-function squads(game, officer, side) {
-  const line = troopComposition(game, officer, { side:side === 'att' ? 'a' : 'd' });
+function squads(game, officer, side, war) {
+  const line = troopComposition(game, officer, { war, side:side === 'att' ? 'a' : 'd' });
   const size = Math.floor(officer.soldiers / (line.length || 1));
   const remainder = officer.soldiers % (line.length || 1);
   return line.map((troop,i) => {
@@ -15,12 +15,12 @@ function squads(game, officer, side) {
   });
 }
 
-function weightedSoldiers(game, ids, side) {
+function weightedSoldiers(game, ids, side, war) {
   let total = 0;
   for (const id of ids) {
     const officer = game.officers[id];
     if (!mods.has('troops')) total += officer.soldiers;
-    else for (const row of squads(game,officer,side)) total += row.soldiers * row.info.upkeep;
+    else for (const row of squads(game,officer,side,war)) total += row.soldiers * row.info.upkeep;
   }
   return total;
 }
@@ -28,7 +28,7 @@ function weightedSoldiers(game, ids, side) {
 // Pure quote. Only the field's daily tick deducts rice. Both AI forecasts
 // and the expedition slider use the exact same units and rounding.
 function foodQuote(game, ids, { side = 'att', field, war = field?.war, preview = true } = {}) {
-  const soldiers = weightedSoldiers(game,ids,side);
+  const soldiers = weightedSoldiers(game,ids,side,war);
   const base = Math.floor(soldiers * 4 / 1000);
   const daily = mods.has('war.foodCost')
     ? Math.max(0, Math.floor(mods.modify('war.foodCost',game,base,{ ids, side, field, war, preview, unit:null })))
@@ -50,8 +50,8 @@ export function marchFoodCost(game, { from, to, ids }) {
 
 // Automatic battles use the original whole-hundreds projection for the
 // represented days. The first estimate and the survivor bill can differ.
-export function autoFoodCost(game, ids, side, days) {
-  return Math.floor(Math.floor(weightedSoldiers(game,ids,side) / 100) * (days * 4) / 10);
+export function autoFoodCost(game, ids, side, days, war) {
+  return Math.floor(Math.floor(weightedSoldiers(game,ids,side,war) / 100) * (days * 4) / 10);
 }
 
 function army(game, war, side) {
@@ -59,7 +59,7 @@ function army(game, war, side) {
   const officers = ids.map(id => game.officers[id]);
   const counts = new Map();
   const units = officers.map(officer => {
-    const troops = squads(game,officer,side);
+    const troops = squads(game,officer,side,war);
     for (const { troop, soldiers } of troops) counts.set(troop,(counts.get(troop) ?? 0) + soldiers);
     return { officer, troops };
   });

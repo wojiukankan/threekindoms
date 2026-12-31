@@ -86,6 +86,7 @@
 | 事件名 | 额外字段 | 触发时机和用途 |
 | --- | --- | --- |
 | `war.start` | `war` | 正式开战，出征队伍和双方军资已划入战斗。可记录参战名单。 |
+| `war.skirmishStart` | `field, war, day, attacker, defender, battle` | [交战双方、势力和布阵规则](combat.md#战争地图与白兵布阵)，布阵预览不重复触发。 |
 | `war.casualties` | `war, dead, captured` | 自动战斗计算出伤亡、俘虏之后，最终安置之前。可调整阵亡名单和 `captured.byAtt / byDef`。 |
 | `city.captured` | `city, previous` | 攻占敌城或直接占领空城。空城的旧归属为 `G.NONE`，不会另外触发开战或战后事件。 |
 | `officer.captured` | `officer, war` | 战后结算俘虏名单时，逐人通知。 |

@@ -206,7 +206,7 @@ export const fight = rule('fight', function fight(g, war) {
   const { att:sa, def:sd } = autoStrengths(g,war);
   const q = Math.floor((100 * sa) / Math.max(1, sa + sd));
   const days = 30 - Math.abs(Math.floor(q / 2) - 25);
-  const proj = (ids, side = war.att.ids.includes(ids[0]) ? 'att' : 'def') => autoFoodCost(g,ids,side,days);
+  const proj = (ids, side = war.att.ids.includes(ids[0]) ? 'att' : 'def') => autoFoodCost(g,ids,side,days,war);
   const rolled = !war.def.ids.length || war.def.rice < proj(war.def.ids, 'def') || r(100) < q;
   const attWins = mods.has('war.autoResolve') ? mods.rule('war.autoResolve',g,rolled,{war,chance:q}) : rolled;
   war.day = days;

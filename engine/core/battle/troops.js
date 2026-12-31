@@ -23,7 +23,10 @@ function deployment(game, ref, options) {
   const officer = officerOf(game, ref);
   const { battle, side, soldiers = officer.soldiers, terrain = battle?.terrain,
     formation = battle?.side[side]?.formation } = options;
-  return { officer, battle, side, soldiers, terrain, formation, castle:side === 'd' && terrain === 5 };
+  const war = options.war ?? battle?.war;
+  const faction = options.faction ?? battle?.side[side]?.faction ??
+    (side === 'a' ? war?.attacker : side === 'd' ? war?.defender : undefined);
+  return { officer, battle, war, faction, side, soldiers, terrain, formation, castle:side === 'd' && terrain === 5 };
 }
 
 function original(game, { officer, soldiers, castle }) {
