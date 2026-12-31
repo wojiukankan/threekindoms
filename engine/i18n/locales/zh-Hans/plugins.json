@@ -26,5 +26,18 @@
  "plugins.types": "一包可含剧本、地图和玩法，支持多选。",
  "plugins.mod": "玩法 · ",
  "plugins.enableAll": "开启包内玩法",
- "plugins.disableAll": "关闭包内玩法"
+ "plugins.disableAll": "关闭包内玩法",
+ "plugins.policy.optional": "可中途开关",
+ "plugins.policy.required": "存档必需",
+ "plugins.policy.setup": "仅开局生效",
+ "plugins.policy.campaign": "本剧本必需",
+ "plugins.policy.content": "对应存档必需",
+ "plugins.policyHint": "开关在重新加载后生效。关闭存档必需的玩法后，相关记录暂时无法继续。",
+ "plugins.blocked": "缺少必需模组，暂时无法继续",
+ "plugins.slotMissing": "暂时无法继续 · 缺少 {names}",
+ "plugins.missingOff": "已关闭",
+ "plugins.missingAbsent": "未安装",
+ "plugins.missingFailed": "加载失败，请检查依赖",
+ "plugins.restore": "请在标题画面的「模组管理」中重新开启或导入以上玩法，应用并重新加载后再读档。原存档已保留。",
+ "plugins.openManager": "打开模组管理"
 }

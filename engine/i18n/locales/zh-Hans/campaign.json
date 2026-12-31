@@ -10,5 +10,7 @@
  "campaign.author": "作者　{who}",
  "campaign.required": "必需　{list}",
  "campaign.recommended": "推荐　{list}",
- "campaign.missing": "未安装或依赖不完整　{list}"
+ "campaign.missing": "未安装或依赖不完整　{list}",
+ "campaign.restoreScenario": "暂时无法继续，请重新安装剧本 {scenario} 与配套地图 {map}。",
+ "campaign.restorePack": "暂时无法继续，请重新安装数据包 {pack}。"
 }

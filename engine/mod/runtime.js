@@ -1,7 +1,7 @@
 import { instrument } from './diagnostics.js';
 import { definitionAPI } from './definitions.js';
 import { locale } from '../i18n/i18n.js';
-import { prepare, stateContext } from './state.js';
+import { prepare, rememberRequirements, stateContext } from './state.js';
 const empty = Object.freeze([]);
 export const hookTypes = Object.freeze({ event:'on', modifier:'modify', rule:'rule', provider:'provider', ui:'menu' });
 // One registration per plugin per page. Only plain data belongs to a campaign.
@@ -183,9 +183,10 @@ export class Runtime {
     }
   }
 
-  start(game, loaded, prefs, secrets) {
+  start(game, loaded, prefs, secrets, required) {
     this.exit();
     this.current = game;
+    rememberRequirements(game, this.plugins, required);
     for (const p of this.plugins.values()) {
       try { prepare(p, game, prefs, secrets, loaded); }
       catch (error) { this.report(p.id, error); }

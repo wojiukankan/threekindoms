@@ -78,9 +78,16 @@ export function chooseCampaign(rows,current,read,catalog,prefs) {
 
 export function pickCampaignRecord(entries) {
   return modal(t('campaign.records'),close=>[
-    h('div',{class:'campaign-list',style:{maxHeight:'52vh'}},entries.map(({row,count,battle})=>
-      h('button',{class:'btn','data-record-source':row.id,onclick:()=>close(row.id)},label(row.name),
-        h('small',{},t('campaign.slots',{n:count}),battle?' · '+t('campaign.battle'):'')))),
+    h('div',{class:'campaign-list',style:{maxHeight:'52vh'}},entries.map(({row,count,battle,missing})=>{
+      const attrs={class:'btn','data-record-source':row.id};
+      const slots=h('small',{},t('campaign.slots',{n:count}),battle?' · '+t('campaign.battle'):'');
+      if (!missing) return h('button',{...attrs,onclick:()=>close(row.id)},label(row.name),slots);
+      const {scenario,map,pack}=missing;
+      return h('button',{...attrs,disabled:true,'data-record-missing':scenario?'scenario':'pack',
+        style:{opacity:1,overflowWrap:'anywhere'}},label(row.name),slots,
+        scenario && h('small',{},t('campaign.restoreScenario',{scenario,map})),
+        pack && h('small',{},t('campaign.restorePack',{pack})));
+    })),
     h('div',{class:'foot'},h('button',{class:'btn',onclick:()=>close(null)},t('ui.cancel'))),
   ],{id:'campaign-records'});
 }

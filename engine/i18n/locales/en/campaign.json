@@ -10,5 +10,7 @@
  "campaign.author": "By {who}",
  "campaign.required": "Required · {list}",
  "campaign.recommended": "Recommended · {list}",
- "campaign.missing": "Unavailable dependencies · {list}"
+ "campaign.missing": "Unavailable dependencies · {list}",
+ "campaign.restoreScenario": "Cannot continue. Restore campaign {scenario} with its map {map}.",
+ "campaign.restorePack": "Cannot continue. Restore data pack {pack}."
 }

@@ -6,12 +6,13 @@ import { preferences, PREF_KEY } from '../storage.js';
 import { unpack } from '../archive.js';
 import { activeComponents, contentKey, overlay, updateLibrary } from '../library.js';
 import { plan } from '../order.js';
+import { savePolicy, sessionRequirements } from '../state.js';
 import { t } from '../../i18n/i18n.js';
 
 export const managerTitle = t('plugins.title');
 export const local = text => typeof text === 'string' ? text : (english && text?.en) || text?.['zh-Hans'] || text?.en || '';
 
-export async function manage(bundled, initial = []) {
+export async function manage(bundled, initial = [], required = []) {
   const bundles = new Map(initial.map(b=>[b.id,b]));
   const installed = activeComponents(initial);
   const changes = new Map();
@@ -80,6 +81,7 @@ export async function manage(bundled, initial = []) {
   const draw = () => {
     list.forEach((p,i) => { draft[contentKey(p)].order = i; });
     const { ordered, unresolved } = plan(list.filter(p => !p.kind || p.kind==='mod'), draft);
+    const linked = sessionRequirements(new Map(ordered.map(p=>[p.id,p])));
     const active = new Set(list);
     const owners = new Map();
     for (const b of bundles.values()) {
@@ -92,9 +94,12 @@ export async function manage(bundled, initial = []) {
         draw();
         box.children[bundles.size + i + delta].querySelector('button').focus();
       };
+      const policy = contentKey(p) !== p.id ? 'content' : required.includes(p.id) ? 'campaign'
+        : linked.has(p.id) ? 'required' : savePolicy(p);
       const toggle = h('button', { class:'btn', disabled:contentKey(p)!==p.id, 'data-kind':p.kind??'mod', 'aria-pressed':String(d.enabled), 'data-mod':p.id,
         onclick() { d.enabled = !d.enabled; draw(); box.children[bundles.size + i].querySelector('button').focus(); } },
-        (contentKey(p)!==p.id ? '' : d.enabled ? '☑ ' : '☐ ') + displayName(p));
+        h('span',{},(contentKey(p)!==p.id ? '' : d.enabled ? '☑ ' : '☐ ') + displayName(p)),
+        h('small',{'data-policy':policy},t('plugins.policy.'+policy)));
       return h('section', {},
         h('div', { class:'mod-row' }, toggle,
           h('button', { class:'btn', disabled:i === 0, onclick:() => move(-1) }, '↑'),
@@ -115,7 +120,7 @@ export async function manage(bundled, initial = []) {
   draw();
   const apply = await modal(managerTitle, close => [
     h('div', {}, input, h('button', { class:'btn', onclick:() => input.click() }, t('plugins.import')), h('small',{},' ',t('plugins.types')), status),
-    h('small', {}, t('plugins.trust')), box, ...slot('settings',mods.current,{draft}), h('div', { class:'foot' },
+    h('small', {}, t('plugins.trust')), h('small', {class:'mod-save-note'}, t('plugins.policyHint')), box, ...slot('settings',mods.current,{draft}), h('div', { class:'foot' },
     h('button', { class:'btn', onclick:() => close(true) }, t('plugins.apply')),
     h('button', { class:'btn', onclick:() => close(null) }, t('plugins.back')))], { id:'mod-manager' });
   if (!apply) return;

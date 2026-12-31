@@ -8,5 +8,6 @@
   "entry": "main.js",
   "enabledByDefault": true,
   "storage": "record",
+  "savePolicy": "setup",
   "gameLabels": true
 }

@@ -1628,7 +1628,20 @@ body[data-input=pad][data-screen=strategy][data-pad-record-keys~="view"] .roadsb
 :lang(en) body:not(.phone) .tq-btn.dcmd { min-width: 0; padding: 6px 8px 5px; }
 :lang(en) body:not(.phone) .tq-btn.dcmd small { font-size: 13px; }
 
-.mod-list { overflow-y: auto; max-height: 56vh; width: min(540px, 75vw); }
+.modal[data-modal=mod-manager] { display: flex; flex-direction: column; }
+.modal[data-modal=mod-manager] > :not(.mod-list) { flex-shrink: 0; }
+.mod-list { overflow-y: auto; min-height: min(135px, 38vh); max-height: 56vh; width: 100%; min-width: 0; }
+.mod-save-note { display: block; color: var(--gold); }
+.mod-row [data-mod] { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.mod-row [data-policy] { flex-shrink: 0; font-size: .79em; color: #a8d3b0; padding: 2px 6px; border: 1px solid #85b59166; border-radius: 3px; }
+.mod-row [data-policy=required], .mod-row [data-policy=campaign] { color: #ffb189; border-color: #d4845766; }
+.mod-row [data-policy=setup], .mod-row [data-policy=content] { color: var(--gold); border-color: #d8a65077; }
+.slots .slot .mod-missing { grid-column: 1 / -1; white-space: normal; color: #ffb189; }
+.mod-needs { overflow-y: auto; max-height: 42vh; overflow-wrap: anywhere; }
+.mod-needs p { color: #ffcb98; margin: 6px 0; }
+@media (max-width: 560px) {
+  .mod-row [data-mod] { flex-wrap: wrap; }
+}
 .mod-list section { padding: 10px 4px; border-bottom: 1px solid #d8a65066; }
 .mod-row { display: flex; align-items: center; gap: 6px; }
 .mod-row > :first-child { flex: 1; text-align: left; }

@@ -26,5 +26,18 @@
  "plugins.types": "One or more bundles with campaigns, maps and gameplay.",
  "plugins.mod": "Gameplay · ",
  "plugins.enableAll": "Enable gameplay",
- "plugins.disableAll": "Disable gameplay"
+ "plugins.disableAll": "Disable gameplay",
+ "plugins.policy.optional": "Toggle mid-game",
+ "plugins.policy.required": "Required for saves",
+ "plugins.policy.setup": "New game only",
+ "plugins.policy.campaign": "Campaign required",
+ "plugins.policy.content": "Needed by linked saves",
+ "plugins.policyHint": "Changes take effect on reload. Re-enable required mods to continue their saves.",
+ "plugins.blocked": "Required mods are missing",
+ "plugins.slotMissing": "Cannot continue · Missing {names}",
+ "plugins.missingOff": "Disabled",
+ "plugins.missingAbsent": "Not installed",
+ "plugins.missingFailed": "Failed to load. Check dependencies",
+ "plugins.restore": "Enable or import the listed mods in Mods on the title screen, then apply and reload. Your save is intact.",
+ "plugins.openManager": "Open Mods"
 }

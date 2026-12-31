@@ -62,7 +62,8 @@ import { campaignPlan } from './mod/order.js';
 import { discover, loadPlugins } from './mod/loader.js';
 import { preferences } from './mod/storage.js';
 import { scenarioCatalog } from './core/entity/scenario.js';
-import { campaignRecords } from './core/save/source.js';
+import { campaignRecords, unavailableRecords } from './core/save/source.js';
+import { missingRequirements } from './mod/state.js';
 import { chooseCampaign,switchCampaign,pickCampaignRecord } from './ui/panels/campaign.js';
 import { openingFor } from './mod/scenarios.js';
 import { manage, managerTitle, local as modLabel } from './mod/ui/manager.js';
@@ -98,7 +99,9 @@ const [D, files, , titleArt, officerList, duelList, marchList, troopList, bundle
 ]);
 const catalog = overlay(bundled, installed.filter(p => p.kind==='mod'));
 const activeCampaign=allCampaigns.find(row=>row.id===G.contentSource().scenario);
-const {effective:pluginPrefs}=campaignPlan(activeCampaign,catalog,preferences());
+const {effective:pluginPrefs,required:campaignMods}=campaignPlan(activeCampaign,catalog,preferences());
+const pluginsById=new Map(catalog.map(p=>[p.id,p]));
+const openModManager=()=>manage(bundled,bundles,campaignMods);
 mods.services.G = G;
 mods.services.battle = { canMarch, setupWar, occupyEmpty, autoBattle, command:w => fieldWar(w, 'att') };
 mods.services.selectDistrict = async (title, ids, end, describe, color, toggle) => {
@@ -383,15 +386,19 @@ if (PHONE) document.addEventListener('visibilitychange', () => { const c = audio
 // As the page goes out of sight the game is put down where 中断战斗 or a record would put it: the war in progress as a suspended
 // battle, the 战略地图 on the player's turn as the auto record (engine/core/game/game.js). Both are dropped when the page comes back,
 // so they are there only for a page that never did; nothing is spent and nothing can be loaded twice.
-let autoHeld = false;
+let autoHeld = false, autoWritten = false;
 function autoPut() {
   try {
     if (!g) return;
     if (inWar()) { if (!suspendBlocked() && !peekSuspend() && suspend(g, warCtx.w, warCtx.field, { ...warCtx, yaw: war.yaw })) autoHeld = true; return; }
-    if (document.body.dataset.screen === 'strategy' && g.current === g.player && !busy && !blocking()) G.saveAuto(g);
+    if (document.body.dataset.screen === 'strategy' && g.current === g.player && !busy && !blocking() && G.saveAuto(g)) autoWritten = true;
   } catch { /* storage full or closed: the page may still come back */ }
 }
-function autoTake() { G.dropAuto(); if (autoHeld) { autoHeld = false; dropSuspend(); } }
+function autoTake() {
+  // Returning from the ZIP picker on the title screen must not consume a previous session.
+  if (autoWritten) { autoWritten = false; G.dropAuto(); }
+  if (autoHeld) { autoHeld = false; dropSuspend(); }
+}
 if (PHONE) { document.addEventListener('visibilitychange', () => (document.hidden ? autoPut() : autoTake())); addEventListener('pagehide', autoPut); addEventListener('pageshow', (e) => { if (e.persisted) autoTake(); }); }
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 // A drag lives from pointerdown to its own pointerup. The canvas captures the pointer so a release outside
@@ -1635,6 +1642,35 @@ const recordName = (n) => n === 'quick' || n == null ? t('records.quick_save') :
 // A record's rule switches, then when it was written: 武将不老 · 免费记录 · 11月2日 20:15.
 const recordFlags = (s) => [...secretNames(s), stamp(s.savedAt)].join(' · ');
 const recordAt = (n) => n === 'quick' ? G.loadQuick() : G.load(n);
+
+// Inspect after loading the target campaign's plugins. Keep the record readable
+// for previews, editor exports and backups even when it cannot be played.
+const missingMods = state => missingRequirements(state,mods.plugins,pluginsById,campaignMods);
+const missingName = p => modLabel(p.name) || p.id;
+function recordWarning(state) {
+  const missing=missingMods(state);
+  return missing.length ? t('plugins.slotMissing',{names:missing.map(missingName).join(' · ')}) : '';
+}
+async function explainMissing(missing) {
+  const onTitle=document.body.dataset.screen==='title';
+  const open=await modal(t('plugins.blocked'),close=>[
+    h('div',{class:'mod-needs'},missing.map(p=>{
+      const current=pluginsById.get(p.id);
+      const enabled=pluginPrefs[p.id]?.enabled ?? current?.enabledByDefault;
+      const reason=!current ? 'missingAbsent' : enabled ? 'missingFailed' : 'missingOff';
+      const name=missingName(p);
+      return h('p',{},h('b',{},name),name===p.id?'':' ('+p.id+')',' · ',t('plugins.'+reason));
+    })),
+    h('p',{class:'hint'},t('plugins.restore')),
+    h('div',{class:'foot'},h('button',{class:'btn',onclick:()=>close(null)},t('plugins.back')),
+      onTitle ? h('button',{class:'btn primary',onclick:()=>close(true)},t('plugins.openManager')) : null),
+  ],{id:'missing-mods'});
+  if (open) await openModManager();
+}
+function slotWarning(state) {
+  const reason=recordWarning(state);
+  return reason ? h('small',{class:'mod-missing'},reason) : null;
+}
 // 'load' picks a filled slot to resume; 'save' picks any slot to write, and asks before overwriting another record.
 function pickSlot(mode, list, current = null) {
   const rows = list.map((s, i) => ({ s, n: i + 1 }));
@@ -1649,7 +1685,7 @@ function pickSlot(mode, list, current = null) {
         if (mode === 'save' && !s && why(n) && !(await confirmBox(t('records.overwrite_title'), t('records.overwrite_unreadable', { slot: recordName(n), why: why(n) })))) return;
         close(mode === 'load' ? { n, record: s } : n);
       } },
-      h('b', {}, recordName(n)), s ? [h('span', {}, recordLine(s)), h('small', {}, recordFlags(s))] : why(n) ? h('span', { class: 'unreadable' }, t('records.unreadable', { why: why(n) })) : h('span', {}, n === 'quick' && G.hasQuick() ? t('records.cannot_read') : t('records.empty'))))),
+      h('b', {}, recordName(n)), s ? [h('span', {}, recordLine(s)), h('small', {}, recordFlags(s)), slotWarning(s)] : why(n) ? h('span', { class: 'unreadable' }, t('records.unreadable', { why: why(n) })) : h('span', {}, n === 'quick' && G.hasQuick() ? t('records.cannot_read') : t('records.empty'))))),
     h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: () => close(null) }, t('records.cancel')))]);
 }
 
@@ -1659,6 +1695,8 @@ const campaignSuffix = G.contentSource().scenario==='vanilla-189' ? '' : ':'+G.s
 const LOAD_KEY = 'haou-hd2d-load'+campaignSuffix;
 let quickLoading = false, quickCostExplained = false;
 async function restartWithRecord(n, rec, { alwaysConfirm = false } = {}) {
+  const missing=missingMods(rec);
+  if (missing.length) return explainMissing(missing);
   const held = peekSuspend();
   const loss = g ? (inWar() ? t('records.loss_war') : t('records.loss')) : '';
   const warLoss = held ? t('records.loss_suspended', { city: cityName(held.war.city), day: held.field.day }) : '';
@@ -1853,17 +1891,26 @@ async function title() {
   const records = [...list, quick, auto].filter(Boolean), saved = G.latest(records), count = records.filter((r) => r !== auto).length, held = peekSuspend();
   // The opening (arrow, flash, band) plays once per visit; coming back from 选择君主 shows the finished title.
   const otherRecords=campaignRecords(allCampaigns).filter(({row})=>row.id!==G.contentSource().scenario);
+  const packIds=[...shipped.index('mods/index.json'),...localPacks,D.pack].filter(Boolean).map(p=>p.id);
+  let missingSources=unavailableRecords(allCampaigns,packIds);
+  if (window.desktop && missingSources.some(src=>src.missing.pack)) {
+    const extra=await optional(json('user-packs.json'));
+    if (Array.isArray(extra)) missingSources=unavailableRecords(allCampaigns,packIds.concat(extra.map(p=>p.id)));
+  }
+  otherRecords.push(...missingSources);
   const screen = createTitle({ audio, intro: !titleSeen, sys: sysButtons(),
     menu: [held ? h('button', { class: 'btn', onclick: async (e) => {
         if (e.currentTarget.disabled) return;
+        const missing=missingMods(held.g);
+        if (missing.length) return explainMissing(missing);
         e.currentTarget.disabled = true; audio.unlock();
         const result = await withSuspendLock(() => JSON.stringify(peekSuspend()) === JSON.stringify(held) ? { record: takeSuspend() } : { changed: true }, { legacyFallback: true });
         if (result?.record) begin(result.record.g, true, result.record);
         else { toast(`<em>${t(result?.changed ? 'setup.suspend_changed' : 'setup.suspend_lost')}</em>`, 3000); title(); }
       } }, t('setup.resume_battle'),
-        h('small', {}, t('setup.resume_battle_line', { city: cityName(held.war.city), day: held.field.day, y: held.g.year, m: held.g.month + 1, ruler: name(held.g.factions[held.g.player].ruler) }))) : null,
-      saved ? h('button', { class: 'btn', onclick: () => { audio.unlock(); begin(saved, true); } }, saved.auto ? t('setup.continue_last') : t('setup.continue'), h('small', {}, t('setup.continue_line', { what: saved.auto ? t('setup.left_off') : recordName(saved.slot), y: saved.year, m: saved.month + 1, ruler: name(saved.factions[saved.player].ruler) }))) : null,
-      count > 1 ? h('button', { class: 'btn', onclick: async () => {
+        h('small', {}, recordWarning(held.g) || t('setup.resume_battle_line', { city: cityName(held.war.city), day: held.field.day, y: held.g.year, m: held.g.month + 1, ruler: name(held.g.factions[held.g.player].ruler) }))) : null,
+      saved ? h('button', { class: 'btn', onclick: () => { audio.unlock(); begin(saved, true); } }, saved.auto ? t('setup.continue_last') : t('setup.continue'), h('small', {}, recordWarning(saved) || t('setup.continue_line', { what: saved.auto ? t('setup.left_off') : recordName(saved.slot), y: saved.year, m: saved.month + 1, ruler: name(saved.factions[saved.player].ruler) }))) : null,
+      count > 1 || (count && saved===auto && recordWarning(saved)) ? h('button', { class: 'btn', onclick: async () => {
         audio.unlock(); const pick = await pickSlot('load', list, saved.slot); if (!pick) return;
         const current = recordAt(pick.n);
         if (!current || JSON.stringify(current) !== JSON.stringify(pick.record)) return toast(`<em>${t('records.changed')}</em>`, 3500);
@@ -1875,7 +1922,7 @@ async function title() {
         if (id) switchCampaign(id,'records');
       }},t('campaign.records')) : null,
       // 数据包 is still exploration (not in 0.3.7's notes): the button shows only with ?packs, or while a pack is on so it can be turned off.
-      h('button', { class:'btn', 'data-mod-manager':'1', onclick:() => manage(bundled, bundles) }, managerTitle),
+      h('button', { class:'btn', 'data-mod-manager':'1', onclick:openModManager }, managerTitle),
       ...modButtons('title', null),
       packMenu() ? h('button', { class: 'btn', onclick: () => { audio.unlock(); pickPack(); } }, t('system.packs'), h('small', {}, G.data().pack ? `${G.packName()} · ${G.data().pack.version}` : t('system.pack_base'))) : null,
       shellQuit() ? h('button', { class: 'btn', onclick: () => quitGame() }, t('records.quit')) : null],
@@ -1975,13 +2022,23 @@ async function setup() {
 // ---------- Game ----------
 // resume: a suspended war (engine/core/save/suspend.js) to take up first; its game keeps its seed, as it never stopped.
 async function begin(state, loaded, resume = null, { keepSuspend = false, notice = null, pendingRaw = null, expectedHeld = null, source = state.slot, modSecrets } = {}) {
+  if (loaded) {
+    const missing=missingMods(state);
+    if (missing.length) {
+      if (pendingRaw) {
+        try { if (sessionStorage.getItem(LOAD_KEY) === pendingRaw) sessionStorage.removeItem(LOAD_KEY); } catch {}
+      }
+      if (document.body.dataset.screen!=='title') { titleSeen=true; await title(); }
+      return explainMissing(missing);
+    }
+  }
   if (!resume && !keepSuspend && !(await leaveSuspend())) return title();
   G.dropAuto(); delete state.auto; // 自动续玩 is taken by whatever starts: it never becomes a second record
   quickCostExplained = false;
   try {
     sessionId++;
     g = loaded && !resume && !new URLSearchParams(location.search).has('fixedseed') ? G.reseed(state) : state;  // ?fixedseed: replay a record exactly
-    mods.start(g, loaded || !!resume, pluginPrefs, modSecrets);
+    mods.start(g, loaded || !!resume, pluginPrefs, modSecrets, campaignMods);
     desk?.setUnsaved(true); // closing the window now asks first
     await fade(true);
     document.body.dataset.screen = 'strategy';
@@ -4436,7 +4493,11 @@ async function relayout() {
 async function backFromRelayout() {
   let put = null; try { put = sessionStorage.getItem(RELAYOUT_KEY); sessionStorage.removeItem(RELAYOUT_KEY); } catch {}
   if (put === 'war') {
-    const rec = await withSuspendLock(() => takeSuspend(), { legacyFallback: true });
+    const rec = await withSuspendLock(() => {
+      const held=peekSuspend();
+      if (held && missingMods(held.g).length) return held; // begin explains without consuming it
+      return takeSuspend();
+    }, { legacyFallback: true });
     if (rec?.g) { begin(rec.g, true, rec); return true; }
   } else if (put === 'auto') {
     const state = G.loadAuto();
