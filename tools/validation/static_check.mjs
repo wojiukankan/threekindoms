@@ -77,7 +77,7 @@ export function findCycles(files) {
 
 // Check the runtime itself too: it cannot pull in the plugin loader, preferences or UI.
 const isRuleModule = f => f === 'resources/maps.js' || f.startsWith('core/') || f.startsWith('../mods/vanilla/rulesets/') || f === 'mod/runtime.js' || f === 'mod/state.js'
-  || ['mod/catalog.js', 'mod/bundle.js', 'mod/definitions.js', 'mod/statistics.js', 'mod/traits.js', 'mod/scenarios.js', 'mod/diagnostics.js'].includes(f)
+  || ['mod/catalog.js', 'mod/bundle.js', 'mod/definitions.js', 'mod/statistics.js', 'mod/traits.js', 'mod/titles.js', 'mod/scenarios.js', 'mod/diagnostics.js'].includes(f)
   || f === 'i18n/i18n.js' || f.startsWith('i18n/locales/');
 export function coreViolations(files) {
   const bad = [];

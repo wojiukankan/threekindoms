@@ -1,6 +1,7 @@
+import { registerTitle, titleActive } from './titles.js';
 import { fullKey, traitActive } from './traits.js';
 // Definition keys belong to the registering plugin. Keep code out of saved games.
-export const collections = ['traits','skills','strategies','items','equipment','troops',
+export const collections = ['traits','titles','skills','strategies','items','equipment','troops',
   'buildings','technologies','events','officers','factions','scenarios'];
 
 export function definitionAPI(runtime,owner,register) {
@@ -23,7 +24,9 @@ export function definitionAPI(runtime,owner,register) {
         const key=owner+'/'+spec.id;
         const entry={...spec,owner,key};
         register(type,entry,options);
+        if (kind==='titles') registerTitle(runtime,entry,register,options);
         const active=ctx=>{
+          if (kind==='titles' && !titleActive(runtime,entry,ctx)) return false;
           if (kind==='traits' && !traitActive(runtime,entry,ctx)) return false;
           if (isSkill && runtime.has('assigned:'+key)) {
             const actor=entry.actor ? entry.actor(ctx) : ctx.unit?.id??ctx.executor??ctx.officerId??ctx.attacker?.id;

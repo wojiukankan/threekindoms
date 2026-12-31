@@ -314,7 +314,7 @@ mod.modify('alliance.duration', (months, { source }) =>
 
 ## 数据注册
 
-`mod.traits`、`skills`、`strategies`、`items`、`equipment`、`troops`、`buildings`、`technologies`、`events`、`officers`、`factions`、`scenarios` 都支持 register、get、list。登记时返回 `模组ID/条目ID`，同一类别在本 MOD 内的 id 应唯一。加载完再调用 get('farm')、get('other/farm') 或 list() 查询。只把键和游戏进度存入 state。条目本身不会写进存档。
+`mod.traits`、`titles`、`skills`、`strategies`、`items`、`equipment`、`troops`、`buildings`、`technologies`、`events`、`officers`、`factions`、`scenarios` 都支持 register、get、list。登记时返回 `模组ID/条目ID`，同一类别在本 MOD 内的 id 应唯一。加载完再调用 get('farm')、get('other/farm') 或 list() 查询。只把键和游戏进度存入 state。条目本身不会写进存档。
 
 ```js
 mod.traits.register({

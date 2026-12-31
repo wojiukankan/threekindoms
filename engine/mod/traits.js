@@ -43,6 +43,12 @@ function sourcesOf(runtime,game,spec,id,includeExpired=false) {
     const innate = group.get(id) ?? group.get(game?.officers?.[id]?.key ?? runtime.officerKey?.(id));
     if (innate) sources.push(innate);
   }
+  // Derive title effects instead of saving a second copy of every grant.
+  for (const {value:{title,level}} of runtime.entries('titleTrait:'+spec.key)) {
+    const held = game?.mods?.[title.owner]?.titles?.[title.key]?.[id];
+    if (held) sources.push({owner:title.owner,source:'title:'+title.key,
+      level:rank(level ?? held,spec),temporary:true,title:title.key});
+  }
   for (const grant of saved?.grants ?? []) {
     if (!runtime.plugins.has(grant.owner)) continue;
     if (includeExpired || grant.until == null || grant.until > month(game)) sources.push(grant);
@@ -52,7 +58,8 @@ function sourcesOf(runtime,game,spec,id,includeExpired=false) {
 
 export function traitActive(runtime,spec,ctx) {
   // Original traits with just a when clause (including city effects) remain global.
-  if (!spec.personal && !spec.actor && !runtime.innateTraits.has(spec.key) && !records(ctx.game,spec)) return true;
+  if (!spec.personal && !spec.actor && !runtime.innateTraits.has(spec.key) && !records(ctx.game,spec) &&
+      !runtime.entries('titleTrait:'+spec.key).length) return true;
   const id = actorId(runtime,spec,ctx);
   if (id == null) return false;
   const level = strongest(sourcesOf(runtime,ctx.game,spec,id));
@@ -124,6 +131,7 @@ export function traitAPI(runtime,game,owner) {
     const before = getLevel(id,key);
     if (!before) return false;
     if (source == null) {
+      if (!sourcesOf(runtime,game,spec,id).some(s=>!s.title)) return false;
       const saved = (slot.traits ??= {})[spec.key] ??= {};
       const row = saved[id] ??= {grants:[]};
       row.grants = [];
@@ -149,14 +157,4 @@ export function traitAPI(runtime,game,owner) {
       months:own?.until == null ? undefined : own.until-month(game)});
   }
   return { add, remove, getLevel, levelUp, listOf, has:(ref,key)=>getLevel(ref,key)>0 };
-}
-
-// Keep per-game APIs stable without holding on to discarded saves or plugins.
-const bindings = new WeakMap();
-export function officerContext(runtime,plugin,game) {
-  if (!game) return;
-  if (!bindings.has(game)) bindings.set(game,new WeakMap());
-  const byPlugin = bindings.get(game);
-  if (!byPlugin.has(plugin)) byPlugin.set(plugin,{ traits:traitAPI(runtime,game,plugin.id) });
-  return byPlugin.get(plugin);
 }

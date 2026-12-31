@@ -51,3 +51,39 @@ traits.getLevel(0, 'army/guard');           // 2
 增删和升级返回是否真的改了记录。有变化时发送 `officer.traitChanged`，可读 `officer, officerId, key, action, source, before, level`。`action` 是 `add`、`update`、`remove` 或 `expire`。低等级来源变动时，有效等级可能没变。监听时需要区分来源，避免自己反复授予。
 
 天生分配和效果函数留在 MOD 里。本局记录只存武将编号、特性键、等级、来源、期限和是否取消天生分配，放在定义方的 `game.mods[模组ID].traits`。停用定义方或授予方时相应效果暂停，存档保留。读旧档不会追补过去的奖励。
+
+## 武将封号
+
+`mod.titles.register` 定义封号。一个武将可以有多个封号，同一封号也可以给多个人。加上 `unique:true` 才是全局只有一个人能持有。想把唯一封号转给别人，先撤销原持有人的封号。
+
+```js
+export function register(mod) {
+  mod.titles.register({
+    id:'duelist', name:'单挑名将', unique:true, maxLevel:3,
+    condition:({stats,officerId}) => stats.get(officerId,'duel.wins') >= 20,
+    bonus:{war:1},
+    modifiers:{
+      'duel.damage': (damage,{title}) => damage + title.level
+    }
+  });
+}
+```
+
+这个例子在武将统计变化时检查单挑胜场。达到 20 场获得一级封号，每级增加 1 点有效武力和 1 点单挑伤害。武将档案的基础武力不会改变。想让封号自动升级，可以让 `condition` 返回目标等级，比如每 20 胜升一级，返回 `Math.floor(stats.get(officerId,'duel.wins') / 20)`。
+
+- `condition` 只在检查时执行。返回 `true` 表示授予一级，返回正数表示授予指定等级。已经持有相同或更高等级时不会重复授予。条件不再满足时保留已有封号。需要收回时调用 `revoke`。
+- 默认监听 `officer.statChanged`。可以用 `events:['officer.levelUp']` 换成其他事件，或写 `events:[]` 只手动检查。事件里没有武将编号时，可用 `actor` 指出检查谁。例如单挑结束可取 `ctx.result.winner`。条件里只查询数据。发放封号带来的其他事件若又检查同一人的同一封号，不会再次发放。
+- `bonus` 写每级加成，例如 `{war:2,int:1}`。需要根据战斗情况决定数值时，用 `modifiers`。`when`、`actor` 和 `on` 与个人特性用法相同，回调里读 `ctx.title.officerId`、`ctx.title.key` 和 `ctx.title.level`。
+- `traits:['army/guard',{id:'army/rider',level:2}]` 表示附带两个特性。前者跟封号同级，后者固定二级。撤销封号只取消这份来源，其他封号和武将自己获得的特性照常生效。
+- 武将详情自动显示封号名和等级。`display:false` 可以隐藏默认显示，也可以提供 `display:({title})=>({label:'战绩',value:title.level})` 自定义显示。要展示多项说明，可用 `mod.ui.officer.tabs` 配合 `ctx.titles.listOf(officerId)`。
+
+| 本局接口 | 用法 |
+| --- | --- |
+| `ctx.titles.grant(武将,封号,等级)` | 授予封号或提升到指定等级，默认 1 级。 |
+| `ctx.titles.levelUp(武将,封号,级数)` | 提升已有封号，默认升 1 级。 |
+| `ctx.titles.revoke(武将,封号)` | 撤销封号。以后再次满足自动条件时仍可获得。 |
+| `ctx.titles.check(武将,封号)` | 立即复核一次条件。省略封号时检查所有启用的自动条件。开局或读旧档时如需按已有战绩补发，可在 `new` 或 `load` 里调用。 |
+| `ctx.titles.has(武将,封号)`、`ctx.titles.getLevel(武将,封号)` | 查询是否持有、当前等级。未持有时等级为 0。 |
+| `ctx.titles.listOf(武将)` | 列出所有持有的封号，每项含 `key, name, level, traits`。 |
+
+跨 MOD 使用完整键，例如 `'court/duelist'`。授予、提升、撤销、复核都返回是否发生变化。变化后发送 `officer.titleChanged`，其中 `action` 为 `grant`、`upgrade` 或 `revoke`，另有 `officer, officerId, key, before, level`。封号按定义方写在 `game.mods[模组ID].titles`，只存封号键、武将编号和等级。读档恢复已有封号不会重发通知。

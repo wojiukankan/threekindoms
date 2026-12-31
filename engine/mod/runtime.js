@@ -1,5 +1,6 @@
 import { registerStats, statsFor, recordStats } from './statistics.js';
-import { expireTraits, indexTraits, officerContext } from './traits.js';
+import { expireTraits, indexTraits } from './traits.js';
+import { officerContext } from './titles.js';
 import { instrument } from './diagnostics.js';
 import { definitionAPI } from './definitions.js';
 import { locale } from '../i18n/i18n.js';

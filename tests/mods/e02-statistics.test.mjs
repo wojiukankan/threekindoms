@@ -82,3 +82,28 @@ test('war results and duel streaks stay independent, no invented kills in auto r
   assert.equal(s.get(id,'battle.kills'),0);
   assert.deepEqual(mods.errors,[]);
 });
+
+test('actual stats changes award one title, apply its linked trait and survive reload',async t=>{
+  t.after(()=>mods.dispose());
+  const events=[];
+  await mods.install({id:'test',version:'1'}, {register(m){
+    m.stats.register('score');
+    m.traits.register({id:'tag',personal:true,modifiers:{'officer.stat':(n,c)=>c.key==='war'?n+1:n}});
+    m.titles.register({id:'rank',traits:['tag'],condition:({stats,officerId})=>stats.get(officerId,'score')>=2});
+    m.on('officer.titleChanged',e=>events.push(e.action));
+  }});
+  const g=G.newGame(4,1,7);
+  mods.start(g,false);
+  const {stats}=mods.context(mods.plugins.get('test'),g);
+  stats.add(0,'score'); stats.add(0,'score'); stats.add(0,'score');
+  assert.deepEqual(events,['grant']);
+  assert.equal(G.officerStat(g,0,'war'),g.officers[0].war+1);
+  const copy=JSON.parse(JSON.stringify(g));
+  mods.start(copy,true);
+  const {titles}=mods.context(mods.plugins.get('test'),copy);
+  assert.ok(titles.has(0,'rank'));
+  assert.equal(G.officerStat(copy,0,'war'),g.officers[0].war+1);
+  titles.revoke(0,'rank');
+  assert.equal(G.officerStat(copy,0,'war'),g.officers[0].war);
+  assert.deepEqual(mods.errors,[]);
+});
