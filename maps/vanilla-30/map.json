@@ -2,10 +2,10 @@
   "id": "vanilla-30",
   "version": "1.0.0",
   "files": {
-    "cities": "database/cities/index.json",
-    "sites": "database/maps/base-map.json",
-    "battles": "database/maps/battles.json",
-    "fields": "database/maps/fields.json"
+    "cities": "maps/vanilla-30/cities.json",
+    "sites": "maps/vanilla-30/base-map.json",
+    "battles": "maps/vanilla-30/battles.json",
+    "fields": "maps/vanilla-30/fields.json"
   },
   "resources": {
     "board": "assets/maps/sandtable/board/board.json",

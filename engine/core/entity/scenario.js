@@ -1,3 +1,4 @@
+import { DEFAULT_MAP, mapCatalog, readMap } from '../../resources/maps.js';
 // Browser and Node share the same assembly. Each read returns fresh JSON, as the game
 // adds map fields and may later append officers. Row order in the opening is immaterial.
 export const DEFAULT_SCENARIO = 'vanilla-189';
@@ -9,13 +10,18 @@ function combine(templates, opening, build) {
 
 export async function readScenario(read, id = DEFAULT_SCENARIO) {
   const dir = 'scenarios/' + id;
-  const [people, places, equipment, composition, formations, maps, skirmish_maps, fields, map,
-    shared, scenario, roster, holdings, events, strategy] = await Promise.all([
-    'database/officers/index', 'database/cities/index', 'database/equipment/index',
-    'database/troops/composition', 'database/troops/formations', 'database/maps/battles',
-    'database/maps/skirmishes', 'database/maps/fields', 'database/maps/base-map', 'database/rules',
-    dir + '/scenario', dir + '/officers', dir + '/cities', dir + '/events', dir + '/strategy',
-  ].map(path => read(path + '.json')));
+  const [scenario, catalog] = await Promise.all([read(dir+'/scenario.json'), mapCatalog(read)]);
+  // Earlier scenario manifests could use map as a save namespace only.
+  const binding = scenario.map?.id ?? scenario.map;
+  const [layout, people, equipment, composition, formations, skirmish_maps,
+    shared, roster, holdings, events, strategy] = await Promise.all([
+    readMap(read, catalog.includes(binding) ? binding : DEFAULT_MAP),
+    ...['database/officers/index', 'database/equipment/index', 'database/troops/composition',
+      'database/troops/formations', 'database/maps/skirmishes', 'database/rules',
+      dir + '/officers', dir + '/cities', dir + '/events', dir + '/strategy',
+    ].map(path => read(path + '.json')),
+  ]);
+  const { cities: places, sites: map, battles: maps, fields } = layout;
 
   // Preserve even the export's field order so old tools get byte-identical JSON.
   const officers = combine(people, roster, ({ id, key, hp, war, int, virtue, army, death },
@@ -33,6 +39,6 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
   };
   if (scenario.balance) data.rules.balance=scenario.balance;
   if (scenario.houseOrder) data.rules.houseOrder=scenario.houseOrder;
-  const {version,map:binding,ruleset}=scenario;
-  return { data, map, start:scenario.start, manifest:{version,map:binding,ruleset} };
+  const {version,ruleset}=scenario;
+  return { data, map, start:scenario.start, manifest:{version,map:scenario.map,ruleset} };
 }

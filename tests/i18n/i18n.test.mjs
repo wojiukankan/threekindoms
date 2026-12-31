@@ -21,7 +21,7 @@ const json = (rel) => JSON.parse(readFileSync(join(MVP, rel), 'utf8'));
 const has = (rel) => existsSync(join(MVP, rel));
 const { tables } = readTables();
 const ZH = tables['zh-Hans'], EN = tables.en;
-const D = json('tools/legacy/game-data.json'), B = json('database/maps/base-map.json');
+const D = json('tools/legacy/game-data.json'), B = json('maps/vanilla-30/base-map.json');
 const REGIONS = readdirSync(join(MVP, 'tools/regions')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
 const PACKS = readdirSync(join(MVP, 'mods'), { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(MVP, 'mods', e.name, 'pack.json'))).map((e) => e.name).sort();
 const node = (...args) => spawnSync(process.execPath, args, { cwd: MVP, encoding: 'utf8' });
@@ -34,7 +34,7 @@ function* strings(v, at = '') {
 }
 
 test('the data, the map, the shipped packs\' data files and the overseas regions hold no Chinese', () => {
-  const files = ['tools/legacy/game-data.json', 'database/maps/base-map.json',
+  const files = ['tools/legacy/game-data.json', 'maps/vanilla-30/base-map.json',
     ...PACKS.flatMap((id) => readdirSync(join(MVP, 'mods', id)).filter((f) => f.endsWith('.json')).map((f) => `mods/${id}/${f}`)), // not locales/
     ...REGIONS.map((r) => `tools/regions/${r}.json`)];
   assert.ok(files.includes('mods/sample-cities/cities.json'), files.join(' '));

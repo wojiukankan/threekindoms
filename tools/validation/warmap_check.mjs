@@ -8,7 +8,7 @@ import { seasonsOf } from '../../engine/renderer/environment/warseason.js';
 const DIR = new URL('../../assets/maps/warground/maps/', import.meta.url).pathname;
 const BOARD = { x: 60, y: 110, w: 1654, h: 707 };
 const fields = (await readOpening()).data.maps;
-const CITY_SITES = JSON.parse(readFileSync(new URL('../../database/maps/base-map.json', import.meta.url))).cities; // the original 30's seats
+const CITY_SITES = JSON.parse(readFileSync(new URL('../../maps/vanilla-30/base-map.json', import.meta.url))).cities; // the original 30's seats
 const bad = [];
 for (const city of Object.keys(fields).map(Number)) {
   const want = seasonsOf(CITY_SITES[city].lat), f = `${DIR}${city}.json`;

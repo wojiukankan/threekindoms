@@ -7,7 +7,7 @@ import { withBaseMap } from '../../engine/core/entity/pack.js';
 import { readScenario } from '../../engine/core/entity/scenario.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../../' + path, import.meta.url)));
-const legacy = () => withBaseMap(read('tools/legacy/game-data.json'), read('database/maps/base-map.json'));
+const legacy = () => withBaseMap(read('tools/legacy/game-data.json'), read('maps/vanilla-30/base-map.json'));
 
 test('default opening matches the legacy export for every ruler and level', async t => {
   G.setData(legacy());
@@ -36,7 +36,7 @@ test('split database and opening reproduce both legacy files, independent of row
     return value;
   });
   assert.deepEqual(start, { year: 189, month: 0 });
-  assert.deepEqual(map, read('database/maps/base-map.json'));
+  assert.deepEqual(map, read('maps/vanilla-30/base-map.json'));
   assert.deepEqual(data, read('tools/legacy/game-data.json'));
   assert.equal(JSON.stringify(data), readFileSync(new URL('../../tools/legacy/game-data.json', import.meta.url), 'utf8'));
 });
@@ -44,10 +44,10 @@ test('split database and opening reproduce both legacy files, independent of row
 test('game loads split sources, respects opening state and reloads cleanly', async t => {
   let edit = true;
   t.mock.method(globalThis, 'fetch', async path => ({ json() {
-    assert.match(path, /^(database|scenarios)\//);
+    assert.match(path, /^(database|maps|scenarios)\//);
     const value = read(path);
     if (edit && path.endsWith('/scenario.json')) value.start.month = 3;
-    if (edit && path.endsWith('/cities.json')) value[0].gold = 987;
+    if (edit && path === 'scenarios/vanilla-189/cities.json') value[0].gold = 987;
     return value;
   } }));
   await G.loadWithPack('?pack=none');

@@ -6,10 +6,10 @@ import { readFileSync } from 'node:fs';
 import { RIVERS, placeCities, isLand, nearest } from '../../engine/renderer/strategy/china.js';
 import { nameOf } from '../../engine/i18n/i18n.js';
 
-// The seats and banks are database/maps/base-map.json (hand-kept; core/entity/pack.js merges them into the game's cities), all symbols: the report
+// The seats and banks are maps/vanilla-30/base-map.json (hand-kept; core/entity/pack.js merges them into the game's cities), all symbols: the report
 // names cities, seats and rivers in 简体 (locales/zh-Hans/).
 const data = (await readOpening()).data;
-const CITY_SITES = JSON.parse(readFileSync(new URL('../../database/maps/base-map.json', import.meta.url))).cities;
+const CITY_SITES = JSON.parse(readFileSync(new URL('../../maps/vanilla-30/base-map.json', import.meta.url))).cities;
 const BANKS = Object.fromEntries(CITY_SITES.filter((s) => s.bank).map((s) => [s.id, s.bank]));
 const drawn = placeCities(CITY_SITES);
 const river = (n) => RIVERS.find((r) => r.key === n || r.name === nameOf('river', n)); // a bank's river by its symbol

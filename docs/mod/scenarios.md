@@ -9,8 +9,8 @@
 | 内容 | 公共资料 | 原版剧本 |
 | --- | --- | --- |
 | 武将 | `database/officers/index.json` 记录编号、名字键、能力、兵种、寿命 | `scenarios/vanilla-189/officers.json` 记录忠诚、等级、经验、装备、兵力、登场时间与位置、归属 |
-| 城市 | `database/cities/index.json` 记录道路、米价、设施和商店 | `scenarios/vanilla-189/cities.json` 记录归属、驻军、人口、钱粮、内政数值 |
-| 战斗 | `database/equipment/`、`database/troops/`、`database/maps/` 记录装备、部队组成、阵形、城址、战场与布阵 | 沿用公共资料 |
+| 城市 | `maps/vanilla-30/cities.json` 记录道路、米价、设施和商店 | `scenarios/vanilla-189/cities.json` 记录归属、驻军、人口、钱粮、内政数值 |
+| 战斗 | `database/equipment/`、`database/troops/`、`database/maps/skirmishes.json` 记录装备、部队组成、阵形和白兵战模板。城址、战场与布阵见 `maps/vanilla-30/` | 沿用公共资料 |
 | 规则与势力 | `database/rules.json` 记录指令书、移动、灾害、搜索和劝降等数值表 | 剧本内的 `scenario.json` 定义起始年月和君主，`events.json` 定义搜索、投奔和继承次序，`strategy.json` 定义行动顺序、搜索倾向和 AI 参数 |
 
 武将和城市通过数字 `id` 合并。每个原版编号各有一条公共资料和一条开局资料。存档、道路和事件表都引用这些编号，调整排列时保留编号。月份从 0 开始。
@@ -21,7 +21,7 @@
 
 ## 维护旧工具
 
-`tools/legacy/game-data.json` 和 `database/maps/base-map.json` 分别供旧工具读取完整数据、游戏读取城址。修改原版资料后，在仓库根目录运行以下命令同步合并导出文件，再核对原版开局、存档和数据包。
+`tools/legacy/game-data.json` 和 `maps/vanilla-30/base-map.json` 分别供旧工具读取完整数据、游戏读取城址。修改原版资料后，在仓库根目录运行以下命令同步合并导出文件，再核对原版开局、存档和数据包。
 
 ```sh
 node tools/scenarios/export_scenario.mjs

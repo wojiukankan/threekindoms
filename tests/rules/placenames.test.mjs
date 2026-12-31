@@ -12,7 +12,7 @@ import { startGame, newCampaign } from '../shared/game.mjs';
 
 const MVP = fileURLToPath(new URL('../..', import.meta.url));
 const json = (f) => JSON.parse(fs.readFileSync(MVP + f));
-const base = () => P.withBaseMap(json('tools/legacy/game-data.json'), json('database/maps/base-map.json'));
+const base = () => P.withBaseMap(json('tools/legacy/game-data.json'), json('maps/vanilla-30/base-map.json'));
 const WANT = { 幽州: '北平', 并州: '晋阳', 冀州: '邺', 兖州: '陈留', 豫州: '许昌', 青州: '北海', 徐州: '下邳', 扬州: '寿春', 荆州: '南郡', 凉州: '武威', 交州: '南海', 西平关: '金城', 西安阳: '五原' };
 // A pack folder as the game reads it (core/entity/pack.js readPack): the data files, and locales/<locale>.json for format 2.
 const readDir = (dir) => {

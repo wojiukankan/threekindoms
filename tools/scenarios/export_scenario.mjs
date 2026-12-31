@@ -1,4 +1,4 @@
-// Only older tooling needs this combined export. The map lives in database/maps.
+// Only older tooling needs this combined export. The map lives in maps/vanilla-30.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { readOpening } from '../database/read_base.mjs';
 

@@ -1122,7 +1122,7 @@ const placeModeText = () => t(G.placeNames() ? 'shell.placenames_historical' : '
 const placeNamesText = () => t('shell.placenames_row', { mode: placeModeText() });
 const placePairsText = () => G.placeNamePairs().map(([a, b]) => `${a}→${b}`).join(t('shell.list_sep'));
 const placeNamesTitle = () => t('shell.placenames_title', { n: G.placeNamePairs().length, pairs: placePairsText(), note: PLACE_NOTE(), mode: placeModeText() });
-// Not every name is where its city stands, and the text says so (the three are database/maps/base-map.json's, checked in tests/rules/placenames.test.mjs).
+// Not every name is where its city stands, and the text says so (the three are maps/vanilla-30/base-map.json's, checked in tests/rules/placenames.test.mjs).
 const PLACE_NOTE = () => t('shell.place_note', { a: t('city.bei_ping'), b: t('city.chen_liu'), c: t('city.xu_chang') });
 const placeNamesHelp = () => (G.placeNames()
   ? t('shell.placenames_help_historical', { n: G.placeNamePairs().length, pairs: placePairsText(), note: PLACE_NOTE(), panel: PHONE ? '' : t('shell.placenames_panel_note') })
