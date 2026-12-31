@@ -18,12 +18,13 @@ export function unpack(bytes) {
   if (roots.length !== 1) throw Error(t('plugins.manifest'));
   const meta = JSON.parse(text(files[roots[0]]));
   const prefix = roots[0].slice(0,-'bundle.json'.length);
-  const items = components(meta).map(({root,id}) => {
+  const items = components(meta).filter(c=>c.kind!=='ruleset').map(({root,id}) => {
     const path = prefix + root;
     const item = readComponent(files,path);
     if (item.id !== id) throw Error(path+' · '+item.id);
     return item;
   });
+  if (!items.length) throw Error(t('plugins.manifest'));
   return {id:meta.id,name:meta.name??meta.id,version:meta.version,author:meta.author,
     description:meta.description,items};
 }

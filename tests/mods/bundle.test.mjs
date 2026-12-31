@@ -36,3 +36,12 @@ test('shared components resolve by version and survive replacement or removal',(
   assert.equal(activeComponents([b,updated])[0],updated.items[0]);
   assert.deepEqual(activeComponents([b]),b.items);
 });
+
+import {components} from '../../engine/mod/bundle.js';
+test('gameplay and B-series mods share the same runtime identity',()=>{
+  const archive=zipOf({...files,'bundle.json':json({...row,gameplay:['demo'],mods:['demo']}),
+    'gameplay/demo/mod.json':json(row),'gameplay/demo/main.js':files['mods/demo/main.js']});
+  assert.deepEqual(unpack(archive).items.map(p=>p.kind),['mod']);
+  assert.deepEqual(components({...row,rulesets:['vanilla']}),
+    [{kind:'ruleset',id:'vanilla',root:'rulesets/vanilla/mod.json'}]);
+});
