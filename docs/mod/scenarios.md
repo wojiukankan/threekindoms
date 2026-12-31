@@ -72,3 +72,16 @@ dependencies 列出剧本必需的玩法 MOD。按已有依赖顺序加载，临
 ## S07 · 安装
 
 从「模组管理 → 导入 ZIP 模组」选择剧本与地图的两个 ZIP，应用后重新加载。地图和剧本只读数据，不执行脚本。已安装的 sample 剧本也会进入选择列表。缺少所绑定的地图时，可先补装地图再开始。卸载不删除游戏记录，重新安装相同来源与兼容主版本后可继续读取。详见 [ZIP 指南](zip.md)。
+
+## S08 · 多端与模拟
+
+内置剧本放入 scenarios/<id> 并登记到 scenarios/index.json。应用、编辑器和模拟使用相同的装配规则。浏览器、桌面端和安卓调试包也能从本地 ZIP 目录发现新剧本。随包构建时保留各剧本的 locales 子目录并参与字体裁剪。ZIP 外加字符使用系统字体回退。原版语言表仍随基础引擎发布；新剧本的词条不合入全局表。
+
+[十城试局](../../scenarios/sample-10/scenario.json)演示语言文件和势力名称。MOD 的角色图复用原游戏美术时指定 like 或 art 的武将 key。地图共享资源按地图清单引用。命令行读取项目目录中的数据，不读取玩家浏览器中的私人 ZIP 库。
+
+```sh
+node tools/simulation/sim_core.mjs --list
+node tools/simulation/sim_core.mjs 10 42 --scenario sample-10
+node tools/simulation/sim_game.mjs 4 1 10 42 --scenario sample-10
+node tools/simulation/sim_field.mjs 12 --scenario sample-10
+```

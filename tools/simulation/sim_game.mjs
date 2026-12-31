@@ -1,13 +1,13 @@
 // Headless campaign: the "player" faction is driven by the field-war AI on both sides, every
 // AI faction by core/turn/ai.js. Exercises the whole loop (events, wars, succession, endings).
 //   node tools/simulation/sim_game.mjs [player=4] [level=1] [years=30] [seed=1]
-import { readOpening } from '../database/read_base.mjs';
+import {loadCampaign} from './campaign.mjs';
 import * as G from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { setupWar, resolveWar, occupyEmpty } from '../../engine/core/battle/warcore.js';
 import { Field } from '../../engine/core/battle/field.js';
-G.setData((await readOpening()).data);
-const [P = 4, L = 1, Y = 30, S = 1] = process.argv.slice(2).map(Number);
+const {args,data}=await loadCampaign();
+const [P = 4, L = 1, Y = 30, S = 1] = args.map(Number);
 const g = G.newGame(P, L, S), stats = { events: {}, fieldWars: 0, playerAttacks: 0 };
 async function field(w, side) {
   stats.fieldWars++;
@@ -16,7 +16,7 @@ async function field(w, side) {
   resolveWar(g, w, f.result()); await G.checkFactions(g, io);
 }
 const io = {
-  async event(e) { stats.events[e.type] = (stats.events[e.type] || 0) + 1; if (g.year >= 189 + Y) g.over ||= { type: 'stop' }; },
+  async event(e) { stats.events[e.type] = (stats.events[e.type] || 0) + 1; if (g.year >= data.start.year + Y) g.over ||= { type: 'stop' }; },
   async aiTurn(f) { await aiTurn(g, f, io); },
   async war(w) { await field(w, 'def'); },
   async afterWar() { await G.checkFactions(g, io); },

@@ -34,7 +34,9 @@ function preview(data) {
   const legend=houses.map(f=>{
     const owned=data.cities.filter(c=>c.faction===f.id);
     const people=owned.reduce((n,c)=>n+c.officers.length,0);
-    return h('div',{},h('b',{style:{color:color(f.id)}},keyName('officer.'+data.officers[f.ruler].key)),
+    const ruler=keyName('officer.'+data.officers[f.ruler].key), house=keyName('faction.'+f.key);
+    const display=house===ruler||house==='faction.'+f.key?ruler:house+' · '+ruler;
+    return h('div',{},h('b',{style:{color:color(f.id)}},display),
       h('small',{},t('campaign.troops',{cities:owned.length,people})));
   });
   return h('div',{class:'campaign-preview'},canvas,h('div',{},legend));

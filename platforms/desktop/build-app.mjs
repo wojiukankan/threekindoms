@@ -44,7 +44,7 @@ const mods = join(here, 'node_modules');
 
 // Generator inputs and editor-only material that the game never loads, the dropped generated score (新编, assets/audio/bgm-*), the
 // retired waist-up set (assets/characters/halfbody/, engine/ui/components/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
-const SKIP = [/^(?!maps\/).*\/locales\/[^/]+\/[^/]+\.json$/, /^engine\/i18n\/GLOSSARY\.md$/, /(^|\/)source(\/|$)/, /^assets\/ui\/title-source/, /^assets\/characters\/halfbody\//, /^assets\/characters\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
+const SKIP = [/^(?!(?:maps|scenarios)\/).*\/locales\/[^/]+\/[^/]+\.json$/, /^engine\/i18n\/GLOSSARY\.md$/, /(^|\/)source(\/|$)/, /^assets\/ui\/title-source/, /^assets\/characters\/halfbody\//, /^assets\/characters\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
 const KEEP = [/^index\.html$/, /^tools\/editor\/save-editor\.html$/, /^engine\//, /^database\//, /^maps\//, /^scenarios\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/entity/pack.js)
 // An extension region of the 战略地图 ships only once it is open to packs (listed in its regions/index.json): until then no pack can
 // declare it, and its pictures would only weigh the package (docs/战略地图数据包_交接_2026-11-17.md).
@@ -258,7 +258,7 @@ if (/https?:\/\//.test(html.replace(/<!--[\s\S]*?-->/g, ''))) throw new Error('i
 writeFileSync(join(out, 'index.html'), html);
 
 // Fonts: the same families and weights index.html asks Google Fonts for, woff2 only. --mobile: every character of
-// the shipped text (including map locales, data, markup, the 鸣谢 list) plus printable ASCII; each fontsource slice is cut to the characters
+// the shipped text (including map and scenario locales, data, markup, the 鸣谢 list) plus printable ASCII; each fontsource slice is cut to the characters
 // of its unicode-range that occur, and a slice with none is left out (as toy/build-toy.mjs on the Toy branch).
 // LXGW WenKai TC is the 繁體 brush face (系统 → 文字, engine/i18n/lang.js; Ma Shan Zheng has no 繁體 glyphs): it only ever draws the
 // shipped text, so the desktop build too keeps just the slices that text touches (whole, no pyftsubset needed).

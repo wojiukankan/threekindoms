@@ -118,3 +118,19 @@ test('four archive types coexist, one update replaces only its own type',async t
   assert.equal((await scenarioCatalog(reader)).length,2);
   assert.equal((await readScenario(reader,'sample-10')).data.cities.length,10);
 });
+
+test('localized house names are scoped to an independent campaign',async t=>{
+  const {locale,setLocale}=await import('../../engine/i18n/i18n.js');
+  const {readContent}=await import('../../tools/database/read_base.mjs');
+  const previous=locale();
+  t.after(()=>setLocale(previous));
+  for(const scenario of ['sample-10','vanilla-189']) {
+    const {data,source}=await readContent({scenario});
+    G.setData(data,source);
+    const g=G.newGame(4,1,42);
+    for(const [lang,name] of [['zh-Hans','并州义军'],['en','Bing Volunteers']]) {
+      setLocale(lang);
+      assert.equal(G.factionName(g,4),scenario==='sample-10'?name:G.name(g.factions[4].ruler));
+    }
+  }
+});

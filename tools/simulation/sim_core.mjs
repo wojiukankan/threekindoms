@@ -1,15 +1,15 @@
 // Headless soak test of the strategic core: every faction AI-driven, N years.
 //   node tools/simulation/sim_core.mjs [years=10] [seed=1]
-import { readOpening } from '../database/read_base.mjs';
-import { setData, newGame, run, citiesOf, checkFactions, factionName, name, cityName } from '../../engine/core/game/game.js';
+import {loadCampaign} from './campaign.mjs';
+import { newGame, run, citiesOf, checkFactions, factionName, name, cityName } from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { autoBattle } from '../../engine/core/battle/warcore.js';
-setData((await readOpening()).data);
-const years = Number(process.argv[2] || 10), g = newGame(4, 1, Number(process.argv[3] || 1));
+const {args,data}=await loadCampaign();
+const years = Number(args[0] || 10), g = newGame(4, 1, Number(args[1] || 1));
 g.factions.forEach((f) => (f.ai = true));
 const stats = { wars: 0, events: {} };
 const io = {
-  async event(e) { stats.events[e.type] = (stats.events[e.type] || 0) + 1; if (e.type === 'autobattle' && e.res.attWins) stats.taken = (stats.taken || 0) + 1; if (e.type === 'autobattle' && g.year < 194) stats.w5 = (stats.w5 || 0) + 1; if (g.year >= 189 + years) g.over = { type: 'stop' }; },
+  async event(e) { stats.events[e.type] = (stats.events[e.type] || 0) + 1; if (e.type === 'autobattle' && e.res.attWins) stats.taken = (stats.taken || 0) + 1; if (e.type === 'autobattle' && g.year < data.start.year+5) stats.w5 = (stats.w5 || 0) + 1; if (g.year >= data.start.year + years) g.over = { type: 'stop' }; },
   async aiTurn(f) { await aiTurn(g, f, io); },
   async war(war) { stats.wars++; const r = autoBattle(g, war); if (r.attWins) stats.taken = (stats.taken || 0) + 1; await checkFactions(g, io); },
   async afterWar() { stats.wars++; await checkFactions(g, io); },

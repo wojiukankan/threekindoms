@@ -58,5 +58,9 @@
     "growth-stats",
     "domestic-exp",
     "corps"
-  ]
+  ],
+  "locales": {
+    "zh-Hans": "locales/zh-Hans/faction.json",
+    "en": "locales/en/faction.json"
+  }
 }

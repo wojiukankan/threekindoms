@@ -29,6 +29,18 @@ try {
     await page.waitForFunction(()=>window.__game?.debug,null,{timeout:60000});
     const bootMs=Math.round(performance.now()-started);
     await newCampaign(page);
+    if(scenario==='sample-10') {
+      const names=await page.evaluate(async()=>{
+        const {G,g}=window.__game;
+        const lang=await import('./engine/i18n/i18n.js');
+        const old=lang.locale(), zh=G.factionName(g,4);
+        lang.setLocale('en');
+        const en=G.factionName(g,4);
+        lang.setLocale(old);
+        return [zh,en];
+      });
+      assert.deepEqual(names,['并州义军','Bing Volunteers']);
+    }
     const result=await page.evaluate(()=>{
       const {G,g}=window.__game;
       const written=G.save(g,1);

@@ -1,16 +1,15 @@
 // Headless war-map soak: AI vs AI on the field engine for N random wars.
-import { readOpening } from '../database/read_base.mjs';
-import { setData, newGame, citiesOf } from '../../engine/core/game/game.js';
+import {loadCampaign} from './campaign.mjs';
+import { newGame, citiesOf } from '../../engine/core/game/game.js';
 import { setupWar, resolveWar } from '../../engine/core/battle/warcore.js';
 import { Field } from '../../engine/core/battle/field.js';
-setData((await readOpening()).data);
-const N = Number(process.argv[2] || 50), why = {}, days = [];
+const {args}=await loadCampaign();
+const N = Number(args[0] || 50), why = {}, days = [];
 let duels = 0, deaths = 0, caps = 0;
 for (let i = 0; i < N; i++) {
   const g = newGame(4, 1, i + 1);
-  const src = g.cities[i % 30];
+  const src = g.cities[i % g.cities.length];
   if (src.faction === 7 || src.officers.length < 2) continue;
-  const tgt = src.id && g.cities[(src.id + 1) % 30];
   const to = (await import('../../engine/core/game/game.js')).roads(src.id).find((n) => g.cities[n].faction !== src.faction && g.cities[n].officers.length);
   if (to == null) continue;
   const ids = src.officers.slice(0, Math.min(3, src.officers.length));
