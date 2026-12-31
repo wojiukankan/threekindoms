@@ -73,3 +73,19 @@ test('borrowed terrain has local entry, retreat and restored battle positions',a
   const result=autoBattle(g,war);
   assert.equal(g.cities[to].faction,result.attWins?war.attacker:war.defender);
 });
+
+test('exported 32-city geography matches the old pack without applying it twice',async()=>{
+  const legacy=await readContent({pack:'sample-cities'});
+  const converted=await readContent({scenario:'sample-32',pack:'sample-cities'});
+  assert.deepEqual(converted.errors,[]);
+  assert.equal(converted.source.pack,null);
+  assert.equal(converted.data.cities.length,32);
+  const graph=d=>d.cities.map(({key,roads,lon,lat,seat,facilities})=>({key,roads,lon,lat,seat,facilities}));
+  assert.deepEqual(graph(converted.data),graph(legacy.data));
+  assert.deepEqual(converted.data.maps,legacy.data.maps);
+  assert.deepEqual(converted.data.villages,legacy.data.villages);
+  for(const c of legacy.data.cities) for(const n of c.roads)
+    assert.deepEqual(converted.data.deploy[c.id][n],legacy.data.deploy[c.id][n]??Object.values(legacy.data.deploy[c.id])[0]);
+  await opening('sample-32');
+  assert.equal(G.cityName(30),'会稽');
+});

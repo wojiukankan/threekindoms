@@ -1,0 +1,98 @@
+{
+  "liao_dong": {
+    "terrain": 0
+  },
+  "you_zhou": {
+    "terrain": 1
+  },
+  "bing_zhou": {
+    "terrain": 2
+  },
+  "qing_zhou": {
+    "terrain": 3
+  },
+  "ji_zhou": {
+    "terrain": 4
+  },
+  "xi_an_yang": {
+    "terrain": 5
+  },
+  "liang_zhou": {
+    "terrain": 6
+  },
+  "an_ding": {
+    "terrain": 7
+  },
+  "chang_an": {
+    "terrain": 8
+  },
+  "xi_ping_guan": {
+    "terrain": 9
+  },
+  "xu_zhou": {
+    "terrain": 10
+  },
+  "yan_zhou": {
+    "terrain": 11
+  },
+  "luo_yang": {
+    "terrain": 12
+  },
+  "xin_ye": {
+    "terrain": 13
+  },
+  "yu_zhou": {
+    "terrain": 14
+  },
+  "jian_ye": {
+    "terrain": 15
+  },
+  "yang_zhou": {
+    "terrain": 16
+  },
+  "jian_an": {
+    "terrain": 17
+  },
+  "jiao_zhou": {
+    "terrain": 18
+  },
+  "yu_lin": {
+    "terrain": 19
+  },
+  "jiang_xia": {
+    "terrain": 20
+  },
+  "jing_zhou": {
+    "terrain": 21
+  },
+  "heng_yang": {
+    "terrain": 22
+  },
+  "chang_sha": {
+    "terrain": 23
+  },
+  "ling_ling": {
+    "terrain": 24
+  },
+  "han_zhong": {
+    "terrain": 25
+  },
+  "cheng_du": {
+    "terrain": 26
+  },
+  "fu_ling": {
+    "terrain": 27
+  },
+  "yun_nan": {
+    "terrain": 28
+  },
+  "yong_chang": {
+    "terrain": 29
+  },
+  "kuai_ji": {
+    "terrain": 17
+  },
+  "yu_zhang": {
+    "terrain": 23
+  }
+}

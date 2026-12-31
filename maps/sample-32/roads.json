@@ -1,0 +1,200 @@
+{
+  "liao_dong": [
+    "you_zhou",
+    "qing_zhou"
+  ],
+  "you_zhou": [
+    "liao_dong",
+    "bing_zhou",
+    "ji_zhou",
+    "qing_zhou"
+  ],
+  "bing_zhou": [
+    "you_zhou",
+    "ji_zhou",
+    "xi_an_yang",
+    "chang_an"
+  ],
+  "qing_zhou": [
+    "liao_dong",
+    "you_zhou",
+    "ji_zhou",
+    "xu_zhou"
+  ],
+  "ji_zhou": [
+    "bing_zhou",
+    "luo_yang",
+    "yan_zhou",
+    "qing_zhou",
+    "you_zhou"
+  ],
+  "xi_an_yang": [
+    "an_ding",
+    "chang_an",
+    "bing_zhou"
+  ],
+  "liang_zhou": [
+    "an_ding",
+    "xi_ping_guan"
+  ],
+  "an_ding": [
+    "liang_zhou",
+    "xi_ping_guan",
+    "han_zhong",
+    "chang_an",
+    "xi_an_yang"
+  ],
+  "chang_an": [
+    "xi_an_yang",
+    "an_ding",
+    "han_zhong",
+    "xin_ye",
+    "luo_yang",
+    "bing_zhou"
+  ],
+  "xi_ping_guan": [
+    "cheng_du",
+    "han_zhong",
+    "an_ding",
+    "liang_zhou"
+  ],
+  "xu_zhou": [
+    "qing_zhou",
+    "yan_zhou",
+    "yang_zhou",
+    "jian_ye"
+  ],
+  "yan_zhou": [
+    "ji_zhou",
+    "luo_yang",
+    "yu_zhou",
+    "yang_zhou",
+    "xu_zhou"
+  ],
+  "luo_yang": [
+    "chang_an",
+    "xin_ye",
+    "jing_zhou",
+    "yu_zhou",
+    "yan_zhou",
+    "ji_zhou"
+  ],
+  "xin_ye": [
+    "chang_an",
+    "heng_yang",
+    "jing_zhou",
+    "luo_yang"
+  ],
+  "yu_zhou": [
+    "luo_yang",
+    "jing_zhou",
+    "jiang_xia",
+    "yang_zhou",
+    "yan_zhou"
+  ],
+  "jian_ye": [
+    "xu_zhou",
+    "yang_zhou",
+    "jian_an",
+    "kuai_ji"
+  ],
+  "yang_zhou": [
+    "yan_zhou",
+    "yu_zhou",
+    "jiang_xia",
+    "jian_an",
+    "jian_ye",
+    "xu_zhou"
+  ],
+  "jian_an": [
+    "jian_ye",
+    "yang_zhou",
+    "jiang_xia",
+    "jiao_zhou",
+    "kuai_ji"
+  ],
+  "jiao_zhou": [
+    "jian_an",
+    "chang_sha",
+    "jiang_xia"
+  ],
+  "yu_lin": [
+    "ling_ling",
+    "heng_yang",
+    "yun_nan"
+  ],
+  "jiang_xia": [
+    "jing_zhou",
+    "chang_sha",
+    "jiao_zhou",
+    "jian_an",
+    "yang_zhou",
+    "yu_zhou",
+    "yu_zhang"
+  ],
+  "jing_zhou": [
+    "heng_yang",
+    "ling_ling",
+    "chang_sha",
+    "jiang_xia",
+    "yu_zhou",
+    "luo_yang",
+    "xin_ye"
+  ],
+  "heng_yang": [
+    "fu_ling",
+    "yu_lin",
+    "ling_ling",
+    "jing_zhou",
+    "xin_ye"
+  ],
+  "chang_sha": [
+    "jing_zhou",
+    "ling_ling",
+    "jiao_zhou",
+    "jiang_xia"
+  ],
+  "ling_ling": [
+    "heng_yang",
+    "yu_lin",
+    "chang_sha",
+    "jing_zhou"
+  ],
+  "han_zhong": [
+    "xi_ping_guan",
+    "cheng_du",
+    "fu_ling",
+    "chang_an",
+    "an_ding"
+  ],
+  "cheng_du": [
+    "yong_chang",
+    "yun_nan",
+    "fu_ling",
+    "han_zhong",
+    "xi_ping_guan"
+  ],
+  "fu_ling": [
+    "han_zhong",
+    "cheng_du",
+    "yun_nan",
+    "heng_yang"
+  ],
+  "yun_nan": [
+    "cheng_du",
+    "yong_chang",
+    "yu_lin",
+    "fu_ling"
+  ],
+  "yong_chang": [
+    "cheng_du",
+    "yun_nan"
+  ],
+  "kuai_ji": [
+    "jian_ye",
+    "jian_an"
+  ],
+  "yu_zhang": [
+    "jiang_xia"
+  ]
+}

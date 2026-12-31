@@ -1,0 +1,23 @@
+{
+  "id": "sample-32",
+  "version": "1.0.0",
+  "files": {
+    "battles": "maps/vanilla-30/battles.json",
+    "fields": "maps/vanilla-30/fields.json",
+    "cities": "maps/sample-32/cities.json",
+    "sites": "maps/sample-32/sites.json",
+    "roads": "maps/sample-32/roads.json",
+    "bindings": "maps/sample-32/bindings.json",
+    "locales": "maps/sample-32/locales.json"
+  },
+  "resources": {
+    "board": "assets/maps/sandtable/board/board.json",
+    "flat": "assets/maps/sandtable/flat/board.json",
+    "regions": "assets/maps/sandtable/regions/index.json",
+    "ground": "assets/maps/warground/maps"
+  },
+  "boards": [],
+  "includes": [
+    "sample-cities"
+  ]
+}

@@ -11,9 +11,13 @@ export async function assemble(read,{scenario=DEFAULT_SCENARIO,pack,regions,lega
 }
 
 export async function overlayPack(base,id,read,regions) {
+  if (base.data.geography?.includes?.includes(id)) return structuredClone(base);
   const {pack,errors}=await readPack(id,read);
   if (errors.length) return {...base,errors};
   const result=mergePack(base.data,pack,{regions});
   if (result.errors.length) return {...base,errors:result.errors};
+  for (const [lang,dict] of Object.entries(base.data.strings??{})) {
+    result.data.strings[lang]={...dict,...result.data.strings[lang]};
+  }
   return {data:result.data,source:{...base.source,pack:id},errors:[]};
 }

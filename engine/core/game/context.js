@@ -102,7 +102,7 @@ export async function loadWithPack(search = globalThis.location?.search ?? '', r
   if (id == null) { try { id = localStorage.getItem(PACK_CHOICE); } catch {} }
   if (!id || id === 'none') return { pack: null, errors: [] };
   const errors = await usePack(id, { fetchJson:reader?.(id), regions: await loadRegions() });
-  return { pack: id, errors };
+  return { pack: errors.length ? id : D.pack?.id ?? null, errors };
 }
 // The official extension regions that are open to packs (design §5.5): assets/maps/sandtable/regions/index.json, { name: { lon, lat } }.
 export async function loadRegions() {

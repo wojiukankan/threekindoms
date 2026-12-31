@@ -1,0 +1,320 @@
+{
+  "cities": [
+    {
+      "id": 0,
+      "key": "liao_dong",
+      "lon": 123.17,
+      "lat": 41.27,
+      "tier": "county",
+      "seat": "liao_dong"
+    },
+    {
+      "id": 1,
+      "key": "you_zhou",
+      "lon": 116.4,
+      "lat": 39.9,
+      "tier": "major",
+      "seat": "you_zhou",
+      "hist": "bei_ping"
+    },
+    {
+      "id": 2,
+      "key": "bing_zhou",
+      "lon": 112.55,
+      "lat": 37.75,
+      "tier": "county",
+      "seat": "bing_zhou",
+      "hist": "jin_yang"
+    },
+    {
+      "id": 3,
+      "key": "qing_zhou",
+      "lon": 118.3,
+      "lat": 36.85,
+      "tier": "county",
+      "seat": "qing_zhou",
+      "hist": "bei_hai"
+    },
+    {
+      "id": 4,
+      "key": "ji_zhou",
+      "lon": 114.35,
+      "lat": 36.3,
+      "tier": "major",
+      "seat": "ji_zhou",
+      "hist": "ye",
+      "fort": true
+    },
+    {
+      "id": 5,
+      "key": "xi_an_yang",
+      "lon": 109,
+      "lat": 40.8,
+      "tier": "county",
+      "seat": "xi_an_yang",
+      "hist": "wu_yuan",
+      "bank": [
+        "yellow_river",
+        "left"
+      ]
+    },
+    {
+      "id": 6,
+      "key": "liang_zhou",
+      "lon": 102.63,
+      "lat": 37.93,
+      "tier": "county",
+      "seat": "liang_zhou",
+      "hist": "wu_wei"
+    },
+    {
+      "id": 7,
+      "key": "an_ding",
+      "lon": 107.55,
+      "lat": 35.55,
+      "tier": "county",
+      "seat": "an_ding"
+    },
+    {
+      "id": 8,
+      "key": "chang_an",
+      "lon": 108.9,
+      "lat": 34.3,
+      "tier": "capital",
+      "seat": "chang_an",
+      "bank": [
+        "wei_river",
+        "right"
+      ]
+    },
+    {
+      "id": 9,
+      "key": "xi_ping_guan",
+      "lon": 101.78,
+      "lat": 36.62,
+      "tier": "pass",
+      "seat": "xi_ping_guan",
+      "hist": "jin_cheng"
+    },
+    {
+      "id": 10,
+      "key": "xu_zhou",
+      "lon": 117.95,
+      "lat": 34.3,
+      "tier": "county",
+      "seat": "xu_zhou",
+      "hist": "xia_pi"
+    },
+    {
+      "id": 11,
+      "key": "yan_zhou",
+      "lon": 116.2,
+      "lat": 35.1,
+      "tier": "county",
+      "seat": "yan_zhou",
+      "hist": "chen_liu"
+    },
+    {
+      "id": 12,
+      "key": "luo_yang",
+      "lon": 112.45,
+      "lat": 34.68,
+      "tier": "capital",
+      "seat": "luo_yang"
+    },
+    {
+      "id": 13,
+      "key": "xin_ye",
+      "lon": 112.36,
+      "lat": 32.52,
+      "tier": "county",
+      "seat": "xin_ye"
+    },
+    {
+      "id": 14,
+      "key": "yu_zhou",
+      "lon": 115.78,
+      "lat": 33.85,
+      "tier": "county",
+      "seat": "yu_zhou",
+      "hist": "xu_chang"
+    },
+    {
+      "id": 15,
+      "key": "jian_ye",
+      "lon": 118.78,
+      "lat": 32.05,
+      "tier": "major",
+      "seat": "jian_ye",
+      "fort": true,
+      "bank": [
+        "yangtze",
+        "right"
+      ]
+    },
+    {
+      "id": 16,
+      "key": "yang_zhou",
+      "lon": 116.78,
+      "lat": 32.57,
+      "tier": "county",
+      "seat": "yang_zhou",
+      "hist": "shou_chun",
+      "bank": [
+        "huai_river",
+        "right"
+      ]
+    },
+    {
+      "id": 17,
+      "key": "jian_an",
+      "lon": 118.32,
+      "lat": 27.05,
+      "tier": "county",
+      "seat": "jian_an"
+    },
+    {
+      "id": 18,
+      "key": "jiao_zhou",
+      "lon": 113.27,
+      "lat": 23.13,
+      "tier": "county",
+      "seat": "jiao_zhou",
+      "hist": "nan_hai",
+      "bank": [
+        "pearl_river",
+        "left"
+      ]
+    },
+    {
+      "id": 19,
+      "key": "yu_lin",
+      "lon": 109.6,
+      "lat": 23.1,
+      "tier": "county",
+      "seat": "yu_lin",
+      "bank": [
+        "pearl_river",
+        "left"
+      ]
+    },
+    {
+      "id": 20,
+      "key": "jiang_xia",
+      "lon": 114.85,
+      "lat": 30.75,
+      "tier": "county",
+      "seat": "jiang_xia",
+      "bank": [
+        "yangtze",
+        "left"
+      ]
+    },
+    {
+      "id": 21,
+      "key": "jing_zhou",
+      "lon": 112.19,
+      "lat": 30.35,
+      "tier": "major",
+      "seat": "jing_zhou",
+      "hist": "nan_jun",
+      "bank": [
+        "yangtze",
+        "left"
+      ]
+    },
+    {
+      "id": 22,
+      "key": "heng_yang",
+      "lon": 112.57,
+      "lat": 26.89,
+      "tier": "county",
+      "seat": "heng_yang",
+      "bank": [
+        "xiang_river",
+        "left"
+      ]
+    },
+    {
+      "id": 23,
+      "key": "chang_sha",
+      "lon": 112.98,
+      "lat": 28.2,
+      "tier": "county",
+      "seat": "chang_sha",
+      "bank": [
+        "xiang_river",
+        "right"
+      ]
+    },
+    {
+      "id": 24,
+      "key": "ling_ling",
+      "lon": 111.61,
+      "lat": 26.22,
+      "tier": "county",
+      "seat": "ling_ling"
+    },
+    {
+      "id": 25,
+      "key": "han_zhong",
+      "lon": 107.03,
+      "lat": 33.07,
+      "tier": "pass",
+      "seat": "han_zhong",
+      "bank": [
+        "han_river",
+        "left"
+      ]
+    },
+    {
+      "id": 26,
+      "key": "cheng_du",
+      "lon": 104.07,
+      "lat": 30.67,
+      "tier": "major",
+      "seat": "cheng_du",
+      "fort": true
+    },
+    {
+      "id": 27,
+      "key": "fu_ling",
+      "lon": 108.17,
+      "lat": 29.3,
+      "tier": "county",
+      "seat": "fu_ling"
+    },
+    {
+      "id": 28,
+      "key": "yun_nan",
+      "lon": 100.6,
+      "lat": 25.48,
+      "tier": "county",
+      "seat": "yun_nan"
+    },
+    {
+      "id": 29,
+      "key": "yong_chang",
+      "lon": 99.17,
+      "lat": 25.12,
+      "tier": "county",
+      "seat": "yong_chang"
+    },
+    {
+      "id": 30,
+      "key": "kuai_ji",
+      "lon": 120.48,
+      "lat": 29.85,
+      "tier": "county",
+      "seat": "kuai_ji"
+    },
+    {
+      "id": 31,
+      "key": "yu_zhang",
+      "lon": 115.44,
+      "lat": 28.98,
+      "tier": "county",
+      "seat": "yu_zhang"
+    }
+  ]
+}

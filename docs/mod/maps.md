@@ -33,3 +33,13 @@ MOD 可用 G.roads(id) 获取邻居，G.routeStep(起点,终点,允许经过的�
 ```sh
 node tools/assets/maps/bake_strategy_flat.mjs /tmp/map-images --terrain-only --dest /tmp/terrain
 ```
+
+## MAP06 · 数据包转地图
+
+```sh
+node tools/maps/export_map.mjs my-map vanilla-189 sample-cities /tmp/export
+```
+
+输出在 /tmp/export/maps/my-map。第一个参数是新地图 id，第二个参数选用底图所属剧本，第三个是旧包。省略输出根目录时写入当前项目，使用新的 id 以免覆盖已有文件。导出只包含地理和城市名称，不包含开局资产和新增人物。地图清单中的 includes 标出已合入的包，加载时不会再加一次。
+
+[32 城示例](../../maps/sample-32/map.json)使用相同的城路。测试入口为 ?scenario=sample-32。它的独立剧本定义 cities.json，shared 指向原版剧本的武将、事件和策略文件。旧包仍可用 ?pack=sample-cities 打开，沿用旧包存档。

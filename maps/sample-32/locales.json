@@ -1,0 +1,14 @@
+{
+  "zh-Hans": {
+    "city.kuai_ji": "会稽",
+    "seat.kuai_ji": "山阴（绍兴）",
+    "city.yu_zhang": "豫章",
+    "seat.yu_zhang": "南昌"
+  },
+  "en": {
+    "city.kuai_ji": "Kuaiji",
+    "city.yu_zhang": "Yuzhang",
+    "seat.kuai_ji": "Shanyin (Shaoxing)",
+    "seat.yu_zhang": "Nanchang"
+  }
+}

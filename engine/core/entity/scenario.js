@@ -14,13 +14,14 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
   const dir = 'scenarios/' + id;
   const [scenario, catalog] = await Promise.all([read(dir+'/scenario.json'), mapCatalog(read)]);
   // Earlier scenario manifests could use map as a save namespace only.
+  const sharedDir=scenario.shared ? 'scenarios/'+scenario.shared : dir;
   const binding = scenario.map?.id ?? scenario.map;
   const [layout, people, equipment, composition, formations, skirmish_maps,
     shared, roster, holdings, events, strategy] = await Promise.all([
     readMap(read, catalog.includes(binding) ? binding : DEFAULT_MAP),
     ...['database/officers/index', 'database/equipment/index', 'database/troops/composition',
       'database/troops/formations', 'database/maps/skirmishes', 'database/rules',
-      dir + '/officers', dir + '/cities', dir + '/events', dir + '/strategy',
+      sharedDir + '/officers', dir + '/cities', sharedDir + '/events', sharedDir + '/strategy',
     ].map(path => read(path + '.json')),
   ]);
   const { cities: places, sites: map, battles: maps, fields } = layout;
