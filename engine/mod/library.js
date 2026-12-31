@@ -2,13 +2,13 @@ import { unpack } from './archive.js';
 
 function transact(mode, run) {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('hd2d-local-mods', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('zips');
+    const request = indexedDB.open('hd2d-bundles', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('bundles');
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
-      const db = request.result, tx = db.transaction('zips', mode);
+      const db = request.result, tx = db.transaction('bundles', mode);
       tx.onabort = () => reject(tx.error);
-      const result = run(tx.objectStore('zips'));
+      const result = run(tx.objectStore('bundles'));
       tx.oncomplete = () => resolve(result?.result);
       db.close();
     };
@@ -24,22 +24,20 @@ export async function updateLibrary(changes) {
 }
 
 export async function library(report = console.warn) {
-  const installed = [];
+  const bundles = [];
   try {
     const archives = globalThis.desktop?.readMods ? await desktop.readMods()
-      : await transact('readonly',store=>{
-          const keys=store.getAllKeys(), values=store.getAll();
-          return {get result(){return values.result.map((bytes,i)=>({bytes,key:keys.result[i]}));}};
-        });
-    for (const archive of archives) {
-      try {
-        const item=unpack(archive.bytes??archive);
-        item.storageKey=archive.key??item.id;
-        installed.push(item);
-      } catch (error) { report(error); }
+      : await transact('readonly',store=>store.getAll());
+    for (const bytes of archives) {
+      try { bundles.push(unpack(bytes)); }
+      catch (error) { report(error); }
     }
   } catch (error) { report(error); }
-  return installed;
+  return bundles;
+}
+
+export function activeComponents(bundles) {
+  return overlay([], bundles.flatMap(b=>b.items));
 }
 
 export const contentKey = p => p.kind && p.kind!=='mod' ? p.kind+'.'+p.id : p.id;

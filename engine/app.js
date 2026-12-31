@@ -77,8 +77,9 @@ const optional = (p) => p.catch(() => null);
 // Text from outside the game (an error's message) going into markup (a toast): shown as its own characters, never as tags.
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // The data pack in play (core/entity/pack.js, ?pack= or the title screen's choice): { pack, errors }, errors when it would not load.
-import { contentReader, library, overlay, packReader } from './mod/library.js';
-const installed = await library(error => mods.report('ZIP', error));
+import { activeComponents, contentReader, library, overlay, packReader } from './mod/library.js';
+const bundles = await library(error => mods.report('ZIP', error));
+const installed = activeComponents(bundles);
 const campaignRead=contentReader(installed,json);
 const campaignParams=new URLSearchParams(location.search);
 const allCampaigns=await scenarioCatalog(campaignRead,{samples:true});
@@ -1857,7 +1858,7 @@ async function title() {
         if (id) switchCampaign(id,'records');
       }},t('campaign.records')) : null,
       // 数据包 is still exploration (not in 0.3.7's notes): the button shows only with ?packs, or while a pack is on so it can be turned off.
-      h('button', { class:'btn', 'data-mod-manager':'1', onclick:() => manage(bundled, installed) }, managerTitle),
+      h('button', { class:'btn', 'data-mod-manager':'1', onclick:() => manage(bundled, bundles) }, managerTitle),
       ...modButtons('title', null),
       packMenu() ? h('button', { class: 'btn', onclick: () => { audio.unlock(); pickPack(); } }, t('system.packs'), h('small', {}, G.data().pack ? `${G.packName()} · ${G.data().pack.version}` : t('system.pack_base'))) : null,
       shellQuit() ? h('button', { class: 'btn', onclick: () => quitGame() }, t('records.quit')) : null],
