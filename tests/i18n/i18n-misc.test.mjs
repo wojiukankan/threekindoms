@@ -3,7 +3,7 @@
 // data names by river key (base-map.json "bank": ["xiang_river", "left"]).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { read } from '../../tools/database/read_base.mjs';
 import { setLocale, table } from '../../engine/i18n/i18n.js';
 
 const { RECORD_ACTIONS } = await import('../../engine/input/padrecords.js');
@@ -64,7 +64,7 @@ test('every key these namespaces name has its English, and the zh-Hans text its 
 });
 
 test('the rivers are keyed as the banks name them, and a bank holds: 衡阳 stays west of the 湘江', () => {
-  const sites = JSON.parse(readFileSync(new URL('../../maps/vanilla-30/base-map.json', import.meta.url))).cities;
+  const sites = read('maps/vanilla-30/base-map.json').cities;
   const keys = new Set(RIVERS.map((r) => r.key));
   for (const s of sites.filter((c) => c.bank)) assert.ok(keys.has(s.bank[0]), `${s.key}: no river ${s.bank[0]}`);
   for (const r of RIVERS) assert.ok(table('en')[`river.${r.key}`], `river.${r.key} has a name`);

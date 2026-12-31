@@ -1795,8 +1795,10 @@ async function pendingLoad() {
 const packMenu = () => localPacks.length || !!G.data().pack || new URLSearchParams(location.search).has('packs');
 async function pickPack() {
   const desktopPacks = window.desktop ? await optional(json('user-packs.json')) : [];
-  const list = overlay(shipped.index('mods/index.json'),[
-    ...(desktopPacks??[]), ...localPacks.map(({id,name,version,author})=>({id,name,version,author,local:true})),
+  const basePacks = shipped.index('mods/index.json');
+  const list = overlay(basePacks,[
+    ...(desktopPacks??[]).filter(p=>!basePacks.some(base=>base.id===p.id)),
+    ...localPacks.map(({id,name,version,author})=>({id,name,version,author,local:true})),
   ]);
   const now = G.data().pack?.id ?? null;
   const choice = await modal(t('system.packs'), (close) => [

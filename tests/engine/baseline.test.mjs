@@ -3,17 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { readBase } from '../../tools/database/read_base.mjs';
+import { read, readBase } from '../../tools/database/read_base.mjs';
 import { readPack, mergePack } from '../../engine/core/entity/pack.js';
 import * as G from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 
 const base=await readBase();
-const {pack,errors}=await readPack('sample-cities',async path=>{
-  try { return JSON.parse(readFileSync(new URL('../../'+path,import.meta.url))); }
-  catch(e) { if (e.code!=='ENOENT') throw e; }
-});
+const {pack,errors}=await readPack('sample-cities',read);
 assert.deepEqual(errors,[]);
 const extra=mergePack(base,pack);
 assert.deepEqual(extra.errors,[]);

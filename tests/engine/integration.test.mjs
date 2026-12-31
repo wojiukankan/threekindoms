@@ -2,13 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../../engine/core/game/game.js';
 import { mods } from '../../engine/mod/runtime.js';
-import { readContent } from '../../tools/database/read_base.mjs';
+import { read, readContent } from '../../tools/database/read_base.mjs';
 import { assemble } from '../../engine/core/entity/assembly.js';
-import { readFileSync } from 'node:fs';
 
 test('a second scenario uses the same entity keys after input shuffling',async()=>{
   const result=await assemble(path=>{
-    const row=JSON.parse(readFileSync(path.replace('demo-184','vanilla-189')));
+    const row=read(path.replace('demo-184','vanilla-189'));
     if(path.endsWith('/scenario.json')) {
       row.start.year=184;
       row.factions.reverse();

@@ -2,7 +2,7 @@
 // Exit 0 when everything holds, otherwise one line per violation and exit 1.
 //   1. engine/**/*.js: the static import graph (import … from, import '…', export … from) has no cycle. Dynamic import()
 //      is listed separately and never counts as an edge.
-//   2. engine/core, mods/vanilla and the pure MOD runtime import only rule-layer modules (no three, no bare package, nothing outside the rule layer).
+//   2. engine/core, vanilla rules and the pure MOD runtime import only rule-layer modules (no three, no bare package, nothing outside the rule layer).
 //   3. The build and mirror hooks still hit: every WEBP entry of platforms/desktop/build-app.mjs (its `in` file exists and holds
 //      ref[0]) and, in the private repository, every public.json rule of tools/opensource works in export order.
 //      Every relative specifier (static or dynamic) must resolve: to a .js under engine/, or, for a target outside engine/ or not
@@ -76,8 +76,8 @@ export function findCycles(files) {
 }
 
 // Check the runtime itself too: it cannot pull in the plugin loader, preferences or UI.
-const isRuleModule = f => f === 'resources/maps.js' || f.startsWith('core/') || f.startsWith('../mods/vanilla/') || f === 'mod/runtime.js' || f === 'mod/state.js'
-  || ['mod/definitions.js', 'mod/scenarios.js', 'mod/diagnostics.js'].includes(f)
+const isRuleModule = f => f === 'resources/maps.js' || f.startsWith('core/') || f.startsWith('../mods/vanilla/rulesets/') || f === 'mod/runtime.js' || f === 'mod/state.js'
+  || ['mod/catalog.js', 'mod/bundle.js', 'mod/definitions.js', 'mod/scenarios.js', 'mod/diagnostics.js'].includes(f)
   || f === 'i18n/i18n.js' || f.startsWith('i18n/locales/');
 export function coreViolations(files) {
   const bad = [];

@@ -5,9 +5,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { catalog } from '../../tools/mods/catalog.mjs';
 import { readTables } from '../../tools/i18n/i18n_build.mjs';
 import { CJK } from '../../tools/i18n/i18n_lint.mjs';
 import { setData, name, nameMatches } from '../../engine/core/game/game.js';
@@ -21,9 +22,10 @@ const json = (rel) => JSON.parse(readFileSync(join(MVP, rel), 'utf8'));
 const has = (rel) => existsSync(join(MVP, rel));
 const { tables } = readTables();
 const ZH = tables['zh-Hans'], EN = tables.en;
-const D = json('tools/legacy/game-data.json'), B = json('maps/vanilla-30/base-map.json');
+const D = json('tools/legacy/game-data.json'), B = json(catalog.resolve('maps/vanilla-30/base-map.json'));
 const REGIONS = readdirSync(join(MVP, 'tools/regions')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
-const PACKS = readdirSync(join(MVP, 'mods'), { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(MVP, 'mods', e.name, 'pack.json'))).map((e) => e.name).sort();
+const PACKS = catalog.index('mods/index.json').map(({ id }) => id);
+const packDir = id => dirname(catalog.resolve(`mods/${id}/pack.json`));
 const node = (...args) => spawnSync(process.execPath, args, { cwd: MVP, encoding: 'utf8' });
 
 // Every key and every string of a parsed JSON value (so a \u escape counts too), with where it stands.
@@ -34,10 +36,10 @@ function* strings(v, at = '') {
 }
 
 test('the data, the map, the shipped packs\' data files and the overseas regions hold no Chinese', () => {
-  const files = ['tools/legacy/game-data.json', 'maps/vanilla-30/base-map.json',
-    ...PACKS.flatMap((id) => readdirSync(join(MVP, 'mods', id)).filter((f) => f.endsWith('.json')).map((f) => `mods/${id}/${f}`)), // not locales/
+  const files = ['tools/legacy/game-data.json', catalog.resolve('maps/vanilla-30/base-map.json'),
+    ...PACKS.flatMap((id) => readdirSync(join(MVP, packDir(id))).filter((f) => f.endsWith('.json')).map((f) => `${packDir(id)}/${f}`)), // not locales/
     ...REGIONS.map((r) => `tools/regions/${r}.json`)];
-  assert.ok(files.includes('mods/sample-cities/cities.json'), files.join(' '));
+  assert.ok(files.includes(`${packDir('sample-cities')}/cities.json`), files.join(' '));
   const hits = [];
   for (const f of files) {
     const data = json(f);
@@ -218,7 +220,7 @@ test('the overseas regions: every river, lake and range has a key, and the gener
 
 test('the shipped packs are format 2 and name what they add in zh-Hans and English', () => {
   for (const id of PACKS) {
-    const dir = `mods/${id}`, read = (f) => (has(`${dir}/${f}`) ? json(`${dir}/${f}`) : undefined);
+    const dir = packDir(id), read = (f) => (has(`${dir}/${f}`) ? json(`${dir}/${f}`) : undefined);
     assert.equal(read('pack.json').game, 2, `${id}: pack.json game`);
     const zh = read('locales/zh-Hans.json') ?? {}, en = read('locales/en.json') ?? {};
     const names = ['pack.name', ...(read('cities.json')?.add ?? []).map((c) => `city.${c.key}`), ...(read('officers.json')?.add ?? []).map((o) => `officer.${o.key}`),

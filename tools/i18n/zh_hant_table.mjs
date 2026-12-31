@@ -35,7 +35,7 @@ export function shippedText() {
     ...walk(join(MVP, 'engine')).filter((f) => /\.(js|css)$/.test(f) && !f.endsWith(`${sep}zhtable.js`)),
     join(MVP, 'index.html'), join(MVP, 'tools/editor/save-editor.html'),
     ...sources.map(dir => join(dir, 'zh-Hans')).filter(existsSync).flatMap(walk).filter((f) => f.endsWith('.json')),
-    join(MVP, 'tools/legacy', 'game-data.json'), join(MVP, 'maps/vanilla-30', 'base-map.json'),
+    join(MVP, 'tools/legacy', 'game-data.json'),
     ...walk(join(MVP, 'mods')).filter((f) => f.endsWith('.json')),
   ];
   return files.map((f) => {

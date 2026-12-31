@@ -169,13 +169,13 @@ function startUpdater(send) {
 
 // Probed in order, any of them may be missing: the manifest's audio fallbacks, and a shipped pack's optional files (only
 // pack.json is required; core/entity/pack.js reads the rest when there).
-const EXPECTED_MISS = /^assets\/audio\/(original|remix)\/|^assets\/audio\/(sfx|bgm|cue)-[\w-]+\.mp3$|^mods\/[a-z0-9-]+\/(?:(?:cities|roads|factions|officers)|locales\/(?:zh-Hans|en|ja))\.json$/;
+const EXPECTED_MISS = /^assets\/audio\/(original|remix)\/|^assets\/audio\/(sfx|bgm|cue)-[\w-]+\.mp3$|^mods\/(?:[^/]+\/packs\/)?[a-z0-9-]+\/(?:(?:cities|roads|factions|officers)|locales\/(?:zh-Hans|en|ja))\.json$/;
 const missing = [];
 let bootError = null, bootErrorAt = 0, bootMissing = false; // the first thing that stops the game reaching its title; a module missing?
 const noteBootError = (msg, missing = false) => { if (!bootError) { bootError = msg; bootErrorAt = Date.now(); bootMissing = missing; } };
 // The player's own data packs (docs/战略地图数据包扩展设计_2026-11-17.md §5.6): folders under 文稿/Three Kingdoms HD-2D/mods, served
 // at mods/<id>/ beside the shipped ones, which win on a clash. Only a pack's fixed JSON files (engine/core/entity/pack.js PACK_FILES) are
-// read, never through a link; mods/index.json is the shipped list plus every folder here with a readable pack.json.
+// read, never through a link. user-packs.json lists local additions. mods/index.json stays the built-in bundle index.
 const USER_MODS = path.join(app.getPath('documents'), 'Three Kingdoms HD-2D', 'mods');
 const PACK_FILE = /^mods\/([a-z0-9][a-z0-9-]{0,39})\/(pack|cities|roads|factions|officers|locales\/(?:zh-Hans|en|ja))\.json$/;
 const plainFile = (f) => { try { return lstatSync(f).isFile(); } catch { return false; } };
@@ -194,14 +194,12 @@ function gameFile(rel) {
   const file = path.join(ROOT, rel);
   return file.startsWith(ROOT + path.sep) && existsSync(file) ? file : null;
 }
-function packIndex() {
-  let list = [];
-  try { list = JSON.parse(readFileSync(gameFile('mods/index.json'), 'utf8')); } catch {}
-  const have = new Set(list.map((p) => p.id));
+function userPackIndex() {
+  const list = [];
   let dirs = [];
   try { dirs = readdirSync(USER_MODS); } catch {}
   for (const id of dirs.sort()) {
-    if (have.has(id) || !PACK_FILE.test(`mods/${id}/pack.json`)) continue;
+    if (!PACK_FILE.test(`mods/${id}/pack.json`)) continue;
     const f = userPackFile(id, 'pack');
     if (!f) continue;
     try {
@@ -218,7 +216,7 @@ function serve(request) {
   const url = new URL(request.url);
   if (url.host !== 'game') return new Response('not found', { status: 404 });
   const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
-  if (rel === 'mods/index.json') return packIndex();
+  if (rel === 'user-packs.json') return userPackIndex();
   const own = PACK_FILE.exec(rel);
   if (own && !gameFile(`mods/${own[1]}/pack.json`)) {
     const f = userPackFile(own[1], own[2]);

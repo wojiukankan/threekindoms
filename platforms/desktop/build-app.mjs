@@ -3,7 +3,7 @@
 //   node platforms/desktop/build-app.mjs --generated-music     # no local audio: chiptune BGM stand-ins, committed SFX
 //   node platforms/desktop/build-app.mjs --no-original-music   # leave the original-game BGM out (SFX stay original)
 //   node platforms/desktop/build-app.mjs --official            # the release build: online updates on, and its snapshot (see build.json below)
-// Copies index.html, tools/editor/save-editor.html (系统 → 记录编辑 on the title), engine/, database/, maps/, scenarios/, mods/ (the shipped data packs) and the runtime assets (git-tracked plus untracked-but-not-ignored files,
+// Copies index.html, tools/editor/save-editor.html (系统 → 记录编辑 on the title), engine/, database/, mods/ (the shipped content) and the runtime assets (git-tracked plus untracked-but-not-ignored files,
 // so generator sources never ship), adds for every BGM slot each git-ignored local version the manifest
 // lists (the Suno remix in assets/audio/remix/ and the original track in assets/audio/original/), so the
 // package offers the same 曲目 choice (Remix / 原版) as local play, and the original-game SFX for
@@ -44,8 +44,11 @@ const mods = join(here, 'node_modules');
 
 // Generator inputs and editor-only material that the game never loads, the dropped generated score (新编, assets/audio/bgm-*), the
 // retired waist-up set (assets/characters/halfbody/, engine/ui/components/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
-const SKIP = [/^(?!(?:maps|scenarios)\/).*\/locales\/[^/]+\/[^/]+\.json$/, /^engine\/i18n\/GLOSSARY\.md$/, /(^|\/)source(\/|$)/, /^assets\/ui\/title-source/, /^assets\/characters\/halfbody\//, /^assets\/characters\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
-const KEEP = [/^index\.html$/, /^tools\/editor\/save-editor\.html$/, /^engine\//, /^database\//, /^maps\//, /^scenarios\//, /^mods\//, /^assets\//]; // mods/: the data packs shipped with the game (core/entity/pack.js)
+const SKIP = [/^(?:engine|database|mods\/vanilla\/(?:gameplay|rulesets))\/.*locales\/[^/]+\/[^/]+\.json$/, /^engine\/i18n\/GLOSSARY\.md$/, /(^|\/)source(\/|$)/, /^assets\/ui\/title-source/, /^assets\/characters\/halfbody\//, /^assets\/characters\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
+const KEEP = [/^index\.html$/, /^tools\/editor\/save-editor\.html$/, /^engine\//, /^database\//, /^mods\//, /^assets\//];
+// The distribution ships indexed source bundles once. ZIP releases are separate downloads.
+const shipped = new Set(JSON.parse(readFileSync(join(game, 'mods/index.json'), 'utf8')));
+SKIP.push({ test: f => f.startsWith('mods/') && f !== 'mods/index.json' && !shipped.has(f.split('/')[1]) });
 // An extension region of the 战略地图 ships only once it is open to packs (listed in its regions/index.json): until then no pack can
 // declare it, and its pictures would only weigh the package (docs/战略地图数据包_交接_2026-11-17.md).
 const REGIONS = 'assets/maps/sandtable/regions', regionIndex = join(game, REGIONS, 'index.json');
@@ -311,7 +314,7 @@ writeFileSync(join(out, 'vendor/fonts/fonts.css'), css);
 
 const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: game, encoding: 'utf8' }).trim();
 // Dirty means a change in what the package is made of (the KEEP paths above), not notes or captures under docs/.
-const dirty = execFileSync('git', ['status', '--porcelain', '--', 'index.html', 'tools/editor/save-editor.html', 'engine', 'database', 'maps', 'scenarios', 'mods', 'assets'], { cwd: game, encoding: 'utf8' }).trim() ? '+dirty' : '';
+const dirty = execFileSync('git', ['status', '--porcelain', '--', 'index.html', 'tools/editor/save-editor.html', 'engine', 'database', 'mods', 'assets'], { cwd: game, encoding: 'utf8' }).trim() ? '+dirty' : '';
 // version: the 说明 shows it (engine/app.js gameVersion), from the same package.json the release bumps (天使之翼723@devblog).
 const version = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8')).version;
 // --official (npm run release:*): the package players get, the only one that checks for and loads online updates (platforms/desktop/main.js,

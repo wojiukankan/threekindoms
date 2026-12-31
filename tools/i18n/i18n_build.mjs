@@ -20,9 +20,9 @@ const vars = (s) => new Set([...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1
 export const layout = (m) => `${JSON.stringify(m, null, 1)}\n`;
 // Built-in sources share the existing keys. User packs keep their runtime locale files.
 export const sources = [
-  'engine/i18n', 'database', 'scenarios/vanilla-189', 'mods/vanilla',
+  'engine/i18n', 'database', 'mods/vanilla/scenarios/vanilla-189', 'mods/vanilla/rulesets/vanilla',
   'tools/editor', 'tools/preview', 'platforms/desktop',
-  ...readdirSync(join(MVP, 'mods/official')).sort().map(id => 'mods/official/' + id),
+  ...JSON.parse(readFileSync(join(MVP, 'mods/vanilla/bundle.json'))).gameplay.map(id => 'mods/vanilla/gameplay/' + id),
 ].map(dir => join(MVP, dir, 'locales'));
 
 export function readTables(root) {

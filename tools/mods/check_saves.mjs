@@ -1,10 +1,9 @@
 // Compare records against an extracted baseline without touching a browser profile.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as current from '../../engine/core/game/game.js';
-import { readBase } from '../database/read_base.mjs';
+import { readBase, read } from '../database/read_base.mjs';
 import { mergePack,readPack } from '../../engine/core/entity/pack.js';
 
 const previous = await import(pathToFileURL(resolve(process.argv[2],'engine/core/game/game.js')));
@@ -15,10 +14,7 @@ Object.defineProperty(globalThis,'localStorage',{value:{
   removeItem:key=>store.delete(key),
 }});
 const base = await readBase();
-const {pack,errors} = await readPack('sample-cities',async path=>{
-  try { return JSON.parse(readFileSync(path)); }
-  catch (error) { if (error.code!=="ENOENT") throw error; }
-});
+const {pack,errors} = await readPack('sample-cities',read);
 assert.deepEqual(errors,[]);
 const extra = mergePack(base,pack);
 assert.deepEqual(extra.errors,[]);
