@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { unpack } from '../../engine/mod/archive.js';
+import { buildBundle } from '../../tools/mods/bundle.mjs';
+import { readFileSync } from 'node:fs';
 import { zipOf } from '../shared/zip.mjs';
 
 const json = row => Buffer.from(JSON.stringify(row));
@@ -19,6 +21,21 @@ test('one bundle, independent component roots, optional wrapper',()=>{
     assert.equal(items[2].json('../map.json'),undefined);
     assert.deepEqual(items[1].json('map.json'),row);
   }
+});
+test('a bundle and its components read their own README even in a wrapper directory', async()=>{
+  const source={...files, 'ReadMe.md':Buffer.from('整包说明'),
+    'mods/demo/readme.md':Buffer.from('玩法说明'), 'scenarios/demo/README.md':Buffer.from('剧本说明')};
+  const bundle=unpack(zipOf(Object.fromEntries(Object.entries(source).map(([k,v])=>['release/'+k,v]))));
+  assert.equal(await bundle.readme(),'整包说明');
+  assert.deepEqual(await Promise.all(bundle.items.map(p=>p.readme?.())),['剧本说明',undefined,'玩法说明']);
+  const single=unpack(zipOf({...files,'bundle.json':json({...row,mods:['demo']}),'mods/demo/README.md':Buffer.from('单项说明')}));
+  assert.equal(await single.readme(),'单项说明');
+});
+test('publishing a collection includes its guide alongside the gameplay notes',async()=>{
+  const root='mods/gameplay';
+  const bundle=unpack(buildBundle(JSON.parse(readFileSync(root+'/bundle.json')),root));
+  assert.equal(await bundle.readme(),readFileSync(root+'/README.md','utf8'));
+  assert.equal(await bundle.items.find(p=>p.id==='coalition').readme(),readFileSync(root+'/gameplay/coalition/readme.md','utf8'));
 });
 test('only bundles import and a missing component never returns a partial bundle',()=>{
   assert.throws(()=>unpack(zipOf({'mod.json':json(row),'main.js':files['mods/demo/main.js']})));

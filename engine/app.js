@@ -62,7 +62,8 @@ import { mods } from './mod/runtime.js';
 import { campaignPlan } from './mod/order.js';
 import { discover, loadPlugins } from './mod/loader.js';
 import { preferences } from './mod/storage.js';
-import { scenarioCatalog } from './core/entity/scenario.js';
+import { campaignEnabled, contentChoice, packMenuVisible } from './mod/content-prefs.js';
+import { DEFAULT_SCENARIO, scenarioCatalog } from './core/entity/scenario.js';
 import { campaignRecords, unavailableRecords } from './core/save/source.js';
 import { missingRequirements } from './mod/state.js';
 import { chooseCampaign,switchCampaign,pickCampaignRecord } from './ui/panels/campaign.js';
@@ -90,7 +91,8 @@ const installed = activeComponents(bundles);
 const campaignRead=contentReader(installed,shipped.reader(json));
 const campaignParams=new URLSearchParams(location.search);
 const allCampaigns=await scenarioCatalog(campaignRead,{samples:true});
-const campaigns=allCampaigns.filter(row=>!row.sample || campaignParams.has('scenarios'));
+const contentPrefs=preferences();
+const campaigns=allCampaigns.filter(row=>campaignEnabled(contentPrefs,row,campaignParams.has('scenarios')));
 const localPacks = installed.filter(p => p.pack);
 let packLoad = null;
 // Officers' pictures (engine/assets/artset.js): the shipped set, or the player's 旧版立绘包 in the desktop window when chosen.
@@ -1857,7 +1859,7 @@ async function pendingLoad() {
 // 数据包 (docs/战略地图数据包扩展设计_2026-11-17.md): the title's choice, from the packs mods/index.json lists (tools/mods/check_pack.mjs
 // --index); it holds for this browser until changed and takes a fresh page, as the boards and rules are built from it at boot.
 // ?pack=<id> on the address wins over it, so the choice drops that parameter.
-const packMenu = () => localPacks.length || !!G.data().pack || new URLSearchParams(location.search).has('packs');
+const packMenu = () => packMenuVisible(contentPrefs,shipped.index('mods/index.json'),localPacks,G.data().pack,campaignParams.has('packs'));
 async function pickPack() {
   const desktopPacks = window.desktop ? await optional(json('user-packs.json')) : [];
   // A mixed bundle has its own title. Read the pack's details only when this menu opens.
@@ -1873,7 +1875,7 @@ async function pickPack() {
   const list = overlay(basePacks,[
     ...(desktopPacks??[]).filter(p=>!basePacks.some(base=>base.id===p.id)),
     ...localPacks.map(({id,name,version,author})=>({id,name,version,author,local:true})),
-  ]);
+  ]).filter(p=>contentChoice(contentPrefs,'pack.'+p.id)!==false);
   const now = G.data().pack?.id ?? null;
   const choice = await modal(t('system.packs'), (close) => [
     h('p', { class: 'hint' }, t('system.pack_apart')),
@@ -1886,6 +1888,8 @@ async function pickPack() {
   if (choice == null || choice === (now ?? 'none')) return;
   try { localStorage.setItem(G.PACK_CHOICE, choice); } catch { return toast(`<em>${t('system.pack_save_failed')}</em>`); }
   const u = new URL(location.href); u.searchParams.delete('pack');
+  // Independent scenarios ignore the remembered pack. A pack picked here uses the base opening.
+  if (choice !== 'none' && G.contentSource().scenario !== DEFAULT_SCENARIO) u.searchParams.delete('scenario');
   await fade(true); location.replace(u);
 }
 // A pack that would not load: the page plays the base game, and says why once on the title.
@@ -1957,7 +1961,6 @@ async function title() {
         const id=await pickCampaignRecord(otherRecords);
         if (id) switchCampaign(id,'records');
       }},t('campaign.records')) : null,
-      // 数据包 is still exploration (not in 0.3.7's notes): the button shows only with ?packs, or while a pack is on so it can be turned off.
       h('button', { class:'btn', 'data-mod-manager':'1', onclick:openModManager }, managerTitle),
       ...modButtons('title', null),
       packMenu() ? h('button', { class: 'btn', onclick: () => { audio.unlock(); pickPack(); } }, t('system.packs'), h('small', {}, G.data().pack ? `${G.packName()} · ${G.data().pack.version}` : t('system.pack_base'))) : null,
@@ -1973,12 +1976,18 @@ async function title() {
 }
 
 async function newCampaign() {
+  const current=G.contentSource().scenario;
   if (campaigns.length>1) {
-    const current=G.contentSource().scenario;
     const choice=await chooseCampaign(campaigns,current,campaignRead,catalog,preferences(),rulesets);
     if (!choice) return;
     if (choice!==current) return switchCampaign(choice,'setup');
+  } else if (activeCampaign && !campaignEnabled(contentPrefs,activeCampaign,true)) {
+    // A direct link to an unlisted sample still opens it unless explicitly turned off.
+    return switchCampaign(DEFAULT_SCENARIO,'setup');
   }
+  // Keep the current page and its saves intact until the player explicitly starts a new game.
+  if (D.pack && contentChoice(contentPrefs,'pack.'+D.pack.id)===false)
+    return switchCampaign(current,'setup');
   setup();
 }
 async function setup() {
