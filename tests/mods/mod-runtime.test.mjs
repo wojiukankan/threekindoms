@@ -5,7 +5,8 @@ import { discover, loadPlugins } from '../../engine/mod/loader.js';
 
 test('load only enabled modules, dispose on reload and avoid duplicate registrations', async () => {
   const r = new Runtime(), log = [];
-  const catalog = await discover(r, url => url.pathname.endsWith('plugins.json') ? ['a','b'] : { entry: 'main.js' });
+  const catalog = await discover(r, url => url.pathname.endsWith('index.json') ? ['examples'] :
+    url.pathname.endsWith('bundle.json') ? {id:'examples',version:'1',gameplay:['a','b']} : { entry:'main.js' });
   const load = () => ({ register(mod) {
     mod.register('example', mod.id);
     mod.lifecycle({ new: () => log.push(mod.id), dispose: () => log.push('-' + mod.id) });
@@ -39,12 +40,13 @@ test('dependencies precede priority, async handlers run in order, modifiers comp
 test('nested official paths preserve catalog order and short preference keys', async () => {
   const r = new Runtime();
   const list = await discover(r, async url => {
-    if (url.pathname.endsWith('plugins.json')) return ['official/example','regular'];
-    if (url.pathname.includes('/official/')) await new Promise(resolve => setTimeout(resolve, 5));
+    if (url.pathname.endsWith('index.json')) return ['vanilla','other'];
+    if (url.pathname.endsWith('bundle.json')) return {id:'demo',version:1,gameplay:[url.pathname.includes('/vanilla/')?'example':'regular']};
+    if (url.pathname.includes('/vanilla/')) await new Promise(resolve => setTimeout(resolve, 5));
     return { entry:'main.js' };
   });
   assert.deepEqual(list.map(m => [m.id,m.official]), [['example',true],['regular',false]]);
-  assert.match(list[0].base.pathname, /mods\/official\/example\/$/);
+  assert.match(list[0].base.pathname, /mods\/vanilla\/gameplay\/example\/$/);
 });
 
 test('rule chains preserve false/null, accept replacements and read legacy snapshots without rewriting', async () => {

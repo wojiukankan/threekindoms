@@ -5,7 +5,7 @@ import * as G from '../../engine/core/game/game.js';
 import { readFileSync } from 'node:fs';
 
 test('browser, editor and Node agree across base → pack → base',async t=>{
-  t.mock.method(globalThis,'fetch',async path=>({json:()=>read(path)}));
+  t.mock.method(globalThis,'fetch',async path=>({json:()=>JSON.parse(readFileSync(path))}));
   await G.loadData();
   const data=structuredClone(G.data());
   const fetchJson=read;

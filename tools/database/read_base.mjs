@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { readScenario } from '../../engine/core/entity/scenario.js';
@@ -9,7 +9,7 @@ export const root = fileURLToPath(new URL('../../',import.meta.url));
 export function resolvePath(path) {
   const resolved = catalog.resolve(path);
   // Let authors check a newly created component before publishing the index.
-  if (resolved===path && /^(maps|scenarios)\/[^/]+\//.test(path) && !existsSync(join(root,path))) return 'mods/'+path.split('/')[1]+'/'+path;
+  if (resolved===path && /^(maps|scenarios)\/[^/]+\//.test(path)) return 'mods/'+path.split('/')[1]+'/'+path;
   return resolved;
 }
 export function componentDir(folder,id) {

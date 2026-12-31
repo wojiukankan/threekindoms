@@ -32,7 +32,11 @@ let D = null, BASE = null; // BASE is the opening before any data pack or sessio
 export const data = () => D;
 let origin;
 export const contentSource = () => ({...origin});
-const readJson = async path => (await fetch(path)).json();
+import { builtins } from '../../mod/catalog.js';
+const readJson = async path => {
+  const catalog = await builtins();
+  return catalog.index(path) ?? (await fetch(catalog.resolve(path))).json();
+};
 export async function loadData(url,scenario=DEFAULT_SCENARIO,read=readJson) {
   // The former built-in URL still selects the original pair without shipping a duplicate export.
   if (url === undefined || url === 'data/game-data.json' || url === './data/game-data.json') {
@@ -108,7 +112,7 @@ export async function loadWithPack(search = globalThis.location?.search ?? '', r
 export async function loadRegions() {
   try { return (await fetchOptional(D?.geography?.resources.regions ?? 'assets/maps/sandtable/regions/index.json')) ?? {}; } catch { return {}; }
 }
-const fetchOptional = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (r.status === 404) return undefined; if (!r.ok) throw Error(`${u}: ${r.status}`); return r.json(); };
+const fetchOptional = async (u) => { const r = await fetch((await builtins()).resolve(u), { cache: 'no-store' }); if (r.status === 404) return undefined; if (!r.ok) throw Error(`${u}: ${r.status}`); return r.json(); };
 // The officer whose pictures and sprites an officer uses: a pack's officer borrows a whole set (core/entity/pack.js `like`), an 阿会喃
 // copy is 阿会喃's own.
 // A pack officer's woman-general battle look (core/entity/pack.js HEROINE_LOOKS), or null: he fights in his art officer's look.

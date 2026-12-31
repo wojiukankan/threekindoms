@@ -1794,9 +1794,10 @@ async function pendingLoad() {
 // ?pack=<id> on the address wins over it, so the choice drops that parameter.
 const packMenu = () => localPacks.length || !!G.data().pack || new URLSearchParams(location.search).has('packs');
 async function pickPack() {
-  let list = [];
-  try { const r = await fetch('mods/index.json', { cache: 'no-store' }); if (r.ok) list = await r.json(); } catch {}
-  list = overlay(list, localPacks.map(p => ({ ...p, local:true })));
+  const desktopPacks = window.desktop ? await optional(json('user-packs.json')) : [];
+  const list = overlay(shipped.index('mods/index.json'),[
+    ...(desktopPacks??[]), ...localPacks.map(({id,name,version,author})=>({id,name,version,author,local:true})),
+  ]);
   const now = G.data().pack?.id ?? null;
   const choice = await modal(t('system.packs'), (close) => [
     h('p', { class: 'hint' }, t('system.pack_apart')),

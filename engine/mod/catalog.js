@@ -23,6 +23,7 @@ export function createCatalog(rows) {
     }
   }
   function resolve(path) {
+    if (/^mods\/[^/]+\/(?:bundle\.json$|(?:gameplay|maps|packs|scenarios|rulesets)\/)/.test(path)) return path;
     const split = path.indexOf('/',path.indexOf('/')+1);
     if (split<0) return path;
     const dir = roots.get(path.slice(0,split));
@@ -45,10 +46,9 @@ export async function readCatalog(read,report=console.warn) {
   return createCatalog(rows.filter(Boolean));
 }
 
-// Temporary path table while the source folders move in C05–C12.
-export const moves = {'scenarios/sample-32':'mods/sample-32/scenarios/sample-32','maps/sample-32':'mods/sample-32/maps/sample-32','scenarios/sample-10':'mods/sample-10/scenarios/sample-10','maps/sample-10':'mods/sample-10/maps/sample-10','scenarios/vanilla-189':'mods/vanilla/scenarios/vanilla-189','maps/vanilla-30':'mods/vanilla/maps/vanilla-30','mods/sample-cities':'mods/sample-cities/packs/sample-cities'};
-export function movingCatalog() {
-  const resolve=path=>path.replace(/^[^/]+\/[^/]+/,dir=>moves[dir]??dir);
-  return {resolve,reader:read=>path=>read(resolve(path))};
+// Share the in-flight manifest requests across the game and loader. Never
+// retain mutable map or campaign data here.
+let pending;
+export function builtins() {
+  return pending ??= readCatalog(async path=>(await fetch(path,{cache:'no-store'})).json());
 }
-export const builtins = async () => movingCatalog();

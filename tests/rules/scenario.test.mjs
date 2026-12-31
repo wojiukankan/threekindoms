@@ -15,7 +15,7 @@ test('default opening matches the legacy export for every ruler and level', asyn
   for (const { id } of G.data().factions) for (const level of [0, 1, 2]) {
     openings.push(G.newGame(id, level, 0x189));
   }
-  t.mock.method(globalThis, 'fetch', async path => ({ json: () => read(path) }));
+  t.mock.method(globalThis, 'fetch', async path => ({ json: () => JSON.parse(readFileSync(path)) }));
   await G.loadData();
   for (const old of openings) {
     assert.deepEqual(G.newGame(old.player, old.level, 0x189), old);
@@ -44,10 +44,10 @@ test('split database and opening reproduce both legacy files, independent of row
 test('game loads split sources, respects opening state and reloads cleanly', async t => {
   let edit = true;
   t.mock.method(globalThis, 'fetch', async path => ({ json() {
-    assert.match(path, /^(database|maps|scenarios)\//);
-    const value = read(path);
+    assert.match(path, /^(database|mods)\//);
+    const value = JSON.parse(readFileSync(path));
     if (edit && path.endsWith('/scenario.json')) value.start.month = 3;
-    if (edit && path === 'scenarios/vanilla-189/cities.json') value[0].gold = 987;
+    if (edit && path === 'mods/vanilla/scenarios/vanilla-189/cities.json') value[0].gold = 987;
     return value;
   } }));
   await G.loadWithPack('?pack=none');
@@ -61,6 +61,6 @@ test('game loads split sources, respects opening state and reloads cleanly', asy
 });
 
 test('explicit legacy data URLs still load the original pair', async t => {
-  t.mock.method(globalThis, 'fetch', async path => ({ json: () => read(path) }));
+  t.mock.method(globalThis, 'fetch', async path => ({ json: () => JSON.parse(readFileSync(path)) }));
   assert.deepEqual(await G.loadData('data/game-data.json'), legacy());
 });
