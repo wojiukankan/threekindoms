@@ -40,3 +40,29 @@ test('symbolic references follow the map, extra people borrow art and absent peo
     assert.equal(g.officers[237].war,70);
   }
 });
+
+import {checkScenario} from '../../tools/scenarios/check_scenario.mjs';
+import {createScenario} from '../../tools/scenarios/create_scenario.mjs';
+import {scenarioZip} from '../../tools/scenarios/build_scenario_zip.mjs';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {unzipSync} from '../../engine/mod/vendor/zip.js';
+
+test('author tools fork a complete campaign and locate broken references',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'scenario-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  createScenario('test','sample-32',dir);
+  const files=unzipSync(scenarioZip('test',null,dir));
+  for(const name of ['scenario','cities','events','officers','strategy']) assert.ok(files[name+'.json']);
+  assert.deepEqual(await checkScenario('sample-10'),[]);
+  const log=(await checkScenario('sample-10',path=>{
+    const d=read(path);
+    if(path==='scenarios/sample-10/cities.json') { d.pop(); d[0].officers=Array(11).fill(38); }
+    if(path.endsWith('/events.json')) d.search_table.unknown=[9999];
+    if(path.endsWith('/scenario.json')) d.dependencies=['missing'];
+    if(path.endsWith('/strategy.json')) d.turn_orders[0]=[0];
+    return d;
+  })).join('\n');
+  for(const problem of ['cities.json: missing','capacity','duplicate officer','events.json: search_table target','dependencies missing','strategy.json: turn_orders','ruler']) assert.ok(log.includes(problem),problem);
+});

@@ -44,3 +44,13 @@ vanilla-189 默认可见。sample 标记内置测试剧本，通常隐藏；开�
 给 scenario.json 添加 `"addOfficers":[{"key":"guest","like":"guan_yu","war":70}]`，再在 officers.json 加 `{"key":"guest","appear":"search_city","city":"bing_zhou","year":190}`，并在 events.json 对应城市的 search_table 写入 guest。like 复用模板和美术，追加编号不挤占原版人物。initial 表示在任，automatic_faction 表示自动投奔。absent 和漏配的人物保留编号，退出驻军、候选队列和登场流程。
 
 Node 工具可以调用 readOpening(id) 或 readContent({scenario:id})。浏览器按同一清单装配。
+
+## S03 · 制作与发布
+
+```sh
+node tools/scenarios/create_scenario.mjs my-189 vanilla-189
+node tools/scenarios/check_scenario.mjs my-189
+node tools/scenarios/build_scenario_zip.mjs my-189 /tmp/my-189.zip
+```
+
+先修改新目录的清单、驻军和人物表。create 会展开 shared 使用的三张公共表。check 按文件报告缺城、重复驻军、十人上限、势力归属、君主、登场年、搜索、投奔、继承、AI 行动顺序、地图资源和依赖问题。--all 检查已登记剧本。检查工具独立运行，不改变游戏流程。ZIP 包含本剧本目录内容，地图和玩法依赖分开发布。
