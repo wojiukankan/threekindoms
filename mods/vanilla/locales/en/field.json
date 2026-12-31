@@ -30,7 +30,7 @@
  "field.does_flood": "Flood linked enemies on a river; each loses troops",
  "field.does_repeater": "Shoot an adjacent enemy with repeating crossbows; heavy troop loss",
  "field.does_inferno": "Burn linked enemies (not those in the castle); each loses many troops",
- "field.does_qimen": "Trap the enemy in a stone maze: it cannot move for days, and loses troops daily while Zhuge Liang is on the field",
+ "field.does_qimen": "Trap the enemy in a stone maze: it cannot move for days, and loses troops daily while the caster is on the field",
  "field.where_fire": "Target in a forest or on a plain",
  "field.where_trap": "Target in a forest or on a mountain",
  "field.where_decoy": "Target in a forest or on a mountain",

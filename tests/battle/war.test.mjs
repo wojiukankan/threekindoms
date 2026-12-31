@@ -696,6 +696,34 @@ for (const q of ['', '&flat']) test(`on the war map${q}, after a day passes ever
   await page.context().close();
 });
 
+test('奇门 shows the absent caster on the map, unit card and roster', async () => {
+  const result = await page.evaluate(() => {
+    const { G, war: w, warRoster } = window.__game, f = w.field;
+    const u = f.side(f.human)[0];
+    w.cancel(); w.cancel(); w.hoverCell(null);
+    try {
+      u.qimen = 1;
+      u.qimenCaster = G.entityId('officers', 'cao_cao');
+      w.clickCell(u.x, u.y);
+      warRoster.update();
+      const tip = () => document.querySelector(`.wr-row[data-unit="${u.id}"] .wr-tag.qimen`)?.title;
+      const chip = w.flatState().units.find(v => v.u === u).qimen.chip;
+      const panel = document.querySelector('.unitpanel:not(.compare) .chips').textContent;
+      const first = tip();
+      u.qimenCaster = G.entityId('officers', 'zhou_yu');
+      warRoster.update();
+      return { chip, panel, first, second: tip() };
+    } finally {
+      u.qimen = 0; delete u.qimenCaster;
+      w.cancel(); warRoster.update();
+    }
+  });
+  assert.equal(result.chip, '困·曹操不在');
+  assert.match(result.panel, /曹操不在场，不再折兵/);
+  assert.match(result.first, /曹操不在场/);
+  assert.match(result.second, /周瑜不在场/);
+});
+
 for (const q of ['', '&flat']) test(`奇门 day beat${q}: a number rises over the target, the log tells it, the tag counts the days`, async () => {
   const page = await game.open(q); await toWar(page);
   const day = await page.evaluate(async () => {
@@ -755,10 +783,10 @@ for (const q of ['', '&flat']) test(`奇门 day beat${q}: a number rises over th
     });
     {
       assert.ok(!r2.gone);
-      assert.deepEqual(r2.chip, { chip: '困·孔明不在', spin: false });
+      assert.deepEqual(r2.chip, { chip: '困·诸葛亮不在', spin: false });
       assert.deepEqual(r2.nums, [], 'no number once 诸葛亮 is gone');
       assert.equal(r2.qimen, 2, 'the days are not counted down either');
-      if (r.tags) assert.ok(r2.tag.some((t) => t.includes('困·孔明不在')), `tag: ${r2.tag}`);
+      if (r.tags) assert.ok(r2.tag.some((t) => t.includes('困·诸葛亮不在')), `tag: ${r2.tag}`);
       assert.match(r2.panel, /诸葛亮不在场，不再折兵/);
     }
   }
@@ -1746,7 +1774,7 @@ test('the slow-map frame-rate watch is armed on our idle turn in an attack war, 
 
 // Must stay the last test on the shared 3D page: it retreats one of our units there.
 // Review minor: 诸葛亮 leaving mid-day changes the trapped ones' tags at once.
-test('奇门: when 诸葛亮 leaves the field mid-day the trapped one\'s tag says 困·孔明不在 at once', async () => {
+test('奇门: when 诸葛亮 leaves the field mid-day the trapped one\'s tag says 困·诸葛亮不在 at once', async () => {
   const p = await threeD();
   const orig = await p.evaluate(() => {
     const w = window.__game.war, f = w.field; w.cancel(); w.cancel();
@@ -1764,7 +1792,7 @@ test('奇门: when 诸葛亮 leaves the field mid-day the trapped one\'s tag say
       return { ok, tags: [...document.querySelectorAll('.tag')].filter((t) => t.isConnected && t.querySelector('em.qimen')).map((t) => t.textContent) };
     });
     assert.ok(after.ok, 'he retreats');
-    assert.ok(after.tags.length && after.tags.every((t) => t.includes('困·孔明不在')), `the tag follows him out: ${after.tags}`);
+    assert.ok(after.tags.length && after.tags.every((t) => t.includes('困·诸葛亮不在')), `the tag follows him out: ${after.tags}`);
   } finally { await p.evaluate(() => { const { e, m, id } = window.__trap; m.id = id; e.qimen = 0; window.__game.war.cancel(); }); }
 });
 

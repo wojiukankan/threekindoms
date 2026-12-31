@@ -30,7 +30,7 @@
  "field.does_flood": "水攻河上相连的敌军，各自损兵",
  "field.does_repeater": "以连弩射击相邻敌军，大量损兵",
  "field.does_inferno": "火烧相连的敌军（城中的除外），各自大量损兵",
- "field.does_qimen": "困敌于石阵：数日不能移动，诸葛亮在场时每日折兵",
+ "field.does_qimen": "困敌于石阵：数日不能移动，施法者在场时每日折兵",
  "field.where_fire": "目标在森林或平地",
  "field.where_trap": "目标在森林或山地",
  "field.where_decoy": "目标在森林或山地",

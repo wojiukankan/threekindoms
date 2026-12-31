@@ -178,3 +178,21 @@ test('E17 AI candidates match E09 for 237 officers at every tier and intelligenc
   assert.equal(trace.length,237*2*8);
   assert.equal(createHash('sha256').update(JSON.stringify(trace)).digest('hex'),'c9258b27d47fe47cdb847730914bdaa19da34b665f031be797867299136d2e84');
 });
+
+test('caster and exclusive equipment messages use localized officer names',async t=>{
+  const {locale,setLocale,tn}=await import('../../engine/i18n/i18n.js');
+  const original=locale();
+  t.after(()=>setLocale(original));
+  const g=G.newGame(4,1,42);
+  const guan=G.entityId('officers','guan_yu'), zhang=G.entityId('officers','zhang_fei');
+  for (const lang of ['zh-Hans','en']) {
+    setLocale(lang);
+    assert.equal(G.equipBlock(g,guan,15),null);
+    assert.equal(G.equipBlock(g,zhang,23),null);
+    assert.ok(G.equipBlock(g,zhang,15).includes(G.name(guan)));
+    assert.ok(G.equipBlock(g,guan,23).includes(G.name(zhang)));
+  }
+  const vars={what:STRATS[15].name,caster:G.name(guan)};
+  assert.equal(tn('roster.qimen_idle',1,vars),vars.what+' (1 day left, Guan Yu gone)');
+  assert.equal(tn('roster.qimen_idle',2,vars),vars.what+' (2 days left, Guan Yu gone)');
+});

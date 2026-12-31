@@ -142,7 +142,12 @@ export function createWarRoster(war, host, { blocking = () => false } = {}) {
 
   const badgesOf = (u, canAct) => {
     const out = [];
-    if (u.qimen) out.push([t('roster.badge_qimen'), 'qimen', tn(field.qimenActive(u) ? 'roster.days_left' : field.legacyQimen(u) ? 'roster.qimen_idle' : 'roster.qimen_idle_other', u.qimen, { what: STRATS[15].name })]);
+    if (u.qimen) {
+      const what = STRATS[15].name;
+      const tip = field.qimenActive(u) ? tn('roster.days_left', u.qimen, { what })
+        : tn('roster.qimen_idle', u.qimen, { what, caster: name(field.qimenSource(u)) });
+      out.push([t('roster.badge_qimen'), 'qimen', tip]);
+    }
     else if (u.stop) out.push([t('roster.badge_hold'), 'hold', tn('roster.days_left', u.stop, { what: holdName(u) })]);
     if (field.ambush?.[u.side]?.u === u) out.push([t('roster.badge_ambush'), 'ambush', t('war.in_ambush')]);
     const vk = field.village(u)?.kind;
@@ -342,7 +347,7 @@ export function createWarRoster(war, host, { blocking = () => false } = {}) {
       field.day, field.turn, field.pool[human], st.sel?.id ?? '', st.deploying ? 1 : 0, waiting ? 1 : 0,
       ...mine.map((u) => {
         const o = field.O(u.id);
-        return `${u.id}:${u.commander ? 1 : 0}:${u.x},${u.y}:${o.soldiers}:${o.hp}:${u.qimen || 0}:${u.stop || 0}:${field.ambush?.[u.side]?.u === u ? 1 : 0}:${field.village(u)?.kind || ''}:${field.terr(u.x, u.y)}:${canAct && field.pool[human] >= ATTACK_COST && field.adjacentEnemies(u).length > 0 ? 1 : 0}`;
+        return `${u.id}:${u.commander ? 1 : 0}:${u.x},${u.y}:${o.soldiers}:${o.hp}:${u.qimen || 0}:${u.qimen ? field.qimenSource(u) + '/' + field.qimenActive(u) : ''}:${u.stop || 0}:${field.ambush?.[u.side]?.u === u ? 1 : 0}:${field.village(u)?.kind || ''}:${field.terr(u.x, u.y)}:${canAct && field.pool[human] >= ATTACK_COST && field.adjacentEnemies(u).length > 0 ? 1 : 0}`;
       }),
     ].join('|');
     if (key !== lastKey) {

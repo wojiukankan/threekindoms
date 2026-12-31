@@ -124,8 +124,8 @@ export function makeUnits(wv) {
     if (Math.abs(dx) >= Math.abs(dz)) v.heading.set(Math.sign(dx), 0, 0.1 * Math.sign(dz)); else v.heading.set(0.1 * Math.sign(dx), 0, Math.sign(dz));
     v.heading.normalize();
   }
-  // 奇门遁甲's day count under the name; with 诸葛亮 off the field the stones no longer take soldiers, and it says so.
-  const qimenNote = (u) => (field.qimenActive(u) ? t('war.qimen_days', { n: u.qimen }) : t(field.legacyQimen(u) ? 'war.qimen_idle' : 'war.qimen_idle_other'));
+  // 奇门遁甲's day count under the name; with the caster off the field the stones no longer take soldiers, and it says so.
+  const qimenNote = (u) => (field.qimenActive(u) ? t('war.qimen_days', { n: u.qimen }) : t('war.qimen_idle', { caster: name(field.qimenSource(u)) }));
   // 虚兵 / 连环 hold a general in place for days (feedback F10a, 2026-11-02): his tag says which and for how long, as 奇门 does.
   function holdNote(u) { return u.stop > 0 ? t('war.hold_days', { why: holdName(u), n: u.stop }) : null; } // hoisted: tags are drawn before this line runs
   // The stone ring at the trapped one's feet: dashed stones, turning slowly while 诸葛亮 holds the array, still after.

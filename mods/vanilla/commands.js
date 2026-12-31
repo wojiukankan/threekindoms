@@ -202,7 +202,11 @@ function sellTreasureImpl(g, cid, n) {
 // Special items in the strategy shop (`0x38A7B`): owner or stat gate, plus a one-time global bought
 // flag (`$6FE1`) written only when the purchase goes through. 狼牙枪/圣者之衣 compare against 91 here.
 // need: the refusal's message key and its numbers (rules.*), looked up when it is told.
-const SPECIAL = { 15: { bit: 0x02, ok: (o) => o.id === 38, need: ['rules.only_guan_yu'] }, 23: { bit: 0x04, ok: (o) => o.id === 153, need: ['rules.only_zhang_fei'] },
+const exclusive = (bit, id) => ({
+  bit, ok: (o) => o.id === id,
+  get need() { return ['rules.only_officer', { who: name(id) }]; },
+});
+const SPECIAL = { 15: exclusive(0x02, 38), 23: exclusive(0x04, 153),
   22: { bit: 0x08, ok: (o,g) => stat(g,o,'war') >= 91, need: ['rules.need_war', { n: 91 }] }, 30: { bit: 0x10, ok: (o,g) => stat(g,o,'virtue') >= 91, need: ['rules.need_virtue', { n: 91 }] } };
 // The battlefield shop entry (file 0x1274B) compares 武力/人德 with 90 (BCC on #$5A); the city entry uses 91.
 const FIELD_SPECIAL = { 22: { ok: (o,g) => stat(g,o,'war') >= 90, need: ['rules.need_war', { n: 90 }] }, 30: { ok: (o,g) => stat(g,o,'virtue') >= 90, need: ['rules.need_virtue', { n: 90 }] } };

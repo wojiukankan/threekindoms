@@ -21,7 +21,7 @@ const bar = (cls, label, now, max, text, tip = label) => h('div', { class: `bar 
 export function unitCard({ u, o, field, D, mine, village, side = 'left', portrait, name, expText, equipIcon = () => null, hint = null, flash = false, acts = [] }) {
   const w = D.equipment[o.weapon], a = D.equipment[24 + o.armor], maxHp = maxHpOf(o, u.id);
   const gearIcon = (id) => { const src = id == null ? null : equipIcon(id); return src ? h('img', { class: 'eqi', src, alt: '' }) : null; };
-  const trapped = u.qimen ? (field.qimenActive(u) ? tn('war.card_qimen', u.qimen, { strat: STRATS[15].name }) : t(field.legacyQimen(u) ? 'war.card_qimen_idle' : 'war.card_qimen_idle_other', { strat: STRATS[15].name })) : u.stop ? tn('war.card_hold', u.stop, { why: holdName(u) }) : null;
+  const trapped = u.qimen ? (field.qimenActive(u) ? tn('war.card_qimen', u.qimen, { strat: STRATS[15].name }) : t('war.card_qimen_idle', { strat: STRATS[15].name, caster: name(field.qimenSource(u)) })) : u.stop ? tn('war.card_hold', u.stop, { why: holdName(u) }) : null;
   const chips = [u.qimen ? t('war.qimen_days', { n: u.qimen }) : null, u.stop ? t('war.hold_days', { why: holdName(u), n: u.stop }) : null, field.ambush?.[u.side]?.u === u ? t('war.in_ambush') : null].filter(Boolean);
   // 兵 and 体 are the bars' own figures above, so the list starts at 武力: four pairs a row fit even a card squeezed beside the other.
   const dl = [['war', o.war], ['int', o.int], ['virtue', o.virtue], ['loyalty', o.loyalty], ['level', o.level], ['exp', expText(o)], ['army', armyName(o.army)], ['ground', village ? t('war.card_village') : field.ground(u.x, u.y)]]
