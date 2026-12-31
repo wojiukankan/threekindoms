@@ -63,3 +63,30 @@ test('rule chains preserve false/null, accept replacements and read legacy snaps
   r.dispose();
   assert.equal(r.rule('enabled', game, true), true);
 });
+
+test('priorities are stable per hook, providers use their own state and empty hooks build no context', async () => {
+  const r = new Runtime(), g = {}, log = [];
+  let calls = 0;
+  r.services.actions = () => { calls++; };
+  r.emit('missing',g);
+  assert.equal(r.modify('missing',g,10),10);
+  assert.equal(calls,0);
+  for (const [id,priority] of [['last',20],['first',-1],['second',-1]]) {
+    await r.install({id},{register(m) {
+      m.on('city.work', ctx => log.push([id,ctx.cityId,ctx.governor,ctx.faction]), {priority});
+      m.modify('x', v => id === 'last' ? v*2 : v+1, {priority});
+      m.rules.register('pick', ctx => ctx.previous + id,{priority});
+      m.providers.register('items',ctx => ctx.state.get('id'),{priority});
+    }});
+  }
+  r.start(g,false);
+  for (const id of r.plugins.keys()) g.mods[id].data.id = id;
+  assert.equal(r.has('city.*'),true);
+  r.emit('city.work',g,{city:{id:0,officers:[0],faction:1}});
+  assert.deepEqual(log,['first','second','last'].map(id=>[id,0,0,1]));
+  assert.equal(r.modify('x',g,3),10);
+  assert.equal(r.rule('pick',g,''),'firstsecondlast');
+  assert.deepEqual(r.provide('items',g),['first','second','last']);
+  r.dispose();
+  assert.equal(r.has('city.work'),false);
+});

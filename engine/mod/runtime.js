@@ -1,9 +1,12 @@
 import { locale } from '../i18n/i18n.js';
 import { prepare, stateContext } from './state.js';
+const empty = Object.freeze([]);
+export const hookTypes = Object.freeze({ event:'on', modifier:'modify', rule:'rule', provider:'provider', ui:'menu' });
 // One registration per plugin per page. Only plain data belongs to a campaign.
 export class Runtime {
   plugins = new Map();
   handlers = new Map();
+  names = new Set();
   errors = [];
   services = {};
   report(id, error) {
@@ -13,7 +16,9 @@ export class Runtime {
 
   async install(meta, module) {
     const plugin = { ...meta, entries: [], lifecycle: {} };
-    const register = (type, value) => plugin.entries.push({ type, value });
+    const register = (type, value, options) => plugin.entries.push({
+      type, value, priority:Number.isFinite(options?.priority) ? options.priority : 0,
+    });
     await module.register({
       id: meta.id, register, locale, asset:meta.asset, json:meta.json,
       emit:(name, game, detail) => this.emit(name, game, detail),
@@ -22,67 +27,99 @@ export class Runtime {
       ...this.api(register),
     });
     this.plugins.set(meta.id, plugin);
-    this.handlers.clear();
+    this.reindex();
   }
 
-  entries(type) {
-    if (!this.handlers.has(type)) {
-      this.handlers.set(type, [...this.plugins.values()].flatMap(plugin =>
-        plugin.entries.filter(e => e.type === type).map(({ value }) => ({ plugin, value }))));
+  // Rebuild only when the set of plugins changes, never in a rule or render loop.
+  reindex() {
+    this.handlers.clear();
+    this.names.clear();
+    for (const plugin of this.plugins.values()) for (const {type,value,priority} of plugin.entries) {
+      if (!this.handlers.has(type)) this.handlers.set(type,[]);
+      this.handlers.get(type).push({plugin,value,priority});
+      const name = type.slice(type.indexOf(':') + 1);
+      this.names.add(name);
+      this.names.add(name.split('.')[0] + '.*');
     }
-    return this.handlers.get(type);
+    for (const list of this.handlers.values()) list.sort((a,b) => a.priority-b.priority);
   }
+
+  entries(type) { return this.handlers.get(type) ?? empty; }
+  has(name) { return this.names.has(name); }
 
   api(register) {
+    const bind = kind => (name, fn, options) => register(kind + ':' + name, fn, options);
     return {
-      rules: {
-        register: (name, fn) => register('rule:' + name, fn),
-        toggle: (name, fn) => register('rule:' + name, fn),
+      rules: { register:bind('rule'), toggle:bind('rule') },
+      providers: {
+        register:bind('provider'),
+        get:(name,game,detail) => this.provide(name,game,detail),
       },
-      tactical: { registerController: spec => register('controller', spec) },
-      commands: { register: spec => register('menu:' + (spec.category ?? 'city'), spec) },
-      ui: { menu: (slot, spec) => register('menu:' + slot, spec) },
-      secrets: { register: spec => register('secret', spec) },
-      on: (name, fn) => register('on:' + name, fn),
-      modify: (name, fn) => register('modify:' + name, fn),
+      tactical: { registerController: (spec,opts) => register('controller', spec,opts) },
+      commands: { register: (spec,opts) => register('menu:' + (spec.category ?? 'city'), spec,opts) },
+      ui: { menu:bind('menu') },
+      secrets: { register: (spec,opts) => register('secret', spec,opts) },
+      on:bind('on'), modify:bind('modify'),
     };
+  }
+
+  provide(name,game,detail) {
+    const results = [];
+    for (const {plugin,value} of this.entries('provider:' + name)) {
+      try {
+        const item = value(this.payload(plugin,game,detail));
+        if (item !== undefined) results.push(item);
+      } catch (error) { this.report(plugin.id,error); }
+    }
+    return results;
+  }
+
+  payload(plugin, game, detail) {
+    const ctx = Object.assign(this.context(plugin,game),detail);
+    if (ctx.city) {
+      ctx.cityId ??= ctx.city.id;
+      ctx.governor ??= ctx.city.officers?.[0];
+      ctx.faction ??= ctx.city.faction;
+    }
+    ctx.officerId ??= ctx.officer?.id;
+    return ctx;
   }
 
   context(plugin, game) {
     return { game, ...this.services, actions: game && this.services.actions?.(game), ...stateContext(plugin, game), random: n => this.services.rng(game)(n) };
   }
 
-  emit(name, game, detail = {}) {
+  emit(name, game, detail) {
     for (const { plugin, value } of this.entries('on:' + name)) {
-      try { value({ ...this.context(plugin, game), ...detail }); }
+      try { value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
     }
   }
 
-  async sequence(name, game, detail = {}) {
+  async sequence(name, game, detail) {
     for (const { plugin, value } of this.entries('on:' + name)) {
-      try { await value({ ...this.context(plugin, game), ...detail }); }
+      try { await value(this.payload(plugin,game,detail)); }
       catch (error) { this.report(plugin.id, error); }
     }
   }
 
   // Unlike numeric modifiers, a rule can select a policy or explicitly return null.
-  rule(name, game, initial, detail = {}) {
+  rule(name, game, initial, detail) {
     let result = initial;
     for (const { plugin, value } of this.entries('rule:' + name)) {
       try {
-        const next = value({ ...this.context(plugin, game), ...detail, previous:result });
+        const next = value(Object.assign(this.payload(plugin,game,detail),{ previous:result }));
         if (next !== undefined) result = next;
       } catch (error) { this.report(plugin.id, error); }
     }
     return result;
   }
 
-  modify(name, game, initial, detail = {}) {
+  modify(name, game, initial, detail) {
     let result = initial;
     for (const { plugin, value } of this.entries('modify:' + name)) {
       try {
-        const next = value(result, { ...this.context(plugin, game), ...detail });
+        const next = value(result, this.payload(plugin,game,detail));
         if (Number.isFinite(next)) result = next;
       } catch (error) { this.report(plugin.id, error); }
     }
@@ -115,6 +152,7 @@ export class Runtime {
     this.exit();
     this.notify('dispose');
     this.plugins.clear();
+    this.names.clear();
     this.handlers.clear();
   }
 }
