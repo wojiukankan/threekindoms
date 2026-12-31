@@ -1,3 +1,4 @@
+import { neighbours, firstHop } from '../entity/roads.js';
 import { mods } from '../../mod/runtime.js';
 import { assemble, overlayPack } from '../entity/assembly.js';
 import { DEFAULT_SCENARIO } from '../entity/scenario.js';
@@ -157,7 +158,8 @@ export function unified(g,f=g.player) {
 export const citiesOf = (g, f) => g.cities.filter((c) => c.faction === f);
 export const alive = (g, f) => g.factions[f].ruler != null;
 export const isRuler = (g, id) => g.factions.some((f) => f.ruler === id);
-export const roads = (cid) => D.cities[cid].roads;
+export const roads = cid => neighbours(D,cid);
+export const routeStep = (from,to,allowed = () => true) => firstHop(roads,from,to,allowed);
 export const name = (id) => nameOf('officer', D.officers[id].key);
 // A search box finds an officer by his name in any language (曹操, Cao Cao, the Japanese release's 韋康), case, accents and the
 // apostrophe's form aside ('Lu Bu' finds Lü Bu, "Hu Che'er" finds Hu Che’er).

@@ -1,0 +1,46 @@
+{
+  "id": "sample-10",
+  "map": "sample-10",
+  "start": {
+    "year": 189,
+    "month": 0
+  },
+  "factions": [
+    {
+      "id": 0,
+      "key": "dong_zhuo",
+      "ruler": 173
+    },
+    {
+      "id": 1,
+      "key": "yuan_shao",
+      "ruler": 8
+    },
+    {
+      "id": 2,
+      "key": "cao_cao",
+      "ruler": 131
+    },
+    {
+      "id": 3,
+      "key": "sun_ce",
+      "ruler": 138
+    },
+    {
+      "id": 4,
+      "key": "liu_bei",
+      "ruler": 222
+    },
+    {
+      "id": 5,
+      "key": "liu_zhang",
+      "ruler": 220
+    },
+    {
+      "id": 6,
+      "key": "ma_teng",
+      "ruler": 182
+    }
+  ],
+  "version": "1.0.0"
+}

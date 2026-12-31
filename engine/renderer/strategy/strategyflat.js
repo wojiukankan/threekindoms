@@ -1,3 +1,4 @@
+import { neighbours } from '../../core/entity/roads.js';
 // 战略地图 at the low picture quality: a pre-rendered board per season (tools/assets/maps/bake_strategy_flat.mjs) on a 2D canvas, the same
 // api as createStrategy, no 3D frame and none of the sand table's downloads. The DOM city tags stay as they are on the 3D map.
 // Input comes through the WebGL canvas underneath (app.js), as for the flat war map: this layer takes no pointer events, only its tags do.
@@ -111,7 +112,7 @@ async function packBoard(board, data) {
   // A pack's roads by the sand table's own course (the fewest bridges), as strategyroads.js draws them.
   const waterAt = waterIndex(regions.length ? [...meta.water, ...regions.flatMap((r) => r.meta.water)] : meta.water, { cell: 0.5, margin: 0.09 }), wetCost = wetCostOf(waterAt);
   const baked = new Set(board.roads.map((r) => `${Math.min(r.a, r.b)}-${Math.max(r.a, r.b)}`));
-  for (const c of data.cities) for (const m of c.roads) if (c.id < m && !baked.has(`${c.id}-${m}`)) {
+  for (const c of data.cities) for (const m of neighbours(data,c.id)) if (c.id < m && !baked.has(`${c.id}-${m}`)) {
     const pts = courseOf(c.id, m, pos, groundY, wetCost), sea = pts.map((q) => heightAt(q.x, q.z) < SEA_Y + 0.01 && !waterAt(q.x, q.z));
     board.roads.push({ a: c.id, b: m, sea, pack: true, p: pts.flatMap((q, i) => project(q.x, Math.max(q.y, sea[i] ? SEA_Y : heightAt(q.x, q.z)), q.z)).map(n) });
   }

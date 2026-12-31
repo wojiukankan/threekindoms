@@ -1,3 +1,4 @@
+import { neighbours } from '../../core/entity/roads.js';
 // Strategy markers: receives the scene, board, city footprints and road/height functions; owns rings, beads and pulses.
 import * as THREE from 'three';
 
@@ -51,7 +52,7 @@ export function createStrategyMarks({ scene, data, sand, world, cityPos, cityRea
   function select(cid) {
     if (cid == null) return;
     selGhost.geometry = selRing.geometry = ringOf(cid, 'sel'); selRing.position.copy(cityPos[cid]); selRing.position.y += 0.06;
-    for (const n of data.cities[cid].roads) {
+    for (const n of neighbours(data,cid)) {
       // Beads along the road as drawn, from this city outward.
       const pts = pathOf(cid, n);
       let run = 0, next = 0.3;

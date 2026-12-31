@@ -1,3 +1,4 @@
+import { neighbours } from '../../core/entity/roads.js';
 // Strategy roads: receives the scene, board, city positions and ground height; owns the paths and the 道路 overview.
 import * as THREE from 'three';
 import { SEA_Y } from './worldmap.js';
@@ -39,7 +40,7 @@ export function createStrategyRoads({ scene, data, sand, world, cityPos, groundY
     return g;
   };
   const dash = (run) => Math.floor(run / 0.12) % 2 === 0;
-  if (!sand) for (const c of data.cities) for (const n of c.roads) if (c.id < n) { // the sand table's roads are in its bake
+  if (!sand) for (const c of data.cities) for (const n of neighbours(data,c.id)) if (c.id < n) { // the sand table's roads are in its bake
     const g = ribbon(pathOf(c.id, n), 0.03, 0.02, (atSea, run, end) => [atSea ? lane : dirt, atSea ? (dash(run) ? 0.75 : 0) : end ? 0.4 : 0.8]);
     const road = new THREE.Mesh(g, roadMat); road.receiveShadow = true; road.renderOrder = 2; scene.add(road);
   }
@@ -57,7 +58,7 @@ export function createStrategyRoads({ scene, data, sand, world, cityPos, groundY
   const buildOverview = () => {
     const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, fog: false });
     const edge = new THREE.Color('#2a1606'), gold = new THREE.Color('#ffd878'), sea = new THREE.Color('#e8f4ff');
-    for (const c of data.cities) for (const n of c.roads) if (c.id < n) {
+    for (const c of data.cities) for (const n of neighbours(data,c.id)) if (c.id < n) {
       const pts = pathOf(c.id, n);
       const under = new THREE.Mesh(ribbon(pts, 0.075, 0.035, (atSea, run) => [edge, atSea ? (dash(run) ? 0.5 : 0) : 0.55]), mat);
       const line = new THREE.Mesh(ribbon(pts, 0.036, 0.04, (atSea, run) => [atSea ? sea : gold, atSea ? (dash(run) ? 0.95 : 0) : 0.95]), mat);

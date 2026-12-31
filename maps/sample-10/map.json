@@ -1,0 +1,17 @@
+{
+  "id": "sample-10",
+  "version": "1.0.0",
+  "files": {
+    "cities": "maps/sample-10/cities.json",
+    "sites": "maps/sample-10/sites.json",
+    "battles": "maps/vanilla-30/battles.json",
+    "fields": "maps/vanilla-30/fields.json",
+    "roads": "maps/sample-10/roads.json"
+  },
+  "resources": {
+    "board": "assets/maps/sandtable/board/board.json",
+    "flat": "assets/maps/sandtable/flat/board.json",
+    "regions": "assets/maps/sandtable/regions/index.json",
+    "ground": "assets/maps/warground/maps"
+  }
+}

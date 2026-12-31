@@ -11,3 +11,9 @@
 在 scenario.json 填 `"map": "vanilla-30"` 或带 id、version 的对象。场景装配先读地图索引，再按城市 id 合并开局资料。以前只把 map 用作存档标识的未登记剧本继续使用原版地理。旧双文件导入和默认存档键保持不变。
 
 原先 database/cities 和 database/maps 中的地图专属文件已移到 maps/vanilla-30。公共白兵战模板仍在 database/maps/skirmishes.json。
+
+## MAP03 · 城市图
+
+[十城测试地图](../../maps/sample-10/)和[测试开局](../../scenarios/sample-10/)使用连续的本地 id，从 0 开始。boardId 只用于关联底图。roads.json 按城市 key 列出有序邻居，双向路要在两端都列。原版内嵌的数字道路同样可用。装配后界面、AI、运输、移动和军团都读同一份邻接表。
+
+MOD 可用 G.roads(id) 获取邻居，G.routeStep(起点,终点,允许经过的城市编号判断函数) 获取最短路线的第一步。无路时返回 undefined。

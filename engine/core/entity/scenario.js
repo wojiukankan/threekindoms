@@ -1,3 +1,4 @@
+import { connect } from './roads.js';
 import { DEFAULT_MAP, mapCatalog, readMap } from '../../resources/maps.js';
 // Browser and Node share the same assembly. Each read returns fresh JSON, as the game
 // adds map fields and may later append officers. Row order in the opening is immaterial.
@@ -22,6 +23,8 @@ export async function readScenario(read, id = DEFAULT_SCENARIO) {
     ].map(path => read(path + '.json')),
   ]);
   const { cities: places, sites: map, battles: maps, fields } = layout;
+
+  if (layout.roads) connect(places,layout.roads);
 
   // Preserve even the export's field order so old tools get byte-identical JSON.
   const officers = combine(people, roster, ({ id, key, hp, war, int, virtue, army, death },

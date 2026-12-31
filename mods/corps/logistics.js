@@ -2,15 +2,7 @@ import { cities } from './manager.js';
 
 // Return the first hop of a shortest friendly route.
 function next({ game:g, G }, from, to, allowed) {
-  const queue = [[from]], seen = new Set([from]);
-  for (const [id, first] of queue) {
-    for (const n of G.roads(id)) {
-      if (seen.has(n) || g.cities[n].faction !== g.player || !allowed(g.cities[n])) continue;
-      if (n === to) return first ?? n;
-      seen.add(n);
-      queue.push([n,first ?? n]);
-    }
-  }
+  return G.routeStep(from,to,n=>g.cities[n].faction===g.player && allowed(g.cities[n]));
 }
 
 export function deliver(ctx, a, order) {

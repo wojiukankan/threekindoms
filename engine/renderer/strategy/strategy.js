@@ -1,3 +1,4 @@
+import { neighbours } from '../../core/entity/roads.js';
 // 战略地图 diorama in the war map's HD-2D style: the landscape (engine/renderer/strategy/worldmap.js) with the 30 ROM cities on their
 // real Eastern Han seats (engine/renderer/strategy/china.js, checked by tools/validation/check_geo.mjs) and the 64 roads, coloured from the live
 // game state.
@@ -332,7 +333,7 @@ export function createStrategy(ctx) {
           rx: (project(p.x + r, p.y, p.z)[0] - project(p.x - r, p.y, p.z)[0]) / 2, ry: (project(p.x, p.y, p.z + r)[1] - project(p.x, p.y, p.z - r)[1]) / 2 };
       });
       const roads = [];
-      for (const c of data.cities) for (const n of c.roads) if (c.id < n) {
+      for (const c of data.cities) for (const n of neighbours(data,c.id)) if (c.id < n) {
         const pts = pathOf(c.id, n), sea = pts.map((q) => world.heightAt(q.x, q.z) < world.sea + 0.01);
         roads.push({ a: c.id, b: n, sea, p: pts.flatMap((q, i) => project(q.x, Math.max(q.y, sea[i] ? world.sea : world.heightAt(q.x, q.z)), q.z)) });
       }

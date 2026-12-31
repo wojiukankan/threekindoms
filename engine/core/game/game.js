@@ -2,7 +2,7 @@
 export {
   hasSkill, skillsOf, playableFactions, activeCities, servingOfficers, unified, contentSource, entity, entityId, entityKey, NONE, DEAD, FACTION_COLORS, factionColor, factionTroops, officerTroops, data, loadData, setData,
   PLACE_NAMES, placeNames, setPlaceNames, cityOrigName, placeNamePairs, usePack, PACK_CHOICE, loadWithPack,
-  loadRegions, lookOf, artOf, fieldArtOf, maxHp, rng, officerCity, factionOf, citiesOf, alive, isRuler, roads,
+  loadRegions, lookOf, artOf, fieldArtOf, maxHp, rng, officerCity, factionOf, citiesOf, alive, isRuler, roads, routeStep,
   name, nameMatches, cityName, equipName, armyName, villageName, packName, listedPackName, seatName,
   factionName, troopsOf, SERVING, UNAPPEARED, RONIN
 } from './context.js';

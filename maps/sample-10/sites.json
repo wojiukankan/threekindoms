@@ -1,0 +1,99 @@
+{
+  "cities": [
+    {
+      "id": 0,
+      "key": "bing_zhou",
+      "hist": "jin_yang",
+      "lon": 112.55,
+      "lat": 37.75,
+      "seat": "bing_zhou",
+      "tier": "county"
+    },
+    {
+      "id": 1,
+      "key": "ji_zhou",
+      "hist": "ye",
+      "lon": 114.35,
+      "lat": 36.3,
+      "seat": "ji_zhou",
+      "tier": "major",
+      "fort": true
+    },
+    {
+      "id": 2,
+      "key": "yan_zhou",
+      "hist": "chen_liu",
+      "lon": 116.2,
+      "lat": 35.1,
+      "seat": "yan_zhou",
+      "tier": "county"
+    },
+    {
+      "id": 3,
+      "key": "luo_yang",
+      "lon": 112.45,
+      "lat": 34.68,
+      "seat": "luo_yang",
+      "tier": "capital"
+    },
+    {
+      "id": 4,
+      "key": "chang_an",
+      "lon": 108.9,
+      "lat": 34.3,
+      "seat": "chang_an",
+      "tier": "capital",
+      "bank": [
+        "wei_river",
+        "right"
+      ]
+    },
+    {
+      "id": 5,
+      "key": "liang_zhou",
+      "hist": "wu_wei",
+      "lon": 102.63,
+      "lat": 37.93,
+      "seat": "liang_zhou",
+      "tier": "county"
+    },
+    {
+      "id": 6,
+      "key": "an_ding",
+      "lon": 107.55,
+      "lat": 35.55,
+      "seat": "an_ding",
+      "tier": "county"
+    },
+    {
+      "id": 7,
+      "key": "cheng_du",
+      "lon": 104.07,
+      "lat": 30.67,
+      "seat": "cheng_du",
+      "tier": "major",
+      "fort": true
+    },
+    {
+      "id": 8,
+      "key": "yu_zhou",
+      "hist": "xu_chang",
+      "lon": 115.78,
+      "lat": 33.85,
+      "seat": "yu_zhou",
+      "tier": "county"
+    },
+    {
+      "id": 9,
+      "key": "jiang_xia",
+      "lon": 114.85,
+      "lat": 30.75,
+      "seat": "jiang_xia",
+      "tier": "county",
+      "bank": [
+        "yangtze",
+        "left"
+      ]
+    }
+  ]
+}

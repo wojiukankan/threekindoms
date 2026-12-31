@@ -1,0 +1,48 @@
+{
+  "bing_zhou": [
+    "ji_zhou",
+    "chang_an"
+  ],
+  "ji_zhou": [
+    "bing_zhou",
+    "luo_yang",
+    "yan_zhou"
+  ],
+  "yan_zhou": [
+    "ji_zhou",
+    "luo_yang",
+    "yu_zhou"
+  ],
+  "luo_yang": [
+    "chang_an",
+    "yu_zhou",
+    "yan_zhou",
+    "ji_zhou"
+  ],
+  "chang_an": [
+    "an_ding",
+    "luo_yang",
+    "bing_zhou",
+    "cheng_du"
+  ],
+  "liang_zhou": [
+    "an_ding"
+  ],
+  "an_ding": [
+    "liang_zhou",
+    "chang_an",
+    "cheng_du"
+  ],
+  "cheng_du": [
+    "an_ding",
+    "chang_an"
+  ],
+  "yu_zhou": [
+    "luo_yang",
+    "jiang_xia",
+    "yan_zhou"
+  ],
+  "jiang_xia": [
+    "yu_zhou"
+  ]
+}
