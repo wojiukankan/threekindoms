@@ -218,11 +218,18 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       return this.step(controlled);
     }
     this.actingUnit = u;
-    if (controlled && this.isHuman(u.side) && !(u.kind === 'gen' && this.side[u.side].brokeOff)) {
+    const followUp = this.extraAction?.followUp;
+    let event;
+    // Resolve each shot in its own slot, after the preceding hit and any
+    // counter. A surviving target stays locked even if the controller changes.
+    if (followUp && !followUp.dead) {
+      event = this.performChoice(u,{type:'attack',target:followUp});
+    } else if (followUp && !this.getAvailableTargets(u).length) {
+      event = this.wait(u);
+    } else if (controlled && this.isHuman(u.side) && !(u.kind === 'gen' && this.side[u.side].brokeOff)) {
       this.currentUnit = u;
       return { type:'control', u };
-    }
-    const event = this.act(u);
+    } else event = this.act(u);
     this.actingUnit = this.extraAction = null;
     return event;
   }
@@ -313,7 +320,10 @@ export const Tactical = ruleClass('Tactical', class Tactical {
   }
   getAvailableTargets(u) {
     const melee = available(this,u,'melee') ? this.adjEnemies(u).map(unit => ({ unit, ranged:false })) : [];
-    return available(this,u,'ranged') ? melee.concat(this.rangedTargets(u)) : melee;
+    const targets = available(this,u,'ranged') ? melee.concat(this.rangedTargets(u)) : melee;
+    const slot = this.actingUnit ? this.extraAction : this.pendingActions?.at(-1);
+    const lock = slot?.unit === u ? slot.followUp : null;
+    return lock && !lock.dead ? targets.filter(t => t.unit === lock) : targets;
   }
   attackRange(u) {
     const base = troopInfo(u.troop)?.range ?? (u.kind === 'arc' ? 4 : 1);
@@ -356,7 +366,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     return event;
   }
   strike(u, target, ranged) {
-    spend(this,u,ranged ? 'ranged' : 'melee');
+    spend(this,u,ranged ? 'ranged' : 'melee',target);
     if (!ranged && u.kind === 'gen' && target.kind === 'gen') return this.startDuel(u.side);
     return this.attack(u,target,ranged);
   }

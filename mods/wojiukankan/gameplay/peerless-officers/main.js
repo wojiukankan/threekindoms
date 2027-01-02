@@ -110,11 +110,10 @@ export function register(mod) {
   mod.rules.register('unit.actionLimits',({previous,traits,officerId,unit})=>{
     if (unit.kind==='gen' && traits.has(officerId,'courage'))
       return {...previous,extraMoves:(previous.extraMoves ?? 0)+2};
-    // Mounted archers already have three slots. Free their movement and attack
-    // choices within those slots without giving them a fourth one.
+    // Flying General grants three actions, but keeps the troop’s ranged limit.
     if (unit.kind==='cav' && traits.has(officerId,'flying')) {
       const limits={...previous};
-      for (const key of ['maxMoves','maxAttacks','maxMeleeAttacks','maxRangedAttacks'])
+      for (const key of ['maxMoves','maxAttacks','maxMeleeAttacks'])
         if (limits[key]<3) limits[key]=3;
       return limits;
     }

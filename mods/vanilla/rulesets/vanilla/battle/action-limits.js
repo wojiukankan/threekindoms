@@ -7,15 +7,16 @@ const amount = (n, fallback) => Number.isFinite(n) ? Math.max(0, Math.floor(n)) 
 // references so controllers may put an unconfirmed turn back at its head.
 export function prepareActions(battle, unit, count) {
   const info = troopInfo(unit.troop);
-  const { maxMoves, maxAttacks, maxMeleeAttacks, maxRangedAttacks, extraMoves } = info ?? {};
-  const base = { maxMoves, maxAttacks, maxMeleeAttacks, maxRangedAttacks, extraMoves };
+  const { maxMoves, maxAttacks, maxMeleeAttacks, maxRangedAttacks, extraMoves, volley } = info ?? {};
+  const base = { maxMoves, maxAttacks, maxMeleeAttacks, maxRangedAttacks, extraMoves, volley };
   const limits = mods.has('unit.actionLimits')
     ? mods.rule('unit.actionLimits', battle.g, base, { battle, unit, round:battle.round, count }) ?? base : base;
   const extra = amount(limits.extraMoves, 0);
-  const attacks = Math.min(amount(limits.maxAttacks, Infinity), extra ? count : Infinity);
+  const attacks = Math.min(amount(limits.maxAttacks, Infinity), extra ? count + (limits.volley ? 1 : 0) : Infinity);
   battle.actionRecords.set(unit, {
     movesLeft:amount(limits.maxMoves, Infinity) + extra, attacksLeft:attacks,
     meleeLeft:amount(limits.maxMeleeAttacks, attacks), rangedLeft:amount(limits.maxRangedAttacks, attacks),
+    volley:limits.volley,
     moves:0, attacks:0, melee:0, ranged:0,
   });
   return count + extra;
@@ -28,19 +29,29 @@ export function available(battle, unit, type) {
   return record.attacksLeft > 0 && (type === 'ranged' ? record.rangedLeft : record.meleeLeft) > 0;
 }
 
-export function spend(battle, unit, type) {
+export function spend(battle, unit, type, target) {
   const record = battle.actionRecords?.get(unit);
   if (!record) return;
   const free = battle.extraAction?.unit === unit && battle.extraAction.ignoreLimits;
   if (type === 'move') {
     record.moves++;
     if (!free) record.movesLeft--;
-  } else {
-    record.attacks++;
-    record[type]++;
-    if (!free) {
-      record.attacksLeft--;
-      record[type+'Left']--;
+    if (record.volley) record.attacksLeft = 0;
+    return;
+  }
+  record.attacks++;
+  record[type]++;
+  if (!free) {
+    record.attacksLeft--;
+    record[type+'Left']--;
+  }
+  // A volley gets its second hit only after an actual attack. Moving or
+  // waiting consumes the single ordinary slot, with no extra prompt.
+  if (record.volley) {
+    record.movesLeft = 0;
+    if (record.attacks === 1 && record.attacksLeft > 0) {
+      (battle.pendingActions ??= []).push({unit, followUp:target});
+      battle.queue.unshift(unit);
     }
   }
 }

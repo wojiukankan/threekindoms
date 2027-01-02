@@ -41,3 +41,64 @@ test('both installed bundles expose actual traits, title progress, troop editor 
   assert.deepEqual(await page.evaluate(async()=>(await import('./engine/mod/runtime.js')).mods.errors),[]);
   assert.deepEqual(page.errors,[]);
 });
+
+for (const phone of [false,true]) test(`effective stats and troop limits match rosters and officer cards (${phone?'phone':'desktop'})`,async t=>{
+  const game=await startGame(phone ? {width:667,height:360} : {});
+  t.after(()=>game.close());
+  const page=await game.open('&flat&fixedseed'+(phone?'&phone':''),{
+    hasTouch:phone,
+    setup:ctx=>ctx.addInitScript(()=>localStorage.setItem('hd2d-plugins-v1',JSON.stringify({
+      'peerless-officers':{enabled:true}, 'officer-titles':{enabled:true},
+    }))),
+  });
+  await newCampaign(page);
+  const id=await page.evaluate(async()=>{
+    const {g,G,debug}=window.__game, {mods}=await import('./engine/mod/runtime.js');
+    const id=G.entityId('officers','guan_yu');
+    Object.assign(g.officers[id],{war:97,int:99,virtue:98,soldiers:1100});
+    const {titles}=mods.context(mods.plugins.get('officer-titles'),g);
+    for (const key of ['leader','champion','advisor','envoy']) titles.grant(id,key,3);
+    debug.hud();
+    return id;
+  });
+  if (phone) await page.locator('.citypanel header').click();
+  const row=page.locator(`.citypanel .off[data-id="${id}"]`);
+  assert.deepEqual((await row.locator('.pair:not(.grow) b').allTextContents()).slice(0,3),['103','105','104']);
+  assert.equal(await row.locator('.tr b').textContent(),'1100/1800');
+  await row.click();
+  const check=async card=>{
+    for (const [key,n] of [['war',103],['int',105],['vir',104]]) {
+      const meter=card.locator('.meter.'+key);
+      assert.equal(await meter.locator('b').textContent(),n+'(+6)');
+      assert.ok(await meter.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.querySelector('b').getBoundingClientRect().right<=el.getBoundingClientRect().right+1));
+    }
+    assert.equal(await card.locator('.ocard-gear b').first().textContent(),'1100/1800');
+  };
+  const card=page.locator('.officer-history-layout .ocard');
+  await check(card);
+  assert.match(await card.locator('.radar-chart').getAttribute('aria-label'),/武力 103.*智力 105.*人德 104/);
+  const values=(await card.locator('.radar-area').getAttribute('data-values')).split(',').map(Number);
+  assert.deepEqual(values.slice(1),[0.981,1,0.99]);
+  await page.keyboard.press('Escape');
+  await card.waitFor({state:'detached'});
+  if (!phone) {
+    await page.keyboard.press('r');
+    const wiki=page.locator('.wikitable');
+    await wiki.locator('th').nth(1).click();
+    assert.equal(await wiki.locator('tbody tr').first().getAttribute('data-id'),String(id));
+    assert.deepEqual((await wiki.locator('tbody tr').first().locator('td').allTextContents()).slice(1,4),['103','105','104']);
+    await page.keyboard.press('Escape');
+    await wiki.waitFor({state:'detached'});
+  }
+  await page.evaluate(id=>{window.__game.debug.quickTactical(id,51,2);},id);
+  await page.locator('.tq-form').first().click();
+  await page.locator('.tq-deploy:not(.arming)').click();
+  await page.locator('.tq-start button').waitFor();
+  await page.locator('.tq-card.me .tq-face').click();
+  await check(page.locator('.ocard-pair .ocard').first());
+  const other=page.locator('.ocard-pair .ocard').last();
+  assert.equal(await other.locator('.meter b small').count(),0);
+  assert.doesNotMatch(await other.locator('.ocard-gear b').first().textContent(),/\//);
+  assert.deepEqual(await page.evaluate(async()=>(await import('./engine/mod/runtime.js')).mods.errors),[]);
+  assert.deepEqual(page.errors,[]);
+});

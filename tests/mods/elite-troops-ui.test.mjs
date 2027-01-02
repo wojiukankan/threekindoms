@@ -21,6 +21,8 @@ test('elite troops editor restricts new choices by original rank and remembers r
   const options = i => slot(i).locator('option').evaluateAll(rows => rows.map(row => row.value));
   await open.click();
   await slot(1).waitFor();
+  assert.match(await panel.innerText(),/走 1 步或原地连攻 2 次.*击灭目标后才能换目标/);
+  assert.match(await panel.innerText(),/行动 2 次.*最多远射 1 次.*飞将.*铁骑.*再射/);
   assert.deepEqual(await options(1),['','inf','elite-troops/heavy']);
   assert.deepEqual(await options(5),['','inf','elite-troops/heavy','arc','elite-troops/crossbow']);
   assert.deepEqual(await options(9),['','arc','elite-troops/crossbow','cav','elite-troops/horsebow']);

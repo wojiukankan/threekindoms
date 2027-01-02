@@ -1,6 +1,6 @@
 // Small DOM toolkit for the game HUD: element builder, modal dialogs that resolve to a value,
 // click-through message boxes, toasts, banners and officer/city pickers.
-import { data, name, cityName, maxHp, artOf, armyName } from '../../core/game/game.js';
+import { data, name, cityName, maxHp, artOf, armyName, officerStat, troopCap, PER_OFFICER } from '../../core/game/game.js';
 import { PHONE } from '../layout/phone.js';
 import { t } from '../../i18n/i18n.js';
 
@@ -196,6 +196,9 @@ export function banner(text, color, ms = 1100) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+// Keep ordinary rosters compact. A changed capacity needs to be visible even before the next reinforcement.
+export const troopReading = (count, cap) => cap === PER_OFFICER ? count : `${count}/${cap}`;
+
 // Officer row used in rosters and pickers.
 export function officerRow(g, id, { on, onclick, extra } = {}) {
   const o = g.officers[id], D = data();
@@ -208,20 +211,23 @@ export function officerRow(g, id, { on, onclick, extra } = {}) {
     // 军 on the name line, where a narrow panel has room (侦察 reads a rival's officers here, 霸王之王@devblog 2026-11-25).
     h('div', { class: 'who' }, h('div', { class: 'nm' }, name(id), extra ? h('em', {}, extra) : null, h('small', { class: 'army' }, t('ui.army_tag', { army: armyName(o.army) }))),
       // Pairs, so that a row short of room (a narrow column, the system's larger text) breaks between them (ui.css .off).
-      h('div', { class: 'sub' }, ...[[['war', o.war], ['int', o.int]], [['virtue', o.virtue], ['loyalty', o.loyalty]]].map((pair) => h('div', { class: 'pair' }, ...pair.map(([k, v]) => h('span', {}, t(`ui.col.${k}`), h('b', {}, v))))),
+      h('div', { class: 'sub' }, ...[['war', 'int'], ['virtue', 'loyalty']].map((pair) => h('div', { class: 'pair' }, ...pair.map(k => h('span', {}, t(`ui.col.${k}`), h('b', {}, k === 'loyalty' ? o.loyalty : officerStat(g,id,k)))))),
         h('div', { class: 'pair grow' }, h('span', { class: 'lv' }, t('game.level_tag', { n: o.level })), h('span', { class: 'exp' }, t('game.exp'), h('b', {}, exp))))),
-    h('div', { class: 'tr' }, h('b', {}, o.soldiers), h('br'), t('ui.hp_of', { hp: o.hp, max: maxHp(o, id) })));
+    h('div', { class: 'tr' }, h('b', {}, troopReading(o.soldiers,troopCap(g,id))), h('br'), t('ui.hp_of', { hp: o.hp, max: maxHp(o, id) })));
 }
 // Officer list as the original lays it out: one line per officer, the numbers in aligned columns
 // (体 武 知 忠 德) so officers compare at a glance; a column header sorts by it (again: back to roster order).
 // opts: selected (Set, marks rows), onPick(id), extra(id) → tag after the name, disabled(id) → reason or null.
 // The headers are read as the table is made (ui.col.*).
-const COLS = () => [[t('ui.col.hp'), (o, d) => o.hp, (o) => `${o.hp}/${maxHp(o)}`, (o) => o.hp < maxHp(o) / 2], [t('ui.col.war'), (o) => o.war], [t('ui.col.int'), (o) => o.int], [t('ui.col.virtue'), (o) => o.virtue],
-  [t('ui.col.loyalty'), (o) => o.loyalty, null, (o) => o.loyalty < 60], [t('ui.col.troops'), (o) => o.soldiers], [t('ui.col.army'), (o) => o.army, (o) => armyName(o.army)]];
+const COLS = g => [[t('ui.col.hp'), (o) => o.hp, (o) => `${o.hp}/${maxHp(o)}`, (o) => o.hp < maxHp(o) / 2],
+  ...['war','int','virtue'].map(key => [t(`ui.col.${key}`), o => officerStat(g,o.id,key)]),
+  [t('ui.col.loyalty'), (o) => o.loyalty, null, (o) => o.loyalty < 60],
+  [t('ui.col.troops'), o => o.soldiers, o => troopReading(o.soldiers,troopCap(g,o.id))],
+  [t('ui.col.army'), (o) => o.army, (o) => armyName(o.army)]];
 // cols: more columns after the standard ones, in COLS's form, header text first (the 铁铺 adds the gear each one has, feedback R08).
 export function officerTable(g, ids, { selected = null, onPick, extra, disabled, cols = [] } = {}) {
   let sortBy = -1;
-  const COLS_ = [...COLS(), ...cols];
+  const COLS_ = [...COLS(g), ...cols];
   const table = h('table', { class: 'otable' });
   const draw = () => {
     const D = data().officers, list = sortBy < 0 ? ids : [...ids].sort((a, b) => { const k = COLS_[sortBy][1]; return k(g.officers[b], D[b]) - k(g.officers[a], D[a]) || 0; });

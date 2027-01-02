@@ -13,9 +13,9 @@
     "heavy": "重步兵",
     "heavyInfo": "攻击伤害 −15%，受到的普攻伤害 −20%。",
     "crossbow": "弩兵",
-    "crossbowInfo": "射程 3 格，每击伤害 −35%。每回合可攻击 2 次、移动 1 次。",
+    "crossbowInfo": "射程 3 格，每击伤害 −35%。每回合走 1 步或原地连攻 2 次。首击击灭目标后才能换目标。",
     "horsebow": "骑射兵",
-    "horsebowInfo": "射程 3 格，远射伤害为近战的 60%。通常每回合可攻击 1 次、移动 2 次。有「飞将」时可自由行动 3 次，也能连射 3 次。"
+    "horsebowInfo": "射程 3 格，远射伤害为近战的 60%。每回合行动 2 次，可移动或近战，最多远射 1 次。「飞将」有 3 次行动，仍限 1 次远射。「铁骑」击杀追加的行动可再射。"
   },
   "en": {
     "name": "我就看看 · Elite troops",
@@ -31,9 +31,9 @@
     "heavy": "Heavy infantry",
     "heavyInfo": "Deal 15% less damage and take 20% less from normal attacks.",
     "crossbow": "Crossbowmen",
-    "crossbowInfo": "Range 3. Each hit deals 35% less damage. Two attacks and one move per round.",
+    "crossbowInfo": "Range 3. Each hit deals 35% less damage. Move one tile or attack twice in place. Both attacks hit the same target unless the first destroys it.",
     "horsebow": "Horse archers",
-    "horsebowInfo": "Range 3. Shots deal 60% of melee damage. Normally one attack and two moves per round. Flying General allows any three moves or attacks, including three shots."
+    "horsebowInfo": "Range 3. Shots deal 60% of melee damage. Two actions per round, or three with Flying General. Move or fight in melee freely, with at most one ranged shot. Extra actions from Iron Cavalry kills can shoot again."
   },
   "ja": {
     "name": "我就看看 · 精鋭兵種",
@@ -49,8 +49,8 @@
     "heavy": "重歩兵",
     "heavyInfo": "与えるダメージが15%減少し、通常攻撃で受けるダメージが20%減少。",
     "crossbow": "弩兵",
-    "crossbowInfo": "射程3マス、1撃のダメージが35%減少。毎ターン攻撃2回、移動1回。",
+    "crossbowInfo": "射程3マス、1撃のダメージが35%減少。毎ターン1マス移動するか、その場で2連続攻撃。初撃で撃破した場合のみ標的を変更できます。",
     "horsebow": "弓騎兵",
-    "horsebowInfo": "射程3マス、射撃のダメージは近接攻撃の60%。通常は毎ターン攻撃1回、移動2回。「飛将」があれば移動と攻撃を自由に組み合わせて3回行動でき、3連射も可能です。"
+    "horsebowInfo": "射程3マス、射撃ダメージは近接攻撃の60%。毎ターン2回行動し、移動と近接攻撃は自由、射撃は1回まで。「飛将」でも3回のうち射撃は1回まで。「鉄騎」の撃破による追加行動では再び射撃できます。"
   }
 }

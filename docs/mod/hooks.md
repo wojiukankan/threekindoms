@@ -259,7 +259,7 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `officer.loyaltyGain` | 数值 | 改变 `changeLoyalty` 的有符号增量，之后按上下限截断。 |
 | `officer.levelUpGain` | 数值 | 升级加武力前，收到 `officer, previousStats, key`，返回本次增量。 |
 
-`officer.stat` 已接入开发费用与效果、搜索、外交、继承、自动战力、战场计略、白兵与单挑的主要属性计算。用 `G.officerStat(game, id, 'int')` 读取加成后的智力。原始属性、读书成长上限和存档继续用基础值。临时加成不回写基础属性，成长强化也按基础体力上限结算。
+`officer.stat` 已接入开发费用与效果、搜索、外交、继承、自动战力、战场计略、白兵与单挑的主要属性计算。用 `G.officerStat(game, id, 'int')` 读取加成后的智力。武将资料、名单和战场面板显示加成后的武力、智力、人德，可以超过 100。资料中的括号表示已计入的属性变化。读书和升级按基础值判断能否成长，临时加成不回写存档基础属性，成长强化也按基础体力上限结算。
 
 <a id="cities"></a>
 

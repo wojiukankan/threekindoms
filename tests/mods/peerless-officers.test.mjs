@@ -36,7 +36,7 @@ const actions=(b,u)=>{
   return [actionsLeft,movesLeft,attacksLeft];
 };
 
-test('peerless: Lu Bu grants cavalry and horse archers three free choices under manual and AI control',async()=>{
+test('peerless: Lu Bu grants three actions but horse archers can only shoot once, under manual and AI control',async()=>{
   await mods.install({id:'elite-troops'},elite);
   const g=await start();
   for (const troop of ['cav',horsebow]) for (const manual of [true,false]) {
@@ -46,22 +46,28 @@ test('peerless: Lu Bu grants cavalry and horse archers three free choices under 
     assert.deepEqual(actions(b,b.gen('a')),[2,2,2]);
     assert.deepEqual(actions(b,squad(b,'a','arc')),[1,1,1]);
     assert.deepEqual(actions(b,squad(b,'d','cav')),[2,2,2]);
-    assert.deepEqual(actions(b,squad(b,'d',horsebow)),[3,2,1]);
+    const rider=squad(b,'d',horsebow);
+    assert.deepEqual(actions(b,rider),[2,2,2]);
+    assert.equal(b.actionState(rider).rangedLeft,1);
     // Keep only this squad's naturally queued actions. No extra turns are injected.
     b.queue=b.queue.filter(v=>v===u);
-    b.units=[b.gen('a'),b.gen('d'),u,d];
+    const adjacent={...d,x:5,y:3,idx:11};
+    b.units=[b.gen('a'),b.gen('d'),u,d,adjacent];
     b.side.d.tp=0;
     Object.assign(b.gen('a'),{x:1,y:1});
     Object.assign(u,{x:5,y:4});
-    Object.assign(d,{x:troop===horsebow ? 8 : 6,y:4});
+    Object.assign(d,{x:8,y:4});
     b.side.a.F=30;
     for (let n=3;n>0;n--) {
       assert.equal(b.actionState(u).actionsLeft,n);
       if (manual) assert.equal(b.step(true).u,u);
-      const ev=manual ? b.perform({type:'attack',target:d}) : b.step();
-      assert.equal(ev.t,d);
-      assert.equal(ev.ranged,troop===horsebow);
-      assert.equal(ev.dmg,troop===horsebow ? 18 : 30);
+      const shot=troop===horsebow && n===3;
+      const target=shot ? d : adjacent;
+      if (troop===horsebow) assert.equal(b.actionState(u).rangedLeft,shot ? 1 : 0);
+      const ev=manual ? b.perform({type:'attack',target}) : b.step();
+      assert.equal(ev.t,target);
+      assert.equal(ev.ranged,shot);
+      assert.equal(ev.dmg,shot ? 18 : 30);
     }
     assert.equal(b.actionState(u).attacks,3);
     assert.equal(b.step(manual).type,'round');
@@ -187,8 +193,15 @@ test('peerless: Ma Chao boosts both cavalry variants and chains mounted shots on
   }
   assert.equal(b.step(true).u,archer);
   assert.equal(b.actionState(archer).ignoreLimits,true);
+  assert.equal(b.actionState(archer).rangedLeft,1);
   b.perform({type:'wait'});
-  assert.equal(b.actionState(archer).attacksLeft,0);
+  // The second ordinary turn remains. Only the kill awards permit more shots.
+  assert.equal(b.step(true).u,archer);
+  assert.equal(b.actionState(archer).ignoreLimits,false);
+  assert.equal(b.actionState(archer).rangedLeft,0);
+  assert.equal(b.actionState(archer).meleeLeft,1);
+  assert.equal(b.perform({type:'move',x:6,y:4}).type,'move');
+  assert.equal(b.queue.length,0);
 });
 
 test('peerless: Huang Zhong empowers bow and crossbow shots, stacking range, and Zhang Liao grants 15 morale',async()=>{

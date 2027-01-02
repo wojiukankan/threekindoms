@@ -94,7 +94,7 @@ for (const {id,ruler,key,aging} of releases) test(id+' in the collection: select
     await page.locator('.citypanel .roster .off',{hasText:ruler}).click();
     await page.locator('.ocard').getByRole('button',{name:'飞将'}).click();
     const details=page.getByRole('dialog',{name:'飞将'});
-    assert.match(await details.innerText(),/骑射兵.*自由行动 3 次.*连攻 3 次.*60%/);
+    assert.match(await details.innerText(),/骑射兵.*行动 3 次.*连续近战 3 次.*最多远射 1 次.*60%/);
   }
   assert.deepEqual(page.errors,[]);
 });

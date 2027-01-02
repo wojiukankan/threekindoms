@@ -64,9 +64,9 @@ export function register(mod) {
   const elite = {
     inf:mod.troops.register({ id:'heavy', name:mod.t('heavy'), base:'inf', attack:0.85, defense:1.25 }),
     arc:mod.troops.register({ id:'crossbow', name:mod.t('crossbow'), base:'arc', range:3, attack:0.65,
-      actions:3, maxMoves:1, maxAttacks:2 }),
+      actions:1, maxMoves:1, maxAttacks:2, volley:true }),
     cav:mod.troops.register({ id:'horsebow', name:mod.t('horsebow'), base:'cav', range:3,
-      actions:3, maxMoves:2, maxAttacks:1 }),
+      actions:2, maxRangedAttacks:1 }),
   };
   const variants = Object.entries(elite);
   mod.rules.register('battle.composition', ctx => promote(ctx, variants), { priority:10 });

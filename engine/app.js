@@ -42,7 +42,7 @@ import { suspend, peekSuspend, takeSuspend, dropSuspend, withSuspendLock } from 
 import { warFate } from './ui/panels/warreport.js';
 import { autoBattle, canMarch, setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
 import { Field, strategyInfo } from './core/battle/field.js';
-import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui/components/ui.js';
+import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking, troopReading } from './ui/components/ui.js';
 import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './assets/artset.js';
 import { MONTH_NAMES, SEASON_OF, WEATHER_OF } from './renderer/environment/seasons.js';
 import { ORIGINAL, PACES, paceSpeed, paceLabel, setPace, paced, hold } from './ui/pace.js';
@@ -2516,7 +2516,7 @@ async function roster({ city = null } = {}) {
   const debutCity = (id) => G.debutInfo(id).city ?? null;
   const rank = (id) => { const st = statusOf(id), fc = G.factionOf(g, id); return st === G.SERVING ? (fc === g.player ? 0 : 1 + fc) - (G.isRuler(g, id) ? 0.5 : 0) : st === G.RONIN ? 10 : st === G.UNAPPEARED ? 20 : 30; };
   const COLS = [
-    [t('game.abbr_war'), (id) => g.officers[id].war], [t('game.abbr_int'), (id) => g.officers[id].int], [t('game.abbr_virtue'), (id) => g.officers[id].virtue],
+    ...['war','int','virtue'].map(key => [t(`game.abbr_${key}`), id => G.officerStat(g,id,key)]),
     // 体 is the 体力上限, not this month's 体力 (真真@devblog, 2026-11-25): the list compares officers, the card shows the rest.
     [t('game.abbr_hp'), (id) => G.maxHp(g.officers[id], id)],
     [t('game.col_debut'), (id) => -G.debutYear(g,id), (id) => (debutShown(id) ? t('game.year', { y: G.debutYear(g,id) }) : '—'), () => talentMode !== 'off'],
@@ -2612,7 +2612,7 @@ function cityPanel(cid) {
   if (own && g.current === g.player && !g.over) root().append(commandDock(cid));
 }
 
-// Officer sheet: portrait, attribute meters (0–100), troops, gear.
+// Officer sheet: portrait, effective abilities, troops, gear.
 // Experience as the original shows it (raw / 50, research/experience-evidence.md) with the next level's mark,
 // so a player can see who is close to a level; 等级 8 is the last.
 const expText = (o) => o.level >= 8 ? t('game.exp_max', { exp: Math.floor(o.exp / 50) }) : t('game.exp_next', { exp: Math.floor(o.exp / 50), next: D.rules.level_exp[o.level - 1] / 50 });
@@ -2624,17 +2624,12 @@ const sEl = (tag, attrs = {}, ...kids) => {
   return el;
 };
 let radarUid = 0;
-// The detail sheet's four-stat reading: 体力 is this officer's maximum-HP attribute (体力上限), not the
-// current health shown by the adjacent meter; 武力, 智力 and 人德 are each against 100. The two-field
-// battle profiles keep their compact meters and leave the chart out.
-function officerRadar(id) {
-  const o = g.officers[id], cx = 100, cy = 101, r = 61;
-  const dims = [
-    { key: 'hp', label: t('game.hp'), v: Math.max(0, Math.min(1, G.maxHp(o, id) / 100)) },
-    { key: 'war', label: t('game.war'), v: Math.max(0, Math.min(1, o.war / 100)) },
-    { key: 'int', label: t('game.int'), v: Math.max(0, Math.min(1, o.int / 100)) },
-    { key: 'virtue', label: t('game.virtue'), v: Math.max(0, Math.min(1, o.virtue / 100)) },
-  ];
+// Scale all four axes together when bonuses take an ability past 100. The HP axis uses maximum HP.
+function officerRadar(id, stats) {
+  const cx = 100, cy = 101, r = 61, scale = Math.max(100, ...Object.values(stats));
+  const dims = Object.entries(stats).map(([key,value]) => ({
+    key, label:t(`game.${key}`), v:Math.max(0,value / scale),
+  }));
   const at = (i, d) => {
     const a = -Math.PI / 2 + i * Math.PI / 2;
     return [cx + Math.cos(a) * r * d, cy + Math.sin(a) * r * d];
@@ -2644,7 +2639,7 @@ function officerRadar(id) {
   const labels = [[cx, 22, 'middle'], [192, cy + 5, 'end'], [cx, 190, 'middle'], [8, cy + 5, 'start']];
   const fillId = `radar-fill-${id}-${++radarUid}`;
   return h('div', { class: 'ocard-radar' },
-    sEl('svg', { class: 'radar-chart', viewBox: '0 0 200 200', role: 'img', 'aria-label': dims.map((d) => d.label).join(t('game.dot_sep')) },
+    sEl('svg', { class: 'radar-chart', viewBox: '0 0 200 200', role: 'img', 'aria-label': dims.map(d => `${d.label} ${stats[d.key]}`).join(t('game.dot_sep')) },
       sEl('defs', {}, sEl('linearGradient', { id: fillId, x1: '0', y1: '0', x2: '1', y2: '1' },
         sEl('stop', { offset: '0', 'stop-color': '#f2d48c', 'stop-opacity': '.42' }),
         sEl('stop', { offset: '1', 'stop-color': '#c8402f', 'stop-opacity': '.18' }))),
@@ -2661,11 +2656,20 @@ function officerRadar(id) {
 function officerSheet(id, { live = null, history = null } = {}) {
   const o = g.officers[id], d = D.officers[id], eq = D.equipment, f = live?.faction ?? G.factionOf(g, id), w = eq[o.weapon], a = eq[24 + o.armor];
   const hp = live?.hp ?? o.hp, soldiers = live?.soldiers ?? o.soldiers;
-  const meter = (k, v, max = 100, cls = '') => h('div', { class: `meter ${cls}` }, h('span', {}, k), h('div', { class: 'track' }, h('i', { style: { width: `${Math.max(0, Math.min(100, (100 * v) / max))}%` } })), h('b', {}, max === 100 ? v : `${v}/${max}`));
-  const meters = [meter(t('game.hp'), hp, G.maxHp(o, id), hp < G.maxHp(o, id) / 2 ? 'low' : ''), meter(t('game.war'), o.war, 100, 'war'), meter(t('game.int'), o.int, 100, 'int'), meter(t('game.virtue'), o.virtue, 100, 'vir'), meter(t('game.loyalty'), o.loyalty, 100, o.loyalty < 60 ? 'low' : 'loy')];
+  const stats = { hp:G.officerStat(g,id,'maxHp'), war:G.officerStat(g,id,'war'),
+    int:G.officerStat(g,id,'int'), virtue:G.officerStat(g,id,'virtue') };
+  const meter = (key, value, cls, max = 100, delta = 0) => h('div', { class:`meter ${cls}` },
+    h('span', {}, t(`game.${key}`)),
+    h('div', { class:'track' }, h('i', { style:{ width:`${Math.max(0, Math.min(100, 100 * value / max))}%` } })),
+    h('b', {}, max === 100 ? value : `${value}/${max}`,
+      delta ? h('small', { class:delta > 0 ? 'good' : 'bad' }, `(${delta > 0 ? '+' : ''}${delta})`) : null));
+  const abilities = ['war','int','virtue'];
+  const meters = [meter('hp', hp, hp < stats.hp / 2 ? 'low' : '', stats.hp),
+    ...abilities.map(key => meter(key, stats[key], key === 'virtue' ? 'vir' : key, 100, stats[key] - o[key])),
+    meter('loyalty', o.loyalty, o.loyalty < 60 ? 'low' : 'loy')];
   return h('div', { class: 'ocard' },
     face(id),
-    h('div', { class: 'ocard-info' },
+    h('div', { class: abilities.some(key => stats[key] !== o[key]) ? 'ocard-info adjusted' : 'ocard-info' },
       live ? h('h4', { class: 'ocard-name' }, name(id)) : null,
       h('div', { class: 'ocard-tags' },
         live?.side ? h('span', { class: `tagc ocard-side ${live.mine ? 'me' : 'foe'}` }, t(`game.side_${live.mine ? 'ours' : 'theirs'}_${live.side === 'a' ? 'attack' : 'defend'}`)) : null,
@@ -2675,9 +2679,9 @@ function officerSheet(id, { live = null, history = null } = {}) {
       ...modButtons('officer', g, { officer:o, live }),
       ...slot('officer.fields',g,{officer:o,live}), ...slot('officer.tabs',g,{officer:o,live}),
       ...slot('officer.composition',g,{officer:o,live}),
-      live ? meters : h('div', { class: 'ocard-ability' }, officerRadar(id), h('div', { class: 'ocard-meters' }, ...meters)),
+      live ? meters : h('div', { class: 'ocard-ability' }, officerRadar(id,stats), h('div', { class: 'ocard-meters' }, ...meters)),
       h('div', { class: 'stats ocard-gear' },
-        h('div', {}, h('span', {}, t('game.troops')), h('b', {}, soldiers)), h('div', {}, h('span', {}, t('game.exp')), h('b', {}, expText(o))),
+        h('div', {}, h('span', {}, t('game.troops')), h('b', {}, troopReading(soldiers,G.troopCap(g,id)))), h('div', {}, h('span', {}, t('game.exp')), h('b', {}, expText(o))),
         h('div', {}, h('span', {}, t('game.weapon')), h('b', {}, w ? h('img', { class: 'eqi', src: equipIcon(o.weapon), alt: '' }) : null, `${w ? G.equipName(o.weapon) : '—'}`, w ? h('small', {}, t('game.atk', { n: w.atk })) : null)),
         h('div', {}, h('span', {}, t('game.armor')), h('b', {}, a ? h('img', { class: 'eqi', src: equipIcon(24 + o.armor), alt: '' }) : null, `${a ? G.equipName(24 + o.armor) : '—'}`, a ? h('small', {}, t('game.dfn', { n: a.dfn })) : null))),
       live ? null : h('div', { class: 'ocard-meta' },
@@ -3565,7 +3569,7 @@ function troopsDialog(cid) {
         // 清空 (82游戏电影圈的TONY老师@devblog #816): 补满's mirror, the same −100 steps until none is left; the 10000
         // reserve cap can stop it short, as it stops −100.
         h('button', { class: 'btn', title: t('act.troops_clear_tip'), onclick: () => { for (let k = Math.ceil(g.officers[id].soldiers/100); k > 0; k--) G.assignTroops(g, cid, id, -1); draw(); } }, t('act.troops_clear')),
-        h('small', { class: 'hint' }, t('act.troops_row', { army: G.armyName(g.officers[id].army), war: g.officers[id].war })))));
+        h('small', { class: 'hint' }, t('act.troops_row', { army: G.armyName(g.officers[id].army), war: G.officerStat(g,id,'war') })))));
     };
     draw();
     return [top, list, h('div', { class: 'foot' }, h('button', { class: 'btn primary', onclick: () => { close(true); strategy.refresh(g); hud(); } }, t('act.done')))];
@@ -4037,7 +4041,7 @@ function actPanel(info, was) {
     // Who strikes whom is the panel's head and step line (张飞 · 命令 › 攻击 › 文丑); on a phone the two figure lines name them again.
     const sum = strike ? [
       // Phone: the foe's card shows his name and bars only (its figures are a hover's on a desktop), so the two are set side by side here.
-      ...(PHONE ? [[u, info.o, 'mine'], [tgt, attacks?.find((r) => r.u === tgt)?.o, 'foe']].filter(([, o]) => o).map(([x, o, c]) => h('p', { class: `ap-vs ${c}` }, h('b', {}, name(x.id)), t('actpanel.vs', { war: o.war, int: o.int, lv: o.level, n: o.soldiers, hp: o.hp }))) : []),
+      ...(PHONE ? [[u, info.o, 'mine'], [tgt, attacks?.find((r) => r.u === tgt)?.o, 'foe']].filter(([, o]) => o).map(([x, o, c]) => h('p', { class: `ap-vs ${c}` }, h('b', {}, name(x.id)), t('actpanel.vs', { war: G.officerStat(g,x.id,'war'), int: G.officerStat(g,x.id,'int'), lv: o.level, n: o.soldiers, hp: o.hp }))) : []),
       // Every line stays at every size: these are what the cards do not say. (What to press is the button's, ⏎ or the pad's A on it.)
       h('p', {}, t('actpanel.ground'), h('b', {}, strike.ground), strike.castle ? t('actpanel.ground_castle', { who: name(tgt.id) }) : ''),
       strike.commander ? h('p', { class: 'ap-key' }, t('actpanel.foe_commander')) : null,
