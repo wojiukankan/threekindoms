@@ -44,6 +44,20 @@ node tools/mods/bundle.mjs check /tmp/trial.zip
 - 给生成命令追加报告路径，例如 `node tools/maps/compile.mjs source.json /tmp/trial-project /tmp/trial-report.json`。查看 `placement` 中每座问题城的 `from`、`to`、`issues` 和 `remaining`，坐标顺序为经度、纬度。无合适位置时保留原坐标并列出遗留问题。
 - 同时指定 `viewport` 和 `territory` 时，候选中心应在两者内部。海峡附近可能隔水选到另一岸，重要港口建议核对报告并锁定。这个工具不改动源文件或游戏存档。
 
+### 自动连路和匹配战场
+
+全部城池都省略 `roads` 时自动连路。任一城写了 `roads` 时，默认只补手写道路的回程。顶层 `"autoRoads": true` 可在手写道路之后补路，填 `false` 则只用手工配置。
+
+工具先按纠偏后的距离连接陆路并补局部回路，再用短的跨海通路连接分开的区域。报告的 `roads` 列出新增连接，`overSea` 根据直线采样估算，游戏中的实际路线可能弯曲。跨海仍是普通邻接，进攻时进入目的城战场。若要保留指定关隘或渡口，核对结果后可把道路表固定下来。
+
+战场按以下顺序确定。
+
+1. 单城 `binding.terrain` 直接指定原版战场编号。也可以单独指定 `formation`、`villages`、`art`、`entries` 和 `retreat`。
+2. 单城 `terrain` 填 `plain`、`mountain`、`river`、`forest` 或 `sand`。按对应地形格数从原版 30 个模板中取前五个，优先选进攻入口方位与来路最吻合的模板。
+3. 两个字段都省略时优先复用显式 `like` 对应的战场。没有 `like` 时关隘按山地、其他城按平原匹配。
+
+每条来路按邻城相对于目标城的方位，匹配布阵表里攻方相对于守方的方向。手写 `entries` 优先，其他方向自动补全。未指定的撤退顺序沿用道路顺序。报告的 `battles` 列出实际选用的战场、布阵、入口和退路。地形偏好只用于生成，运行时仍用标准地图文件。
+
 ## 剧本引用
 
 在 `scenario.json` 中填写 `"map": "vanilla-30"` 或带 `id`、`version` 的对象。游戏先读地图索引，再按城市 ID 合并开局资料。若未登记的旧剧本仅用 `map` 作存档标识，仍使用原版地理。旧工具仍可通过 `loadData` 读取 `game-data.json` 和 `base-map.json` 这对文件。

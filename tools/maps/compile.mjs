@@ -6,6 +6,8 @@ import {read} from '../database/read_base.mjs';
 import {addComponent} from '../database/content.mjs';
 import {inspect} from './map.mjs';
 import {placeCities} from './placement.mjs';
+import {connectRoads} from './roads.mjs';
+import {assignBattles} from './battles.mjs';
 
 const base=read('maps/vanilla-30/map.json');
 const defaults=read(base.files.cities), seats=read(base.files.sites).cities;
@@ -48,9 +50,13 @@ export function compileMap(spec) {
     if (c.seat) { site.seat=key; label(locales,'seat.'+key,c.seat); }
     bindings[key]={terrain:like,...c.binding};
   }
-  const report={placement:placeCities(manifest,sites,spec)};
-  return {manifest,cities,sites,roads:connections(rows),bindings,locales,report,
+  const roads=connections(rows), report={placement:placeCities(manifest,sites,spec)};
+  const auto=spec.autoRoads??!rows.some(c=>c.roads!=null);
+  report.roads=auto?connectRoads(sites.cities,roads,manifest.boards??[]):[];
+  const layout={manifest,cities,sites,roads,bindings,locales,report,
     battles:read(files.battles),fields:read(files.fields)};
+  report.battles=assignBattles(layout,rows);
+  return layout;
 }
 
 export function writeMap(layout,project) {

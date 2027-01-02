@@ -80,3 +80,50 @@ test('CLI and repeated writes preserve the project and the game can assemble the
   assert.deepEqual(battle.map,read('maps/vanilla-30/battles.json')[26]);
   assert.deepEqual(battle.dep,read('maps/vanilla-30/fields.json').deploy[26][25]);
 });
+
+test('automatic roads and approach directions work without any vanilla city IDs',()=>{
+  const spec={id:'trial',placement:'check',cities:[
+    {key:'center',name:'甲',lon:111,lat:31,terrain:'mountain'},
+    {key:'west',name:'乙',lon:109,lat:31,terrain:'river'},
+    {key:'east',name:'丙',lon:113,lat:31,terrain:'plain'},
+  ]};
+  const d=compileMap(spec);
+  assert.deepEqual(inspect(d),[]);
+  assert.deepEqual(new Set(d.roads.center),new Set(['west','east']));
+  assert.equal(d.report.roads.length,2);
+  assert.equal(d.report.battles.length,3);
+  for (const {key,terrain} of spec.cities) {
+    const value=d.fields.terrain_names.indexOf(terrain);
+    const count=grid=>grid.flat().filter(v=>v===value).length;
+    const top=d.battles.map(count).sort((a,b)=>b-a)[4];
+    assert.ok(count(d.battles[d.bindings[key].terrain])>=top);
+    assert.deepEqual(Object.keys(d.bindings[key].entries),d.roads[key]);
+  }
+  const {terrain,entries}=d.bindings.center;
+  const dx=id=>{
+    const {attacker,defender}=d.fields.deploy[terrain][id];
+    const avg=points=>points.reduce((s,[x])=>s+x,0)/points.length;
+    return avg(attacker)-avg(defender);
+  };
+  assert.ok(dx(entries.west)<0 && dx(entries.east)>0);
+  assert.deepEqual(compileMap(spec).report,d.report);
+});
+
+test('handwritten connections, templates and entry overrides retain priority',()=>{
+  const spec={id:'trial',placement:'check',cities:[
+    {key:'a',name:'甲',lon:111,lat:31,roads:['b'],terrain:'river',
+      binding:{terrain:26,formation:2,entries:{b:8},retreat:['b']}},
+    {key:'b',name:'乙',lon:109,lat:31,like:4},
+    {key:'c',name:'丙',lon:113,lat:31,tier:'pass'},
+  ]};
+  const exact=compileMap(spec);
+  assert.deepEqual(exact.roads.c,[]);
+  assert.ok(inspect(exact).includes('disconnected c'));
+  const connected=compileMap({...spec,autoRoads:true});
+  assert.deepEqual(inspect(connected),[]);
+  assert.equal(connected.roads.a[0],'b');
+  const a=connected.bindings.a;
+  assert.deepEqual([a.terrain,a.formation,a.entries.b,a.retreat],[26,2,8,['b']]);
+  assert.equal(connected.bindings.b.terrain,4);
+  assert.deepEqual(connected.report.battles[0].retreat,['b']);
+});

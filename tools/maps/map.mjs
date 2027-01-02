@@ -51,6 +51,8 @@ export function inspect(layout,exists=path=>existsSync(join(root,path))) {
     const spec=bindings?.[key]??{terrain:id}, n=spec.terrain;
     const choices=fields.deploy[spec.formation??n];
     if(!battles[n]||!choices||!Object.keys(choices).length) errors.push(key+' battle '+n);
+    if(spec.villages!=null && !fields.villages[spec.villages]) errors.push(key+' villages '+spec.villages);
+    if(spec.art!=null && !battles[spec.art]) errors.push(key+' art '+spec.art);
     for(const [from,entry] of Object.entries(spec.entries??{}))
       if(!list.includes(from)||!choices?.[entry]) errors.push(key+' deployment '+from+' -> '+entry);
     for(const to of spec.retreat??[]) if(!list.includes(to)) errors.push(key+' retreat '+to);
