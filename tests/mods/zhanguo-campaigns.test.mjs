@@ -62,6 +62,23 @@ test('the shipping archive starts all six campaigns with isolated saves and orde
   assert.equal(slots.size,6);
 });
 
+test('minor states have officers to spare after garrisoning their cities',async()=>{
+  const counts={
+    356:{zhou:3,lu:3,song:5,zhongshan:4,yue:4,ba:3,shu:6,wei_minor:3},
+    318:{zhou:3,lu:3,song:5,zhongshan:4,ba:3,shu:6,wei_minor:3},
+    284:{zhou:3,lu:3},
+    260:{zhou:3,lu:3}
+  };
+  for(const [year,states] of Object.entries(counts)) {
+    const g=await open(Number(year));
+    for(const [key,count] of Object.entries(states)) {
+      const cities=G.citiesOf(g,G.entityId('factions','zg_'+key));
+      assert.equal(cities.flatMap(c=>c.officers).length,count,year+' '+key);
+      assert.ok(cities.every(c=>c.reserve>=0));
+    }
+  }
+});
+
 test('capitals and border deployments change with the era',async()=>{
   let g=await open(356);
   assert.equal(g.factions[0].city,id('yueyang'));

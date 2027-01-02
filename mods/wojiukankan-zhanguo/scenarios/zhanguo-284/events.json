@@ -8,6 +8,7 @@
       "zg_zhu_hai"
     ],
     "luoyang": [
+      "zg_zhao_lei",
       "zg_dong_zhou_jun"
     ],
     "handan": [
@@ -148,6 +149,9 @@
     ],
     "jianmen": [
       "zg_dun_ruo"
+    ],
+    "qufu": [
+      "zg_zang_cang"
     ]
   },
   "join_table": {

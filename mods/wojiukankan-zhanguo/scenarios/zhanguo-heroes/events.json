@@ -6,6 +6,7 @@
       "zg_gong_sun_jia"
     ],
     "jiangzhou": [
+      "zg_ba_minister",
       "zg_zhong_shan_huan_gong",
       "zg_qiang_hui",
       "zg_zheng_xiu"
@@ -26,16 +27,21 @@
       "zg_tang_yang"
     ],
     "luoyang": [
+      "zg_zhao_lei",
+      "zg_zhou_zui",
       "zg_yue_chi",
       "zg_han_xi_wang",
       "zg_yan_hui_wang"
     ],
     "lingshou": [
+      "zg_yin_ji_gong",
+      "zg_zhongshan_gong_sun_hong",
       "zg_wang_zi_an_yang",
       "zg_xuan_tai_hou",
       "zg_jin_shang"
     ],
     "suiyang": [
+      "zg_dai_bu_sheng",
       "zg_li_xin",
       "zg_han_guang"
     ],
@@ -88,15 +94,18 @@
       "zg_han_wang_an"
     ],
     "nanzheng": [
+      "zg_ba_warrior",
       "zg_feng_jie",
       "zg_feng_qu_ji"
     ],
     "kuaiji": [
+      "zg_si_qu",
       "zg_wei_si_jun",
       "zg_tian_jia",
       "zg_zheng_an_ping"
     ],
     "puyang": [
+      "zg_ru_er",
       "zg_xiang_shou",
       "zg_wang_ji",
       "zg_chu_ai_wang"
@@ -130,6 +139,8 @@
       "zg_xu_jia"
     ],
     "pengcheng": [
+      "zg_xue_ju_zhou",
+      "zg_zang_cang",
       "zg_zhao_shao",
       "zg_han_cheng",
       "zg_duan_gan_zi"
@@ -159,6 +170,7 @@
       "zg_lu_mao_shou"
     ],
     "chengdu": [
+      "zg_shu_minister",
       "zg_song_kang_wang",
       "zg_yan_wu_cheng_wang",
       "zg_song_yu"
@@ -189,6 +201,7 @@
       "zg_qi_wang_jian"
     ],
     "jianmen": [
+      "zg_wu_ding_li_shi",
       "zg_diao_bo",
       "zg_lu_wen_gong"
     ],
@@ -202,6 +215,7 @@
       "zg_yan_shuai"
     ],
     "fenyin": [
+      "zg_bo_yi",
       "zg_li_kui",
       "zg_lu_ping_gong",
       "zg_chu_you_wang"
@@ -220,6 +234,7 @@
       "zg_wei_qi"
     ],
     "jinling": [
+      "zg_yue_hua",
       "zg_gong_zi_yin",
       "zg_chun_yu_kun"
     ],
@@ -233,10 +248,12 @@
       "zg_tian_xu"
     ],
     "linjin": [
+      "zg_du_he",
       "zg_gong_zi_hua",
       "zg_tian_jiao"
     ],
     "wu": [
+      "zg_yue_general",
       "zg_qian_fu",
       "zg_tang_gu_guo"
     ],
@@ -271,6 +288,8 @@
       "zg_du_zhi"
     ],
     "qufu": [
+      "zg_lu_shen_zi",
+      "zg_yue_zheng_ke",
       "zg_wang_wu",
       "zg_zhou_nan_wang"
     ],

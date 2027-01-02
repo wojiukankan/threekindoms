@@ -321,6 +321,10 @@
     {"key":"zg_lu_wen_gong","like":"mi_zhu","war":71,"int":77,"virtue":81,"hp":81,"army":"plain","birth":-331,"death":-273},
     {"key":"zg_lu_qing_gong","like":"zhu_zhi","war":68,"int":74,"virtue":81,"hp":78,"army":"plain","birth":-304,"death":-248},
     {"key":"zg_wei_huai_jun","like":"chunyu_qiong","war":69,"int":73,"virtue":76,"hp":81,"army":"plain","birth":-330,"death":-251},
-    {"key":"zg_wei_yuan_jun","like":"fu_ying","war":67,"int":74,"virtue":77,"hp":79,"army":"plain","birth":-296,"death":-229}
+    {"key":"zg_wei_yuan_jun","like":"fu_ying","war":67,"int":74,"virtue":77,"hp":79,"army":"plain","birth":-296,"death":-229},
+    {"key":"zg_zhou_zui","like":"lv_kai","war":47,"int":91,"virtue":82,"hp":72,"army":"plain","birth":-339,"death":-271},
+    {"key":"zg_zhao_lei","like":"xu_you","war":49,"int":85,"virtue":83,"hp":73,"army":"plain","birth":-339,"death":-271},
+    {"key":"zg_zang_cang","like":"wei_kang","war":46,"int":70,"virtue":52,"hp":74,"army":"plain","birth":-339,"death":-271},
+    {"key":"zg_lu_shen_zi","like":"cao_xiong","war":76,"int":81,"virtue":78,"hp":84,"army":"plain","birth":-339,"death":-271}
   ]
 }

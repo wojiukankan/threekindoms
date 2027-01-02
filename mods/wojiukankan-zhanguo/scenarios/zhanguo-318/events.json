@@ -11,6 +11,7 @@
       "zg_tang_yang"
     ],
     "luoyang": [
+      "zg_du_he",
       "zg_zhou_nan_wang",
       "zg_xi_zhou_wu_gong",
       "zg_dong_zhou_jun"
@@ -27,6 +28,8 @@
       "zg_zi_lan"
     ],
     "qufu": [
+      "zg_zang_cang",
+      "zg_yue_zheng_ke",
       "zg_lu_wen_gong",
       "zg_lu_qing_gong"
     ],
@@ -186,6 +189,12 @@
     ],
     "wuzhong": [
       "zg_yue_jian"
+    ],
+    "tao": [
+      "zg_xue_ju_zhou"
+    ],
+    "jiangzhou": [
+      "zg_ba_warrior"
     ]
   },
   "join_table": {

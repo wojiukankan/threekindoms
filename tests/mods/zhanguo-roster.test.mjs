@@ -11,19 +11,19 @@ G.setData(data,source);
 const g=G.newGame(0,1,1);
 const cast=data.officers.filter(o=>o.appear!=='absent');
 
-test('all 350 characters are distinct and available in the timeless campaign',()=>{
-  assert.equal(cast.length,350);
-  assert.equal(new Set(cast.map(o=>o.key)).size,350);
+test('all 369 characters are distinct and available in the timeless campaign',()=>{
+  assert.equal(cast.length,369);
+  assert.equal(new Set(cast.map(o=>o.key)).size,369);
   assert.equal(g.balance.aging,false);
   for (const lang of ['zh-Hans','ja','en']) {
     const names=cast.map(o=>data.strings[lang]['officer.'+o.key]);
     assert.ok(names.every(Boolean));
-    if(lang==='zh-Hans') assert.equal(new Set(names).size,350);
+    if(lang==='zh-Hans') assert.equal(new Set(names).size,369);
   }
   const service=cast.filter(o=>o.appear==='initial');
   assert.equal(new Set(service.map(o=>G.artOf(o.id))).size,168);
   const free=Object.values(data.search_table).flat();
-  assert.equal(new Set(free).size,350-168);
+  assert.equal(new Set(free).size,369-168);
   for(const o of cast) {
     assert.match(o.key,/^zg_/);
     assert.ok(G.artOf(o.id)<237);

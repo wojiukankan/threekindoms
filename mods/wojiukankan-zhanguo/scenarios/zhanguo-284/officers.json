@@ -159,5 +159,9 @@
   {"key":"zg_ying_zheng","appear":"automatic_faction","year":-245,"faction":"zg_qin","loyalty":86,"level":1,"exp":0,"soldiers":300,"weapon":10,"armor":1},
   {"key":"zg_wang_wu","appear":"search_city","year":-245,"city":"xianyang","loyalty":70,"level":1,"exp":0,"soldiers":0,"weapon":17,"armor":1},
   {"key":"zg_feng_qu_ji","appear":"search_city","year":-245,"city":"yueyang","loyalty":68,"level":1,"exp":0,"soldiers":0,"weapon":2,"armor":1},
-  {"key":"zg_yao_jia","appear":"search_city","year":-245,"city":"yong","loyalty":66,"level":1,"exp":0,"soldiers":0,"weapon":1,"armor":1}
+  {"key":"zg_yao_jia","appear":"search_city","year":-245,"city":"yong","loyalty":66,"level":1,"exp":0,"soldiers":0,"weapon":1,"armor":1},
+  {"key":"zg_zhou_zui","appear":"initial","year":-283,"city":"luoyang","faction":"zg_zhou","loyalty":88,"level":3,"exp":2000,"soldiers":180,"weapon":1,"armor":2},
+  {"key":"zg_zhao_lei","appear":"search_city","year":-283,"city":"luoyang","loyalty":67,"level":1,"exp":0,"soldiers":0,"weapon":1,"armor":1},
+  {"key":"zg_zang_cang","appear":"search_city","year":-283,"city":"qufu","loyalty":67,"level":1,"exp":0,"soldiers":0,"weapon":1,"armor":1},
+  {"key":"zg_lu_shen_zi","appear":"initial","year":-283,"city":"qufu","faction":"zg_lu","loyalty":88,"level":2,"exp":1000,"soldiers":220,"weapon":10,"armor":2}
 ]

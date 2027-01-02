@@ -152,5 +152,20 @@
   {"key":"zg_gong_shu","appear":"search_city","year":-317,"city":"xinzheng","loyalty":70,"level":1,"exp":0,"soldiers":0,"weapon":17,"armor":1},
   {"key":"zg_wei_zhao_wang","appear":"search_city","year":-317,"city":"guiling","loyalty":64,"level":1,"exp":0,"soldiers":0,"weapon":17,"armor":1},
   {"key":"zg_han_xiang_wang","appear":"search_city","year":-317,"city":"yiyang","loyalty":64,"level":1,"exp":0,"soldiers":0,"weapon":17,"armor":1},
-  {"key":"zg_zheng_xiu","appear":"search_city","year":-317,"city":"ying","loyalty":64,"level":1,"exp":0,"soldiers":0,"weapon":1,"armor":1}
+  {"key":"zg_zheng_xiu","appear":"search_city","year":-317,"city":"ying","loyalty":64,"level":1,"exp":0,"soldiers":0,"weapon":1,"armor":1},
+  {"key":"zg_zhou_zui","appear":"initial","year":-355,"city":"luoyang","faction":"zg_zhou","loyalty":88,"level":3,"exp":2000,"soldiers":160,"weapon":1,"armor":2},
+  {"key":"zg_zhao_lei","appear":"initial","year":-355,"city":"luoyang","faction":"zg_zhou","loyalty":88,"level":2,"exp":1000,"soldiers":140,"weapon":1,"armor":2},
+  {"key":"zg_yue_zheng_ke","appear":"initial","year":-355,"city":"qufu","faction":"zg_lu","loyalty":88,"level":2,"exp":1000,"soldiers":180,"weapon":1,"armor":2},
+  {"key":"zg_dai_bu_sheng","appear":"initial","year":-355,"city":"suiyang","faction":"zg_song","loyalty":88,"level":2,"exp":1000,"soldiers":160,"weapon":1,"armor":2},
+  {"key":"zg_xue_ju_zhou","appear":"initial","year":-355,"city":"tao","faction":"zg_song","loyalty":88,"level":2,"exp":1000,"soldiers":160,"weapon":1,"armor":2},
+  {"key":"zg_zhongshan_gong_sun_hong","appear":"initial","year":-355,"city":"lingshou","faction":"zg_zhongshan","loyalty":88,"level":2,"exp":1000,"soldiers":180,"weapon":1,"armor":2},
+  {"key":"zg_si_qu","appear":"initial","year":-355,"city":"kuaiji","faction":"zg_yue","loyalty":88,"level":2,"exp":1000,"soldiers":180,"weapon":1,"armor":2},
+  {"key":"zg_yue_hua","appear":"search_city","year":-355,"city":"kuaiji","loyalty":67,"level":1,"exp":0,"soldiers":0,"weapon":1,"armor":1},
+  {"key":"zg_yue_general","appear":"initial","year":-355,"city":"wu","faction":"zg_yue","loyalty":88,"level":2,"exp":1000,"soldiers":240,"weapon":10,"armor":2},
+  {"key":"zg_ba_minister","appear":"initial","year":-355,"city":"jiangzhou","faction":"zg_ba","loyalty":88,"level":2,"exp":1000,"soldiers":160,"weapon":1,"armor":2},
+  {"key":"zg_ba_warrior","appear":"search_city","year":-355,"city":"jiangzhou","loyalty":67,"level":1,"exp":0,"soldiers":0,"weapon":10,"armor":1},
+  {"key":"zg_wu_ding_li_shi","appear":"initial","year":-355,"city":"jiameng","faction":"zg_shu","loyalty":88,"level":3,"exp":2000,"soldiers":210,"weapon":10,"armor":2},
+  {"key":"zg_shu_minister","appear":"initial","year":-355,"city":"chengdu","faction":"zg_shu","loyalty":88,"level":2,"exp":1000,"soldiers":160,"weapon":1,"armor":2},
+  {"key":"zg_ru_er","appear":"initial","year":-355,"city":"puyang","faction":"zg_wei_minor","loyalty":88,"level":2,"exp":1000,"soldiers":140,"weapon":1,"armor":2},
+  {"key":"zg_bo_yi","appear":"initial","year":-355,"city":"puyang","faction":"zg_wei_minor","loyalty":88,"level":2,"exp":1000,"soldiers":130,"weapon":1,"armor":2}
 ]

@@ -459,6 +459,25 @@
     {"key":"zg_wei_si_jun","like":"guo_tu","war":77,"int":86,"virtue":82,"hp":83,"army":"plain","death":-159},
     {"key":"zg_wei_huai_jun","like":"chunyu_qiong","war":69,"int":73,"virtue":76,"hp":81,"army":"plain","death":-159},
     {"key":"zg_wei_yuan_jun","like":"fu_ying","war":67,"int":74,"virtue":77,"hp":79,"army":"plain","death":-159},
-    {"key":"zg_wei_jun_jiao","like":"cao_hong","war":69,"int":78,"virtue":82,"hp":84,"army":"plain","death":-159}
+    {"key":"zg_wei_jun_jiao","like":"cao_hong","war":69,"int":78,"virtue":82,"hp":84,"army":"plain","death":-159},
+    {"key":"zg_zhou_zui","like":"zhang_ji","war":47,"int":91,"virtue":82,"hp":72,"army":"plain","death":-159},
+    {"key":"zg_zhao_lei","like":"gao_ding","war":49,"int":85,"virtue":83,"hp":73,"army":"plain","death":-159},
+    {"key":"zg_du_he","like":"wei_kang","war":42,"int":84,"virtue":73,"hp":70,"army":"plain","death":-159},
+    {"key":"zg_yue_zheng_ke","like":"zhang_song","war":40,"int":87,"virtue":92,"hp":72,"army":"plain","death":-159},
+    {"key":"zg_zang_cang","like":"yue_jin","war":46,"int":70,"virtue":52,"hp":74,"army":"plain","death":-159},
+    {"key":"zg_lu_shen_zi","like":"ren_jun","war":76,"int":81,"virtue":78,"hp":84,"army":"plain","death":-159},
+    {"key":"zg_dai_bu_sheng","like":"xue_zong","war":46,"int":80,"virtue":84,"hp":73,"army":"plain","death":-159},
+    {"key":"zg_xue_ju_zhou","like":"li_gui","war":37,"int":85,"virtue":93,"hp":71,"army":"plain","death":-159},
+    {"key":"zg_zhongshan_gong_sun_hong","like":"yuan_xi","war":58,"int":81,"virtue":74,"hp":78,"army":"plain","death":-159},
+    {"key":"zg_yin_ji_gong","like":"gongsun_yuan","war":73,"int":68,"virtue":68,"hp":82,"army":"mountain","death":-159},
+    {"key":"zg_si_qu","like":"li_fu","war":67,"int":84,"virtue":59,"hp":80,"army":"water","death":-159},
+    {"key":"zg_yue_hua","like":"dongtunu","war":61,"int":78,"virtue":70,"hp":78,"army":"water","death":-159},
+    {"key":"zg_yue_general","like":"wu_lan","war":85,"int":68,"virtue":76,"hp":90,"army":"water","death":-159},
+    {"key":"zg_ba_minister","like":"xun_chen","war":51,"int":80,"virtue":82,"hp":75,"army":"plain","death":-159},
+    {"key":"zg_ba_warrior","like":"liu_du","war":86,"int":57,"virtue":78,"hp":92,"army":"mountain","death":-159},
+    {"key":"zg_wu_ding_li_shi","like":"zhang_heng","war":94,"int":42,"virtue":80,"hp":98,"army":"mountain","death":-159},
+    {"key":"zg_shu_minister","like":"yan_jun","war":49,"int":82,"virtue":85,"hp":74,"army":"plain","death":-159},
+    {"key":"zg_ru_er","like":"wang_jian","war":43,"int":86,"virtue":75,"hp":72,"army":"plain","death":-159},
+    {"key":"zg_bo_yi","like":"lv_xiang","war":51,"int":84,"virtue":80,"hp":76,"army":"plain","death":-159}
   ]
 }

@@ -371,6 +371,21 @@
     {"key":"zg_chen_zhuang","like":"hao_zhao","war":86,"int":80,"virtue":75,"hp":89,"army":"mountain","birth":-352,"death":-307},
     {"key":"zg_wang_zi_an_yang","like":"hou_xuan","war":85,"int":83,"virtue":88,"hp":91,"army":"mountain","birth":-347,"death":-285},
     {"key":"zg_wei_si_jun","like":"xu_shu","war":77,"int":86,"virtue":82,"hp":83,"army":"plain","birth":-363,"death":-292},
-    {"key":"zg_wei_huai_jun","like":"chunyu_qiong","war":69,"int":73,"virtue":76,"hp":81,"army":"plain","birth":-330,"death":-251}
+    {"key":"zg_wei_huai_jun","like":"chunyu_qiong","war":69,"int":73,"virtue":76,"hp":81,"army":"plain","birth":-330,"death":-251},
+    {"key":"zg_zhou_zui","like":"lv_kai","war":47,"int":91,"virtue":82,"hp":72,"army":"plain","birth":-373,"death":-305},
+    {"key":"zg_du_he","like":"jiang_gan","war":42,"int":84,"virtue":73,"hp":70,"army":"plain","birth":-339,"death":-274},
+    {"key":"zg_yue_zheng_ke","like":"xu_you","war":40,"int":87,"virtue":92,"hp":72,"army":"plain","birth":-373,"death":-305},
+    {"key":"zg_zang_cang","like":"gao_ding","war":46,"int":70,"virtue":52,"hp":74,"army":"plain","birth":-339,"death":-274},
+    {"key":"zg_lu_shen_zi","like":"ren_jun","war":76,"int":81,"virtue":78,"hp":84,"army":"plain","birth":-339,"death":-274},
+    {"key":"zg_dai_bu_sheng","like":"yu_fan","war":46,"int":80,"virtue":84,"hp":73,"army":"plain","birth":-373,"death":-305},
+    {"key":"zg_xue_ju_zhou","like":"yang_fu","war":37,"int":85,"virtue":93,"hp":71,"army":"plain","birth":-373,"death":-305},
+    {"key":"zg_zhongshan_gong_sun_hong","like":"xue_zong","war":58,"int":81,"virtue":74,"hp":78,"army":"plain","birth":-373,"death":-305},
+    {"key":"zg_yin_ji_gong","like":"gongsun_yuan","war":73,"int":68,"virtue":68,"hp":82,"army":"mountain","birth":-339,"death":-274},
+    {"key":"zg_ba_minister","like":"yuan_xi","war":51,"int":80,"virtue":82,"hp":75,"army":"plain","birth":-373,"death":-305},
+    {"key":"zg_ba_warrior","like":"cao_zhang","war":86,"int":57,"virtue":78,"hp":92,"army":"mountain","birth":-373,"death":-305},
+    {"key":"zg_wu_ding_li_shi","like":"su_fei","war":94,"int":42,"virtue":80,"hp":98,"army":"mountain","birth":-373,"death":-305},
+    {"key":"zg_shu_minister","like":"han_sui","war":49,"int":82,"virtue":85,"hp":74,"army":"plain","birth":-373,"death":-305},
+    {"key":"zg_ru_er","like":"xun_yu","war":43,"int":86,"virtue":75,"hp":72,"army":"plain","birth":-373,"death":-305},
+    {"key":"zg_bo_yi","like":"ju_shou","war":51,"int":84,"virtue":80,"hp":76,"army":"plain","birth":-373,"death":-305}
   ]
 }

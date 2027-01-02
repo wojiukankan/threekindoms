@@ -45,7 +45,7 @@
   {"key":"linzi","faction":"zg_qi","officers":["zg_qi_wang_jian"],"gold":700,"rice":1071,"reserve":340,"land":48,"industry":49,"gov":69,"disaster":44,"pop":430,"treasure":1},
   {"key":"jimo","faction":"zg_qi","officers":["zg_hou_sheng"],"gold":410,"rice":627,"reserve":280,"land":42,"industry":42,"gov":64,"disaster":39,"pop":365,"treasure":0},
   {"key":"ju","faction":"zg_qi","officers":["zg_tian_jia"],"gold":370,"rice":566,"reserve":220,"land":37,"industry":36,"gov":60,"disaster":35,"pop":310,"treasure":0},
-  {"key":"qufu","faction":"zg_lu","officers":["zg_lu_qing_gong"],"gold":670,"rice":1025,"reserve":280,"land":44,"industry":44,"gov":66,"disaster":41,"pop":385,"treasure":1},
+  {"key":"qufu","faction":"zg_lu","officers":["zg_lu_qing_gong","zg_zang_cang","zg_lu_shen_zi"],"gold":670,"rice":1025,"reserve":10,"land":44,"industry":44,"gov":66,"disaster":41,"pop":385,"treasure":1},
   {"key":"suiyang","faction":"zg_chu","officers":["zg_tang_le"],"gold":400,"rice":612,"reserve":280,"land":41,"industry":41,"gov":63,"disaster":38,"pop":355,"treasure":0},
   {"key":"tao","faction":"zg_qi","officers":["zg_zou_yan"],"gold":420,"rice":643,"reserve":280,"land":43,"industry":43,"gov":65,"disaster":40,"pop":375,"treasure":0},
   {"key":"lixia","faction":"zg_qi","officers":["zg_diao_bo"],"gold":370,"rice":566,"reserve":220,"land":37,"industry":36,"gov":60,"disaster":35,"pop":310,"treasure":0},
