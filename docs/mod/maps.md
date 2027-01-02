@@ -58,6 +58,28 @@ node tools/mods/bundle.mjs check /tmp/trial.zip
 
 每条来路按邻城相对于目标城的方位，匹配布阵表里攻方相对于守方的方向。手写 `entries` 优先，其他方向自动补全。未指定的撤退顺序沿用道路顺序。报告的 `battles` 列出实际选用的战场、布阵、入口和退路。地形偏好只用于生成，运行时仍用标准地图文件。
 
+### 试玩、截图和电脑模拟
+
+纯地图包可以导入和复用。要进入游戏，需另有绑定这张地图的剧本。已有正式剧本时，可以直接测试包含两者的 ZIP，不用先安装，也不用调整仓库索引。
+
+```sh
+node tools/simulation/check_opening.mjs --bundle /tmp/with-scenario.zip --months 24 --seeds 2
+```
+
+[开局检查工具](../../tools/simulation/check_opening.mjs) 默认遍历包里的剧本，追加 `--scenario 剧本ID` 可以指定一个。引擎和内置数据从本地仓库读取，ZIP 只提供地图和剧本资料，不执行包内玩法脚本。依赖额外玩法的平衡性仍需在启用这些玩法后验证。
+
+报告的 `map` 和 `cities` 用于核对地图来源和城数。每位君主在三个难度分别做一次存读档，电脑对局按难度和种子运行。检查 `roundTripErrors`、`totals`、每局的 `monthsCompleted`、`end`、`winner` 和 `holdings`。孤城统计只看本势力相邻城。若 `battles` 为零，只能说明回合可以推进，不能据此判断开战和撤退正常。
+
+安装了本地 Codex 技能 `threekindoms-maps` 的开发机还可以在没有正式剧本时直接验收源配置。这个技能独立安装，不随仓库或游戏分发。在仓库根目录运行，截图所需的 Playwright、Chrome、Python 3 和桌面依赖与浏览器测试相同。
+
+```sh
+out=$(mktemp -d)
+export NODE_PATH="${NODE_PATH:-$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules}"
+node "${CODEX_HOME:-$HOME/.codex}/skills/threekindoms-maps/scripts/review.mjs" source.json "$out" --months 24 --seeds 2
+```
+
+可用 `--focus 城市key` 选择特写、`--houses 4` 设试局势力数、`--no-shots` 跳过浏览器。输出含纯地图 `map.zip`、试玩专用 `trial.zip`、综合报告 `report.json`，以及平面、立体两种视图的全景和局部截图。试局用原版武将，关闭自然老死和人才不足结局，强弱驻军交错安排以便电脑出征。仅用于验证地图，正式发布时换成自己的开局。
+
 ## 剧本引用
 
 在 `scenario.json` 中填写 `"map": "vanilla-30"` 或带 `id`、`version` 的对象。游戏先读地图索引，再按城市 ID 合并开局资料。若未登记的旧剧本仅用 `map` 作存档标识，仍使用原版地理。旧工具仍可通过 `loadData` 读取 `game-data.json` 和 `base-map.json` 这对文件。

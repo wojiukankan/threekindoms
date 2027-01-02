@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {assemble} from '../../engine/core/entity/assembly.js';
@@ -126,4 +126,29 @@ test('handwritten connections, templates and entry overrides retain priority',()
   assert.deepEqual([a.terrain,a.formation,a.entries.b,a.retreat],[26,2,8,['b']]);
   assert.equal(connected.bindings.b.terrain,4);
   assert.deepEqual(connected.report.battles[0].retreat,['b']);
+});
+
+test('simulate a new map and scenario straight from ZIP without changing the builtin catalog',async t=>{
+  const project=mkdtempSync(join(tmpdir(),'map-sim-'));
+  t.after(()=>rmSync(project,{recursive:true,force:true}));
+  const spec=await fixture(),scenario='trial-opening';
+  writeMap(compileMap(spec),project);
+  const dir=join(project,'scenarios',scenario), archive=join(project,'trial.zip');
+  cpSync(join(root,'mods/examples/scenarios/sample-10'),dir,{recursive:true});
+  const opening={...read('scenarios/sample-10/scenario.json'),id:scenario,map:spec.id};
+  writeFileSync(join(dir,'scenario.json'),JSON.stringify(opening));
+  buildBundle({id:'map-review',version:'1.0.0',maps:[spec.id],scenarios:[scenario]},project,archive);
+  const script=join(root,'tools/simulation/check_opening.mjs');
+  const {reports:[report],pluginErrors}=JSON.parse(execFileSync(process.execPath,
+    [script,'--bundle',archive,'--months','12','--seeds','2']));
+  assert.deepEqual(pluginErrors,[]);
+  assert.deepEqual([report.scenario,report.map,report.cities],[scenario,spec.id,10]);
+  assert.equal(report.roundTrips,21);
+  assert.equal(report.runs.length,6);
+  for(const run of report.runs) {
+    assert.equal(run.monthsCompleted,12);
+    assert.equal(Object.keys(run.holdings).length,7);
+    assert.ok(Object.values(run.holdings).reduce((a,b)=>a+b,0)<=10);
+  }
+  assert.ok(!read('maps/index.json').includes(spec.id));
 });

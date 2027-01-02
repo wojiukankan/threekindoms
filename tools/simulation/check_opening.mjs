@@ -1,6 +1,10 @@
 // node tools/simulation/check_opening.mjs heroes-gathering coalition-190 --months 120 --seeds 3
 import {parseArgs} from 'node:util';
-import {readContent} from '../database/read_base.mjs';
+import {readFileSync} from 'node:fs';
+import {read,readContent} from '../database/read_base.mjs';
+import {assemble} from '../../engine/core/entity/assembly.js';
+import {unpack} from '../../engine/mod/archive.js';
+import {contentReader} from '../../engine/mod/library.js';
 import * as G from '../../engine/core/game/game.js';
 import {aiTurn} from '../../engine/core/turn/ai.js';
 import {mods} from '../../engine/mod/runtime.js';
@@ -8,11 +12,20 @@ import '../mods/load_official.mjs';
 
 const {positionals,values}=parseArgs({allowPositionals:true,options:{
   scenario:{type:'string',multiple:true},months:{type:'string',default:'24'},seeds:{type:'string',default:'1'},
+  bundle:{type:'string'},
 }});
+// Read map and scenario JSON through the game's ZIP loader. No installation,
+// changes to the builtin catalog or execution of scripts from the archive.
+const items=values.bundle ? unpack(readFileSync(values.bundle)).items : null;
+const reader=items && contentReader(items,read);
 const scenarios=[...positionals,...(values.scenario??[])];
 const months=Number(values.months),seeds=Number(values.seeds);
 if (![months,seeds].every(n=>Number.isSafeInteger(n)&&n>0)) throw Error('--months and --seeds require positive integers');
-if (!scenarios.length) scenarios.push('vanilla-189');
+if (!scenarios.length) {
+  if (items) scenarios.push(...items.filter(p=>p.kind==='scenario').map(p=>p.id));
+  else scenarios.push('vanilla-189');
+}
+if (!scenarios.length) throw Error('--bundle needs a scenario to simulate');
 const levels=[0,1,2], tick=g=>g.year*12+g.month;
 const memory=new Map();
 const oldStore=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
@@ -110,11 +123,15 @@ async function simulate(level,seed) {
   result.end=result.exceptions?'error':elapsed()>=months?'horizon':g.over?.type??'unknown';
   result.firstMonthEnd=!!g.over&&elapsed()===0;
   result.monthsCompleted=Math.min(months,elapsed());
+  result.winner=g.over?.winner??null;
+  result.holdings=Object.fromEntries(G.playableFactions(G.data()).map(f=>[f.key,G.citiesOf(g,f.id).length]));
   return result;
 }
 
 async function check(scenario) {
-  const {data,source,errors}=await readContent({scenario});
+  if (reader && !(await reader('scenarios/index.json')).includes(scenario))
+    throw Error('Missing scenario or map: '+scenario);
+  const {data,source,errors}=reader ? await assemble(reader,{scenario}) : await readContent({scenario});
   G.setData(data,source);
   const houses=G.playableFactions(data), runs=[],roundTripErrors=[];
   for (const level of levels) {
@@ -129,7 +146,7 @@ async function check(scenario) {
   for (const run of runs) totals.isolatedPeak=Math.max(totals.isolatedPeak,run.isolatedPeak);
   for (const key of ['turns','battles','firstMonthEnd','emptyGarrison','officerLocation','invalidTarget','exceptions'])
     totals[key]=runs.reduce((sum,r)=>sum+Number(r[key]),0);
-  return {scenario,months,seeds,rulers:houses.map(f=>f.id),
+  return {scenario,map:source.map?.id??source.map??data.geography?.id??'vanilla-30',cities:data.cities.length,months,seeds,rulers:houses.map(f=>f.id),
     roundTrips:levels.length*houses.length-roundTripErrors.length,roundTripErrors,errors,
     totals,runs};
 }
