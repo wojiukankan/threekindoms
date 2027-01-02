@@ -11,8 +11,8 @@ import { plantTrees } from '../structures.js';
 import { isLand as chinaLand, RIVERS as CHINA_RIVERS, LAKES as CHINA_LAKES, nearest, ranges as chinaRanges, plateaus as chinaPlateaus, aridity as chinaAridity, landOf, rangesOf } from './china.js';
 
 export const LON0 = 97.5, LON1 = 125, LAT0 = 20, LAT1 = 43;
-export const toX = (lon) => (lon - 111.5) * 0.9, toZ = (lat) => -(lat - 31.5);
-export const fromX = (x) => x / 0.9 + 111.5, fromZ = (z) => 31.5 - z;
+import { toX, toZ, fromX, fromZ } from './map-layout.js';
+export { toX, toZ, fromX, fromZ };
 export const SEA_Y = 0.14;
 const STEP = 0.1;
 // The board's extent and geography: the original's, or an overseas region's (engine/regions/<name>.js, made by tools/assets/maps/region_geo.py),

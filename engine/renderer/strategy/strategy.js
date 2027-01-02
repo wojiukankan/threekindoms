@@ -17,6 +17,7 @@ import { tagHtml, tagInk } from './citytags.js';
 import { createStrategyRoads } from './strategyroads.js';
 import { createStrategyCities, townShadow } from './strategycities.js';
 import { TIER_KIND } from './packgeo.js';
+import { cityScale, mapView, territoryMask } from './map-layout.js';
 import { createStrategySky } from './strategysky.js';
 import { createStrategyMarks } from './strategymarks.js';
 import { createStrategyWar } from './strategywar.js';
@@ -39,12 +40,14 @@ export function createStrategy(ctx) {
   atmosphere.addLights();
 
   // A pack's extension regions join the original board on one table (sandregions.js); without them the original board alone.
-  const sandOpts = { independent: !!data.geography?.resources.terrain, cities: data.cities, factions: data.factions };
+  const bounds = mapView(data), scales = data.cities.map(c => cityScale(data, c));
+  const sandOpts = { independent: !!data.geography?.resources.terrain, cities: data.cities, factions: data.factions,
+    scales, inTerritory: territoryMask(data) };
   const world = sand ? (sand.regions?.length ? buildBoards(scene, sand, sandOpts) : buildSandtable(scene, sand, sandOpts)) : buildWorld(scene, SITES);
   if (world.boards) atmosphere.fitBoards(world.box);
   // The summer snow line stood just past the original's north edge (seasons.js uSnowFar): with boards beyond 43°N it moves past theirs.
   U.uSnowFar.value = world.boards?.some((b) => b.box[2] < world.boards[0].box[2] - 1e-6) ? 5 : 0;
-  const citySetup = createStrategyCities({ scene, data, sand, world, sites: SITES, onCity: (id) => ctx.onCity(id), onHover: hoverCity, colorOf });
+  const citySetup = createStrategyCities({ scene, data, sand, world, scales, sites: SITES, onCity: (id) => ctx.onCity(id), onHover: hoverCity, colorOf });
   const { cityPos } = citySetup;
   const groundY = (x, z) => Math.max(SEA_Y, world.heightAt(x, z));
 
@@ -91,14 +94,23 @@ export function createStrategy(ctx) {
 
   // The tilt follows the zoom: pulled back the board reads like a map (≈60°), pushed in it leans toward
   // the horizon (≈34°) like an HD-2D diorama. Dragging adds a bias on top instead of fixing the angle.
-  const ZOOM = [10, 80], DEFAULT_DIST = 24; // 24: the nearest view that keeps every road neighbour of the selected city on screen
-  const OPENING_TARGET = new THREE.Vector3(1.2, 0, 1);
+  const DEFAULT_DIST = 24; // nearest view that keeps every road neighbour of the selected city on screen
+  const OPENING_TARGET = bounds ? new THREE.Vector3((bounds.x0 + bounds.x1) / 2, 0, (bounds.z0 + bounds.z1) / 2) : new THREE.Vector3(1.2, 0, 1);
+  // Fit the requested rectangle rather than the full board. Leave room along the near edge for perspective and city markers.
+  const overviewDist = () => {
+    if (!bounds) return 80;
+    const height = bounds.z1 - bounds.z0, width = bounds.x1 - bounds.x0;
+    const half = Math.max(height, width * viewport.height / viewport.width) / 2;
+    return half / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + height * 0.3 + 3;
+  };
+  const minDist = bounds ? Math.min(10, overviewDist() / 2) : 10;
+  const openingYaw = bounds ? 0 : 0.12;
   // bakeView's lens: long, so the board's tall west and north lean less over the frame and the map's scale changes less across it. Far past where the tilt stops at ≈60°.
   let bakedTowns = null;
   const BAKE_FOV = 10, BAKE_DIST = 144, BAKE_WOODS_FLOOR = [[0.36, 0.62, 0.2], [0.32, 0.62, 0.19], [0.62, 0.44, 0.14], [0.44, 0.4, 0.2]], BAKE_CROWNS = 1.3;
   let baked = false;
   const dofLens = { strength: 0, bandWorld: 0, rampWorld: 0, far: 0, near: 0 }; // reused by the frame loop
-  const view = { yaw: 0.12, bias: 0, dist: 45, target: OPENING_TARGET.clone() };
+  const view = { yaw: openingYaw, bias: 0, dist: bounds ? overviewDist() : 45, target: OPENING_TARGET.clone() };
   // Input moves `goal`; update() eases the view toward it so drags, wheel steps and keys glide.
   const goal = { yaw: view.yaw, bias: view.bias, dist: view.dist, target: view.target.clone() };
   const pitchOf = (v = view) => {
@@ -122,6 +134,15 @@ export function createStrategy(ctx) {
   const pick = (ndc) => {
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(pickables, false).map((h) => h.object.userData.city);
+    // Dense independent maps can put several hit boxes under the same ray. Prefer the closest
+    // projected seat so a town on the near slope cannot intercept clicks on its neighbours.
+    if (sandOpts.independent && hits.length > 1) {
+      const distance = c => {
+        const p = tmpV.copy(cityPos[c.id]).project(camera);
+        return ((p.x - ndc.x) * camera.aspect) ** 2 + (p.y - ndc.y) ** 2;
+      };
+      hits.sort((a, b) => distance(a) - distance(b));
+    }
     return (candidates && hits.find((c) => candidates.has(c.id))) || hits[0];
   };
   let time = 0;
@@ -138,11 +159,16 @@ export function createStrategy(ctx) {
     // Under a top strip (the phone's bar, a map pick's picker; lift() centres the view in what is left) the cities have only the
     // rest of the window's height, so the camera stands that much further back (D203: a wide pick ran up under the picker).
     const top = ctx.hudTop?.() ?? 0, h = viewport.height, room = top > 0 && h > top * 2 ? h / (h - top) : 1;
-    goal.target.set(cx, 0.2, cz + 0.6); goal.dist = Math.min(ZOOM[1], Math.max(20, spread * 4.2 + 12) * room);
+    goal.target.set(cx, 0.2, cz + 0.6); goal.dist = Math.min(overviewDist(), Math.max(20, spread * 4.2 + 12) * room);
+    if (bounds) onBoard(goal.target);
   }
-  const focusCity = (cid) => goal.target.set(cityPos[cid].x, cityPos[cid].y * 0.5, cityPos[cid].z + 1);
+  const focusCity = (cid) => {
+    goal.target.set(cityPos[cid].x, cityPos[cid].y * 0.5, cityPos[cid].z + scales[cid]);
+    if (bounds) onBoard(goal.target);
+  };
   // How far a drag, the keys or a nudge may take the point looked at: a little past the outermost cities, never off over the empty table.
-  const reach = cityPos.reduce((b, p) => [Math.min(b[0], p.x - 2), Math.max(b[1], p.x + 2), Math.min(b[2], p.z - 1), Math.max(b[3], p.z + 3)], [Infinity, -Infinity, Infinity, -Infinity]);
+  const reach = bounds ? [bounds.x0, bounds.x1, bounds.z0, bounds.z1] :
+    cityPos.reduce((b, p) => [Math.min(b[0], p.x - 2), Math.max(b[1], p.x + 2), Math.min(b[2], p.z - 1), Math.max(b[3], p.z + 3)], [Infinity, -Infinity, Infinity, -Infinity]);
   const onBoard = (t) => { t.x = Math.min(reach[1], Math.max(reach[0], t.x)); t.z = Math.min(reach[3], Math.max(reach[2], t.z)); };
   // The camera as it will be once the view has eased to `goal`, for placing things where they will be rather than where they are mid-glide.
   const restCam = new THREE.PerspectiveCamera(), restV = new THREE.Vector3(), restRay = new THREE.Raycaster();
@@ -214,8 +240,9 @@ export function createStrategy(ctx) {
     // view. An event far away or a pan had left the view elsewhere (feedback G02, 2026-11-04: playing in 云南, looking at 辽东).
     // { instant }: already there, for a map going up under a fade.
     resetView(fallback, { instant = false } = {}) {
-      goal.yaw = 0.12; goal.bias = 0; goal.dist = DEFAULT_DIST;
       const c = selected ?? fallback;
+      goal.yaw = openingYaw; goal.bias = 0;
+      goal.dist = bounds && !cityPos[c] ? overviewDist() : Math.min(DEFAULT_DIST, overviewDist());
       if (cityPos[c]) focusCity(c); else goal.target.copy(OPENING_TARGET);
       if (instant) { view.yaw = goal.yaw; view.bias = goal.bias; view.dist = goal.dist; view.target.copy(goal.target); }
     },
@@ -269,7 +296,7 @@ export function createStrategy(ctx) {
     scenic(on) { scenicOn = on; for (const m of marks) m.crown.visible = !!m.ruled && !on; },
     click(ndc) { const c = pick(ndc); ctx.onCity(c ? c.id : null); },
     orbit(dx, dy) { goal.yaw -= dx * 0.006; goal.bias = Math.min(0.4, Math.max(-0.3, goal.bias + dy * 0.004)); },
-    zoom(d) { goal.dist = Math.min(ZOOM[1], Math.max(ZOOM[0], goal.dist * (1 + d * 0.001))); },
+    zoom(d) { goal.dist = Math.min(overviewDist(), Math.max(minDist, goal.dist * (1 + d * 0.001))); },
     pan(dx, dz) { const c = Math.cos(goal.yaw), sn = Math.sin(goal.yaw); goal.target.x += dx * c + dz * sn; goal.target.z += dz * c - dx * sn; onBoard(goal.target); },
     // A left drag (app.js, D52 猫污染@devblog): the ground under the pointer goes with it, at once (the view and its goal move together;
     // a glide toward a city that was under way carries on from there). dy is foreshortened by the tilt, as the war map's slide.
@@ -353,7 +380,7 @@ export function createStrategy(ctx) {
         const q = groundAt(px, py); if (!q) return { near: -1, k: 0, land: 0 };
         const { near, k } = world.tintAt(q.x, q.z);
         const land = world.heightAt(q.x, q.z) >= world.sea;
-        return { near: world.cities[near].id, k: land ? k : 0, land: land ? 1 : 0 };
+        return { near: near < 0 ? -1 : world.cities[near].id, k: land ? k : 0, land: land ? 1 : 0 };
       };
       return { project, cities, roads, tintAt };
     },

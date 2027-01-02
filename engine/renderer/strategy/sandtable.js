@@ -446,11 +446,11 @@ export function buildSandtable(scene, S, opts = {}) {
   const baked = opts.independent ? [] : meta.cities;
   const extra = (opts.cities ?? []).slice(baked.length).map((c) => {
     if (opts.owns && !opts.owns(c)) { const { x, z } = opts.seat?.(c) ?? { x: toX(c.lon), z: toZ(c.lat) }; return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y: SEA_Y, ms: 1, mod: true, away: true }; }
-    const { x, z, y } = townSeat(c, meta.size, heightAt);
+    const { x, z, y } = townSeat(c, meta.size, heightAt, opts.scales?.[c.id]);
     return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y, ms: 1, mod: true };
   });
   const STAY = new Set(['range-a', 'range-b', 'massif', 'ridge']);
-  const lifted = (kind, x, z) => !STAY.has(kind) && extra.some((c) => !c.away && Math.hypot(x - c.x, z - c.z) < meta.size[TIER[c.tier]] * 0.65 + (meta.size[kind] ?? 0) / 2);
+  const lifted = (kind, x, z) => !STAY.has(kind) && extra.some((c) => !c.away && Math.hypot(x - c.x, z - c.z) < meta.size[TIER[c.tier]] * (opts.scales?.[c.id] ?? 1) * 0.65 + (meta.size[kind] ?? 0) / 2);
   for (const [kind, arr] of Object.entries(meta.pieces)) {
     if (UNSEEN.has(kind)) continue;
     const parts = partsOf(S.models[kind], kind), tiles = new Map(), grid = RANGE_PIECES.has(kind) ? RANGE_TILES : T;
@@ -516,7 +516,7 @@ export function buildSandtable(scene, S, opts = {}) {
     return tiers.get(kind);
   };
 
-  const nearestCity = (x, z) => nearestSeat(x, z, cities);
+  const nearestCity = (x, z) => opts.inTerritory && !opts.inTerritory(x, z) ? -1 : nearestSeat(x, z, cities);
   // Each vertex belongs to the nearest city in the warped board. This geometry never changes when an owner changes.
   let near = null; const gapSea = new Map(); const cityOwner = new Int16Array(cities.length), cityHue = new Array(cities.length);
   return {
@@ -551,7 +551,8 @@ export function buildSandtable(scene, S, opts = {}) {
     setTerritoryFocus(on) { territoryFocus = !!on; }, // candidate rings and war standards stay above territory ink
     // The tint at any point of the land, for the 2D map's grid (strategy.js bakeView). A vertex's near and strength above are this same rule.
     tintAt(x, z) {
-      return { near: nearestCity(x, z), k: 1 };
+      const nearest = nearestCity(x, z);
+      return { near: nearest, k: nearest < 0 ? 0 : 1 };
     },
     // Every piece on its full mesh whatever the distance, for the bake (update() would switch them back).
     nearLods() {
@@ -567,7 +568,7 @@ export function buildSandtable(scene, S, opts = {}) {
       }
       for (let ci = 0; ci < cities.length; ci++) { cityOwner[ci] = factionOfCity(ci); cityHue[ci] = colorOfCity(ci); }
       for (let i = 0; i < N; i++) {
-        const ci = near[i], faction = cityOwner[ci], hue = H[i] >= SEA_Y ? cityHue[ci] : null, p = i * 4;
+        const ci = near[i], faction = ci < 0 ? NONE : cityOwner[ci], hue = ci >= 0 && H[i] >= SEA_Y ? cityHue[ci] : null, p = i * 4;
         ownerTint[p] = hue?.r ?? 0; ownerTint[p + 1] = hue?.g ?? 0; ownerTint[p + 2] = hue?.b ?? 0; ownerTint[p + 3] = hue ? 1 : 0;
         borders[p] = borders[p + 1] = borders[p + 2] = TERRITORY_DISTANCE_MAX; for (let h=0;h<HI;h++) bordersHi[i*HI+h] = TERRITORY_DISTANCE_MAX;
         borders[p + 3] = player !== NONE && faction === player ? 1 : 0;
@@ -575,7 +576,7 @@ export function buildSandtable(scene, S, opts = {}) {
       }
       // Seed only real land/land owner edges, including the unowned frontier, never a coastline.
       const seed = (a, b, step) => {
-        if (H[a] < SEA_Y || H[b] < SEA_Y) return;
+        if (H[a] < SEA_Y || H[b] < SEA_Y || near[a] < 0 || near[b] < 0) return;
         const fa = cityOwner[near[a]], fb = cityOwner[near[b]], bits = fa ^ fb;
         if (!bits) return;
         for (let k = 0; k < 3; k++) if (bits & (1 << k)) { borders[a * 4 + k] = Math.min(borders[a * 4 + k], step / 2); borders[b * 4 + k] = Math.min(borders[b * 4 + k], step / 2); }
@@ -604,7 +605,14 @@ export function buildSandtable(scene, S, opts = {}) {
         if (k + 1 < GW) relax(i, i + 1, dx); if (j + 1 < GH) { relax(i, i + GW, dz); if (k) relax(i, i + GW - 1, diag); if (k + 1 < GW) relax(i, i + GW + 1, diag); }
       }
       for (let i = 0; i < N; i++) {
-        const p = i * 4, faction = cityOwner[near[i]];
+        const p = i * 4;
+        // Masked vertices neither draw a border nor pull its smoothed contour toward a fictitious owner.
+        if (near[i] < 0) {
+          borders[p] = borders[p + 1] = borders[p + 2] = 0;
+          for (let h=0;h<HI;h++) bordersHi[i*HI+h] = 0;
+          continue;
+        }
+        const faction = cityOwner[near[i]];
         borderInfo[p] = Math.min(borders[p], borders[p + 1], borders[p + 2]);
         for (let k = 0; k < 3; k++) if (!(faction & (1 << k))) borders[p + k] = -borders[p + k];
         for (let h=0;h<HI;h++) { borderInfo[p] = Math.min(borderInfo[p], bordersHi[i*HI+h]); if (!(faction & (8<<h))) bordersHi[i*HI+h] = -bordersHi[i*HI+h]; }

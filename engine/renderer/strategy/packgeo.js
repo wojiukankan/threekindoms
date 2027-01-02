@@ -94,8 +94,8 @@ export function crossings(course, waterAt) {
 
 // A pack town's seat: the bake levels the ground under its own towns; a new one stands on the highest ground of its footprint, or a
 // slope buries its walls. `size`: the board's piece sizes (board.json size).
-export function townSeat(c, size, heightAt) {
-  const x = toX(c.lon), z = toZ(c.lat), half = size[TIER_KIND[c.tier]] / 2;
+export function townSeat(c, size, heightAt, scale = 1) {
+  const x = toX(c.lon), z = toZ(c.lat), half = size[TIER_KIND[c.tier]] * scale / 2;
   let y = heightAt(x, z);
   for (let k = 0; k < 16; k++) for (const f of [0.5, 1]) y = Math.max(y, heightAt(x + Math.cos(k * Math.PI / 8) * half * f, z + Math.sin(k * Math.PI / 8) * half * f));
   return { x, z, y, half };

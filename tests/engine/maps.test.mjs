@@ -3,6 +3,39 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {readMap,mapCatalog} from '../../engine/resources/maps.js';
 import {read} from '../../tools/database/read_base.mjs';
+import {assemble} from '../../engine/core/entity/assembly.js';
+import {cityScale,fromX,fromZ,mapView,territoryMask,toX,toZ} from '../../engine/renderer/strategy/map-layout.js';
+
+test('independent camera, city sizes and territory boundaries are optional per map',async()=>{
+  assert.equal(mapView({}),null);
+  assert.equal(territoryMask({}),null);
+  assert.equal(cityScale({},{}),1);
+  const viewport={west:100,east:120,south:28,north:40};
+  const {data}=await assemble(path=>{
+    const file=read(path);
+    if (path==='maps/sample-10/map.json') Object.assign(file,{viewport,cityScale:0.5});
+    if (path==='maps/sample-10/sites.json') Object.assign(file.cities[1],{scale:1.2,style:'japan'});
+    return file;
+  },{scenario:'sample-10'});
+  const {x0,x1,z0,z1}=mapView(data);
+  assert.deepEqual([fromX(x0),fromX(x1),fromZ(z0),fromZ(z1)],[100,120,40,28]);
+  assert.equal(cityScale(data,data.cities[0]),0.5);
+  assert.equal(cityScale(data,data.cities[1]),0.6);
+  assert.equal(data.cities[1].style,'japan');
+  const inside=territoryMask(data);
+  assert.ok(inside(x0,z1) && !inside(x1+1,z1));
+  data.geography.territory='all';
+  assert.equal(territoryMask(data),null);
+  const polygon=[[100,30],[120,30],[120,40],[110,35],[100,40]];
+  for (const points of [polygon,polygon.slice().reverse()]) {
+    data.geography.territory=points;
+    const inLand=territoryMask(data);
+    assert.ok(inLand(toX(110),toZ(35)));
+    assert.ok(inLand(toX(110),toZ(33)));
+    assert.ok(!inLand(toX(110),toZ(39)));
+    assert.ok(!inLand(toX(99),toZ(39)));
+  }
+});
 
 test('map catalog contains only geography, templates and resource references',async()=>{
   assert.ok((await mapCatalog(read)).includes('vanilla-30'));

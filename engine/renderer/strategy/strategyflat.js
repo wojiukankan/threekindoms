@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { createSeasons, SEASON_TABLE, U } from '../environment/seasons.js';
 import { colorOf } from './strategy.js';
 import { heightField, townSeat, courseOf, waterIndex, wetCostOf } from './packgeo.js';
+import { cityScale, mapView, territoryMask } from './map-layout.js';
 import { SEA_Y } from './worldmap.js';
 import { regionHeights } from './regionseam.js';
 import { territoryHex, nearestSeat, TERRITORY_PALETTE, TERRITORY_FILL, TERRITORY_MID_BOOST, TERRITORY_BAND_WORLD, TERRITORY_BORDER_HALF_PX, TERRITORY_NEUTRAL_BORDER, TERRITORY_FOCUS_SCALE } from './sandtable.js';
@@ -44,6 +45,24 @@ const FLAT_BORDER_ALPHA = 0.8, FLAT_BORDER_MINE = 1.15, FLAT_BORDER_GAIN = 1.5, 
 const FLAT_GLOW_WIDTH = [1, 0.72, 0.44], FLAT_GLOW_ALPHA = [0.035, 0.06, 0.1];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const closeTowns = (p) => { for (const b of Object.values(p.towns ?? {})) b.close(); }; // a season's town atlases, one per building style
+
+// A local view uses the bake's projection even on extension boards. Include the
+// silhouettes of towns standing high on the relief near the edge of the box.
+function pictureView(box, project, seats, cities) {
+  if (!box) return null;
+  const { x0, x1, z0, z1 } = box, xs = [], ys = [];
+  for (const x of [x0, x1]) for (const z of [z0, z1]) {
+    const [u, v] = project(x, SEA_Y, z);
+    xs.push(u); ys.push(v);
+  }
+  for (const c of cities) {
+    const { x, z } = seats[c.id];
+    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+    xs.push(c.cx - c.rx, c.cx + c.rx);
+    ys.push(c.flag[1], c.tag[1], c.cy - c.ry, c.cy + c.ry);
+  }
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+}
 
 // A data pack's cities on the 2D map (docs/战略地图数据包扩展设计_2026-11-17.md §6): the pictures stay as baked; the new towns, their
 // roads and their land are laid over them. The bake's camera is fitted from its own 30 towns (where the sand table stands them, against
@@ -106,10 +125,11 @@ async function packBoard(board, data) {
   const pos = meta.cities.map((c) => new THREE.Vector3(c.mx, c.y, c.mz)), seats = meta.cities.map((c) => ({ id: c.id, x: c.x, z: c.z }));
   const added = [];
   for (const c of data.cities.slice(meta.cities.length)) {
-    const seat = townSeat(c, meta.size, heightAt), [cx, cy] = project(seat.x, seat.y, seat.z), style = styled[c.style] ? c.style : 'han', T = styled[style];
+    const scale = cityScale(data, c), seat = townSeat(c, meta.size, heightAt, scale), [cx, cy] = project(seat.x, seat.y, seat.z), style = styled[c.style] ? c.style : 'han', T = styled[style];
     const band = T.bands.reduce((b, z, i) => (Math.abs(z - seat.z) < Math.abs(T.bands[b] - seat.z) ? i : b), 0);
     const t = T.towns.find((q) => q.tier === c.tier && q.band === band);
-    const city = { id: c.id, cx: n(cx), cy: n(cy), flag: [n(cx + t.flag[0]), n(cy + t.flag[1])], tag: [n(cx + t.tag[0]), n(cy + t.tag[1])], rx: t.rx, ry: t.ry,
+    const anchor = ([dx, dy]) => [n(cx + dx * scale), n(cy + dy * scale)];
+    const city = { id: c.id, cx: n(cx), cy: n(cy), scale, flag: anchor(t.flag), tag: anchor(t.tag), rx: t.rx * scale, ry: t.ry * scale,
       town: { style, col: T.tiers.indexOf(c.tier), row: band } };
     board.cities.push(city); added.push(city);
     pos[c.id] = new THREE.Vector3(seat.x, seat.y, seat.z); seats.push({ id: c.id, x: seat.x, z: seat.z });
@@ -121,7 +141,8 @@ async function packBoard(board, data) {
     const pts = courseOf(c.id, m, pos, groundY, wetCost), sea = pts.map((q) => heightAt(q.x, q.z) < SEA_Y + 0.01 && !waterAt(q.x, q.z));
     board.roads.push({ a: c.id, b: m, sea, pack: true, p: pts.flatMap((q, i) => project(q.x, Math.max(q.y, sea[i] ? SEA_Y : heightAt(q.x, q.z)), q.z)).map(n) });
   }
-  return { towns, styles: [...new Set(added.map((c) => c.town.style))], added, groundAt, seats, regions };
+  const viewport = pictureView(mapView(data), project, seats, board.cities);
+  return { towns, styles: [...new Set(added.map((c) => c.town.style))], added, groundAt, seats, regions, viewport };
 }
 
 // The board's coordinates and the first picture are in before it returns, so the map never opens blank. ctx.month: the month to open on
@@ -133,7 +154,7 @@ export async function createStrategyFlat(ctx) {
   const pack = data.pack || data.geography ? await packBoard(board, data) : null; // a pack that changes no city or road leaves them as they are
   const [W, H] = board.size, R = pack?.regions ?? [], cities = [];
   // The view's bounds: the original pictures' board, and each region's window beside it.
-  const B = R.length ? R.reduce((b, { flat: { rect: [x, y, w, h] } }) => ({ x0: Math.min(b.x0, x), y0: Math.min(b.y0, y), x1: Math.max(b.x1, x + w), y1: Math.max(b.y1, y + h) }), { ...board.bounds }) : board.bounds;
+  const B = pack?.viewport ?? R.reduce((b, { flat: { rect: [x, y, w, h] } }) => ({ x0: Math.min(b.x0, x), y0: Math.min(b.y0, y), x1: Math.max(b.x1, x + w), y1: Math.max(b.y1, y + h) }), board.bounds);
   for (const c of board.cities) cities[c.id] = c;
 
   const wrap = Object.assign(document.createElement('div'), { className: 'flatstrategy' }), cv = document.createElement('canvas');
@@ -149,7 +170,7 @@ export async function createStrategyFlat(ctx) {
   const axis = (c, half, a, b, slack) => {
     const over = b - a - half * 2;
     if (over <= 0) return (a + b) / 2;
-    const s = Math.min(slack, over);
+    const s = Math.min(slack, over, pack?.viewport ? half : Infinity);
     return clamp(c, a + half - s, b - half + s);
   };
   // Phone (2026-11-17): the top bar takes `bar` px off the top of the window (ctx.hudTop, eased in update()), and the north's towns
@@ -158,7 +179,7 @@ export async function createStrategyFlat(ctx) {
   // that much further north there (northTag: its anchor's y on the picture and how far up it reaches in px, stepped up included, from placeTags()).
   let bar = 0, northTag = null;
   const midY = () => (vh + bar) / 2;
-  const northEdge = (k) => (bar > 0 && northTag ? Math.min(B.y0, northTag.y - northTag.h / k) : B.y0);
+  const northEdge = (k) => (bar > 0 && northTag && !pack?.viewport ? Math.min(B.y0, northTag.y - northTag.h / k) : B.y0);
   const held = (v) => {
     const k = kMin * v.z;
     return { cx: axis(v.cx, vw / 2 / k, B.x0, B.x1, SLACK_X / k), cy: axis(v.cy, (vh - bar) / 2 / k, northEdge(k), B.y1, SLACK_Y / k) };
@@ -168,12 +189,13 @@ export async function createStrategyFlat(ctx) {
   // A phone opens on the board filling the screen's width rather than whole (the whole board leaves its tags too small to tap);
   // pinching out still reaches the whole board.
   let homed = false;
-  const zHome = () => (PHONE ? clamp(Math.max(vw / (B.x1 - B.x0), vh / (B.y1 - B.y0)) / kMin, 1, Z_MAX) : 1);
+  const zHome = () => (PHONE && !pack?.viewport ? clamp(Math.max(vw / (B.x1 - B.x0), vh / (B.y1 - B.y0)) / kMin, 1, Z_MAX) : 1);
+  const fitScale = () => Math.min(vw / (B.x1 - B.x0), (vh - (pack?.viewport ? bar : 0)) / (B.y1 - B.y0));
   function layout() {
     if (asleep) return; // ready() lays it out for the window as it then is
     dpr = Math.min(FLAT_DPR, devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;
     cv.width = vw * dpr; cv.height = vh * dpr; cv.style.width = `${vw}px`; cv.style.height = `${vh}px`;
-    kMin = Math.min(vw / (B.x1 - B.x0), vh / (B.y1 - B.y0));
+    kMin = fitScale();
     if (PHONE && !homed) { homed = true; view.z = goal.z = zHome(); }
     hold(); draw();
   }
@@ -347,7 +369,10 @@ export async function createStrategyFlat(ctx) {
   function drawPackTowns(c2, atlases, k, x, y) {
     if (!atlases) return;
     const [cw, ch] = pack.towns.cell, [ax, ay] = pack.towns.anchor; // every style's atlas is laid out as the Han one
-    for (const c of pack.added) c2.drawImage(atlases[c.town.style], c.town.col * cw, c.town.row * ch, cw, ch, x + (c.cx - ax) * k, y + (c.cy - ay) * k, cw * k, ch * k);
+    for (const c of pack.added) {
+      const s = c.scale * k;
+      c2.drawImage(atlases[c.town.style], c.town.col * cw, c.town.row * ch, cw, ch, x + c.cx * k - ax * s, y + c.cy * k - ay * s, cw * s, ch * s);
+    }
   }
   function draw(dt = 0) {
     // The title's pan needs viewState alone while it covers the window. Gone, the next frame starts with the whole picture at the current view.
@@ -443,9 +468,13 @@ export async function createStrategyFlat(ctx) {
       cells = all;
     }
     // A pack's towns take the land nearer them than any other town, by the 3D board's own rule; the rest of the grid stays as baked.
-    if (pack?.added.length) for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) {
+    const inTerritory = territoryMask(data);
+    if (pack?.added.length || inTerritory) for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) {
       const q = j * TW + i; if (cells[q] < 0) continue;
-      const g = pack.groundAt(cellX(i), cellY(j)), near = pack.seats[nearestSeat(g.x, g.z, pack.seats)].id;
+      const g = pack.groundAt(cellX(i), cellY(j));
+      if (inTerritory && !inTerritory(g.x, g.z)) { cells[q] = -1; continue; }
+      if (!pack.added.length) continue;
+      const near = pack.seats[nearestSeat(g.x, g.z, pack.seats)].id;
       if (near >= board.cities.length - pack.added.length) cells[q] = near;
     }
     tintCv = Object.assign(document.createElement('canvas'), { width: TW, height: TH }); tintG = tintCv.getContext('2d'); tintPx = tintG.createImageData(TW, TH); tintCells = cells;
@@ -638,8 +667,8 @@ export async function createStrategyFlat(ctx) {
   let crowned = [];
   const FOLDS = 6;
   function drawFlags(k, x, y) {
-    const w = Math.max(FLAG_MIN, FLAG_W * PAN_UNIT * k), h = w * 0.6, sway = w * 0.1 * DOWN, pole = Math.max(1, 2.6 * k);
     for (const c of board.cities) {
+      const s = k * (c.scale ?? 1), w = Math.max(FLAG_MIN, FLAG_W * PAN_UNIT * s), h = w * 0.6, sway = w * 0.1 * DOWN, pole = Math.max(1, 2.6 * s);
       const px = c.flag[0] * k + x, top = c.flag[1] * k + y, py = top + 1.5; // the pole's tip shows over the cloth
       if (px < -w * 2 || py < -h * 2 || px > vw + w || py > vh + h * 2) continue;
       const lift = (i) => Math.sin(time * 3 + 0.26 * i / FOLDS * 14 + c.id) * sway * i / FOLDS;
@@ -649,7 +678,7 @@ export async function createStrategyFlat(ctx) {
         for (let i = FOLDS; i >= 0; i--) g.lineTo(px + w * i / FOLDS, py + h + lift(i));
         g.closePath();
       };
-      g.fillStyle = '#2a1a0e'; g.fillRect(px - pole / 2, top, pole, POLE * k); // the picture's own is a hair at the whole board
+      g.fillStyle = '#2a1a0e'; g.fillRect(px - pole / 2, top, pole, POLE * s); // the picture's own is a hair at the whole board
       cloth(); g.fillStyle = flagColors[c.id]; g.fill();
       for (let i = 0; i < FOLDS; i++) {
         const slope = lift(i + 1) - lift(i), shade = clamp(slope / (sway * 0.4 || 1), -1, 1) * 0.22;
@@ -660,9 +689,9 @@ export async function createStrategyFlat(ctx) {
       }
       cloth(); g.strokeStyle = 'rgba(26,14,6,.8)'; g.lineWidth = 1; g.lineJoin = 'round'; g.stroke();
     }
-    const R = Math.max(4, 0.09 * PAN_UNIT * k);
     for (const id of crowned) {
-      const c = cities[id], px = c.tag[0] * k + x, py = (c.tag[1] + 0.13 * PAN_UNIT * UP) * k + y; // just under its tag, as in 3D
+      const c = cities[id], s = k * (c.scale ?? 1), R = Math.max(4, 0.09 * PAN_UNIT * s);
+      const px = c.tag[0] * k + x, py = c.tag[1] * k + y + 0.13 * PAN_UNIT * UP * s; // just under its tag, as in 3D
       g.beginPath(); g.moveTo(px, py - R * 1.25); g.lineTo(px + R, py); g.lineTo(px, py + R * 1.25); g.lineTo(px - R, py); g.closePath();
       g.fillStyle = '#ffe680'; g.fill(); g.strokeStyle = 'rgba(40,22,6,.85)'; g.lineWidth = 1; g.stroke();
     }
@@ -885,6 +914,7 @@ export async function createStrategyFlat(ctx) {
       // Ease, then land: a picture creeping by a fraction of a pixel shimmers.
       const near = (v, t, e, tiny) => (Math.abs(t - v) < tiny ? t : v + (t - v) * e);
       bar = near(bar, ctx.hudTop?.() ?? 0, ep, 0.3);
+      if (pack?.viewport) kMin = fitScale();
       view.z = near(view.z, goal.z, ez, 2e-4); view.cx = near(view.cx, to.cx, ep, 0.2); view.cy = near(view.cy, to.cy, ep, 0.2); hold();
       table.lerp(tableTo[seasonOf(season.month)], 1 - Math.exp(-dt * 1.6));
       for (const l of layers) l.t = Math.min(1, l.t + dt / FADE);
