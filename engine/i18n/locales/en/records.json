@@ -61,5 +61,6 @@
  "records.quit": "Quit game",
  "records.quit_ask": "Unsaved progress will be lost. Quit the game?",
  "records.quit_go": "Quit without saving",
- "records.quit_ask_plain": "Quit the game?"
+ "records.quit_ask_plain": "Quit the game?",
+ "records.bce": "{year} BCE"
 }

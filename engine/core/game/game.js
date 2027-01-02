@@ -2,10 +2,11 @@
 export {
   hasSkill, skillsOf, playableFactions, activeCities, servingOfficers, unified, contentSource, entity, entityId, entityKey, NONE, DEAD, FACTION_COLORS, factionColor, factionTroops, officerTroops, data, loadData, setData,
   PLACE_NAMES, placeNames, setPlaceNames, cityOrigName, placeNamePairs, usePack, PACK_CHOICE, loadWithPack,
-  loadRegions, lookOf, artOf, fieldArtOf, maxHp, rng, officerCity, factionOf, citiesOf, alive, isRuler, roads, routeStep,
+  loadRegions, lookOf, artOf, fieldArtOf, maxHp, rng, officerCity, factionOf, cityKnown, citiesOf, alive, isRuler, roads, routeStep,
   name, nameMatches, cityName, equipName, armyName, villageName, packName, listedPackName, seatName,
   factionName, troopsOf, SERVING, UNAPPEARED, RONIN
 } from './context.js';
+export { formatYear } from '../../i18n/i18n.js';
 export * from '../save/records.js';
 export {
   debutYear, PER_OFFICER, troopCap, unequip, SPARED_HP, relationship, cityCap, draftRate, commandAvailable, commandBookCost, commandCost, addExp, allianceOffer, appoint, assignTroops, autoHeir, autoJoin,

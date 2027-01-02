@@ -164,6 +164,10 @@ export const unified = rule('unified', function(g,f=g.player) {
   return any;
 });
 export const citiesOf = (g, f) => g.cities.filter((c) => c.faction === f);
+export function cityKnown(g, id) {
+  const owner = g.cities[id].faction, seen = g.scouted?.[id];
+  return owner === g.player || owner === NONE || (seen != null && seen >= g.year * 12 + g.month - 3);
+}
 export const alive = (g, f) => g.factions[f].ruler != null;
 export const isRuler = (g, id) => g.factions.some((f) => f.ruler === id);
 export const roads = cid => neighbours(D,cid);

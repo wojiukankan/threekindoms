@@ -10,7 +10,7 @@
 import { h } from '../components/ui.js';
 import { pacer } from '../../renderer/framecap.js';
 import { keyTaken, paced, paceSpeed, ORIGINAL } from '../pace.js';
-import { t, tn } from '../../i18n/i18n.js';
+import { t, tn, formatYear } from '../../i18n/i18n.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // How long an outcome told after the picture stays up when the show closes by itself (快速 / 最快; 原版 waits for a key).
@@ -50,7 +50,7 @@ async function load(scene) {
 // language that writes numbers as digits); a name of several words (English) takes a column a word.
 export const recordText = (year, month, who) => {
   const CN = t('vignette.record_digits'), MONTH = t('vignette.record_months').split(',');
-  const y = CN.length === 10 ? String(year).split('').map((d) => CN[d]).join('') : String(year);
+  const y = formatYear(year, CN);
   const m = MONTH.length === 12 ? MONTH[month] : String(month + 1);
   return [t('vignette.record_year', { y }), t('vignette.record_month', { m }), ...String(who).split(' '), t('vignette.record_mark')].filter(Boolean);
 };

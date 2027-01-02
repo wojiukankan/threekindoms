@@ -80,7 +80,7 @@ export function register(mod) {
     if (!secrets.autonomy || g.player !== faction || state.get('issued') !== month(g)) return;
     const groups = reconcile(ctx);
     if (!groups.some(a => a.books)) return;
-    const report = { date:g.year + '/' + (g.month+1), rows:[] };
+    const report = { date:G.formatYear(g.year) + '/' + (g.month+1), rows:[] };
     const env = { ...ctx, t, note:text => notes.push(text) };
     let count = 0;
     try {

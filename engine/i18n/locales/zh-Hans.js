@@ -2055,6 +2055,7 @@ export default {
 "plugins.unavailable":"当前不可用",
 "plugins.up":"上移",
 "plugins.zipHint":"支持一次导入多个 ZIP",
+"records.bce":"公元前{year}",
 "records.blocked_ai":"电脑行动中：到己方回合再记录",
 "records.blocked_books":"本月命令书已用完：下月己方回合再记录",
 "records.blocked_busy":"请先完成当前命令",

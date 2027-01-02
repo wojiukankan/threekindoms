@@ -23,6 +23,12 @@ let current = 'zh-Hans';
 export const locale = () => current;
 // The page's language (engine/i18n/lang.js, at load), or a test's or tool's.
 export function setLocale(l) { if (BASE[l]) current = l; }
+// Astronomical years stay consecutive in data, timers and saves. Only labels skip year zero.
+export function formatYear(year, digits = '') {
+  let value = String(year <= 0 ? 1 - year : year);
+  if (digits.length === 10) value = value.replace(/\d/g, d => digits[d]);
+  return year <= 0 ? t('records.bce', { year: value }) : value;
+}
 const look = (l, key) => extra[l]?.[key] ?? BASE[l]?.[key];
 export const has = (key, l = current) => look(l, key) != null;
 

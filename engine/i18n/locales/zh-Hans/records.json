@@ -60,5 +60,6 @@
  "records.quit": "退出游戏",
  "records.quit_ask": "未记录的进度会丢失。确定退出游戏吗？",
  "records.quit_go": "不记录，退出",
- "records.quit_ask_plain": "确定退出游戏吗？"
+ "records.quit_ask_plain": "确定退出游戏吗？",
+ "records.bce": "公元前{year}"
 }

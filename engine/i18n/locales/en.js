@@ -2090,6 +2090,7 @@ export default {
 "plugins.unavailable":"Unavailable",
 "plugins.up":"Move up",
 "plugins.zipHint":"Import one or more ZIP files",
+"records.bce":"{year} BCE",
 "records.blocked_ai":"The AI is moving: save on your turn",
 "records.blocked_books":"No orders left this month: save on your turn next month",
 "records.blocked_busy":"Finish the current command first",

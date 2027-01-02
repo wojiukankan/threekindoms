@@ -352,7 +352,7 @@ body[data-input=pad] .stat:focus-within { box-shadow: inset 0 0 0 2px var(--gold
 <script type="module">
 import { toHans } from './engine/i18n/lang.js'; // first: 繁體 converts this page's text as the game does (系统 → 文字)
 import { bundleHant, activateHant } from './engine/i18n/bundle-hant.js';
-import { t, tn } from './engine/i18n/i18n.js';
+import { t, tn, formatYear } from './engine/i18n/i18n.js';
 import { createPad, firstIn, walk, sendKey, shown } from './engine/input/pad.js';
 import * as G from './engine/core/game/game.js';
 import { h, modal, toast, avatar, figure } from './engine/ui/components/ui.js';
@@ -386,7 +386,7 @@ const $ = (id) => document.getElementById(id);
 const slotName = (n) => (n === 'quick' ? t('editor.slot_quick') : t(`editor.slot_${n}`));
 const STATUS = { [G.SERVING]: 'editor.status_serving', [G.RONIN]: 'editor.status_ronin', [G.UNAPPEARED]: 'editor.status_unappeared', [G.DEAD]: 'editor.status_dead' };
 const statusName = (s) => t(STATUS[s]);
-const dateOf = (r) => t('editor.date', { y: r.year, m: r.month + 1 });
+const dateOf = (r) => t('editor.date', { y: formatYear(r.year), m: r.month + 1 });
 const STATUS_ORDER = [G.SERVING, G.RONIN, G.UNAPPEARED, G.DEAD];
 const WEAPONS = D.equipment.filter((e) => e.kind === 'weapon'), ARMORS = D.equipment.filter((e) => e.kind === 'armor');
 const icon = (id) => `assets/ui/icon/equip/${id}.webp`;
@@ -595,7 +595,7 @@ function officerDetail(id) {
           h('span', { class: 'se-tag' }, o.status === G.SERVING ? dot(f) : null, o.status === G.SERVING ? G.factionName(g, f) : statusName(o.status)),
           at != null ? h('span', { class: 'se-tag' }, G.cityName(at)) : null,
           G.isRuler(g, id) ? h('span', { class: 'se-tag gold' }, t('editor.ruler')) : null,
-          capTag, h('span', { class: 'se-tag' }, t('editor.appears', { y: d.year })))),
+          capTag, h('span', { class: 'se-tag' }, t('editor.appears', { y: formatYear(d.year) })))),
       h('div', { class: 'se-acts' }, backBtn(),
         h('button', { class: 'btn', disabled: dead, title: t('editor.max_stats_tip', { hi: hiOf('war') }), onclick: () => {
           for (const k of ['war', 'int', 'virtue', 'hp', 'loyalty', 'soldiers']) setOfficer(g, id, k, hiOf(k));
@@ -801,7 +801,7 @@ window.__nativeFile = (r) => { const f = fileWait; fileWait = null; f?.(r || {})
 const viaShell = (call) => new Promise((resolve) => { fileWait?.({}); fileWait = resolve; try { call(); } catch { window.__nativeFile({ error: 'unavailable' }); } });
 $('export').onclick = async () => {
   if (!g) return;
-  const name = t('editor.export_file', { slot: slotName(slot), y: g.year, m: g.month + 1 }), text = JSON.stringify(g, null, 1);
+  const name = t('editor.export_file', { slot: slotName(slot), y: formatYear(g.year), m: g.month + 1 }), text = JSON.stringify(g, null, 1);
   if (nativeFiles) {
     const r = await viaShell(() => nativeFiles.save(name, text));
     if (r.ok) toast(r.where ? t('editor.exported_to', { file: esc(r.name || name), where: esc(r.where) }) : t('editor.exported', { file: esc(r.name || name) }), 4200);

@@ -1664,7 +1664,7 @@ function writeRecord(n, cost = bookPrice(saveCity(),'save')) {
 // A slot's numeral, looked up when shown (记录三, Record 3).
 const slotNo = (n) => t(`records.slot_no_${n}`);
 const stamp = (at) => { if (!at) return t('records.old_record'); const d = new Date(at), p = (n) => String(n).padStart(2, '0'); return t('records.stamp', { mo: d.getMonth() + 1, d: d.getDate(), hh: p(d.getHours()), mm: p(d.getMinutes()) }); };
-const recordLine = (s) => tn('records.line', G.citiesOf(s, s.player).length, { y: s.year, m: s.month + 1, ruler: name(s.factions[s.player].ruler) });
+const recordLine = (s) => tn('records.line', G.citiesOf(s, s.player).length, { y: G.formatYear(s.year), m: s.month + 1, ruler: name(s.factions[s.player].ruler) });
 const recordName = (n) => n === 'quick' || n == null ? t('records.quick_save') : t('records.slot', { no: slotNo(n) });
 // A record's rule switches, then when it was written: 武将不老 · 免费记录 · 11月2日 20:15.
 const recordFlags = (s) => [...secretNames(s), stamp(s.savedAt)].join(' · ');
@@ -1962,8 +1962,8 @@ async function title() {
         if (result?.record) begin(result.record.g, true, result.record);
         else { toast(`<em>${t(result?.changed ? 'setup.suspend_changed' : 'setup.suspend_lost')}</em>`, 3000); title(); }
       } }, t('setup.resume_battle'),
-        h('small', {}, recordWarning(held.g) || t('setup.resume_battle_line', { city: cityName(held.war.city), day: held.field.day, y: held.g.year, m: held.g.month + 1, ruler: name(held.g.factions[held.g.player].ruler) }))) : null,
-      saved ? h('button', { class: 'btn', onclick: () => { audio.unlock(); begin(saved, true); } }, saved.auto ? t('setup.continue_last') : t('setup.continue'), h('small', {}, recordWarning(saved) || t('setup.continue_line', { what: saved.auto ? t('setup.left_off') : recordName(saved.slot), y: saved.year, m: saved.month + 1, ruler: name(saved.factions[saved.player].ruler) }))) : null,
+        h('small', {}, recordWarning(held.g) || t('setup.resume_battle_line', { city: cityName(held.war.city), day: held.field.day, y: G.formatYear(held.g.year), m: held.g.month + 1, ruler: name(held.g.factions[held.g.player].ruler) }))) : null,
+      saved ? h('button', { class: 'btn', onclick: () => { audio.unlock(); begin(saved, true); } }, saved.auto ? t('setup.continue_last') : t('setup.continue'), h('small', {}, recordWarning(saved) || t('setup.continue_line', { what: saved.auto ? t('setup.left_off') : recordName(saved.slot), y: G.formatYear(saved.year), m: saved.month + 1, ruler: name(saved.factions[saved.player].ruler) }))) : null,
       count > 1 || (count && saved===auto && recordWarning(saved)) ? h('button', { class: 'btn', onclick: async () => {
         audio.unlock(); const pick = await pickSlot('load', list, saved.slot); if (!pick) return;
         const current = recordAt(pick.n);
@@ -2143,7 +2143,7 @@ async function begin(state, loaded, resume = null, { keepSuspend = false, notice
     await fade(false); // a resumed war fades in on its own field (fieldWar)
   }
   mods.notify('ready', g);
-  if (!loaded) await message(t('game.intro_title'), t('game.intro', { y: g.year, ruler: name(g.factions[g.player].ruler), city: cityName(g.factions[g.player].city), cost: t(saveIsFree(g) ? 'game.intro_free' : 'game.intro_cost') }), g.factions[g.player].ruler);
+  if (!loaded) await message(t('game.intro_title'), t('game.intro', { y: G.formatYear(g.year), ruler: name(g.factions[g.player].ruler), city: cityName(g.factions[g.player].city), cost: t(saveIsFree(g) ? 'game.intro_free' : 'game.intro_cost') }), g.factions[g.player].ruler);
   if (loaded) g.endTurn = false;
   try { if (resume) await resumeWar(resume); await G.run(g, io); } catch (e) { console.error(e); await message(t('game.error'), String(e.stack || e)); }
   await ending();
@@ -2178,7 +2178,7 @@ function hud() {
     ...(layer ? [layer] : []), sysButtons(),
     h('div', { class: 'panel topbar' },
       ...slot('hud.widgets',g,{faction:pf}),
-      h('span', { class: 'date' }, t('game.date_bar', { y: g.year, m: g.month + 1 }), h('span', { class: `season s${Math.floor(g.month / 3)}`, title: t('game.season_tip', { month: MONTH_NAMES[g.month], weather: WEATHER_OF(g.month) }) }, SEASON_OF(g.month), h('small', {}, WEATHER_OF(g.month)))),
+      h('span', { class: 'date' }, t('game.date_bar', { y: G.formatYear(g.year), m: g.month + 1 }), h('span', { class: `season s${Math.floor(g.month / 3)}`, title: t('game.season_tip', { month: MONTH_NAMES[g.month], weather: WEATHER_OF(g.month) }) }, SEASON_OF(g.month), h('small', {}, WEATHER_OF(g.month)))),
       // the words sit in their own spans: a phone puts them away (engine/ui/layout/phone.css), which it cannot do to bare text (D88)
       h('span', { class: 'who turn' }, h('i', { class: 'dot', style: { background: colorOf(turnF ?? pf) } }), h('span', {}, turnF === pf ? t('game.turn_mine', { ruler: name(g.factions[pf].ruler) }) : turnF == null ? t('game.turn_wait') : t('game.turn_other', { house: factionName(turnF) }))),
       turnF === pf ? h('span', { class: 'who' }, h('span', {}, t('game.orders')), bookPips(), h('b', {}, `${g.books}/${bookTotal}`)) : null,
@@ -2443,7 +2443,7 @@ function onCity(cid) {
 function noteSearch(cid, what) { (g.searched ||= {})[cid] = { at: g.year * 12 + g.month, what }; }
 function searchNote(cid) {
   const s = g.searched?.[cid]; if (!s) return null;
-  return h('p', { class: 'hint searchnote' }, t('game.search_note', { y: Math.floor(s.at / 12), m: (s.at % 12) + 1, what: B.searchNoteText(s.what) }));
+  return h('p', { class: 'hint searchnote' }, t('game.search_note', { y: G.formatYear(Math.floor(s.at / 12)), m: ((s.at % 12 + 12) % 12) + 1, what: B.searchNoteText(s.what) }));
 }
 
 // 登场情报 (N22): how much the 人物志 and the city panel tell about where officers come from. 'seen' (default)
@@ -2478,7 +2478,7 @@ function waitText(id) {
   if (d.kind === 'auto' && g.factions[d.faction].ruler == null) return [t('game.wait_fallen'), 'bad'];
   const list = d.kind === 'search' ? G.searchQueue(d.city) : G.joinQueue(d.faction), head = G.queueHead(g, list);
   if (head?.id !== id) return [t('game.wait_ahead', { n: list.slice(0, d.order - 1).filter((i) => g.officers[i].status === G.UNAPPEARED).length }), ''];
-  if (!head.ready) return [t('game.wait_from', { y: d.year }), ''];
+  if (!head.ready) return [t('game.wait_from', { y: G.formatYear(d.year) }), ''];
   if (d.kind === 'search') return g.cities[d.city].officers.length >= 10 ? [t('game.wait_city_full'), 'bad'] : [t('game.wait_findable'), 'go'];
   const c = g.cities[g.factions[d.faction].city];
   return c.faction === d.faction && c.officers.length < 10 ? [t('game.wait_soon'), 'go'] : [t('game.wait_capital_full'), 'bad'];
@@ -2499,7 +2499,7 @@ function talentNote(cid) {
   if (talentMode === 'all') {
     if (tal.head) {
       const pf = G.preferOf(g, tal.head.id), lean = pf != null && pf !== c.faction ? t('game.talent_lean', { house: factionName(pf) }) : '';
-      parts.push(tal.head.ready ? t('game.talent_ready', { name: name(tal.head.id), lean }) : t('game.talent_later', { name: name(tal.head.id), y: G.debutYear(g,tal.head.id), lean }));
+      parts.push(tal.head.ready ? t('game.talent_ready', { name: name(tal.head.id), lean }) : t('game.talent_later', { name: name(tal.head.id), y: G.formatYear(G.debutYear(g,tal.head.id)), lean }));
       if (tal.left > 1) parts.push(t('game.talent_left', { n: tal.left - 1 }));
     } else parts.push(t('game.talent_none'));
   } else parts.push(!tal.head ? t('game.talent_none') : tal.head.ready ? t('game.talent_hint') : t('game.talent_not_now'));
@@ -2525,7 +2525,7 @@ async function roster({ city = null } = {}) {
     ...['war','int','virtue'].map(key => [t(`game.abbr_${key}`), id => G.officerStat(g,id,key)]),
     // 体 is the 体力上限, not this month's 体力 (真真@devblog, 2026-11-25): the list compares officers, the card shows the rest.
     [t('game.abbr_hp'), (id) => G.maxHp(g.officers[id], id)],
-    [t('game.col_debut'), (id) => -G.debutYear(g,id), (id) => (debutShown(id) ? t('game.year', { y: G.debutYear(g,id) }) : '—'), () => talentMode !== 'off'],
+    [t('game.col_debut'), (id) => -G.debutYear(g,id), (id) => (debutShown(id) ? t('game.year', { y: G.formatYear(G.debutYear(g,id)) }) : '—'), () => talentMode !== 'off'],
   ];
   const visible = (id) => statusOf(id) !== G.UNAPPEARED || talentMode === 'all';
   // Borrowed templates may belong to a different era. Keep actual deaths and in-game additions.
@@ -2587,7 +2587,7 @@ function cityStats(c) {
 }
 
 // What the player knows of a city: all of his own and of an empty one; of a rival's, what 侦察 found this month or the three before.
-const cityKnown = (cid) => { const c = g.cities[cid]; return c.faction === g.player || c.faction === NONE || (g.scouted?.[cid] ?? -1) >= g.year * 12 + g.month - 3; };
+const cityKnown = cid => G.cityKnown(g, cid);
 function cityPanel(cid) {
   if (cid !== tabCity) { tab = 'city'; tabOpen = false; cmdFocus = null; tabCity = cid; } // the command menu's group, and its list closed (below)
   const c = g.cities[cid], dc = D.cities[cid], own = c.faction === g.player, f = D.cities[cid].facilities;
@@ -2693,7 +2693,7 @@ function officerSheet(id, { live = null, history = null } = {}) {
         h('div', {}, h('span', {}, t('game.weapon')), h('b', {}, w ? h('img', { class: 'eqi', src: equipIcon(o.weapon), alt: '' }) : null, `${w ? G.equipName(o.weapon) : '—'}`, w ? h('small', {}, t('game.atk', { n: w.atk })) : null)),
         h('div', {}, h('span', {}, t('game.armor')), h('b', {}, a ? h('img', { class: 'eqi', src: equipIcon(24 + o.armor), alt: '' }) : null, `${a ? G.equipName(24 + o.armor) : '—'}`, a ? h('small', {}, t('game.dfn', { n: a.dfn })) : null))),
       live ? null : h('div', { class: 'ocard-meta' },
-        h('p', { class: 'hint' }, t('game.debut_year', { y: G.debutYear(g,id) }), debutShown(id) ? `${t('game.dot_sep')}${debutText(id)}` : '', o.status === G.UNAPPEARED && talentMode === 'all' ? `${t('game.dot_sep')}${waitText(id)[0]}` : ''),
+        h('p', { class: 'hint' }, t('game.debut_year', { y: G.formatYear(G.debutYear(g,id)) }), debutShown(id) ? `${t('game.dot_sep')}${debutText(id)}` : '', o.status === G.UNAPPEARED && talentMode === 'all' ? `${t('game.dot_sep')}${waitText(id)[0]}` : ''),
         history ? h('button', {
           class: 'btn mini history-toggle',
           'aria-expanded': 'false',
@@ -4527,7 +4527,7 @@ const io = {
       if (inWar() || warCtx || document.body.dataset.screen === 'war') { res(); return; }
       document.body.dataset.screen = 'strategy'; hud();
       // No sound of its own: the original changes months with no sound call (D43; the war-start phrase used to play here).
-      await banner(t('io.turn_banner', { y: g.year, m: g.month + 1, month: MONTH_NAMES[g.month], ruler: name(g.factions[g.player].ruler) }), colorOf(g.player));
+      await banner(t('io.turn_banner', { y: G.formatYear(g.year), m: g.month + 1, month: MONTH_NAMES[g.month], ruler: name(g.factions[g.player].ruler) }), colorOf(g.player));
     });
   },
 };
@@ -4565,7 +4565,7 @@ async function ending() {
     stage = await playUnification({ g, D, ruler, score: o.score, parts: G.unificationParts(g), officers, list: list.split('\n').map((l) => l.trim()).filter(Boolean), onReady: () => fade(false) });
   } else if (o.type === 'gameover') {
     audio.playBgm('bgm-gameover'); await fade(true);
-    stage = await playFall([t('io.fall_date', { y: g.year, m: g.month + 1 }), t('io.fall_line', { house: factionName(P) })], t('io.fall_end'), () => fade(false));
+    stage = await playFall([t('io.fall_date', { y: G.formatYear(g.year), m: g.month + 1 }), t('io.fall_line', { house: factionName(P) })], t('io.fall_end'), () => fade(false));
   } else if (o.type === 'talent') {
     audio.playBgm('bgm-gameover'); await fade(true);
     stage = await playFall([t('io.talent_line')], t('io.talent_end'), () => fade(false));
