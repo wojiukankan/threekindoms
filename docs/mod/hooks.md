@@ -83,6 +83,7 @@
 [白兵战事件和战术](effects.md)列出了正式部署、回合结束、战术使用和白兵结算的时机。
 
 按小队调整移动、近战和远射次数用 [`unit.actionLimits`](action-limits.md)。同一页介绍 `ai.battleAction`、`battle.actionState` 与 `battle.grantAction`。
+[普攻穿透和多目标](attack-targets.md)使用 `battle.attackRay` 查射线、`battle.attackTargets` 预览主副目标、`unit.attackTargets` 指定副目标和倍率、`unit.secondaryDamage` 修改副目标伤害。
 
 调整开局站位用 [`battle.deployPosition`](combat.md#调整开局位置)。[反击与体力恢复](combat.md#反击与白兵体力恢复)介绍 `unit.basePower`、`unit.counterAttack`、`battle.recoverHp` 和 `battle.hpRecovered`。士兵小队用 [`battle.recoverTroops` 和 `unit.troopsRecovered`](combat.md#恢复小队兵力)。
 

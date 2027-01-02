@@ -47,12 +47,13 @@ export function troopCounter(info, key, kind) {
   return nonnegative(typeof table === 'number' ? table : table?.[key] ?? table?.[kind]);
 }
 
-export function troopDamage(damage, attacker, target, battle, ranged) {
+export function troopDamage(damage, attacker, target, battle, ranged, hit) {
   const a = troopInfo(attacker.troop), d = troopInfo(target.troop);
   let attack = a?.attack ?? 1, defense = d?.defense ?? 1;
   let counter = troopCounter(a,target.troop,target.kind);
   if (battle && (mods.has('unit.attackPower') || mods.has('unit.defensePower') || mods.has('unit.counterBonus'))) {
-    const ctx = { battle, attacker, target, ranged, unit:attacker };
+    const ctx = { battle, attacker, target, ranged, unit:attacker,
+      primaryTarget:hit?.primaryTarget ?? target, secondary:!!hit?.secondary, scale:hit?.scale ?? 1 };
     attack = nonnegative(mods.modify('unit.attackPower', battle.g, attack, ctx));
     defense = positive(mods.modify('unit.defensePower', battle.g, defense, { ...ctx, unit:target }));
     counter = nonnegative(mods.modify('unit.counterBonus', battle.g, counter, ctx));

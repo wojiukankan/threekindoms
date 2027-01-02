@@ -668,6 +668,13 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     acting = true;
     try {
       await view.play(ev, hooks);
+      if (ev.secondaryHits) {
+        let from = ev.t;
+        for (const hit of ev.secondaryHits) {
+          await view.play(hit, hooks, from);
+          from = hit.t;
+        }
+      }
       if (ev.counter) await view.play(ev.counter, hooks);
       if (holding || looking) await view.settle?.();
     } finally { acting = false; }
@@ -685,7 +692,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       const wait = t0 + beat - performance.now();
       if (wait > 0) await beatWait(wait);
     }
-    const blow = ev.counter ?? ev;
+    const blow = ev.counter ?? ev.secondaryHits?.at(-1) ?? ev;
     if (blow.type === 'attack' && blow.kill && blow.t.kind === 'gen') log(t('tactical.log_killed', { who: name(battle.side[blow.t.side].id) }));
     if (blow.type === 'attack' && blow.spared) log(t('tactical.log_captured', { who: name(battle.side[blow.t.side].id) }));
     if (ev.type === 'exit' && ev.pursuit) {

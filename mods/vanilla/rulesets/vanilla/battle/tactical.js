@@ -12,6 +12,7 @@ import { stat, data, maxHp } from '../../../../../engine/core/game/context.js';
 import { troopInfo, troopDamage } from '../../../../../engine/core/battle/troop-types.js';
 import { troopComposition } from '../../../../../engine/core/battle/troops.js';
 import { prepareActions, actionState, grantAction, available, spend } from './action-limits.js';
+import { attackRay, attackTargets, rangedTargets } from './attack-targets.js';
 import { addExp, spared, SPARED_HP } from '../officers.js';
 import { Duel } from './skirmish.js';
 import { effectEvent, addEffect, appendBadges, effectCooldown, effectValue, passiveStrength, removeEffect, tickEffects } from './effects.js';
@@ -33,7 +34,7 @@ export const FORMATIONS = FORMATION_KEYS.map(() => '');
 FORMATION_KEYS.forEach((k, i) => Object.defineProperty(FORMATIONS, i, { get: () => t(`tacticalcore.formation_${k}`), enumerable: true }));
 const B = (h) => (h < 15 ? 20 : h < 35 ? 40 : h < 60 ? 50 : h < 80 ? 70 : h < 90 ? 85 : h < 100 ? 95 : 100);
 const C = (w) => (w < 65 ? 45 : w < 80 ? 50 : w < 87 ? 55 : w < 92 ? 60 : w < 97 ? 65 : 70);
-const PASS = { plain: [0], mountain: [0, 2], water: [0, 3, 4] }, ARROW = [0, 4, 5];
+const PASS = { plain: [0], mountain: [0, 2], water: [0, 3, 4] };
 const CASTLE = 5;
 
 // 单挑斩杀的宝物 (bank24 $C30E→$C35D, research/death-succession-events-evidence.md §5): only a death in a 单挑.
@@ -331,26 +332,12 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     const range = base + (u.kind === 'arc' ? this.xbowBonus(u) : 0);
     return mods.has('unit.attackRange') ? Math.max(1, Math.floor(mods.modify('unit.attackRange', this.g, range, { battle:this, unit:u },this.side[u.side].id))) : range;
   }
-  // Manual and AI attacks share the four rays, including the adjacent cell:
-  // a wall or foe there stops the shot, and that foe is fought in melee.
   rangedTargets(u, range = this.attackRange(u), first = false, skipGen = false) {
-    const targets = [];
-    if (range < 2) return targets;
-    for (const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]) {
-      for (let d = 1; d <= range; d++) {
-        const x = u.x + dx*d, y = u.y + dy*d;
-        if (!this.inside(x,y) || !ARROW.includes(this.map[y][x])) break;
-        const unit = this.at(x,y);
-        if (unit && unit.side !== u.side) {
-          if (d > 1 && !(skipGen && unit.kind === 'gen')) {
-            targets.push({unit,ranged:true});
-            if (first) return targets;
-          }
-          break;
-        }
-      }
-    }
-    return targets;
+    return rangedTargets(this,u,range,first,skipGen);
+  }
+  attackRay(u, toward) { return attackRay(this,u,toward); }
+  attackTargets(u, target, ranged = Math.abs(target.x-u.x) + Math.abs(target.y-u.y) > 1) {
+    return attackTargets(this,u,target,ranged);
   }
   wait(u) { return { type:'idle', u }; }
   cancelChoice() {
@@ -423,9 +410,34 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     return gain;
   }
   attack(u, t, ranged, counter = false) {
-    const S = this.side[u.side], T = this.side[t.side];
     const hooks = mods.has('unit.*') || mods.has('battle.damage');
-    const detail = hooks && {battle:this,attacker:u,target:t,ranged,counter,officer:S.o,targetOfficerId:T.id};
+    // Resolve a single projection before casualties open new lines of sight.
+    // Extra hits never enter strike(), spend an action or project another area.
+    const targets = hooks && !counter && mods.has('unit.attackTargets') && this.attackTargets(u,t,ranged);
+    const ev = this.#hit(u,t,ranged,counter,hooks,t,1);
+    if (!hooks || counter) return ev;
+    if (targets && !ev.miss) {
+      for (let i=1; i<targets.length && !this.over && !u.dead && !u.out; i++) {
+        const {unit,scale} = targets[i];
+        if (unit.dead || unit.out) continue;
+        const hit = this.#hit(u,unit,ranged,false,hooks,t,scale);
+        (ev.secondaryHits ??= []).push(hit);
+      }
+    }
+    // Only the primary melee defender can respond, after all targets resolve.
+    if (!ranged && mods.has('unit.counterAttack') && !this.over &&
+        !t.dead && !t.out && !u.dead && !u.out && Math.abs(t.x-u.x)+Math.abs(t.y-u.y) === 1 &&
+        mods.rule('unit.counterAttack',this.g,false,{
+          battle:this, unit:t, target:u, event:ev, hit:!ev.miss, damage:ev.dmg, critical:!!ev.critical, round:this.round,
+        })) {
+      ev.counter = this.attack(t,u,false,true);
+    }
+    return ev;
+  }
+  #hit(u, t, ranged, counter, hooks, primaryTarget, scale) {
+    const S = this.side[u.side], T = this.side[t.side], secondary = t !== primaryTarget;
+    const detail = hooks && {battle:this,attacker:u,target:t,ranged,counter,officer:S.o,targetOfficerId:T.id,
+      primaryTarget,secondary,scale};
     if (hooks) mods.emit('unit.beforeAttack',this.g,detail);
     let F = S.F + passiveStrength(this, 'morale', u);
     const flames = u.kind === 'arc' && ranged ? (S.fx.fire > 0 ? 1 : 0) + passiveStrength(this, 'fire', u) : 0;
@@ -440,10 +452,11 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     let D = Math.floor(((F + (u.kind === 'gen' ? S.eq.atk : 0)) * B(H)) / 100);
     if (t.kind === 'cav') D = Math.floor(D / 2) + Math.floor(D / 4);
     if (t.kind === 'gen') D = Math.max(0, Math.floor(D / 2) - T.eq.def);
-    if (hooks || mods.has('troops')) D = troopDamage(D, u, t, this, ranged);
+    if (hooks || mods.has('troops')) D = troopDamage(D, u, t, this, ranged, detail);
     let hit = true, critical = false;
     if (hooks) {
       D = mods.modify('battle.damage',this.g,D,detail,S.id);
+      if (secondary) D = mods.modify('unit.secondaryDamage',this.g,D*scale,detail,S.id);
       // A certain result must not consume the next draw.
       const roll = chance => chance>=100 || (chance>0 && this.r(100)<chance);
       hit = roll(mods.modify('unit.hitChance',this.g,100,detail));
@@ -453,13 +466,14 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     if (critical) D=Math.max(0,Math.floor(mods.modify('unit.criticalDamage',this.g,D*2,detail)));
     const before = t.kind === 'gen' ? T.hp : t.hp, dealt = Math.min(before, D);
     if (t.kind === 'gen') { T.hp -= dealt; t.hp = T.hp; } else t.hp -= dealt;
-    if (hit) addExp(this.g, S.id, Math.floor((t.hp <= 0 && !ranged ? D : dealt) / 2));
+    if (hit) addExp(this.g, S.id, Math.floor((t.hp <= 0 && !ranged && !secondary ? D : dealt) / 2));
     const ev = { type: 'attack', u, t, dmg: dealt, ranged, fire, kill: false };
     if ((t.kind === 'gen' ? T.hp : t.hp) <= 0) {
       t.dead = true; ev.kill = true;
       if (t.kind === 'gen') { const how = this.fell(t.side); if (how !== 'dead') { ev.kill = false; ev.spared = how; } }
     }
     if (!hooks) return ev;
+    if (secondary) Object.assign(ev,{secondary,primaryTarget,scale});
     if (counter) ev.isCounter = true;
     if (!hit) ev.miss=true;
     if (critical) ev.critical=true;
@@ -474,15 +488,6 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     if (this.over) this.finishingSide = null;
     if (ev.kill) mods.emit('unit.killed',this.g,detail);
     this.recoveryEvent = previousEvent;
-    // A response is a combat event, not a queued turn. Even a lethal one
-    // must accompany the original event because the UI stops at battle.over.
-    if (!counter && !ranged && mods.has('unit.counterAttack') && !this.over &&
-        !t.dead && !t.out && !u.dead && !u.out && Math.abs(t.x-u.x)+Math.abs(t.y-u.y) === 1 &&
-        mods.rule('unit.counterAttack',this.g,false,{
-          battle:this, unit:t, target:u, event:ev, hit, damage:dealt, critical, round:this.round,
-        })) {
-      ev.counter = this.attack(t,u,false,true);
-    }
     return ev;
   }
   // Axis-greedy step with one alternate try (S07).

@@ -440,12 +440,12 @@ export function createTacticalView(T, sprites) {
   const arrowGeo = new THREE.BoxGeometry(0.016, 0.016, 0.28), arrowMat = new THREE.MeshBasicMaterial({ color: '#e8dcbc' });
   const fireArrowMat = new THREE.MeshBasicMaterial({ color: '#ffb050' }), fireHeadMat = new THREE.SpriteMaterial({ map: glowTex, color: '#ffa040', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   // fire: a 火矢 arrow, its head a flickering flame (the shaft points along +z, toward the target).
-  function arrow(from, to, fire = false) {
+  function arrow(from, to, fire = false, through = false) {
     const m = new THREE.Mesh(arrowGeo, fire ? fireArrowMat : arrowMat);
     if (fire) { const head = new THREE.Sprite(fireHeadMat); head.position.z = 0.14; head.scale.setScalar(0.45); m.add(head); }
     set.add(m); const a = from.clone(), b = to.clone();
-    const arc = 0.8 + a.distanceTo(b) * 0.12;
-    return (held ? animate : tween)(d(300), (k) => { m.position.lerpVectors(a, b, k); m.position.y += Math.sin(k * Math.PI) * arc; m.lookAt(b.x, m.position.y - (k - 0.5) * arc * 2, b.z); }, () => set.remove(m));
+    const arc = through ? 0.06 : 0.8 + a.distanceTo(b) * 0.12;
+    return (held ? animate : tween)(d(through ? 130 : 300), (k) => { m.position.lerpVectors(a, b, k); m.position.y += Math.sin(k * Math.PI) * arc; m.lookAt(b.x, m.position.y - (k - 0.5) * arc * 2, b.z); }, () => set.remove(m));
   }
   const clash = (p) => { focus.goal = p.clone(); focus.until = time + 1.6; };
   // The painted ground's height at (x, z): its relief rises over cellH's flat board height in places, and a mark
@@ -475,7 +475,7 @@ export function createTacticalView(T, sprites) {
   // and anything else (a blow, an exit, the round marker) first lets every running step land.
   const marching = new Map();
   const settle = () => Promise.all(marching.values());
-  async function play(ev, hooks) {
+  async function play(ev, hooks, previousTarget) {
     if (!ev) return;
     const v = ev.u && units.get(ev.u);
     if (ev.type !== 'move') await settle();
@@ -512,7 +512,14 @@ export function createTacticalView(T, sprites) {
           }
           hooks.update?.();
         };
-        if (ev.ranged) {
+        if (ev.secondary) {
+          // Continue the same projectile or swing, without another wind-up.
+          if (ev.ranged) {
+            const from = posOf(previousTarget ?? ev.primaryTarget);
+            await arrow(from.clone().setY(from.y + 0.45), b.clone().setY(b.y + 0.45), ev.fire, true);
+          } else slash(scene, b.clone().setY(b.y + 0.55), ev.u.side === 'd', 0.9, tween);
+          land();
+        } else if (ev.ranged) {
           // Each archer looses his own arrow at a man of the target squad; the first to land is the hit.
           hooks.sfx?.('sfx-select', { pan: Math.max(-0.45, Math.min(0.45, (ev.u.x / (GW - 1) - 0.5) * 0.9)) });
           let landed = null;
