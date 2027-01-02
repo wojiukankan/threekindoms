@@ -73,7 +73,7 @@ test('capitals and border deployments change with the era',async()=>{
   assert.equal(G.officerCity(g,officer('zhang_yi')).id,id('xianyang'));
   g=await open(284);
   assert.equal(G.officerCity(g,officer('tian_dan')).id,id('jimo'));
-  assert.equal(G.officerCity(g,officer('yue_yi')).id,id('wuyang'));
+  assert.equal(G.officerCity(g,officer('yue_yi')).id,id('julu'));
   assert.equal(g.cities[id('suiyang')].faction,G.entityId('factions','zg_qi'));
   g=await open(230);
   assert.deepEqual(sizes(g),[32,13,9,7,5,5,1]);

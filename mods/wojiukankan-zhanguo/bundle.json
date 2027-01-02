@@ -17,7 +17,8 @@
   ],
   "gameplay": [
     "zhanguo-troops",
-    "zhanguo-heroes"
+    "zhanguo-heroes",
+    "zhanguo-leagues"
   ],
   "scenarios": [
     "zhanguo-260",

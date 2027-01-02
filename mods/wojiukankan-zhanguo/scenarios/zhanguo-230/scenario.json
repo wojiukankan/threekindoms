@@ -15,7 +15,8 @@
   "cityCount": 72,
   "dependencies": [
     "zhanguo-troops",
-    "zhanguo-heroes"
+    "zhanguo-heroes",
+    "zhanguo-leagues"
   ],
   "recommended": [
     "manual-tactical",

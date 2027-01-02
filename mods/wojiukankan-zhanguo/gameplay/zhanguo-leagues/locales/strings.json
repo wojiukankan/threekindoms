@@ -1,0 +1,17 @@
+{
+  "zh-Hans": {
+    "name": "我就看看 · 合纵连横",
+    "author": "我就看看",
+    "description": "历史剧本的电脑优先从能出兵的前线进攻。五国攻秦和五国伐齐开局各有两年盟约，盟军优先攻打共同目标。"
+  },
+  "en": {
+    "name": "我就看看 · Warring States Diplomacy",
+    "author": "我就看看",
+    "description": "In the historical campaigns armies favor viable fronts. The two five-state coalitions focus on their common enemy for the opening 24 months."
+  },
+  "ja": {
+    "name": "我就看看 · 合従連衡",
+    "author": "我就看看",
+    "description": "史実シナリオの勢力は出兵できる戦線を優先する。対秦と対斉の五国同盟は、開幕から24か月間、共通の敵を狙う。"
+  }
+}

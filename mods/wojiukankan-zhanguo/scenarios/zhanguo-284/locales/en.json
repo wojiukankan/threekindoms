@@ -170,7 +170,7 @@
   "officer.zg_wei_huai_jun": "Lord Huai of Wey",
   "officer.zg_wei_yuan_jun": "Lord Yuan of Wey",
   "city.shaoliang": "Xiayang",
-  "game.intro": "{y} · {ruler} commands {city}. After Qi absorbs Song, Yue Yi assembles at Wuyang. Lead the five allies or rally Qi around Ju and Jimo under Tian Dan.<br>Take all 72 cities. Your cities determine monthly orders. Save through System ({cost}).",
+  "game.intro": "{y} · {ruler} commands {city}. After Qi absorbs Song, Yue Yi has marched through Zhao to Julu. Lead the five allies or rally Qi around Ju and Jimo under Tian Dan.<br>Take all 72 cities. Your cities determine monthly orders. Save through System ({cost}).",
   "ending.when": "Month {m}, {y} · {who} unites the realm",
   "ending.dawn_1": "Dawn spreads across the seventy-two cities."
 }

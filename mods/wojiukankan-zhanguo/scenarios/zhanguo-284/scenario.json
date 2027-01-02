@@ -15,7 +15,8 @@
   "cityCount": 72,
   "dependencies": [
     "zhanguo-troops",
-    "zhanguo-heroes"
+    "zhanguo-heroes",
+    "zhanguo-leagues"
   ],
   "recommended": [
     "manual-tactical",
@@ -54,6 +55,12 @@
       "like": 2,
       "colors": {
         "flag": "#7a766e"
+      },
+      "alliance": {
+        "2": 24,
+        "4": 24,
+        "5": 24,
+        "6": 24
       }
     },
     {
@@ -72,6 +79,12 @@
       "like": 6,
       "colors": {
         "flag": "#ad56b2"
+      },
+      "alliance": {
+        "0": 24,
+        "4": 24,
+        "5": 24,
+        "6": 24
       }
     },
     {
@@ -90,6 +103,12 @@
       "like": 0,
       "colors": {
         "flag": "#5397d5"
+      },
+      "alliance": {
+        "0": 24,
+        "2": 24,
+        "5": 24,
+        "6": 24
       }
     },
     {
@@ -99,6 +118,12 @@
       "like": 1,
       "colors": {
         "flag": "#e2c286"
+      },
+      "alliance": {
+        "0": 24,
+        "2": 24,
+        "4": 24,
+        "6": 24
       }
     },
     {
@@ -108,6 +133,12 @@
       "like": 5,
       "colors": {
         "flag": "#e09738"
+      },
+      "alliance": {
+        "0": 24,
+        "2": 24,
+        "4": 24,
+        "5": 24
       }
     },
     {
