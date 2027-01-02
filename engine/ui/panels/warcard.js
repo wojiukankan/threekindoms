@@ -22,6 +22,8 @@ export function unitCard({ u, o, field, D, mine, village, side = 'left', portrai
   const gearIcon = (id) => { const src = id == null ? null : equipIcon(id); return src ? h('img', { class: 'eqi', src, alt: '' }) : null; };
   const trapped = u.qimen ? (field.qimenActive(u) ? tn('war.card_qimen', u.qimen, { strat: STRATS[15].name }) : t('war.card_qimen_idle', { strat: STRATS[15].name, caster: name(field.qimenSource(u)) })) : u.stop ? tn('war.card_hold', u.stop, { why: holdName(u) }) : null;
   const chips = [u.qimen ? t('war.qimen_days', { n: u.qimen }) : null, u.stop ? t('war.hold_days', { why: holdName(u), n: u.stop }) : null, field.ambush?.[u.side]?.u === u ? t('war.in_ambush') : null].filter(Boolean);
+  for (const effect of field.warEffectBadges?.(u) ?? [])
+    chips.push(tn('roster.days_left',effect.days,{what:effect.name}));
   // 兵 and 体 are the bars' own figures above, so the list starts at 武力: four pairs a row fit even a card squeezed beside the other.
   const dl = [...['war','int','virtue'].map(key => [key,officerStat(field.g,u.id,key)]), ['loyalty', o.loyalty], ['level', o.level], ['exp', expText(o)], ['army', armyName(o.army)], ['ground', village ? t('war.card_village') : field.ground(u.x, u.y)]]
     .map(([k, v]) => [t(`war.card_${k}`), v]);

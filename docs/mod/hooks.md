@@ -324,6 +324,7 @@ mod.modify('alliance.duration', (months, { source }) =>
 - [计策作用目标](strategy-area.md)用规则 `war.strategyTargets` 返回受影响的敌军及各自伤害倍率。
 - [计策射程](strategy-range.md)用 `war.strategyRange` 调整，选敌、电脑、命中预览和结算共用。
 - `war.dayStart` 和 `war.dayEnd` 事件提供 field、war、day。第一天部署完触发开始，守方结束行动换日时触发结束。读战场中断档不会重复发。
+- [战争地图持续状态](war-effects.md)通过 `mod.warEffects.register` 注册单位或整军效果。用 `field.addWarEffect` 施加或刷新，`war.effectApplied`、`war.effectExpired` 通知变化。
 - 数值 `war.foodCost` 按 side 调整每日耗粮，`war.moveCost` 按 unit、x、y、terrain 调整移动消耗，`war.attackRange` 调整普通攻击的横纵格数之和。
 - `war.strategyCost` 调整行动力（最低 1，ai=true 为电脑实扣），`war.strategyChance` 改命中门槛，`war.strategyEffect` 改兵力、体力、军粮损失或持续时间（key 为 soldiers、hp、rice、stop、qimen）。提供 unit、计策 id，命中和效果另有 target。效果回调中 `primaryTarget` 是施计时选中的主目标，`target` 是当前结算的单位。
 - 自动战斗用 `war.autoResolve` 规则调整攻方是否获胜，默认值为原判定，`war.captureChance` 数值调整败方幸存武将被俘几率。

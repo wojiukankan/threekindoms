@@ -379,6 +379,16 @@ export function makePlay(wv) {
       // The day tick changes soldiers off screen (奇门遁甲's daily loss, the day's recovery): every tag is redrawn
       // from the rules, or it kept the old 兵 under a tip that told the new one (playtest of 2026-10-30).
       const tick = field.endTurn(); if (tick?.qimen.length) { st.busy = true; try { await qimenBeat(tick.qimen); await tellLevelUps(); } finally { st.busy = false; } } // the player waits it out (Enter skips)
+      if (tick?.effectHits?.length) {
+        st.busy = true;
+        try {
+          for (const {u,loss,name:effect} of tick.effectHits) {
+            if (views.has(u)) lossNum(u,loss);
+            ui.log(effect + ' · ' + t('field.line_loss',{who:name(u.id),n:loss}));
+          }
+          await tellLevelUps();
+        } finally { st.busy=false; }
+      }
       for (const u of field.alive) if (views.get(u)) wv.tag(u); hud();
     }
     check();

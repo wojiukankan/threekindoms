@@ -13,6 +13,7 @@ import { addExp, takeLevelUps, spared, SPARED_HP, recruitLoyalty } from '../offi
 import { equipBlock, wearEquip } from '../commands.js';
 import { nameOf, t, t as tr, table } from '../../../../../engine/i18n/i18n.js'; // tr: where a target unit is called t
 import { Tactical } from './tactical.js';
+import { addWarEffect, removeWarEffect, getWarEffect, tickWarEffects, warEffectBadges } from './war-effects.js';
 import { roll100, realChance } from '../random.js';
 
 const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]]; // 上下左右
@@ -144,7 +145,8 @@ export const Field = ruleClass('Field', class Field {
   snapshot() {
     const ambush = this.ambush && Object.fromEntries(Object.entries(this.ambush).map(([s, a]) => [s, a && { ...a, u: this.units.indexOf(a.u) }]));
     return structuredClone({ human: this.human, units: this.units, pool: this.pool, day: this.day, turn: this.turn, over: this.over, log: this.log,
-      commanderRetreat: this.commanderRetreat ?? null, ambush: ambush ?? null });
+      commanderRetreat: this.commanderRetreat ?? null, ambush: ambush ?? null,
+      ...(this.warEffects?.length ? {warEffects:this.warEffects} : {}) });
   }
   // The field again from a snapshot, on the game and war it was taken with (both restored from the same record). Nothing is
   // drawn and no role is reassigned, so the battle goes on exactly where it stood. `resumed` tells the war view to skip 布阵.
@@ -158,9 +160,14 @@ export const Field = ruleClass('Field', class Field {
     const zh = table('zh-Hans');
     for (const u of f.units) if (typeof u.stopBy === 'string') { const id = STRAT_KEYS.findIndex((k) => zh[`field.strat_${k}`] === u.stopBy); u.stopBy = id >= 0 ? id : null; }
     if (s.commanderRetreat) f.commanderRetreat = s.commanderRetreat;
+    if (s.warEffects?.length) { f.warEffects=s.warEffects; f.effectRevision=1; }
     if (s.ambush) f.ambush = Object.fromEntries(Object.entries(s.ambush).map(([k, a]) => [k, a && { ...a, u: f.units[a.u] }]));
     return f;
   }
+  addWarEffect(id,options) { return addWarEffect(this,id,options); }
+  getWarEffect(id,target) { return getWarEffect(this,id,target); }
+  removeWarEffect(id,target) { return removeWarEffect(this,id,target); }
+  warEffectBadges(unit) { return warEffectBadges(this,unit); }
   O(id) { return this.g.officers[id]; }
   get alive() { return this.units.filter((u) => !u.gone); }
   side(s) { return this.alive.filter((u) => u.side === s); }
@@ -747,6 +754,7 @@ export const Field = ruleClass('Field', class Field {
     }
     for (const [caster,sum] of totals) addExp(this.g,caster,Math.floor(sum/2));
     for (const s of ['att', 'def']) { const am = this.ambush?.[s]; if (am && --am.days <= 0) this.ambush[s] = null; }
+    if (this.warEffects?.length) return {qimen, effectHits:tickWarEffects(this)};
     return { qimen };
   }
   qimenSource(u) { return u.qimenCaster??entityId('officers',legacyCaster); }
