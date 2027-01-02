@@ -116,3 +116,7 @@ mod.modify('war.strategyRetryChance', (n, {id}) => id === 0 ? n + 50 : n);
 `onDay` 可以用 `loss(amount)` 扣兵并取得实扣量。直接改存档兵力的旧脚本仍按原逻辑执行，只有使用 loss 才会经过新数值钩子。一天结束时按实际兵力差记录一次 `war.strategyTick`。中断档仍只保存持续效果的普通数据。
 
 [命中、追加、延迟伤害与读档测试](../../tests/mods/s05-casting.test.mjs)
+
+## 独立剧本中的谋士
+
+`addOfficers` 的 `like` 提供人物模板和美术。高级计策表按武将 key 分配，换了 key 要另行授予。[七雄名将的做法](../../mods/wojiukankan-zhanguo/gameplay/zhanguo-heroes/strategists.js)是给孙膑分配 `vanilla/master`，给吴起、范雎等人分配 `vanilla/expert`。同一个人在不同年代使用相同的 key，就能复用这份配置。

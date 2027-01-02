@@ -12,8 +12,16 @@
     "en": "Control the approaches to the Central Plains on a 72-city map of ancient China.",
     "ja": "河東・上党・武関をめぐり、七十二の城と関を争う中国戦国地図。"
   },
-  "maps": ["china-zhanguo"],
-  "gameplay": [],
-  "scenarios": [],
-  "i18n": {"zh-Hant":"locales/zh-Hant.json"}
+  "maps": [
+    "china-zhanguo"
+  ],
+  "gameplay": [
+    "zhanguo-heroes"
+  ],
+  "scenarios": [
+    "zhanguo-heroes"
+  ],
+  "i18n": {
+    "zh-Hant": "locales/zh-Hant.json"
+  }
 }
