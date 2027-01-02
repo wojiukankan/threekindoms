@@ -46,6 +46,8 @@
  "game.debut_search": "{city}搜索",
  "game.debut_search_nth": "{city}搜索 第{n}",
  "game.debut_auto": "自动出仕 · {house}军",
+ "game.debut_local": "地方人才 · {city}",
+ "game.local_joins": "地方人才来投 · {who}",
  "game.wait_fallen": "势力已灭",
  "game.wait_ahead": "前有 {n} 人",
  "game.wait_from": "{y}年起",

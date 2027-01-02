@@ -47,7 +47,7 @@ export const setPortraits = (p) => (portraitFiles = p);
 // 阿会喃's portrait is only a last resort, never the original pixel art.
 // Which set they come from (the shipped 铁线工笔 one or the player's 旧版立绘包) is engine/assets/artset.js's to say.
 const art = artOf; // a pack's officer, or an 阿会喃 copy, shows the officer whose pictures he borrows
-const FALLBACK = 'assets/characters/portraits/0.webp';
+const FALLBACK = 'assets/characters/classic/portraits/0.webp';
 // Rulers appear before a game exists. Resolve by the selected scenario's key,
 // leaving the numeric artOf mapping for borrowed pictures and battle sprites.
 function modArt(id, kind, mood = null) {

@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { selectTests, APP_AREAS } from '../../tools/validation/affected_tests.mjs';
 
+import { testFiles } from '../../tools/validation/test_files.mjs';
+
 const pick = (file, lines = '') => [...selectTests(file, () => lines).keys()].sort();
 const APP = 'engine/app.js';
 
@@ -66,6 +68,9 @@ test('every test the map names exists, and every keyword area still matches app.
 });
 
 test('a test file with a hyphen in its name selects itself', () => {
+  for (const file of ['rules/founding.test.mjs', 'ui/founding.test.mjs']) {
+    assert.deepEqual(pick('tests/' + file).map(key => testFiles.get(key)), [file]);
+  }
   assert.deepEqual(pick('tests/save/quick-save.test.mjs'), ['quick-save']);
   assert.deepEqual(pick('tests/platform/pad-records.test.mjs'), ['pad-records']);
 });

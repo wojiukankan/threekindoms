@@ -1193,7 +1193,7 @@ const hd2dRow = (b) => { b.classList.add('hd2d-row'); syncHd2dRow([b]); return b
 const artText = () => t('title.art_row', { set: ART_SETS[artSet()] });
 const syncArtRows = () => { for (const r of $$('.art-row')) r.textContent = artText(); };
 // The row: in the desktop window; in the Android package where its shell can download the pack (0.4.6 on) or a pack is in.
-const artRowOn = () => !!window.desktop || (nativeApp() && (!!onlineArt() || !!classicPack()));
+const artRowOn = () => false;
 function artDialog() {
   const now = h('p', { class: 'update-now' }), pick = h('div', { class: 'art-pick' }), body = h('div', { class: 'update-body art-body' }), foot = h('div', { class: 'foot' });
   const zip = h('input', { type: 'file', accept: '.zip,application/zip', hidden: true, 'data-art-input': 'zip' });

@@ -48,6 +48,7 @@ const mods = join(here, 'node_modules');
 // Generator inputs and editor-only material that the game never loads, the dropped generated score (新编, assets/audio/bgm-*), the
 // retired waist-up set (assets/characters/halfbody/, engine/ui/components/ui.js figure) and the 铁线工笔 working set, published into portraits/ and faces/.
 const SKIP = [/^(?:engine|database|mods\/vanilla\/(?:gameplay|rulesets))\/.*locales\/[^/]+\/[^/]+\.json$/, /^engine\/i18n\/GLOSSARY\.md$/, /(^|\/)source(\/|$)/, /^assets\/ui\/title-source/, /^assets\/characters\/halfbody\//, /^assets\/characters\/portraits-v2\//, /^assets\/audio\/(original|remix)\//, /^assets\/audio\/generated\.json$/, /^assets\/audio\/bgm-[^/]+\.mp3$/, /(^|\/)\.DS_Store$/];
+SKIP.push(/^assets\/characters\/(portraits|faces)\/.*\.webp$/);
 const KEEP = [/^index\.html$/, /^tools\/editor\/save-editor\.html$/, /^engine\//, /^database\//, /^mods\//, /^assets\//];
 // Use the same selection for the packaged index and the directories it names.
 const modIndex = 'mods/index.json';

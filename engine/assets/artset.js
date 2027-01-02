@@ -95,7 +95,7 @@ export async function loadArt({ desk = false } = {}) {
     const set = setOf((rel) => `${CLASSIC}${rel}`, lists), officers = wholeOfficers(set);
     if (officers) {
       bundled = true; classic = set;
-      if (own.defaultClassic && stored() == null) choice = 'classic';
+      choice = 'classic'; setShipped(set);
       pack = { name: String(own.name ?? t('art.classic_pack')), version: String(own.version ?? ''), lists, officers, bytes: 0, bundled: true };
       if (globalThis.indexedDB) db().then((d) => removeStored(d).finally(() => d.close())).catch(() => {});
       show();
