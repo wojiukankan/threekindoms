@@ -1,6 +1,7 @@
 // Keep the authoring tools and both strategy views in the same board coordinates.
 export const toX = lon => (lon - 111.5) * 0.9, toZ = lat => 31.5 - lat;
 export const fromX = x => x / 0.9 + 111.5, fromZ = z => 31.5 - z;
+export const TIER_KIND = { capital: 'city-capital', major: 'city-major', county: 'city-county', pass: 'pass' };
 
 export function rectangle(bounds) {
   const {west,east,north,south}=bounds ?? {};

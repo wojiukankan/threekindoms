@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {read} from '../database/read_base.mjs';
 import {addComponent} from '../database/content.mjs';
 import {inspect} from './map.mjs';
+import {placeCities} from './placement.mjs';
 
 const base=read('maps/vanilla-30/map.json');
 const defaults=read(base.files.cities), seats=read(base.files.sites).cities;
@@ -47,7 +48,8 @@ export function compileMap(spec) {
     if (c.seat) { site.seat=key; label(locales,'seat.'+key,c.seat); }
     bindings[key]={terrain:like,...c.binding};
   }
-  return {manifest,cities,sites,roads:connections(rows),bindings,locales,
+  const report={placement:placeCities(manifest,sites,spec)};
+  return {manifest,cities,sites,roads:connections(rows),bindings,locales,report,
     battles:read(files.battles),fields:read(files.fields)};
 }
 
@@ -64,11 +66,14 @@ export function writeMap(layout,project) {
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const [, ,source,project]=process.argv;
-  if (!source || !project) console.log('node tools/maps/compile.mjs source.json project-directory');
+  const [, ,source,project,reportPath]=process.argv;
+  if (!source || !project) console.log('node tools/maps/compile.mjs source.json project-directory [report.json]');
   else {
     const layout=compileMap(JSON.parse(readFileSync(source,'utf8')));
     const errors=inspect(layout);
+    if (reportPath) writeFileSync(reportPath,JSON.stringify({...layout.report,errors},null,2)+'\n');
+    for (const {key,from,to,remaining} of layout.report.placement)
+      console.log(key,from.join(','),'->',to.join(','),remaining.join(', '));
     if (errors.length) { console.error(errors.join('\n')); process.exitCode=1; }
     else console.log(writeMap(layout,project));
   }

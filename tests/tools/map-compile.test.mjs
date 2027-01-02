@@ -50,7 +50,11 @@ test('CLI and repeated writes preserve the project and the game can assemble the
   const owner={id:'owner',name:'Test',author:'Fixture',version:'2.0.0'};
   writeFileSync(manifest,JSON.stringify(owner));
   writeFileSync(src,JSON.stringify(spec));
-  execFileSync(process.execPath,[join(root,'tools/maps/compile.mjs'),src,project]);
+  const report=join(project,'placement.json');
+  execFileSync(process.execPath,[join(root,'tools/maps/compile.mjs'),src,project,report]);
+  const checked=JSON.parse(readFileSync(report));
+  assert.deepEqual(checked.errors,[]);
+  assert.deepEqual(checked.placement,compileMap(spec).report.placement);
   const meta=()=>JSON.parse(readFileSync(manifest,'utf8'));
   assert.deepEqual(meta().maps,[spec.id]);
   spec.cities[0].name='并州新名';

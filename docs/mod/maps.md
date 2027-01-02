@@ -36,6 +36,14 @@ node tools/mods/bundle.mjs check /tmp/trial.zip
 - `roads` 填邻城 key。自动补回程，显式邻居排在前面，同距离寻路顺序保持不变。地形与美术使用游戏的共享文件。
 - 每次生成会重写目标项目 `maps/<id>/` 下的六份地图数据，并把地图加入 `bundle.json`。保留项目其他组件，不改源文件、剧本或内置索引。源文件建议放在地图输出目录外。内置发布见[地图和剧本联合制作](map-scenario-tools.md)。
 
+### 自动校正城址
+
+默认根据实际沙盘高度、河湖、山脉模型和城池占地检查城址。会先保留锁定和可用的城址，再从冲突点向外找落脚点。距离相同的候选点按固定顺序尝试。纠偏使用沙盘单位，经度 1 度对应 0.9，纬度 1 度对应 1。
+
+- 顶层 `maxShift` 默认 1.2，指定最大移动距离。给单城加 `"locked": true` 保留原坐标。顶层 `"placement": "check"` 只检查，不移动任何城。
+- 给生成命令追加报告路径，例如 `node tools/maps/compile.mjs source.json /tmp/trial-project /tmp/trial-report.json`。查看 `placement` 中每座问题城的 `from`、`to`、`issues` 和 `remaining`，坐标顺序为经度、纬度。无合适位置时保留原坐标并列出遗留问题。
+- 同时指定 `viewport` 和 `territory` 时，候选中心应在两者内部。海峡附近可能隔水选到另一岸，重要港口建议核对报告并锁定。这个工具不改动源文件或游戏存档。
+
 ## 剧本引用
 
 在 `scenario.json` 中填写 `"map": "vanilla-30"` 或带 `id`、`version` 的对象。游戏先读地图索引，再按城市 ID 合并开局资料。若未登记的旧剧本仅用 `map` 作存档标识，仍使用原版地理。旧工具仍可通过 `loadData` 读取 `game-data.json` 和 `base-map.json` 这对文件。
