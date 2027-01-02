@@ -169,3 +169,7 @@ node tools/simulation/check_opening.mjs rivals-194 --months 120 --seeds 3
 node tools/mods/bundle.mjs pack rivals-194
 node tools/mods/bundle.mjs check dist/mods/rivals-194.zip
 ```
+
+## 同一地图的多个时代
+
+[七雄争霸](../../mods/wojiukankan-zhanguo/README.md)的六个开局都引用 `china-zhanguo`。每期独立填写驻军、投奔、搜索和继承表。对照[商鞅变法](../../mods/wojiukankan-zhanguo/scenarios/zhanguo-356/)与[长平之战](../../mods/wojiukankan-zhanguo/scenarios/zhanguo-260/)，同一城市可以在剧本语言表里覆盖 `city.<key>` 的名字，道路和战场引用不变。战国群英荟萃用 `balance.aging: false` 关闭自然老死。

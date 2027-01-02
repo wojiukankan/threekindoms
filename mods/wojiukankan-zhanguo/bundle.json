@@ -8,9 +8,9 @@
     "ja": "我就看看 · 中国戦国 · 七雄争覇"
   },
   "description": {
-    "zh-Hans": "七十二座城关，沿河东、上党、武关三线展开争夺。",
-    "en": "Control the approaches to the Central Plains on a 72-city map of ancient China.",
-    "ja": "河東・上党・武関をめぐり、七十二の城と関を争う中国戦国地図。"
+    "zh-Hans": "从商鞅变法到横扫六合，五个历史开局和战国群英荟萃。72 城、350 人，推荐先玩长平之战。",
+    "en": "Five historical campaigns and an all-era contest across 72 cities with 350 characters. Start at Changping.",
+    "ja": "商鞅の変法から六合統一までの五つの史実シナリオと戦国群英集結。七十二城、武将350人。長平の戦いがおすすめ。"
   },
   "maps": [
     "china-zhanguo"
@@ -19,6 +19,11 @@
     "zhanguo-heroes"
   ],
   "scenarios": [
+    "zhanguo-260",
+    "zhanguo-356",
+    "zhanguo-318",
+    "zhanguo-284",
+    "zhanguo-230",
     "zhanguo-heroes"
   ],
   "i18n": {
