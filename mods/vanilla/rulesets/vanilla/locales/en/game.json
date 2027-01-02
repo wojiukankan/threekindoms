@@ -47,6 +47,8 @@
  "game.debut_search": "Search in {city}",
  "game.debut_search_nth": "Search in {city} #{n}",
  "game.debut_auto": "Joined {house} on his own",
+ "game.debut_local": "Local recruit from {city}",
+ "game.local_joins": "Local recruits joined · {who}",
  "game.wait_fallen": "House fallen",
  "game.wait_ahead": "{n} ahead",
  "game.wait_from": "From {y}",

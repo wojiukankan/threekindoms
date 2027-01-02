@@ -201,3 +201,14 @@ export const troopsOf = (g, c) => c.officers.reduce((a, id) => a + g.officers[id
 
 // Live binding for the active campaign data, including pack switches.
 export { D };
+
+// Rebuild lookup entries for copied officers and locally recruited officers.
+export function registerClones(g) {
+  if (D) for (const id of g.clones ?? []) {
+    const o=g.officers[id];
+    D.officers[id] = o?.localName
+      ? { ...o, key:'local_'+id, clone:true, year:o.debut, city:o.origin, appear:'local', faction:null }
+      : { ...D.officers[0], id, clone:true, year:o?.debut ?? g.year };
+  }
+  return g;
+}

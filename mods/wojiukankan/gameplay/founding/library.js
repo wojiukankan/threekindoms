@@ -4,6 +4,9 @@ import { fitAttributes, stats } from './attributes.js';
 // Only the initial attributes are shared across scenarios, never game progress.
 const prefix = 'hd2d-founding-officer-v1:';
 
+// Keep names safe in markup while preserving a visible fullwidth less-than sign.
+export const displayName = name => name.replaceAll('<', String.fromCodePoint(0xff1c));
+
 export function readLibrary(storage = localStorage) {
   const entries = [];
   for (let i = 0; i < storage.length; i++) {
@@ -14,7 +17,7 @@ export function readLibrary(storage = localStorage) {
     catch { continue; }
     if (typeof data?.name !== 'string' || !Number.isInteger(data.art) ||
         !['war', 'int', 'virtue'].every(k => Number.isInteger(data[k]))) continue;
-    const entry = { hp:80, ...data, name:data.name.replaceAll('<', '＜'), key };
+    const entry = { hp:80, ...data, name:displayName(data.name), key };
     const values = fitAttributes(entry);
     if (stats.some(k => values[k] !== entry[k])) entry.adjusted = true;
     entries.push(Object.assign(entry, values));

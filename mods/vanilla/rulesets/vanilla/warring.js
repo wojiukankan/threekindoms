@@ -1,5 +1,5 @@
-import { SERVING, RONIN, rng } from '../../../../engine/core/game/context.js';
-import { registerClones } from '../../../../engine/core/save/records.js';
+import { SERVING, RONIN, rng, registerClones } from '../../../../engine/core/game/context.js';
+import { families, given } from './locales/recruits.js';
 import { mods } from '../../../../engine/mod/runtime.js';
 
 export function warring(g) {
@@ -12,10 +12,6 @@ const active = g => g.officers.reduce((n,o)=>n+Number(o.status===SERVING),0);
 const tier = n => n>=180 ? 0 : n>=150 ? 1 : n>=120 ? 2 : n>=90 ? 3 : 4;
 export const mortality = g => warring(g) ? [1,.8,.5,.25,.1][tier(active(g))] : 1;
 
-const families = ['杜 田 申 孟 石 季 公孙 司马 景 邢 陈 武 韩 赵 吴 林 郑 伍 唐 易 蒋 邓 吕 余',
-  '木村 川田 青山 小松 池田 山口 松井 中野 平井 高田 大川 林 下村 水野 岩井 森 奥村 井口 堀内 西川 三浦 北村 大野 山本'];
-const given = ['承 达 宣 彦 弘 绍 之 德 安 博 景 信 修 文 明 毅 廉 昭 成 平 贤 敬 远 宁',
-  '信 宗 景 义 政 直 兼 盛 胜 忠 秀 康 利 行 元 贞 光 正 清 广 长 重 為 良'];
 function localName(g,serial) {
   const jp=Number(g.content.scenario.startsWith('japan-'));
   const a=families[jp].split(' '), b=given[jp].split(' ');

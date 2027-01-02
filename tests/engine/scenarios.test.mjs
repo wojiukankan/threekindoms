@@ -11,7 +11,9 @@ test('default catalog leaves test openings opt-in',async()=>{
   assert.equal(original.ruleset,'vanilla');
   assert.equal(original.map,'vanilla-30');
   const all=await scenarioCatalog(read,{samples:true});
-  assert.deepEqual(all.slice(0,3).map(row=>row.cityCount),[30,10,32]);
+  for (const [id, count] of [['vanilla-189',30],['sample-10',10],['sample-32',32]]) {
+    assert.equal(all.find(row=>row.id===id)?.cityCount,count,id);
+  }
   assert.deepEqual(all.map(row=>row.id),read('scenarios/index.json'));
   for(const row of all) {
     assert.ok(row.name.en && row.description['zh-Hans']);
@@ -72,7 +74,7 @@ import {campaignRecords} from '../../engine/core/save/source.js';
 
 test('record discovery uses only storage keys, including an unconsumed battle',async()=>{
   const rows=await scenarioCatalog(read,{samples:true});
-  const row=rows[1], keys=G.storageKeys({content:{...row,scenario:row.id}});
+  const row=rows.find(r=>r.id==='sample-10'), keys=G.storageKeys({content:{...row,scenario:row.id}});
   const list=[keys.suspend,keys.slot(1),keys.backup(1),'haou-hd2d-save:1'];
   assert.deepEqual(campaignRecords(rows,{length:list.length,key:i=>list[i]}).map(x=>[x.row.id,x.count,x.battle]),
     [['vanilla-189',1,false],['sample-10',1,true]]);

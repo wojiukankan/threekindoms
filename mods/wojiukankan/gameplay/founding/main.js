@@ -98,7 +98,7 @@ function foundingDialog(mod, G, ui, opening) {
     function draw() {
       start.disabled = ruler == null;
       summary.textContent = mod.t('party', { ruler: ruler == null ? '—' : label(ruler), n: team.size })
-        + (team.size ? '  ·  ' + [...team].map(label).join('、') : '');
+        + (team.size ? '  ·  ' + [...team].map(label).join(t('io.list_sep')) : '');
       const q = search.value.trim().toLowerCase();
       const saved = library.filter(p => p.name.toLowerCase().includes(q));
       const free = cities.length ? officers.filter(o => nameMatches(o.id, q)) : [];

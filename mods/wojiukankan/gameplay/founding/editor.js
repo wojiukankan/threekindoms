@@ -1,3 +1,4 @@
+import { displayName } from './library.js';
 import { stats, total, budget, maximum } from './attributes.js';
 
 export function officerEditor(mod, G, ui, opening) {
@@ -78,7 +79,7 @@ export function officerEditor(mod, G, ui, opening) {
       }
       describe();
       const save = h('button', { class:'btn primary', disabled:!current, onclick:() =>
-        close({ ...current, name:field.value.trim().replaceAll('<', '＜'), art, artKey, ...values,
+        close({ ...current, name:displayName(field.value.trim()), art, artKey, ...values,
           peerlessTrait:traits.length ? trait.value : current?.peerlessTrait }) }, mod.t('save'));
       return [h('div', { class:'row found-face' }, portrait, field),
         h('div', { class:'row' }, remaining, h('small', {}, mod.t('limits'))), ...controls,

@@ -129,7 +129,10 @@ export function selectTests(f, changedLines = () => '') {
   const why = new Map(), add = (t, r) => { if (ALL.includes(t)) why.set(t, [...(why.get(t) ?? []), r.replace(/\/[^/]+\.webp$/, '/*.webp')]); };
   const rule = RULES.find((r) => r.path.test(f));
   if (!rule) return why; // no matching paths
-  if (rule.self) { add(f.match(rule.path)[1], f); return why; }
+  if (rule.self) {
+    for (const [key, path] of testFiles) if ('tests/' + path === f) add(key, f);
+    return why;
+  }
   for (const t of rule.tests) add(t, f);
   if (rule.when) {
     const lines = changedLines(!!rule.ctx);
@@ -157,7 +160,7 @@ function main() {
   if (args.includes('--cmd')) console.log(tests.length ? `node --test --test-concurrency=1 ${tests.map((t) => `tests/${testFiles.get(t)}`).join(' ')}` : '');
   else if (!tests.length) console.log('no tests affected');
   else {
-    for (const t of tests) console.log(`${t}.test.mjs  ← ${[...new Set(why.get(t))].join(', ')}`);
+    for (const t of tests) console.log(`${testFiles.get(t)}  ← ${[...new Set(why.get(t))].join(', ')}`);
     if (existsSync(new URL('./desktop_window_check.cjs', import.meta.url)) && files.some((f) => f.startsWith('platforms/desktop/')))
       console.log('platforms/desktop/ changed: also run node tools/validation/desktop_window_check.cjs (not run here)');
   }

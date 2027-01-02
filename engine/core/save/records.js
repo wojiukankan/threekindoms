@@ -1,9 +1,11 @@
 import { mods } from '../../mod/runtime.js';
 import { t } from '../../i18n/i18n.js';
 import { nextFactionId } from '../entity/identity.js';
-import { NONE, D } from '../game/context.js';
+import { NONE, D, registerClones } from '../game/context.js';
 import { SAVE_VERSION } from './version.js';
 import { books } from '../rules.js';
+
+export { registerClones };
 
 // ---------- Save / load (localStorage, numbered slots) ----------
 // The original kept a single record; here slots 1–SLOTS each hold a whole game. A record from before slots
@@ -178,17 +180,6 @@ export function loadSnapshot(g, { quick = false, backup = false } = {}) {
   if (quick) g.slot = null;
   if (backup) fromBak.add(g);
   registerClones(g);
-  return g;
-}
-// 阿会喃 copies made by the 原版漏洞 mode (core/turn/ahuinan.js) are officers past the original 237. Each borrows officer
-// 0's static entry (name, portrait, army, appearance) under its own id, so every lookup by id keeps working.
-export function registerClones(g) {
-  if (D) for (const id of g.clones ?? []) {
-    const o=g.officers[id];
-    D.officers[id] = o?.localName
-      ? { ...o, key:'local_'+id, clone:true, year:o.debut, city:o.origin, appear:'local', faction:null }
-      : { ...D.officers[0], id, clone:true, year:o?.debut ?? g.year };
-  }
   return g;
 }
 // Every slot in order, null where empty; latest() is the one saved most recently (a migrated record has no time).
