@@ -1,162 +1,283 @@
-# Three Kingdoms HD-2D（三国 HD-2D）
+# 三国 HD-2D · 霸王的大陆（MOD 版）
 
-一款回合制三国战略游戏的 HD-2D 重制：像素角色立在 3D 地形上，加上实时光影、景深与后期。玩法规则和数值参照 1992 年 FC 游戏《三國志II 覇王の大陸》。游戏用浏览器运行（three.js），也能打包成 Electron 桌面版。
+这是一款免费的回合制三国策略游戏，支持浏览器、Windows、macOS 和 Android。
 
-> 本项目是非官方、非商业的同人重制，与 Bandai Namco 无关。仓库里没有原版 ROM 或任何原版素材，运行也不需要它们。立绘等美术由 AI 生成，经人工筛选与修改。
+**HD-2D 重制版的原作者是 [tianlin](https://github.com/tianlin)。** 感谢他开源 [Three Kingdoms HD-2D](https://github.com/tianlin/threekindoms)。重制版参照 1992 年 NAMCO 的 FC 游戏《三国志II 霸王的大陆》，用像素角色和 3D 地形重现了战略沙盘、白兵战和武将单挑。
 
-## 项目结构
+「我就看看」从 tianlin 的 [v0.5.0](https://github.com/tianlin/threekindoms/tree/v0.5.0) Fork 了这个项目，在[本仓库的 `mod` 分支](https://github.com/wojiukankan/threekindoms/tree/mod)继续开发。我们加入了手动白兵、军团自治等玩法，增加了模组管理和 Android 打包支持。**八个扩展剧本均改编自 [CtxPilot 的《Late-Eastern-Han-Dynasty》](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty)。**
 
-```
-./
-  index.html          游戏入口
-  database/           武将、装备、兵种、白兵战模板和公共规则表
-  engine/
-    app.js            游戏入口与流程调度
-    core/             数据加载、状态查询、存读档和规则调用接口
-    mod/              模组加载、规则注册、状态管理和模组界面
-    renderer/         地图、白兵、单挑、特效和环境渲染
-    ui/               通用组件、面板、布局和样式
-    audio/            音频播放
-    input/            操作说明、手柄和记录快捷键
-    assets/           素材加载、立绘包和解压
-    i18n/             显示文字、语言选择、繁体转换和生成的语言表
-  mods/               内置 MOD 项目，见 mods/README.md
-    vanilla/          原版基础规则、七项秘策、30 城地图与 189 年开局
-    wojiukankan/      我就看看 · 八项玩法合集，各自开关
-    jicki/            jicki · 君主列传，三个可选玩法
-    examples/         关羽火攻、速战规则、两张地图、三个剧本和加城样例
-    ctxpilot/         CtxPilot · 八剧本合集（英雄集结和七个历史开局）
-  dist/mods/          本地生成的发布 ZIP
-  assets/             美术、3D 模型与音效（素材包，见下文）；manifest.json 列出可选资源
-    characters/       立绘、表情与旧版画风
-    maps/             沙盘与战场地图
-    battle/           单挑场景和白兵战素材
-    sprites/          武将与部队动画
-    scenes/           背景、命令演出与结局
-    ui/               标题、图标、按键
-    audio/            音效和本地音乐
-  tests/              测试（*.test.mjs），公共辅助函数在 shared/
-  tools/              开发服务器、无头浏览器、截图与检查、模拟，以及美术切图与烘焙脚本
-    editor/           存档编辑器 save-editor.html
-    preview/          命令演出预览页 vignettes.html 和截图工具
-    legacy/           旧工具使用的合并导出 game-data.json
-  platforms/android/  Android 打包工程
-  platforms/desktop/  Electron 桌面端与打包脚本
-```
+[我们改了什么](#我们改了什么) · [剧本来源与改编](#剧本来源与改编) · [安装模组](#安装模组) · [制作模组](#制作模组) · [从源码运行](#从源码运行) · [开发与打包](#开发与打包) · [鸣谢](#开源项目与剧本鸣谢)
 
-[原版基础规则](docs/mod/vanilla.md)随游戏加载，[原版秘策](docs/mod/official.md)按模组设置叠加。游戏和存档编辑器直接读取公共资料和原版剧本，再合并所选数据包。各文件的分工和旧格式导出方法见[数据库与剧本](docs/mod/scenarios.md)。
+## 我们改了什么
 
-## MOD 使用与制作
+我们把基础规则、地图、剧本和玩法拆开，让玩家可以自由搭配不同作者的模组。原版 30 城地图、189 年「群雄并起」和[基础规则](mods/vanilla/readme.md)随游戏加载。「武将不老」「三顾模式」「电脑好战」等[原版秘策](docs/mod/official.md)仍可选用。下面两组玩法和八个扩展剧本都已内置，默认关闭，可以[按需开启](#安装模组)。
 
-- 游玩和管理模组请看[现有玩法与剧本](mods/README.md)和[安装整合包、恢复存档](docs/mod/zip.md)。
-- 制作剧本或地图请看[地图与剧本制作](docs/mod/map-scenario-tools.md)。发布时按[整合包格式](docs/mod/bundle.md)组织文件，用[制作工具](docs/mod/author-tools.md)检查和打包。
-- 扩展玩法可从[第一个 MOD](docs/mod/development.md)入手，按需查阅[钩子速查表](docs/mod/hooks.md)、[武将技能与计策](docs/mod/skills.md)、[基础规则集](docs/mod/rulesets.md)和[引擎接口](docs/mod/engine.md)。
+### 我就看看 · 八项玩法
 
-## 获取代码与素材
+| 玩法 | 开启后怎么玩 |
+| --- | --- |
+| [手动白兵](mods/wojiukankan/gameplay/manual-tactical/readme.md) | 进入白兵战后点「手动」。点黄格移动，点红色目标攻击，或选「待机」。随时可以切回「将令」或「自动」。 |
+| [精锐兵种](mods/wojiukankan/gameplay/elite-troops/readme.md) | 重步兵在前排挡伤害，弩兵可以原地连射两次，骑射兵可以射完再走。布阵时自动编入，也能在武将资料的「兵种编成」里逐队调整。 |
+| [无双名将](mods/wojiukankan/gameplay/peerless-officers/readme.md) | 26 位名将各有一项特性，敌我双方都能用。吕布的骑兵每回合能行动三次，郭嘉用计失手后能免费再试一次。点武将资料里的特性名查看详情。 |
+| [武将封号](mods/wojiukankan/gameplay/officer-titles/readme.md) | 打胜仗、赢单挑、招揽人才、治理城池都能挣封号。共八种，每种三级，一人可以同时获得多个封号。 |
+| [成长强化](mods/wojiukankan/gameplay/growth-stats/readme.md) | 武力较低的武将升级时能提高体力上限，读书成功还能增加人德。两项上限可在模组管理里调整。 |
+| [内政经验](mods/wojiukankan/gameplay/domestic-exp/readme.md) | 文官也能靠开发、防灾、招人和外交升级。行动有实际收获才给经验，电脑也适用。 |
+| [军团自治](mods/wojiukankan/gameplay/corps/readme.md) | 有两座城后，点「军团 → 新建军团」，把后方交给军团长。最多委任四个军团，各自领命令书，能管内政、运粮、调将和出征。 |
+| [讨伐联盟](mods/wojiukankan/gameplay/coalition/readme.md) | 一方占到全图三分之一的城时，若至少有两家电脑势力与它接壤且未与它结盟，这些邻国会结盟讨伐 36 个月。玩家和电脑都可能成为目标。 |
 
-仓库的 git 里只有代码和数据。美术、3D 模型、音效和图标只放在 [Releases](https://github.com/tianlin/threekindoms/releases) 的素材包 `threekindoms-assets-<版本>.zip` 里。
+**试试把「无双名将」和「武将封号」一起打开。** 关羽靠「军神」把带兵上限从 1,000 提到 1,300，参战获胜 10 场拿到三级「常胜将军」后能带 1,600 人。多出来的兵要自己分给他。
+
+### jicki · 君主列传
+
+我们参考 [jicki 的设计](docs/mod/jicki.md)，用本项目的模组接口重新实现了[三个独立玩法](mods/jicki/README.md)。
+
+- **城池总览**让你在一张表里比较各城的兵力、钱粮、太守和预估收入，点城名就能回到地图定位。
+- **电脑择城优化**让电脑在出兵前比较守军、补给和侧翼威胁，选择进攻路线。
+- **电脑战斗强化**让电脑优先对付残兵，利用兵种克制。可以单独关掉数值加成，保留选敌优化。
+
+## 剧本来源与改编
+
+**「CtxPilot · 八剧本合集」使用了 CtxPilot 开源的八套剧本数据。** 原项目为 [Late-Eastern-Han-Dynasty](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty)，我们使用的是 [`8170b22` 版本的开局资料](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/tree/8170b22097bb4658960446d0909ca5b9a44cf284/server/src/data)。下表的原 ID 对应这份资料里的 `scenarios.json`。
+
+- **取自 CtxPilot 的内容**包括开局年月、参战势力、城池归属、武将归属和驻地。我们用 `officers.json` 和 `cities.json` 核对人名、地名与编号。
+- **我们做的改编**包括把据点合并到本作的 30 城地图上，调整驻军，重新设置兵力、钱粮、同盟、人才登场和继承顺序。比如「赤壁前夜」把西陵、夏口合为江夏，把襄阳、江陵合为荆州。
+- 武将能力值、游戏脚本、美术和音频均未从该项目导入。每个剧本目录和发布包都附有 CtxPilot 的 [MIT 许可原文](tools/scenarios/sources/ctxpilot/LICENSE)。具体改动见[资料来源与编号对照](tools/scenarios/sources/README.md)。
+
+| 剧本 | 原 ID | 开局看点 |
+| --- | ---: | --- |
+| [184 黄巾之乱](mods/ctxpilot/scenarios/yellow-turbans-184/README.md) | 3 | 皇甫嵩两线用兵，张角兄弟南下，韩遂从西侧进攻。 |
+| [190 关东义兵](mods/ctxpilot/scenarios/coalition-190/README.md) | 2 | 曹操、袁绍和孙坚结盟一年，三路都能直攻董卓把守的洛阳。 |
+| [194 群雄逐鹿](mods/ctxpilot/scenarios/rivals-194/README.md) | 5 | 吕布和曹操隔路对峙，刘备在徐州辅佐陶谦。 |
+| [200 官渡对峙](mods/ctxpilot/scenarios/guandu-200/README.md) | 6 | 刘备、张飞投奔袁绍，关羽却在替曹操守许都。 |
+| [208 赤壁前夜](mods/ctxpilot/scenarios/chibi-208/README.md) | 7 | 刘备只剩江夏一城，与孙权的盟约还有一年。 |
+| [219 汉中与襄樊](mods/ctxpilot/scenarios/hanzhong-219/README.md) | 8 | 魏延守汉中，关羽与曹仁对峙，孙权有机会西进荆州。 |
+| [234 五丈原对峙](mods/ctxpilot/scenarios/wuzhang-234/README.md) | 9 | 诸葛亮和司马懿隔关相望，蜀吴结盟牵制魏军。 |
+| [英雄集结](mods/ctxpilot/scenarios/heroes-gathering/README.md) | 1 | 不同年代的名将同场，分属曹操、刘备、孙权、吕布四家，关闭自然死亡。 |
+
+## 安装模组
+
+### 开启游戏自带的模组
+
+「我就看看 · 八项玩法合集」「jicki · 君主列传」「CtxPilot · 八剧本合集」都可以直接开启，**不用下载 ZIP**。
+
+1. 在标题画面点「模组管理」，从左侧选一个合集。
+2. 打开想玩的单项，或用「整包开关」全部开启。点「说明」看用法，有参数的玩法可以在这里调整。
+3. 点「应用并重新加载」。直接点「返回」会放弃本次修改。
+
+比如想在赤壁用周瑜的「火神」，就分别打开「我就看看」里的「无双名将」和「CtxPilot」里的「208 赤壁前夜」。重载后点「新的征程」，选「208 赤壁前夜」和孙权，在周瑜的武将资料里点「火神」查看效果。
+
+### 安装别人分享的 ZIP
+
+1. 下载作者打包好的模组 ZIP，保留压缩包原样。网页版、桌面版和安卓版都能从游戏里导入。
+2. 在标题画面点「模组管理 → 导入整合包 ZIP」，选择一个或多个文件。模组脚本能读写游戏数据，请只导入可信来源的包。
+3. 在左侧找到刚导入的包，检查各项开关。如果提示缺少依赖，把对应的包也导入并开启。
+4. 点「应用并重新加载」。根据模组内容，到下面对应的位置使用。
+
+| 装了什么 | 重载后去哪里用 |
+| --- | --- |
+| 玩法 | 多数开启后直接生效。「军团自治」和「内政经验」还要在新局勾选同名秘策。「手动白兵」要进入白兵战后点「手动」。 |
+| 剧本 | 点「新的征程」选择剧本。只有原版开局时会直接进入难度选择。 |
+| 地图、规则集 | 由剧本指定。开启配套地图和规则集后，在「新的征程」选择使用它们的剧本。 |
+| 增量数据包 | 在标题画面点「数据包」，选中对应的包，再用原版剧本开局。 |
+
+### 更新、卸载和排查问题
+
+- **更新**时直接导入新版 ZIP。只要整合包 ID 相同，新包就会替换整个旧包。
+- **卸载**时在「模组管理」里找到已导入的包，点「卸载整合包」，再点「应用并重新加载」。内置模组可以直接关闭。
+- **导入失败**时，先检查 `bundle.json` 是否在 ZIP 最外层，或打开一层文件夹就能看到。整个游戏仓库的源码 ZIP 和只含 `mod.json` 的旧包都不能直接导入。详见[整合包安装说明](docs/mod/zip.md)。
+
+## 制作模组
+
+先按[从源码运行](#从源码运行)准备好开发环境。保持开发服务器运行，另开一个终端，在仓库根目录执行下面的命令。示例用 `my-mod` 作为项目 ID。做自己的版本时，把命令和路径里的 `my-mod` 一起换成自己的 ID。
+
+### 1. 创建一个每月多发一张命令书的玩法
 
 ```bash
-git clone https://github.com/tianlin/threekindoms.git
-cd threekindoms
-# 从 Releases 下载素材包，按本分支的目录结构导入
-python3 tools/assets/import_pack.py ~/Downloads/threekindoms-assets-0.5.0.zip
-shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'    # 没有输出就说明素材齐全
+node tools/mods/create_mod.mjs my-mod "每月多一张命令书"
 ```
 
-旧版素材包没有独立地图使用的四季无城底图。测试 10 城平面地图时，在项目根目录解压 `map-terrain.zip`，也可以按[地图制作说明](docs/mod/maps.md)本地渲染。原版和原有加城包不需要这四个文件。
+工具会在 `mods/my-mod/` 生成一个按钮示例。把 `mods/my-mod/gameplay/my-mod/main.js` 的内容替换成下面这段代码。
 
-素材文件已经写进 `.gitignore`，解压后不会出现在 `git status` 里。根目录的 `ASSETS.sha256` 列出了每个素材文件和它的哈希：
-- 导入工具按原版素材包中的校验值寻找文件，按本分支的 `ASSETS.sha256` 放到对应位置。
-- 缺少素材时，开发服务器、`tests/tools/lfs-pointer.test.mjs` 和桌面版打包都会提示你先解压素材包。
+```js
+export function register(mod) {
+  mod.modify('faction.bookCount', (books, { game, faction }) =>
+    faction === game.player ? books + 1 : books
+  )
+}
+```
 
-### 背景音乐（单独下载）
+游戏每月给各势力发命令书时，会把原本的数量传给这个函数。玩家多拿一张，电脑照旧。再把 `locales/strings.json` 里的玩法介绍和项目的 `README.md` 改成实际效果。
 
-背景音乐不在素材包里，单独放在 Releases 的 `threekindoms-bgm-remix-<版本>.zip`，解压位置同样是仓库根目录。音乐包只在曲目有变化时才发新版，用 Releases 里最新的那个即可：
+| 项目内的文件 | 改什么 |
+| --- | --- |
+| `bundle.json` | 整合包的 ID、名称、版本，以及包里有哪些玩法、地图和剧本。打包时只收录清单列出的组件。 |
+| `README.md` | 写给玩家的安装和使用说明，游戏里点「整包说明」可以看到。 |
+| `gameplay/my-mod/mod.json` | 玩法 ID、版本、入口文件、依赖和默认开关。 |
+| `gameplay/my-mod/main.js` | 在 `register(mod)` 里注册按钮、事件和规则。可参考[关羽火攻示例](mods/examples/gameplay/skill-demo/main.js)。 |
+| `gameplay/my-mod/locales/strings.json` | 修改按钮名、玩法介绍、提示语等中英文文字。 |
+
+### 2. 检查并在游戏里试用
+
+```bash
+node tools/mods/check_mod.mjs my-mod
+node tools/mods/check_mod.mjs --all --index
+```
+
+第一条检查清单、脚本语法和依赖。第二条检查全部项目，并把新项目登记进 [mods/index.json](mods/index.json)。
+
+刷新本地游戏，在「模组管理」里只开启刚做的「每月多一张命令书」，保留默认基础规则，点「应用并重新加载」。用 189 年剧本选刘备，首月应有 **4 张命令书**。关闭这个玩法后再开同样的新局，应恢复为 3 张。
+
+### 3. 给同一个包加剧本（可选）
+
+如果只做玩法，可以直接打包。想沿用 30 城地图改开局，用下面的命令复制一份 189 年剧本。工具会把新剧本登记到同一个 `bundle.json`。
+
+```bash
+node tools/scenarios/create_scenario.mjs my-mod vanilla-189
+```
+
+在 `mods/my-mod/scenarios/my-mod/` 里编辑剧本。调动武将时，城里的驻军名单和武将自己的驻地要对得上。
+
+| 文件 | 可以改的内容 |
+| --- | --- |
+| `locales/summary.json` | 剧本名和简介 |
+| `scenario.json` | 开局年月、势力、地图和规则集 |
+| `cities.json` | 城池归属、驻军和钱粮 |
+| `officers.json` | 武将归属、驻地、兵力和登场时间 |
+
+改好后检查剧本，再更新索引。
+
+```bash
+node tools/scenarios/check_scenario.mjs my-mod
+node tools/mods/check_mod.mjs --all --index
+```
+
+刷新后在「模组管理」里开启新剧本，应用后到「新的征程」查看开局。想自己画地图或只加几座城，可以分别看[地图与剧本制作](docs/mod/map-scenario-tools.md)和[增量数据包示例](mods/examples/packs/sample-cities/readme.md)。
+
+### 4. 打包给其他玩家
+
+```bash
+node tools/mods/bundle.mjs pack my-mod
+node tools/mods/bundle.mjs check dist/mods/my-mod.zip
+```
+
+第一条生成 **`dist/mods/my-mod.zip`**，第二条用游戏的导入程序检查 ZIP，列出组件和外部依赖。示例里的 `外部地图 vanilla-30` 由游戏自带。用到其他作者的地图或玩法时，在说明里写清还要安装哪些包。
+
+把生成的 ZIP 按[安装模组](#安装模组)里的步骤导入，确认能用后就可以分享这个文件。发布更新时保留整合包和组件的 ID，调高对应的版本号。
+
+已有项目可以直接打包。例如 `node tools/mods/bundle.mjs pack wojiukankan` 会生成八项玩法合集，`node tools/mods/bundle.mjs pack corps` 只打包军团自治。
+
+更多示例见[玩法开发指南](docs/mod/development.md)、[钩子速查](docs/mod/hooks.md)、[武将特性](docs/mod/traits.md)、[规则集](docs/mod/rulesets.md)、[整合包格式](docs/mod/bundle.md)和[制作工具](docs/mod/author-tools.md)。
+
+## 从源码运行
+
+准备好 Git、Node.js 22 或更高版本和 Python 3。先从 [tianlin 的 v0.5.0 发布页](https://github.com/tianlin/threekindoms/releases/tag/v0.5.0) 下载素材包 `threekindoms-assets-0.5.0.zip`。下面假设文件保存在 `~/Downloads/`。
+
+```bash
+git clone --branch mod https://github.com/wojiukankan/threekindoms.git
+cd threekindoms
+npm --prefix platforms/desktop install
+python3 tools/assets/import_pack.py ~/Downloads/threekindoms-assets-0.5.0.zip
+python3 tools/dev/serve.py 8677
+```
+
+打开 [http://localhost:8677/](http://localhost:8677/)。开发服务器会把首页转到静音模式，可以在「系统」里打开声音。调试时可用 [英文](http://localhost:8677/?lang=en)、[繁體中文](http://localhost:8677/?lang=hant) 或[预览剧本](http://localhost:8677/?scenarios)。
+
+<details>
+<summary>素材校验、可选地图和背景音乐</summary>
+
+美术、模型、音效和图标单独发布。这个分支调整了目录结构，导入脚本会按 [ASSETS.sha256](ASSETS.sha256) 找到对应文件并放到新位置。可以在仓库根目录运行以下命令校验。
+
+```bash
+shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'
+```
+
+v0.5.0 素材包缺少 `assets/maps/sandtable/flat/terrain/` 下的四张无城底图。只缺这四张时，原版地图和八个额外剧本都能玩。测试十城平面地图时，在仓库根目录解压 `map-terrain.zip`，或按[地图制作说明](docs/mod/maps.md)本地渲染。
+
+背景音乐另放在[上游发布页](https://github.com/tianlin/threekindoms/releases)的 `threekindoms-bgm-remix-<版本>.zip` 中。没有音乐包也能运行，战略、战争和白兵战会使用简易合成音乐。已有 0.3.6 音乐包时，可以这样导入。
 
 ```bash
 mkdir -p assets/audio/remix
 unzip -jo ~/Downloads/threekindoms-bgm-remix-0.3.6.zip 'hd2d-mvp/assets/audio/remix/*' -d assets/audio/remix
-(cd assets/audio/remix && shasum -a 256 -c SHA256SUMS | grep -v ': OK$')    # 没有输出就说明齐全
+(cd assets/audio/remix && shasum -a 256 -c SHA256SUMS | grep -v ': OK$')
 ```
 
-文件会放到 `assets/audio/remix/`，这个目录也在 `.gitignore` 里。游戏启动时会自动找到并播放这些文件，不用改任何设置；桌面版打包也会把它们带上。
+</details>
 
-## 运行
+## 开发与打包
 
-需要 Node.js 22 以上和 Python 3。
+<details>
+<summary>项目目录、语言文件和测试</summary>
+
+| 目录 | 内容 |
+| --- | --- |
+| [engine/](engine/) | [游戏入口](engine/app.js)、存读档、模组管理、渲染、界面、输入和声音 |
+| [database/](database/) | 公共武将、装备、兵种、白兵战模板和规则表 |
+| [mods/](mods/) | 基础游戏、各组玩法、地图、剧本和[开发示例](mods/examples/README.md) |
+| [assets/](assets/) | 美术、模型、音频和[资源清单](assets/manifest.json) |
+| [tools/](tools/) | 开发服务器、[存档编辑器](tools/editor/save-editor.html)、[演出预览](tools/preview/vignettes.html)、模拟与校验工具 |
+| [tests/](tests/) | 按功能划分的测试和公共辅助代码 |
+| [platforms/](platforms/) | Electron 桌面版和 Android 工程 |
+
+数据和规则使用 `cao_cao`、`luo_yang` 这样的标识，显示文字放在各模块的 `locales/` 下。基础文字以 `zh-Hans` 为准，配套提供英文，繁体由简体转换。修改源表后重新生成 [engine/i18n/locales/](engine/i18n/locales/) 下的语言文件。独立模组的[简繁转换表](docs/mod/bundle.md#简繁转换)在打包时生成。
 
 ```bash
-npm --prefix platforms/desktop install     # 首次：安装 three.js、字体和 Electron
-python3 tools/dev/serve.py 8677      # 启动开发服务器
+node tools/i18n/i18n_build.mjs
+node tools/i18n/i18n_build.mjs --check
+node tools/i18n/i18n_lint.mjs
 ```
 
-然后用浏览器打开 http://localhost:8677/ 。在网址后面加 `?mute` 可以静音。
-
-背景音乐来自上面的 Remix 音乐包。没解压音乐包时，只有战略、战争、白兵三处有代码实时合成的简易替代音乐，其他场景是静音的。音效使用素材包里的文件。
-
-## 测试
-
-浏览器测试用 Playwright 驱动本机 Chrome 的无头模式，需要先装 Playwright（`npm i -g playwright`）和 Google Chrome。
+单独检查鸣谢可运行第一条命令。完整测试还需要齐全的素材、Google Chrome 和 Playwright（`npm install -g playwright`）。如果 Node.js 找不到全局安装的 Playwright，可将 `NODE_PATH` 设为 `npm root -g` 的输出路径。
 
 ```bash
-node --test tests/tools/artcoverage.test.mjs                  # 单个测试文件
-node --test --test-concurrency=1 'tests/**/*.test.mjs'     # 全部测试（较慢，war.test 约 10 分钟）
+node --test tests/tools/doccheck.test.mjs
+node --test --test-concurrency=1 'tests/**/*.test.mjs'
 ```
 
-## 语言与本地化（Languages / i18n）
+</details>
 
-游戏有简体、繁體、English 三种文字，在「☰ 系统 → 文字」里选；网址加 `?lang=en`（或 `?lang=hant`）直接用那种文字打开，方便测试和截图。
+<details>
+<summary>打包 Windows 和 macOS 桌面版</summary>
 
-- **数据只写符号。** `database/`、各 MOD 的剧本数据 和数据包里没有中文：武将、城、势力、装备都用 `key` 指称（`cao_cao`、`luo_yang`），枚举也写成英文（兵种 `plain` / `mountain` / `water`，村落 `rice_shop` / `weapon_shop` / `hospital`，地形、治所、河流同样）。代码显示名字一律经过 `engine/i18n/i18n.js` 的 `nameOf(命名空间, key)` 或 `engine/core/game/game.js` 的 `name(id)`、`cityName(cid)` 等，不从数据里读名字。
-- 通用文字在 `engine/i18n/`，武将与城市名在 `database/`，势力名在 `mods/vanilla/scenarios/vanilla-189/`。原版玩法、各项秘策、桌面端、编辑器和预览页各自维护语言文件。
-- **显示文字在 `<模块>/locales/<语言>/<命名空间>.json`**，每个文件是扁平的 `{ "命名空间.符号": "文字" }`：数据的名字（`officer.cao_cao`、`city.luo_yang`、`geo.mount_fuji`……）和界面文字（`t('命名空间.消息', { 占位符 })`，`{name}` 由调用处填入）都在这里。`zh-Hans` 是参照，每一条都要有英文；`ja` 目前只有原版的日文武将名，搜索时也能用。繁體模式在显示时转换简体文字。引擎、公共资料和原版共用 `engine/i18n/zhtable.js`，由 `node tools/i18n/zh_hant_table.mjs` 生成。独立 MOD 的[简繁转换表](docs/mod/bundle.md#简繁转换)随 ZIP 自动生成，新增人名、地名和玩法文案无需修改引擎。
-- **改了基础语言表之后跑** `node tools/i18n/i18n_build.mjs`，把各语言打包成 `engine/i18n/locales/<语言>.js`（生成的文件，不要手改）；`--check` 检查打包是否最新、每条是否在自己的命名空间里、英文是否齐全、译文的占位符是否都是简体里有的。
-- `node tools/i18n/i18n_lint.mjs [文件或目录…]` 列出注释以外仍写着中文的字符串、页面文字和 CSS，不带参数时查整个仓库应查的部分。`tests/i18n/i18n.test.mjs` 跑这两个工具，并检查数据里用到的每个符号都有简体和英文名字。
-- **这些文件缺一不可**（导出开源镜像时都要带上）：各模块的 `locales/` 和 `engine/i18n/GLOSSARY.md`、`engine/i18n/i18n.js`、`engine/i18n/locales/`、`tools/i18n/i18n_build.mjs`、`tools/i18n/i18n_lint.mjs`。在导出的目录里跑一次 `node tools/i18n/i18n_build.mjs --check`，通过就说明源表和打包一致。
+完成源码运行的准备工作后，再安装 `cwebp`（macOS 可用 `brew install webp`）。按目标平台选择一条命令，产物在 `platforms/desktop/release/`。
 
-English: the game shows Simplified Chinese, Traditional Chinese or English (System → Text; `?lang=en` opens it in English). Data and rules hold only symbols — officer, city, house and equipment keys such as `cao_cao`, and English enum values such as `army: "mountain"` — and the text shown for them is looked up in the display tables, `<module>/locales/<locale>/<namespace>.json` (flat `{ "namespace.symbol": "text" }`, zh-Hans being the reference and every entry needing an English text), through `nameOf()` / `t()` in `engine/i18n/i18n.js`. After editing the tables run `node tools/i18n/i18n_build.mjs` to rebuild the generated bundles in `engine/i18n/locales/` (`--check` validates them); `node tools/i18n/i18n_lint.mjs` lists any Chinese left outside the tables, and `tests/i18n/i18n.test.mjs` runs both.
+```bash
+npm --prefix platforms/desktop run dist:win    # Windows x64 ZIP
+npm --prefix platforms/desktop run dist:mac    # macOS arm64 和 x64 DMG
+npm --prefix platforms/desktop run dist:dir    # macOS .app 目录
+```
 
-## 打包安卓版
+发布包默认排除 `mods/examples/`。在 Electron 中调试示例时，先生成包含示例的游戏文件，再启动桌面版。
 
-安装桌面端的 three.js 和字体依赖后，准备 JDK 17、Gradle、Android SDK 35、Build Tools 35、cwebp、ffmpeg 和带 Brotli 支持的 pyftsubset。设置 `JAVA_HOME` 和 `ANDROID_SDK_ROOT`。如果 pyftsubset 不在 PATH 中，可设置 `PYFTSUBSET` 指向可执行文件。
+```bash
+npm --prefix platforms/desktop run build-app -- --debug
+npm --prefix platforms/desktop start
+```
+
+</details>
+
+<details>
+<summary>打包 Android APK</summary>
+
+安卓端和桌面端共用游戏代码、模组和资源打包脚本。先装好桌面端依赖并导入素材，再准备 JDK 17、Gradle、Android SDK 35、Build Tools 35、`cwebp`、`ffmpeg` 和支持 Brotli 的 `pyftsubset`。设置 `JAVA_HOME` 和 `ANDROID_SDK_ROOT`。如果 `pyftsubset` 不在 PATH 中，可用 `PYFTSUBSET` 指定路径。
 
 ```bash
 gradle -p platforms/android assembleDebug
 gradle -p platforms/android assembleRelease
 ```
 
-安卓 Debug 包保留 `mods/examples` 示例合集，Release 包排除该目录和清单中的对应条目。
+APK 输出到 `platforms/android/app/build/outputs/apk/`。Debug 包保留示例，Release 包排除示例。发布签名从 `APK_KEYSTORE`（绝对路径）、`APK_STORE_PASSWORD`、`APK_KEY_ALIAS`、`APK_KEY_PASSWORD` 读取。覆盖安装时沿用原签名和包名，通过 `APK_VERSION_CODE` 指定新版本号。
 
-要用已适配手机的本地原版素材打包，可将 `APK_ORIGINAL_ASSETS` 设为素材目录的绝对路径。目录下的 `characters/classic/` 放 `pack.json` 和带索引的 `portraits`、`faces`、`halfbody`，`audio/original/` 放与素材清单同名的原版音乐、短曲和音效。打包时直接复用这些文件，首次启动默认使用旧版立绘，覆盖安装保留玩家已有的立绘选择。未设置时沿用常规打包流程。
+可用 `APK_ORIGINAL_ASSETS` 指向已适配手机的本地素材目录（绝对路径）。`characters/classic/` 下放 `pack.json` 和带索引的 `portraits/`、`faces/`、`halfbody/`，`audio/original/` 下放与素材清单同名的本地音频。使用这套素材打包后，首次启动默认用旧版立绘，覆盖安装保留已有选择。
 
-Gradle 会先生成移动端资源。APK 在 `platforms/android/app/build/outputs/apk/` 下。发布包从环境变量 `APK_KEYSTORE`（绝对路径）、`APK_STORE_PASSWORD`、`APK_KEY_ALIAS`、`APK_KEY_PASSWORD` 读取原签名配置。用 `APK_VERSION_CODE` 指定新版本编号。覆盖安装时沿用之前的签名和包名，保留应用数据。
+</details>
 
-## 打包桌面版
+## 许可与素材来源
 
-需要 `cwebp`（macOS 上用 `brew install webp` 安装）。
+本项目是非官方、非商业的同人重制，与 Bandai Namco 无关。仓库不包含 FC 原版 ROM 或原版游戏素材，运行时也不需要它们。重制版立绘等美术由 AI 生成，经人工筛选和修改。
 
-```bash
-npm --prefix platforms/desktop run dist:mac    # macOS dmg（arm64 与 x64）
-npm --prefix platforms/desktop run dist:win    # Windows x64 zip
-npm --prefix platforms/desktop run dist:dir    # 只出 macOS 的 .app 目录，最快
-npm --prefix platforms/desktop run build-app -- --debug  # 调试时保留示例合集
-npm --prefix platforms/desktop start           # 直接用 Electron 运行游戏（需要先执行一次 build-app）
-```
-
-`dist:*` 默认排除 `mods/examples` 示例合集。打包时先运行 `build-app.mjs`，把游戏快照到 `platforms/desktop/app/`，产物放在 `platforms/desktop/release/`。调试示例时，先运行上面的 `build-app -- --debug`，再运行 `start`。
-
-## 许可
-
-- 源代码：MIT，见 [LICENSE](LICENSE)。
-- `assets/` 下的美术、3D 模型与生成音频：CC BY-NC 4.0，不可商用，见 [LICENSE-ART](LICENSE-ART)。
-- 第三方组件：见 [NOTICE](NOTICE)。
-
-代码注释里提到的 `research/`、`analysis/` 等路径，指向作者没有公开的逆向研究资料。原版数据库和剧本来自这些资料的导出文件。要加城、加势力、加武将或改开局，请写数据包，不要直接改它：
-
-- 在项目 bundle.json 的 packs 中登记包名，在 `mods/<项目>/packs/<包名>/` 放 `pack.json`、需要的 `cities.json`、`roads.json`、`factions.json`、`officers.json`，以及写名字的 `locales/<语言>.json`，写法照 `mods/examples/packs/sample-cities/` 和 `mods/README.md`（[English](mods/README.en.md)）；
-- 用 `node tools/mods/check_pack.mjs mods/<项目>` 校验，`node tools/mods/check_pack.mjs --all --index` 把它登记进标题画面的数据包列表；
-- 打开 `?pack=<包名>` 载入它；数据包还在试验阶段，标题画面的「数据包」按钮默认隐藏，网址加 `?packs` 才显示。
+- 源代码采用 [MIT 许可](LICENSE)，保留原作者 `Copyright (c) 2026 tianlin` 声明。
+- `assets/` 下的美术、3D 模型与生成音频采用 [CC BY-NC 4.0 许可](LICENSE-ART)，使用时须署名，不可商用。
+- 第三方组件及其许可见 [NOTICE](NOTICE)。代码注释里的 `research/`、`analysis/` 指向原作者未公开的研究资料。
 
 ## 开源项目与剧本鸣谢
 
