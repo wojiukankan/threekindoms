@@ -5,7 +5,7 @@ import * as G from '../../engine/core/game/game.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { mods } from '../../engine/mod/runtime.js';
 import * as warlike from '../../mods/vanilla/gameplay/warlike-ai/main.js';
-import * as coalition from '../../mods/gameplay/gameplay/coalition/main.js';
+import * as coalition from '../../mods/wojiukankan/gameplay/coalition/main.js';
 
 G.setData((await readOpening()).data);
 Object.assign(mods.services, { G, rng:G.rng, log() {} });

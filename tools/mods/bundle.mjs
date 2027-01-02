@@ -61,10 +61,15 @@ export function singleBundle(folder,id,root,out) {
 function project(path) {
   const base=existsSync(join(modsRoot,path,'bundle.json')) ? join(modsRoot,path) : resolve(path);
   const file=base.endsWith('.json') ? base : join(base,'bundle.json');
-  // A former standalone project can now be a component of a collection.
-  // Prefer an actual project. Keep a same-ID scenario and its map together.
+  // Keep the original bundle ID usable in build scripts if its directory
+  // moves. A path still takes precedence over a bundle ID or component ID.
   if (!existsSync(file) && validId(path)) {
-    for (const {folder,items,meta:owner} of scanBundles()) {
+    const bundles=scanBundles();
+    const bundle=bundles.find(b=>b.meta.id===path);
+    if (bundle) return {dir:join(modsRoot,bundle.folder),meta:bundle.meta,outputName:path};
+    // A former standalone project can now be a component of a collection.
+    // Keep a same-ID scenario and its map together.
+    for (const {folder,items,meta:owner} of bundles) {
       const selected=items.filter(item=>item.id===path);
       if (!selected.length) continue;
       const dir=join(modsRoot,folder);

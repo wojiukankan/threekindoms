@@ -1,0 +1,29 @@
+{
+  "zh-Hans": {
+    "name": "jicki · 电脑择城优化",
+    "author": "我就看看",
+    "description": "电脑出征时比较各条进攻路线的守将、现役兵力、存粮和周边威胁。保留讨伐联盟的优先级，可与电脑好战同用。",
+    "food": "优先攻打缺粮的城",
+    "flanks": "考虑侧翼和敌方邻近盟城",
+    "pressure": "优先牵制占城较多的势力",
+    "preference": "电脑好战等策略首选路线的加分"
+  },
+  "en": {
+    "name": "jicki · AI invasion targets",
+    "author": "我就看看",
+    "description": "AI factions compare defending officers, active troops, rice and nearby threats before marching. Preserves Coalition priorities and works with Warlike AI.",
+    "food": "Favor cities low on rice",
+    "flanks": "Consider exposed flanks and nearby defending allies",
+    "pressure": "Favor attacking larger factions",
+    "preference": "Bonus for the route favored by Warlike AI or another policy"
+  },
+  "ja": {
+    "name": "jicki · コンピューターの攻撃目標選び",
+    "author": "我就看看",
+    "description": "出陣前に各経路の守将、兵力、兵糧、周囲の脅威を比較します。討伐連合の優先順位を維持し、好戦的なコンピューターと併用できます。",
+    "food": "兵糧の少ない城を優先",
+    "flanks": "側面の脅威と守備側の近隣同盟都市を考慮",
+    "pressure": "多くの城を持つ勢力への攻撃を優先",
+    "preference": "好戦設定などで選ばれた経路への加点"
+  }
+}

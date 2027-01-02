@@ -1,0 +1,330 @@
+{
+  "id": "zhanguo-284",
+  "version": "1.0.0",
+  "name": "name",
+  "description": "description",
+  "author": "wojiukankan",
+  "labels": "locales/summary.json",
+  "sample": true,
+  "start": {
+    "year": -283,
+    "month": 1
+  },
+  "map": "china-zhanguo",
+  "ruleset": "vanilla",
+  "cityCount": 72,
+  "dependencies": [
+    "zhanguo-troops",
+    "zhanguo-heroes",
+    "zhanguo-leagues"
+  ],
+  "recommended": [
+    "manual-tactical",
+    "corps",
+    "officer-titles"
+  ],
+  "houseOrder": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9
+  ],
+  "balance": {
+    "aging": true,
+    "attackDelay": [
+      3,
+      1,
+      0
+    ]
+  },
+  "locales": {
+    "zh-Hans": "locales/zh-Hans.json",
+    "ja": "locales/ja.json",
+    "en": "locales/en.json"
+  },
+  "factions": [
+    {
+      "id": 0,
+      "key": "zg_qin",
+      "ruler": "zg_qin_zhao_xiang_wang",
+      "like": 2,
+      "colors": {
+        "flag": "#7a766e"
+      },
+      "alliance": {
+        "2": 24,
+        "4": 24,
+        "5": 24,
+        "6": 24
+      }
+    },
+    {
+      "id": 1,
+      "key": "zg_chu",
+      "ruler": "zg_chu_qing_xiang_wang",
+      "like": 3,
+      "colors": {
+        "flag": "#de5642"
+      }
+    },
+    {
+      "id": 2,
+      "key": "zg_zhao",
+      "ruler": "zg_zhao_hui_wen_wang",
+      "like": 6,
+      "colors": {
+        "flag": "#ad56b2"
+      },
+      "alliance": {
+        "0": 24,
+        "4": 24,
+        "5": 24,
+        "6": 24
+      }
+    },
+    {
+      "id": 3,
+      "key": "zg_qi",
+      "ruler": "zg_qi_min_wang",
+      "like": 4,
+      "colors": {
+        "flag": "#3cb795"
+      }
+    },
+    {
+      "id": 4,
+      "key": "zg_wei",
+      "ruler": "zg_wei_zhao_wang",
+      "like": 0,
+      "colors": {
+        "flag": "#5397d5"
+      },
+      "alliance": {
+        "0": 24,
+        "2": 24,
+        "5": 24,
+        "6": 24
+      }
+    },
+    {
+      "id": 5,
+      "key": "zg_yan",
+      "ruler": "zg_yan_zhao_wang",
+      "like": 1,
+      "colors": {
+        "flag": "#e2c286"
+      },
+      "alliance": {
+        "0": 24,
+        "2": 24,
+        "4": 24,
+        "6": 24
+      }
+    },
+    {
+      "id": 6,
+      "key": "zg_han",
+      "ruler": "zg_han_xi_wang",
+      "like": 5,
+      "colors": {
+        "flag": "#e09738"
+      },
+      "alliance": {
+        "0": 24,
+        "2": 24,
+        "4": 24,
+        "5": 24
+      }
+    },
+    {
+      "id": 7,
+      "key": null,
+      "ruler": null,
+      "placeholder": true
+    },
+    {
+      "id": 8,
+      "key": "zg_zhou",
+      "ruler": "zg_zhou_nan_wang",
+      "like": 1
+    },
+    {
+      "id": 9,
+      "key": "zg_lu",
+      "ruler": "zg_lu_wen_gong",
+      "like": 2
+    }
+  ],
+  "addOfficers": [
+    {"key":"zg_qin_zhao_xiang_wang","like":"sima_zhao","war":83,"int":94,"virtue":88,"hp":90,"army":"plain","birth":-324,"death":-250},
+    {"key":"zg_qin_xiao_wen_wang","like":"yuan_xi","war":58,"int":74,"virtue":79,"hp":77,"army":"plain","birth":-301,"death":-249},
+    {"key":"zg_qin_zhuang_xiang_wang","like":"han_sui","war":66,"int":79,"virtue":77,"hp":78,"army":"plain","birth":-280,"death":-246},
+    {"key":"zg_ying_zheng","like":"cao_cao","war":86,"int":97,"virtue":87,"hp":88,"army":"plain","birth":-258,"death":-209},
+    {"key":"zg_si_ma_cuo","like":"xu_huang","war":93,"int":93,"virtue":82,"hp":93,"army":"mountain","birth":-354,"death":-273},
+    {"key":"zg_xuan_tai_hou","like":"gu_yong","war":61,"int":92,"virtue":82,"hp":75,"army":"plain","birth":-344,"death":-264,"look":"f-sword"},
+    {"key":"zg_wei_ran","like":"zhong_hui","war":88,"int":93,"virtue":81,"hp":93,"army":"mountain","birth":-337,"death":-265},
+    {"key":"zg_xiang_shou","like":"fan_chou","war":84,"int":80,"virtue":73,"hp":89,"army":"mountain","birth":-332,"death":-273},
+    {"key":"zg_mi_rong","like":"yu_jin","war":81,"int":75,"virtue":76,"hp":87,"army":"plain","birth":-343,"death":-273},
+    {"key":"zg_bai_qi","like":"guan_yu","war":99,"int":96,"virtue":64,"hp":94,"army":"plain","birth":-331,"death":-256},
+    {"key":"zg_hu_shang","like":"yuan_tan","war":83,"int":73,"virtue":70,"hp":85,"army":"plain","birth":-317,"death":-262},
+    {"key":"zg_si_ma_geng","like":"wen_chou","war":86,"int":75,"virtue":77,"hp":87,"army":"mountain","birth":-305,"death":-256},
+    {"key":"zg_wang_he","like":"zhuge_zhan","war":92,"int":84,"virtue":82,"hp":90,"army":"plain","birth":-308,"death":-243},
+    {"key":"zg_fan_ju","like":"guo_jia","war":51,"int":98,"virtue":70,"hp":74,"army":"plain","birth":-325,"death":-254},
+    {"key":"zg_cai_ze","like":"lv_kai","war":49,"int":92,"virtue":84,"hp":70,"army":"plain","birth":-312,"death":-241},
+    {"key":"zg_zheng_an_ping","like":"ma_tie","war":74,"int":66,"virtue":62,"hp":83,"army":"plain","birth":-314,"death":-256},
+    {"key":"zg_wang_ji","like":"chen_lin","war":67,"int":82,"virtue":76,"hp":83,"army":"plain","birth":-310,"death":-254},
+    {"key":"zg_wang_ling","like":"zhu_huan","war":83,"int":68,"virtue":72,"hp":87,"army":"mountain","birth":-299,"death":-252},
+    {"key":"zg_wu_da_fu_ben","like":"zhang_heng","war":84,"int":70,"virtue":80,"hp":92,"army":"plain","birth":-304,"death":-248},
+    {"key":"zg_wang_wan","like":"dongtunu","war":63,"int":88,"virtue":87,"hp":80,"army":"plain","birth":-280,"death":-209},
+    {"key":"zg_lv_bu_wei","like":"pang_tong","war":60,"int":97,"virtue":83,"hp":77,"army":"plain","birth":-291,"death":-234},
+    {"key":"zg_meng_ao","like":"xiahou_yuan","war":93,"int":86,"virtue":82,"hp":94,"army":"mountain","birth":-311,"death":-239},
+    {"key":"zg_meng_wu","like":"ma_chao","war":94,"int":79,"virtue":86,"hp":91,"army":"plain","birth":-289,"death":-213},
+    {"key":"zg_wang_jian","like":"huang_zhong","war":98,"int":97,"virtue":88,"hp":98,"army":"mountain","birth":-302,"death":-218},
+    {"key":"zg_wang_ben","like":"zhou_tai","war":95,"int":89,"virtue":85,"hp":92,"army":"water","birth":-278,"death":-214},
+    {"key":"zg_li_xin","like":"guan_xing","war":94,"int":74,"virtue":81,"hp":97,"army":"plain","birth":-275,"death":-210},
+    {"key":"zg_li_si","like":"xun_yu","war":50,"int":98,"virtue":72,"hp":68,"army":"plain","birth":-283,"death":-207},
+    {"key":"zg_nei_shi_teng","like":"wutugu","war":85,"int":84,"virtue":84,"hp":91,"army":"plain","birth":-277,"death":-212},
+    {"key":"zg_yang_duan_he","like":"meng_huo","war":89,"int":82,"virtue":79,"hp":89,"army":"mountain","birth":-282,"death":-218},
+    {"key":"zg_huan_yi","like":"ling_tong","war":90,"int":77,"virtue":68,"hp":92,"army":"plain","birth":-285,"death":-228},
+    {"key":"zg_yao_jia","like":"jiang_gan","war":51,"int":88,"virtue":73,"hp":69,"army":"plain","birth":-270,"death":-214},
+    {"key":"zg_dun_ruo","like":"yan_pu","war":55,"int":89,"virtue":74,"hp":75,"army":"plain","birth":-275,"death":-217},
+    {"key":"zg_li_bing","like":"zhuge_liang","war":67,"int":91,"virtue":96,"hp":77,"army":"water","birth":-305,"death":-234},
+    {"key":"zg_zheng_guo","like":"gongsun_kang","war":61,"int":90,"virtue":86,"hp":78,"army":"water","birth":-283,"death":-223},
+    {"key":"zg_xin_sheng","like":"zhu_ran","war":88,"int":74,"virtue":76,"hp":89,"army":"plain","birth":-271,"death":-214},
+    {"key":"zg_qiang_hui","like":"wu_lan","war":87,"int":68,"virtue":71,"hp":93,"army":"mountain","birth":-271,"death":-216},
+    {"key":"zg_feng_qu_ji","like":"gao_ding","war":60,"int":87,"virtue":84,"hp":78,"army":"plain","birth":-270,"death":-207},
+    {"key":"zg_jing_yang_jun","like":"jiang_wan","war":79,"int":80,"virtue":79,"hp":83,"army":"plain","birth":-322,"death":-265},
+    {"key":"zg_gao_ling_jun","like":"sun_ce","war":80,"int":75,"virtue":77,"hp":89,"army":"plain","birth":-320,"death":-264},
+    {"key":"zg_chang_wen_jun","like":"shen_dan","war":84,"int":82,"virtue":85,"hp":90,"army":"plain","birth":-270,"death":-218},
+    {"key":"zg_mao_jiao","like":"dong_yun","war":57,"int":91,"virtue":88,"hp":73,"army":"plain","birth":-273,"death":-212},
+    {"key":"zg_xia_wu_ju","like":"xin_ping","war":70,"int":83,"virtue":89,"hp":82,"army":"plain","birth":-272,"death":-211},
+    {"key":"zg_zhao_hai","like":"ma_dai","war":87,"int":75,"virtue":75,"hp":88,"army":"plain","birth":-272,"death":-206},
+    {"key":"zg_wang_wu","like":"xu_rong","war":73,"int":82,"virtue":82,"hp":80,"army":"plain","birth":-270,"death":-206},
+    {"key":"zg_tu_sui","like":"yan_yan","war":89,"int":74,"virtue":76,"hp":91,"army":"water","birth":-267,"death":-213},
+    {"key":"zg_chu_qing_xiang_wang","like":"yadan","war":72,"int":73,"virtue":74,"hp":81,"army":"water","birth":-328,"death":-262},
+    {"key":"zg_chu_kao_lie_wang","like":"han_qi","war":75,"int":80,"virtue":81,"hp":81,"army":"water","birth":-301,"death":-237},
+    {"key":"zg_jing_li","like":"shen_pei","war":77,"int":84,"virtue":81,"hp":85,"army":"water","birth":-355,"death":-273},
+    {"key":"zg_qu_yuan","like":"ma_liang","war":54,"int":95,"virtue":98,"hp":73,"army":"water","birth":-339,"death":-273},
+    {"key":"zg_zi_lan","like":"ren_shuang","war":68,"int":74,"virtue":60,"hp":82,"army":"plain","birth":-332,"death":-273},
+    {"key":"zg_zhao_ju","like":"jian_yong","war":66,"int":89,"virtue":85,"hp":77,"army":"plain","birth":-349,"death":-273},
+    {"key":"zg_zhuang_qiao","like":"wei_yan","war":92,"int":81,"virtue":71,"hp":91,"army":"mountain","birth":-328,"death":-268},
+    {"key":"zg_zhuang_xin","like":"yi_ji","war":66,"int":91,"virtue":88,"hp":80,"army":"plain","birth":-323,"death":-257},
+    {"key":"zg_nao_chi","like":"liao_hua","war":88,"int":77,"virtue":47,"hp":91,"army":"water","birth":-327,"death":-273},
+    {"key":"zg_zhao_chang","like":"chen_lan","war":86,"int":81,"virtue":79,"hp":87,"army":"water","birth":-317,"death":-260},
+    {"key":"zg_jing_yang","like":"li_yan","war":89,"int":82,"virtue":81,"hp":88,"army":"water","birth":-313,"death":-246},
+    {"key":"zg_chun_shen_jun","like":"xu_shu","war":79,"int":94,"virtue":96,"hp":89,"army":"plain","birth":-313,"death":-237},
+    {"key":"zg_song_yu","like":"xu_you","war":48,"int":89,"virtue":86,"hp":73,"army":"water","birth":-297,"death":-221},
+    {"key":"zg_tang_le","like":"yu_fan","war":51,"int":81,"virtue":77,"hp":74,"army":"plain","birth":-305,"death":-241},
+    {"key":"zg_jing_cuo","like":"deng_zhi","war":57,"int":84,"virtue":80,"hp":76,"army":"plain","birth":-307,"death":-238},
+    {"key":"zg_xun_zi","like":"jia_xu","war":52,"int":97,"virtue":94,"hp":72,"army":"plain","birth":-312,"death":-237},
+    {"key":"zg_li_yuan","like":"bu_zhi","war":60,"int":81,"virtue":48,"hp":74,"army":"plain","birth":-287,"death":-227},
+    {"key":"zg_zhu_ying","like":"yue_jin","war":65,"int":88,"virtue":83,"hp":80,"army":"plain","birth":-292,"death":-231},
+    {"key":"zg_xiang_yan","like":"zhang_fei","war":97,"int":90,"virtue":91,"hp":92,"army":"mountain","birth":-283,"death":-222},
+    {"key":"zg_xiang_liang","like":"jiang_wei","war":90,"int":85,"virtue":89,"hp":95,"army":"plain","birth":-279,"death":-207},
+    {"key":"zg_fan_zeng","like":"li_ru","war":52,"int":96,"virtue":80,"hp":74,"army":"mountain","birth":-276,"death":-203},
+    {"key":"zg_qi_min_wang","like":"e_huan","war":82,"int":78,"virtue":54,"hp":85,"army":"plain","birth":-329,"death":-273},
+    {"key":"zg_qi_xiang_wang","like":"pang_rou","war":72,"int":83,"virtue":88,"hp":82,"army":"water","birth":-305,"death":-264},
+    {"key":"zg_qi_wang_jian","like":"su_fei","war":56,"int":67,"virtue":73,"hp":75,"army":"plain","birth":-280,"death":-220},
+    {"key":"zg_meng_chang_jun","like":"yuan_shao","war":76,"int":94,"virtue":97,"hp":87,"army":"plain","birth":-349,"death":-273},
+    {"key":"zg_zou_yan","like":"zhou_fang","war":56,"int":94,"virtue":87,"hp":77,"army":"plain","birth":-323,"death":-249},
+    {"key":"zg_lu_zhong_lian","like":"zhuge_ke","war":75,"int":95,"virtue":96,"hp":87,"army":"water","birth":-304,"death":-244},
+    {"key":"zg_tian_dan","like":"lu_xun","war":94,"int":96,"virtue":94,"hp":93,"army":"water","birth":-312,"death":-249},
+    {"key":"zg_chu_zi","like":"zhu_ling","war":86,"int":76,"virtue":71,"hp":92,"army":"plain","birth":-329,"death":-270},
+    {"key":"zg_da_zi","like":"cui_yan","war":89,"int":77,"virtue":86,"hp":94,"army":"plain","birth":-328,"death":-273},
+    {"key":"zg_wang_zhu","like":"sun_quan","war":74,"int":89,"virtue":97,"hp":82,"army":"plain","birth":-348,"death":-273},
+    {"key":"zg_feng_xuan","like":"li_dian","war":73,"int":91,"virtue":90,"hp":82,"army":"plain","birth":-339,"death":-273},
+    {"key":"zg_diao_bo","like":"guo_tu","war":72,"int":86,"virtue":83,"hp":81,"army":"plain","birth":-314,"death":-257},
+    {"key":"zg_jun_wang_hou","like":"yang_xiu","war":65,"int":92,"virtue":94,"hp":78,"army":"water","birth":-308,"death":-248,"look":"f-sword"},
+    {"key":"zg_hou_sheng","like":"yang_fu","war":58,"int":77,"virtue":41,"hp":75,"army":"plain","birth":-286,"death":-220},
+    {"key":"zg_yong_men_si_ma","like":"zhang_yi","war":78,"int":83,"virtue":91,"hp":83,"army":"plain","birth":-281,"death":-220},
+    {"key":"zg_tian_jia","like":"wang_lei","war":73,"int":76,"virtue":81,"hp":84,"army":"plain","birth":-277,"death":-207},
+    {"key":"zg_wang_sun_jia","like":"pang_de","war":89,"int":84,"virtue":94,"hp":92,"army":"plain","birth":-298,"death":-245},
+    {"key":"zg_wei_zhao_wang","like":"han_dang","war":73,"int":76,"virtue":75,"hp":83,"army":"plain","birth":-335,"death":-273},
+    {"key":"zg_wei_an_xi_wang","like":"meng_da","war":72,"int":78,"virtue":80,"hp":85,"army":"plain","birth":-308,"death":-242},
+    {"key":"zg_wei_jing_min_wang","like":"xiahou_mao","war":64,"int":67,"virtue":72,"hp":82,"army":"plain","birth":-279,"death":-227},
+    {"key":"zg_xin_ling_jun","like":"lv_meng","war":86,"int":94,"virtue":99,"hp":87,"army":"plain","birth":-304,"death":-242},
+    {"key":"zg_hou_ying","like":"cheng_pu","war":69,"int":93,"virtue":94,"hp":84,"army":"plain","birth":-326,"death":-256},
+    {"key":"zg_zhu_hai","like":"dian_wei","war":98,"int":62,"virtue":84,"hp":94,"army":"plain","birth":-304,"death":-242},
+    {"key":"zg_jin_bi","like":"guan_suo","war":91,"int":79,"virtue":87,"hp":95,"army":"plain","birth":-309,"death":-256},
+    {"key":"zg_wei_qi","like":"wang_fu","war":73,"int":79,"virtue":59,"hp":85,"army":"plain","birth":-318,"death":-264},
+    {"key":"zg_xu_jia","like":"ren_jun","war":56,"int":82,"virtue":63,"hp":73,"army":"plain","birth":-322,"death":-250},
+    {"key":"zg_duan_gan_zi","like":"feng_ji","war":61,"int":81,"virtue":67,"hp":76,"army":"plain","birth":-317,"death":-262},
+    {"key":"zg_tang_ju","like":"chen_zhen","war":68,"int":91,"virtue":94,"hp":83,"army":"plain","birth":-313,"death":-221},
+    {"key":"zg_mang_mao","like":"huang_quan","war":87,"int":90,"virtue":71,"hp":89,"army":"plain","birth":-322,"death":-267},
+    {"key":"zg_zhao_hui_wen_wang","like":"quan_cong","war":80,"int":86,"virtue":89,"hp":85,"army":"plain","birth":-309,"death":-265},
+    {"key":"zg_zhao_xiao_cheng_wang","like":"liu_feng","war":70,"int":76,"virtue":80,"hp":83,"army":"plain","birth":-289,"death":-244},
+    {"key":"zg_zhao_dao_xiang_wang","like":"li_zhan","war":75,"int":76,"virtue":76,"hp":85,"army":"plain","birth":-274,"death":-235},
+    {"key":"zg_lou_huan","like":"tian_chou","war":70,"int":89,"virtue":72,"hp":79,"army":"plain","birth":-350,"death":-273},
+    {"key":"zg_zhao_gu","like":"tan_xiong","war":89,"int":79,"virtue":84,"hp":92,"army":"mountain","birth":-348,"death":-273},
+    {"key":"zg_gong_sun_long","like":"yang_yi","war":50,"int":91,"virtue":83,"hp":72,"army":"plain","birth":-319,"death":-249},
+    {"key":"zg_li_dui","like":"pan_zhang","war":83,"int":90,"virtue":58,"hp":91,"army":"plain","birth":-340,"death":-273},
+    {"key":"zg_lian_po","like":"yan_liang","war":98,"int":88,"virtue":92,"hp":97,"army":"mountain","birth":-326,"death":-242},
+    {"key":"zg_lin_xiang_ru","like":"zhuge_jin","war":68,"int":98,"virtue":98,"hp":81,"army":"plain","birth":-328,"death":-258},
+    {"key":"zg_zhao_she","like":"deng_ai","war":94,"int":94,"virtue":89,"hp":91,"army":"mountain","birth":-329,"death":-268},
+    {"key":"zg_zhao_kuo","like":"zhou_cang","war":85,"int":76,"virtue":70,"hp":90,"army":"plain","birth":-294,"death":-259},
+    {"key":"zg_ping_yuan_jun","like":"guo_huai","war":74,"int":87,"virtue":96,"hp":84,"army":"plain","birth":-315,"death":-250},
+    {"key":"zg_yu_qing","like":"kuai_liang","war":59,"int":94,"virtue":87,"hp":73,"army":"plain","birth":-307,"death":-244},
+    {"key":"zg_chu_long","like":"wang_can","war":78,"int":90,"virtue":89,"hp":83,"army":"plain","birth":-335,"death":-261},
+    {"key":"zg_zhao_bao","like":"wu_yi","war":68,"int":86,"virtue":86,"hp":79,"army":"plain","birth":-309,"death":-255},
+    {"key":"zg_mao_sui","like":"ma_su","war":81,"int":91,"virtue":88,"hp":86,"army":"plain","birth":-304,"death":-242},
+    {"key":"zg_li_tong","like":"guan_ping","war":92,"int":69,"virtue":91,"hp":93,"army":"plain","birth":-290,"death":-256},
+    {"key":"zg_xu_li","like":"sun_yi","war":86,"int":85,"virtue":85,"hp":90,"army":"plain","birth":-314,"death":-251},
+    {"key":"zg_yue_cheng","like":"lv_qian","war":90,"int":84,"virtue":81,"hp":91,"army":"mountain","birth":-308,"death":-238},
+    {"key":"zg_pang_nuan","like":"cao_zhen","war":91,"int":94,"virtue":84,"hp":89,"army":"mountain","birth":-306,"death":-227},
+    {"key":"zg_li_mu","like":"zhao_yun","war":99,"int":97,"virtue":96,"hp":97,"army":"mountain","birth":-299,"death":-228},
+    {"key":"zg_si_ma_shang","like":"ma_teng","war":92,"int":85,"virtue":86,"hp":91,"army":"mountain","birth":-274,"death":-221},
+    {"key":"zg_hu_zhe","like":"ma_xiu","war":87,"int":76,"virtue":80,"hp":93,"army":"plain","birth":-279,"death":-233},
+    {"key":"zg_zhao_cong","like":"wen_pin","war":81,"int":70,"virtue":71,"hp":87,"army":"plain","birth":-273,"death":-227},
+    {"key":"zg_yan_ju","like":"sun_li","war":82,"int":72,"virtue":79,"hp":89,"army":"plain","birth":-272,"death":-226},
+    {"key":"zg_guo_kai","like":"wang_jian","war":48,"int":86,"virtue":29,"hp":68,"army":"plain","birth":-277,"death":-225},
+    {"key":"zg_yan_zhao_wang","like":"liu_bei","war":83,"int":94,"virtue":99,"hp":89,"army":"plain","birth":-338,"death":-273},
+    {"key":"zg_yan_hui_wang","like":"liu_ping","war":68,"int":67,"virtue":68,"hp":78,"army":"plain","birth":-311,"death":-271},
+    {"key":"zg_yan_wu_cheng_wang","like":"xu_sheng","war":74,"int":77,"virtue":77,"hp":83,"army":"plain","birth":-302,"death":-257},
+    {"key":"zg_yan_xiao_wang","like":"han_meng","war":72,"int":75,"virtue":75,"hp":83,"army":"plain","birth":-286,"death":-254},
+    {"key":"zg_yan_wang_xi","like":"mi_fang","war":69,"int":65,"virtue":66,"hp":83,"army":"plain","birth":-276,"death":-221},
+    {"key":"zg_su_qin","like":"lu_su","war":54,"int":99,"virtue":86,"hp":72,"army":"plain","birth":-341,"death":-273},
+    {"key":"zg_su_dai","like":"wan_yu","war":58,"int":95,"virtue":78,"hp":75,"army":"plain","birth":-346,"death":-273},
+    {"key":"zg_su_li","like":"meng_you","war":69,"int":89,"virtue":73,"hp":82,"army":"plain","birth":-340,"death":-273},
+    {"key":"zg_yue_yi","like":"zhang_liao","war":96,"int":97,"virtue":95,"hp":92,"army":"mountain","birth":-332,"death":-259},
+    {"key":"zg_qin_kai","like":"xiahou_dun","war":95,"int":85,"virtue":88,"hp":91,"army":"mountain","birth":-339,"death":-273},
+    {"key":"zg_ju_xin","like":"cao_ren","war":89,"int":90,"virtue":81,"hp":88,"army":"plain","birth":-324,"death":-241},
+    {"key":"zg_qi_jie","like":"hua_xiong","war":86,"int":69,"virtue":66,"hp":91,"army":"plain","birth":-326,"death":-273},
+    {"key":"zg_yue_jian","like":"sima_shi","war":84,"int":90,"virtue":88,"hp":92,"army":"plain","birth":-303,"death":-242},
+    {"key":"zg_jiang_qu","like":"xiang_chong","war":77,"int":89,"virtue":93,"hp":86,"army":"plain","birth":-298,"death":-239},
+    {"key":"zg_li_fu","like":"xiahou_lan","war":85,"int":69,"virtue":70,"hp":90,"army":"plain","birth":-299,"death":-250},
+    {"key":"zg_qing_qin","like":"yong_kai","war":85,"int":75,"virtue":75,"hp":89,"army":"mountain","birth":-294,"death":-243},
+    {"key":"zg_tian_guang","like":"cao_rui","war":80,"int":87,"virtue":95,"hp":89,"army":"plain","birth":-299,"death":-226},
+    {"key":"zg_ju_wu","like":"cao_zhi","war":68,"int":91,"virtue":89,"hp":78,"army":"plain","birth":-292,"death":-222},
+    {"key":"zg_gao_jian_li","like":"huang_gai","war":77,"int":82,"virtue":90,"hp":85,"army":"plain","birth":-273,"death":-217},
+    {"key":"zg_han_xi_wang","like":"wang_ping","war":72,"int":79,"virtue":79,"hp":81,"army":"plain","birth":-318,"death":-272},
+    {"key":"zg_han_huan_hui_wang","like":"chen_wu","war":74,"int":78,"virtue":83,"hp":86,"army":"plain","birth":-299,"death":-238},
+    {"key":"zg_han_wang_an","like":"zhu_bao","war":66,"int":75,"virtue":79,"hp":81,"army":"plain","birth":-272,"death":-225},
+    {"key":"zg_bao_yuan","like":"zhang_ren","war":92,"int":82,"virtue":87,"hp":93,"army":"mountain","birth":-338,"death":-263},
+    {"key":"zg_gong_shu","like":"li_yi","war":77,"int":84,"virtue":76,"hp":87,"army":"plain","birth":-343,"death":-273},
+    {"key":"zg_zhang_kai_di","like":"cao_hong","war":73,"int":91,"virtue":88,"hp":85,"army":"plain","birth":-351,"death":-273},
+    {"key":"zg_zhang_ping","like":"fei_yi","war":65,"int":89,"virtue":86,"hp":81,"army":"plain","birth":-304,"death":-249},
+    {"key":"zg_han_min","like":"zhou_shan","war":74,"int":87,"virtue":81,"hp":83,"army":"plain","birth":-328,"death":-273},
+    {"key":"zg_han_yang","like":"xiahou_ba","war":84,"int":79,"virtue":81,"hp":89,"army":"mountain","birth":-306,"death":-238},
+    {"key":"zg_feng_ting","like":"zhou_yu","war":89,"int":86,"virtue":94,"hp":90,"army":"mountain","birth":-301,"death":-259},
+    {"key":"zg_han_fei","like":"sima_yi","war":53,"int":99,"virtue":83,"hp":70,"army":"plain","birth":-279,"death":-232},
+    {"key":"zg_han_xi","like":"cao_xiong","war":78,"int":81,"virtue":78,"hp":86,"army":"plain","birth":-289,"death":-225},
+    {"key":"zg_jin_tou","like":"cao_pi","war":87,"int":79,"virtue":89,"hp":93,"army":"mountain","birth":-307,"death":-247},
+    {"key":"zg_cheng_yang_jun","like":"hao_zhao","war":76,"int":82,"virtue":84,"hp":87,"army":"plain","birth":-304,"death":-249},
+    {"key":"zg_zhou_nan_wang","like":"cheng_yi","war":66,"int":76,"virtue":84,"hp":81,"army":"plain","birth":-335,"death":-255},
+    {"key":"zg_xi_zhou_wu_gong","like":"han_ying","war":74,"int":79,"virtue":86,"hp":85,"army":"plain","birth":-314,"death":-255},
+    {"key":"zg_dong_zhou_jun","like":"liu_du","war":72,"int":78,"virtue":84,"hp":83,"army":"plain","birth":-307,"death":-248},
+    {"key":"zg_lu_wen_gong","like":"mi_zhu","war":71,"int":77,"virtue":81,"hp":81,"army":"plain","birth":-331,"death":-273},
+    {"key":"zg_lu_qing_gong","like":"zhu_zhi","war":68,"int":74,"virtue":81,"hp":78,"army":"plain","birth":-304,"death":-248},
+    {"key":"zg_wei_huai_jun","like":"chunyu_qiong","war":69,"int":73,"virtue":76,"hp":81,"army":"plain","birth":-330,"death":-251},
+    {"key":"zg_wei_yuan_jun","like":"fu_ying","war":67,"int":74,"virtue":77,"hp":79,"army":"plain","birth":-296,"death":-229},
+    {"key":"zg_zhou_zui","like":"lv_kai","war":47,"int":91,"virtue":82,"hp":72,"army":"plain","birth":-339,"death":-271},
+    {"key":"zg_zhao_lei","like":"xu_you","war":49,"int":85,"virtue":83,"hp":73,"army":"plain","birth":-339,"death":-271},
+    {"key":"zg_zang_cang","like":"wei_kang","war":46,"int":70,"virtue":52,"hp":74,"army":"plain","birth":-339,"death":-271},
+    {"key":"zg_lu_shen_zi","like":"cao_xiong","war":76,"int":81,"virtue":78,"hp":84,"army":"plain","birth":-339,"death":-271}
+  ]
+}

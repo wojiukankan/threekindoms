@@ -1,0 +1,19 @@
+{
+  "id": "city-overview",
+  "name": "name",
+  "description": "description",
+  "author": "author",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "enabledByDefault": false,
+  "labels": "locales/strings.json",
+  "settings": {
+    "minTroops": { "name": "minTroops", "default": 1000, "min": 0, "max": 20000, "step": 100 },
+    "minOfficers": { "name": "minOfficers", "default": 3, "min": 0, "max": 10 },
+    "minReserve": { "name": "minReserve", "default": 500, "min": 0, "max": 10000, "step": 100 },
+    "minDays": { "name": "minDays", "default": 30, "min": 0, "max": 120 },
+    "minGov": { "name": "minGov", "default": 60, "min": 0, "max": 100 },
+    "minDisaster": { "name": "minDisaster", "default": 50, "min": 0, "max": 99 }
+  }
+}

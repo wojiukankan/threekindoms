@@ -1,0 +1,11 @@
+{
+  "id": "officer-titles",
+  "name": "name",
+  "description": "description",
+  "author": "author",
+  "version": "1.1.1",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "enabledByDefault": false,
+  "labels": "locales/strings.json"
+}

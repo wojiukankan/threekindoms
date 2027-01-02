@@ -1,0 +1,41 @@
+{
+  "zh-Hans": {
+    "name": "jicki · 电脑战斗强化",
+    "author": "我就看看",
+    "description": "电脑小队会优先打残兵、利用兵种克制。按难度增加电脑势力的白兵战力、战术点和计策、单挑普攻的命中门槛。玩家委任不享受加成。",
+    "strength": "战斗加成",
+    "auto": "跟随游戏难度",
+    "low": "初级（战力与命中门槛 +2，战术点 +1）",
+    "medium": "中级（战力与命中门槛 +4，战术点 +2）",
+    "high": "上级（战力与命中门槛 +6，战术点 +3）",
+    "off": "关闭数值加成",
+    "aim": "白兵战优先攻击弱点",
+    "autoBattle": "整场自动结算也折算战力加成"
+  },
+  "en": {
+    "name": "jicki · AI combat",
+    "author": "我就看看",
+    "description": "AI squads favor weakened enemies and troop matchups. Difficulty boosts AI combat power, tactic points and hit thresholds for strategies and normal duel attacks. Delegated player units are unaffected.",
+    "strength": "Combat bonus",
+    "auto": "Match game difficulty",
+    "low": "Low (+2 power and hit thresholds, +1 tactic point)",
+    "medium": "Medium (+4 power and hit thresholds, +2 tactic points)",
+    "high": "High (+6 power and hit thresholds, +3 tactic points)",
+    "off": "No stat bonuses",
+    "aim": "Prioritize vulnerable targets in skirmishes",
+    "autoBattle": "Include the power bonus in auto-resolved wars"
+  },
+  "ja": {
+    "name": "jicki · コンピューターの戦闘強化",
+    "author": "我就看看",
+    "description": "敵部隊は兵力の少ない相手や兵種の相性を考えて攻撃します。難易度に応じて敵の白兵戦の戦力、戦術点、計略と一騎打ちの通常攻撃の命中判定を強化します。自軍の委任部隊には適用されません。",
+    "strength": "戦闘補正",
+    "auto": "難易度に合わせる",
+    "low": "初級（戦力と命中判定 +2、戦術点 +1）",
+    "medium": "中級（戦力と命中判定 +4、戦術点 +2）",
+    "high": "上級（戦力と命中判定 +6、戦術点 +3）",
+    "off": "数値補正なし",
+    "aim": "白兵戦で弱点を狙う",
+    "autoBattle": "戦争の自動決着にも戦力補正を適用"
+  }
+}

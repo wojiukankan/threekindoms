@@ -8,11 +8,21 @@ export function relationship(g,faction,target) {
   return Math.max(0,Math.floor(mods.modify('faction.relationship',g,months,{faction,target})));
 }
 
-export function treaty(g,faction,target,months,source) {
-  const detail = {faction,target,source};
+// A human recipient sees the actual terms. Query the modifier just once,
+// then sign the same offer if accepted.
+export function proposeTreaty(g,faction,target,months,source,executor) {
+  const detail = {faction,target,source,executor};
   const duration = Math.max(0,Math.floor(mods.modify('alliance.duration',g,months,detail)));
-  g.factions[faction].alliance[target] = g.factions[target].alliance[faction] = duration;
-  if (duration) mods.emit('alliance.created',g,{...detail,duration});
+  return { duration, sign() {
+    g.factions[faction].alliance[target] = g.factions[target].alliance[faction] = duration;
+    if (duration) mods.emit('alliance.created',g,{...detail,duration});
+  } };
+}
+
+export function treaty(g,faction,target,months,source,executor) {
+  const proposal = proposeTreaty(g,faction,target,months,source,executor);
+  proposal.sign();
+  return proposal.duration;
 }
 
 export function ageTreaties(g) {

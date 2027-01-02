@@ -1,6 +1,6 @@
 import { rule } from '../../../../engine/core/ruleset.js';
-import { cityCap, population, resourceGain, draftRate, delivered } from './city-hooks.js';
-import { command, commandCost, effect } from './command-hooks.js';
+import { cityCap, civilGain, resourceGain, draftRate, delivered } from './city-hooks.js';
+import { command, commandCost, effect, successRate } from './command-hooks.js';
 import { mods } from '../../../../engine/mod/runtime.js';
 import { t, tn } from '../../../../engine/i18n/i18n.js';
 import { stat, NONE, D, maxHp, rng, roads, name, cityName, equipName, SERVING, UNAPPEARED, RONIN } from '../../../../engine/core/game/context.js';
@@ -17,7 +17,10 @@ export const disasterCostRange = rule('disasterCostRange', (g, executor) => { co
 // Where 开发, 防灾 and 赈济 stop (人口 in hundreds). statFull is >=: the 秘技 city's 土地 is 9999 (maxRulerCity).
 export const statFull = rule('statFull', (c, k, g = mods.current) => c[k] >= cityCap(g,c,k));
 export const officerStat = rule('officerStat', function officerStat(g, id, key) {
-  return stat(g,g.officers[id],key);
+  const officer = g.officers[id];
+  if (key === 'maxHp') return maxHp(officer,id,g);
+  if (key === 'troopCap') return troopCap(g,id);
+  return stat(g,officer,key);
 });
 export const changeLoyalty = rule('changeLoyalty', function changeLoyalty(g, id, delta, cap = 100) {
   const officer = g.officers[id], before = officer.loyalty;
@@ -38,7 +41,7 @@ function developImpl(g, cid, executor, field, cost, source = 'player') {
   const want = field === 'pop' ? Math.max(1, Math.floor(d / 2)) : d;
   const before = c[field], gain = mods.modify('city.developmentGain', g,
     effect(g,want,'develop',c,executor,source,field), { city:c, source, action:field, executor });
-  c[field] = Math.min(cap,before + (field === 'pop' ? population(g,c,gain,source,executor) : gain));
+  c[field] = Math.min(cap,before + civilGain(g,c,field,gain,source,executor));
   const a = c[field] - before;
   c.gov = Math.min(cityCap(g,c,'gov'), c.gov + 1 + (a >= 31 ? 1 : 0));
   mods.emit('city.developed', g, { city:c, executor, action:field, cost:paid, gain:a, source });
@@ -52,8 +55,10 @@ function preventImpl(g, cid, executor, cost, source = 'player') {
   if (c.gold < paid) return { ok:false, code:'gold', msg:t('rules.no_gold') };
   c.gold -= paid;
   const q = Math.floor((cost * officerStat(g, executor, 'int')) / 100), d = Math.max(1, Math.floor((q * (6 + r(5))) / 10));
-  const before = c.disaster; c.disaster = Math.min(cityCap(g,c,'disaster'), before + mods.modify('city.developmentGain', g,
-    effect(g,d,'prevent',c,executor,source,'disaster'), { city:c, source, action:'disaster', executor:executor }));
+  const before = c.disaster, cap = cityCap(g,c,'disaster');
+  const gain = mods.modify('city.developmentGain', g,
+    effect(g,d,'prevent',c,executor,source,'disaster'), { city:c, source, action:'disaster', executor });
+  c.disaster = Math.min(cap,before + civilGain(g,c,'disaster',gain,source,executor));
   mods.emit('city.developed', g, { city:c, executor, action:'disaster', cost:paid, gain:c.disaster - before, source });
   return { ok: true, gain: c.disaster - before, msg: t('rules.prevent_done', { n: c.disaster - before }) };
 }
@@ -76,8 +81,10 @@ function charityImpl(g, cid, gold, rice, source = 'player') {
   c.gold -= paid; c.rice -= food;
   const Vg = stat(g,g.officers[c.officers[0]],'virtue');
   const q = Math.floor(((gold + rice) * Vg) / 2000), d = Math.floor((q * (10 + r(7))) / 10);
-  const before = c.gov; c.gov = Math.min(cityCap(g,c,'gov'), before + mods.modify('city.developmentGain', g,
-    effect(g,d,'alms',c,c.officers[0],source,'gov'), { city:c, source, action:'gov', executor:c.officers[0] }));
+  const before = c.gov, cap = cityCap(g,c,'gov'), executor = c.officers[0];
+  const gain = mods.modify('city.developmentGain', g,
+    effect(g,d,'alms',c,executor,source,'gov'), { city:c, source, action:'gov', executor });
+  c.gov = Math.min(cap,before + civilGain(g,c,'gov',gain,source,executor));
   mods.emit('city.developed', g, { city:c, executor:c.officers[0], action:'gov', cost:paid, rice:food, gain:c.gov - before, source });
   return { ok: true, gain: c.gov - before, msg: t('rules.gov_up', { n: c.gov - before }) };
 }
@@ -121,9 +128,17 @@ export const conscriptMax = rule('conscriptMax', function conscriptMax(c,g = mod
 // reserve: the shortfall 征兵 tells the player of (阿拉神丁@qq, 2026-11-18). cap: what they can lead in all;
 // have: their soldiers (each counted to 1000) and the reserve; need: cap − have, never below 0.
 export const PER_OFFICER = 1000;
+export function troopCap(g,id) {
+  if (!mods.has('officer.troopCap')) return PER_OFFICER;
+  return Math.max(0,Math.floor(mods.modify('officer.troopCap',g,PER_OFFICER,{officer:g.officers[id]})));
+}
 export const conscriptNeed = rule('conscriptNeed', function conscriptNeed(g, c) {
-  const led = c.officers.reduce((a, id) => a + Math.min(PER_OFFICER, g.officers[id].soldiers), 0);
-  const cap = c.officers.length * PER_OFFICER, have = led + c.reserve;
+  let cap=0, have=c.reserve;
+  for (const id of c.officers) {
+    const max=troopCap(g,id);
+    cap+=max;
+    have+=Math.min(max,g.officers[id].soldiers);
+  }
   return { cap, have, need: Math.max(0, cap - have) };
 });
 function conscriptImpl(g, cid, hundreds, source = 'player') {
@@ -134,13 +149,19 @@ function conscriptImpl(g, cid, hundreds, source = 'player') {
   return { ok: true, msg: t('rules.conscript_done', { n: hundreds * gain }) };
 }
 // 分兵 (5.9 §8): round to 100, +100 while ≤999 (so 1000 max), −100 keeps reserve ≤10000. No book.
-export const assignTroops = rule('assignTroops', function assignTroops(g, cid, id, delta) {
+export const assignTroops = rule('assignTroops', function assignTroops(g, cid, id, delta, source='player') {
   const c = g.cities[cid], o = g.officers[id];
   const limit = cityCap(g,c,'reserve');
+  const before=o.soldiers, cap=troopCap(g,id);
   const rem = o.soldiers % 100; o.soldiers -= rem; c.reserve += rem;
   if (c.reserve > limit) { o.soldiers += c.reserve - limit; c.reserve = limit; }
-  if (delta > 0 && o.soldiers <= 900 && c.reserve > 0) { const n = Math.min(100, c.reserve); o.soldiers += n; c.reserve -= n; }
+  const room=cap-o.soldiers;
+  if (delta>0 && room>0 && (cap!==PER_OFFICER || room>=100) && c.reserve>0) {
+    const n=Math.min(100,c.reserve,room);
+    o.soldiers+=n; c.reserve-=n;
+  }
   if (delta < 0 && o.soldiers > 0 && !rem && c.reserve + 100 <= limit) { o.soldiers -= 100; c.reserve += 100; }
+  if (before!==o.soldiers) mods.emit('officer.troopsChanged',g,{officer:o,city:c,before,delta:o.soldiers-before,source});
 });
 function moveOfficersImpl(g, from, to, ids, source = 'player') {
   const a = g.cities[from], b = g.cities[to];
@@ -218,12 +239,21 @@ export const equipBlock = rule('equipBlock', function equipBlock(g, id, eq, { fi
   const test = (field && FIELD_SPECIAL[eq]) || sp;
   return test.ok(g.officers[id],g) ? null : t(...test.need);
 });
+export function changeEquipment(g,id,item,source) {
+  const officer=g.officers[id], kind=item<24?'weapon':'armor', offset=kind==='armor'?24:0;
+  const previous=officer[kind]+offset;
+  officer[kind]=item-offset;
+  if (previous!==item) mods.emit('officer.unequipped',g,{officer,kind,item:previous,replacement:item,source});
+  mods.emit('officer.equipped',g,{officer,kind,item,previous,source});
+}
+// Index zero in each equipment category is the game's unequipped slot.
+export function unequip(g,id,kind) {
+  if (kind==='weapon' || kind==='armor') changeEquipment(g,id,kind==='weapon'?0:24,'mod');
+}
 // Put a bought item on (no refund for the old one) and mark a special piece as sold for the rest of the game.
 export const wearEquip = rule('wearEquip', function wearEquip(g, id, eq, source = 'player') {
-  const e = D.equipment[eq], o = g.officers[id];
   if (SPECIAL[eq]) g.specialBought = (g.specialBought || 0) | SPECIAL[eq].bit;
-  if (e.kind === 'weapon') o.weapon = eq; else o.armor = eq - 24;
-  mods.emit('officer.equipped',g,{officer:o,item:eq,source});
+  changeEquipment(g,id,eq,source);
   return t('rules.wear_done', { who: name(id), item: equipName(eq) });
 });
 function buyEquipImpl(g, cid, id, eq, source = 'player') {
@@ -274,9 +304,19 @@ function searchOnce(g, cid, executor, source) {
   if (res === 8) return { ok: true, nothing: true, msg: t('rules.found_nothing') };
   const who = g.officers[cand];
   if (res === 5) { join(g, cid, cand,source); return { ok: true, msg: t('rules.will_serve', { who: name(cand) }), joined: cand }; }
-  if (res === 6) return { ok: true, offer: cand, price: Math.floor((who.hp + stat(g,who,'war') + stat(g,who,'int')) / 3), msg: t('rules.asks_price', { who: name(cand), n: Math.floor((who.hp + stat(g,who,'war') + stat(g,who,'int')) / 3) }) };
+  if (res === 6) {
+    // The quote shows the payable fee. Keep the base price for hire(), which applies discounts once.
+    const price = Math.floor((who.hp + stat(g,who,'war') + stat(g,who,'int')) / 3);
+    const fee = commandCost(g,price,'hire',c,executor,source);
+    return { ok: true, offer: cand, price, msg: t('rules.asks_price', { who: name(cand), n: fee }) };
+  }
   const pf = preferOf(g, cand);
-  const accept = c.faction === pf ? r(16) >= 2 : r(16) >= 13;
+  // Preserve the original draw when unmodified. A custom percentage may
+  // fall between the original sixteenths, so roll it in hundredths.
+  const threshold = c.faction === pf ? 2 : 13;
+  const base = 100 * (16 - threshold) / 16;
+  const rate = successRate(g,base,'hire',c,executor,cand,source);
+  const accept = rate === base ? r(16) >= threshold : r(10000) >= 10000 - Math.round(rate*100);
   if (accept) { join(g, cid, cand,source); return { ok: true, msg: t('rules.virtue_join', { who: name(cand) }), joined: cand }; }
   return { ok: true, msg: t('rules.refused', { who: name(cand) }), refused: cand };
 }

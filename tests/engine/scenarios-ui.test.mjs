@@ -130,8 +130,8 @@ test('install, update, transport, suspend, uninstall and restore an independent 
   const result=await p.evaluate(async()=>{
     const {g,G,debug}=window.__game;
     const {mods}=await import('./engine/mod/runtime.js');
-    const {create}=await import('./mods/gameplay/gameplay/corps/manager.js');
-    const {deliver}=await import('./mods/gameplay/gameplay/corps/logistics.js');
+    const {create}=await import('./mods/wojiukankan/gameplay/corps/manager.js');
+    const {deliver}=await import('./mods/wojiukankan/gameplay/corps/logistics.js');
     const {Field}=await import('./engine/core/battle/field.js');
     const {suspend}=await import('./engine/core/save/suspend.js');
     const group=create(g.mods.corps.data.groups=[]);

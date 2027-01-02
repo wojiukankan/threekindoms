@@ -1,10 +1,15 @@
+import { warring } from '../warring.js';
+import { Field } from './field.js';
+import { membership } from '../../../../../engine/mod/traits.js';
 import { rule } from '../../../../../engine/core/ruleset.js';
+import { autoFoodCost, autoStrengths } from '../../../../../engine/core/battle/armies.js';
 import { exits } from '../../../../../engine/core/entity/battles.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // War set-up and write-back shared by field battles (player involved) and AI-vs-AI auto battles.
 // 出阵 (5.9 §7), 战后 (6.10 §3–6), AI 自动战 (6.5 第五/六批).
 import { stat, data, rng, NONE, DEAD, SERVING, RONIN, roads, officerCity, citiesOf, isRuler } from '../../../../../engine/core/game/context.js';
 import { deathAllowed, capturedLoyalty, recruitLoyalty, addExp, kill } from '../officers.js';
+import { cityCap } from '../city-hooks.js';
 
 // Remove the expedition from its source city and empty the target into the defender's war chest.
 export const canMarch = rule('canMarch', function canMarch(g,args,source) {
@@ -22,6 +27,9 @@ export const setupWar = rule('setupWar', function setupWar(g, { from, to, ids, c
     city: to, from, attacker, defender, day: 1,
     att: { ids: att, gold, rice }, def: { ids: [...dst.officers], gold: dst.gold, rice: dst.rice },
   };
+  // The counters live on the suspendable war, never on an officer or a campaign.
+  if (mods.has('war.reserveReward') || mods.has('war.end') || mods.has('war.results') || mods.has('war.victoryReward'))
+    war.losses = { att:0, def:0 };
   dst.officers = []; dst.gold = 0; dst.rice = 0;
   mods.emit('war.start', g, { war });
   return war;
@@ -34,7 +42,7 @@ export const occupyEmpty = rule('occupyEmpty', function occupyEmpty(g, { from, t
   if (!src.officers.length) src.faction = NONE;
   dst.officers.push(...ids); dst.gold = Math.min(9999, dst.gold + gold); dst.rice = Math.min(9999, dst.rice + rice); dst.faction = f;
   if (ids.includes(g.factions[f].ruler)) g.factions[f].city = to;
-  mods.emit('city.captured', g, { city:dst, previous:NONE });
+  mods.emit('city.captured', g, { city:dst, previous:NONE, ids:[...ids], commander:ids[0], source:'empty' });
 });
 
 // Retreat destination (ABA3): own neighbour with <10 officers (fewest, first on tie), else last neutral neighbour.
@@ -71,6 +79,20 @@ export const winnerQueue = rule('winnerQueue', function winnerQueue(res) {
 // Where a human loser may send them (`$BB84`): roads from the battle city to own or ownerless cities.
 // Full cities are listed too; the menu refuses them (10 per city).
 export const retreatOptions = rule('retreatOptions', (g, war, f) => exits(data(),war.city).filter((n) => n !== war.city && (g.cities[n].faction === f || g.cities[n].faction === NONE)));
+
+// The only destination is the city the winner now holds. A lower storage
+// limit cannot confiscate reserves that were already there.
+function reserveReward(g,war,settlement,city,side,faction) {
+  const losses = settlement.losses;
+  const requested = Math.max(0,Math.floor(mods.modify('war.reserveReward',g,0,{
+    war,settlement,city,side,faction,officer:g.officers[war[side].ids[0]],
+    losses,ownLosses:losses[side],enemyLosses:losses[settlement.loser],
+  })));
+  const before = city.reserve, cap = cityCap(g,city,'reserve');
+  const gain = Math.min(requested,Math.max(0,cap-before));
+  city.reserve += gain;
+  return { requested, before, after:city.reserve, gain, cap };
+}
 
 // Field battle result. survivors: { att:[ids], def:[ids] }, dead:[ids], captured:{byAtt:[ids], byDef:[ids]},
 // retreated: [{id, city}], loser:'att'|'def', chests: {att:{gold,rice}, def:{gold,rice}}, field: true from Field.result().
@@ -164,7 +186,15 @@ export const resolveWar = rule('resolveWar', function resolveWar(g, war, res) {
   // Gold/rice (`$C027`): winner chest to the battle city. The loser's chest follows its commander
   // (`$052C`) only if he got out still serving the loser; dead, captured or ronin → battle city.
   const add = (c, ch) => { c.gold = Math.min(9999, c.gold + ch.gold); c.rice = Math.min(9999, c.rice + ch.rice); };
-  add(city, res.chests[winSide]);
+  const winningChest=res.chests[winSide];
+  if (war.losses) res.losses = { ...war.losses };
+  if (mods.has('war.victoryReward')) {
+    const detail={war,settlement:res,city,side:winSide,faction:winF,officer:g.officers[war[winSide].ids[0]]};
+    const rewards={};
+    for (const resource of ['gold','rice'])
+      rewards[resource]=Math.max(0,Math.floor(mods.modify('war.victoryReward',g,winningChest[resource],{...detail,resource})));
+    add(city,rewards);
+  } else add(city,winningChest);
   const cmd = war[loseSide].ids[0], cmdCity = cmd != null && g.officers[cmd].status === SERVING ? officerCity(g, cmd) : null;
   add(cmdCity && cmdCity.faction === loseF && cmdCity.id !== war.city ? cmdCity : city, loseChest);
   // Ruler city bookkeeping and governor swap.
@@ -175,11 +205,24 @@ export const resolveWar = rule('resolveWar', function resolveWar(g, war, res) {
     // moves his house there; checkFactions then gives the house an heir or lets it fall.
     if (c && c.faction === f) { g.factions[f].city = c.id; c.officers = [ruler, ...c.officers.filter((x) => x !== ruler)]; }
   }
+  if (war.losses && mods.has('war.reserveReward')) {
+    war.reserveReward ??= reserveReward(g,war,res,city,winSide,winF);
+    res.reserveReward = war.reserveReward;
+  }
   if (!res.skipCut) for (const id of res.dead) mods.emit('officer.death', g, { officer:g.officers[id], war });
-  if (res.loser === 'def') mods.emit('city.captured', g, { city, previous:war.defender });
-  for (const id of [...held('att'), ...held('def')]) mods.emit('officer.captured', g, { officer:g.officers[id], war });
+  if (warring(g)) city.lastDefeat=g.year*12+g.month;
+  if (res.loser === 'def') mods.emit('city.captured', g, { city, previous:war.defender, war, ids:war.att.ids, commander:war.att.ids[0], source:'war' });
+  for (const side of ['att','def']) for (const id of held(side)) {
+    const officer=g.officers[id], captorFaction=side==='att'?war.attacker:war.defender;
+    mods.emit('officer.captured',g,{officer,war,side,captorFaction,commander:war[side].ids[0]});
+    if (officerCity(g,id)?.faction===captorFaction)
+      mods.emit('officer.factionChanged',g,{officer,war,source:'capture',faction:captorFaction,
+        previous:side==='att'?war.defender:war.attacker});
+  }
   // adrift: rulers this settlement sent 下野 alive; the report and checkFactions(g, io, res.adrift) read it.
   const result = { winner: winF, loser: loseF, adrift };
+  if (war.losses) result.losses = res.losses;
+  if (war.reserveReward) result.reserveReward = war.reserveReward;
   mods.emit('war.end', g, { war, result, settlement:res });
   return result;
 });
@@ -189,17 +232,23 @@ export const resolveWar = rule('resolveWar', function resolveWar(g, war, res) {
 // draws (captured = draw100 ≥ loyalty). Settlement is the caller's: autoBattle for real cities, ahuinan.js for 王莆.
 export const fight = rule('fight', function fight(g, war) {
   const r = rng(g), O = (id) => g.officers[id];
-  const strength = (ids) => Math.floor(ids.reduce((a, id) => a + stat(g,O(id),'war'), 0) / 10) + Math.floor(ids.reduce((a, id) => a + O(id).soldiers, 0) / 100) + 10 * (O(ids[0])?.exp >> 12 || 0);
-  const sa = strength(war.att.ids), sd = war.def.ids.length ? strength(war.def.ids) : 0;
-  const q = Math.floor((100 * sa) / Math.max(1, sa + sd));
+  const { att:sa, def:sd } = autoStrengths(g,war);
+  const exponent=warring(g) ? 2 : 1;
+  const q = Math.floor(100 * sa**exponent / Math.max(1, sa**exponent + sd**exponent));
   const days = 30 - Math.abs(Math.floor(q / 2) - 25);
-  const proj = (ids) => Math.floor((Math.floor(ids.reduce((a, id) => a + O(id).soldiers, 0) / 100) * (days * 4)) / 10);
-  const rolled = !war.def.ids.length || war.def.rice < proj(war.def.ids) || r(100) < q;
+  const proj = (ids, side = war.att.ids.includes(ids[0]) ? 'att' : 'def') => autoFoodCost(g,ids,side,days,war);
+  const rolled = !war.def.ids.length || war.def.rice < proj(war.def.ids, 'def') || r(100) < q;
   const attWins = mods.has('war.autoResolve') ? mods.rule('war.autoResolve',g,rolled,{war,chance:q}) : rolled;
   war.day = days;
   // Troop loss by current HP, deaths, experience.
   const loss = { att: 0, def: 0 }, deadN = { att: 0, def: 0 }, dead = [];
-  for (const side of ['att', 'def']) for (const id of war[side].ids) { const o = O(id), left = Math.floor((o.soldiers * o.hp) / 100); loss[side] += o.soldiers - left; o.soldiers = left; }
+  for (const side of ['att', 'def']) for (const id of war[side].ids) {
+    const o = O(id), left = Math.floor((o.soldiers * o.hp) / 100);
+    const lost = o.soldiers - left;
+    loss[side] += lost;
+    if (war.losses && lost>0) war.losses[side] += lost;
+    o.soldiers = left;
+  }
   const surv = { att: [...war.att.ids], def: [...war.def.ids] };
   for (const side of ['att', 'def']) {
     const n = surv[side].length;
@@ -235,12 +284,26 @@ export const fight = rule('fight', function fight(g, war) {
 });
 
 export const autoBattle = rule('autoBattle', function autoBattle(g, war) {
+  if (warring(g) && war.def.ids.length && !mods.has('war.autoResolve')) {
+    const ids=[...war.att.ids,...war.def.ids];
+    const major=ids.length>=8 || ids.some(id=>isRuler(g,id) || membership(mods,g,id).traits.length);
+    if (major) {
+      const field=new Field(g,war,null);
+      while (!field.over) {
+        for (const action of field.aiActions(field.turn)) if (action.res?.pending) action.res.auto();
+        if (!field.over) field.endTurn();
+      }
+      const result=field.result(), {dead,captured,loser}=result;
+      return {...resolveWar(g,war,result),attWins:loser==='def',days:field.day,dead,
+        captured:[...captured.byAtt,...captured.byDef],field:true};
+    }
+  }
   const { r, attWins, days, proj, surv, dead, captured, loseSide } = fight(g, war);
   // Rice: projected use, then defender rice/gold shrink by the byte-indexed table.
   const shrink = (v) => v - Math.floor((v * (v < 500 ? 50 : v < 1000 ? 0 : v < 3000 ? 60 : v < 5000 ? 0 : 70)) / 100);
   const chests = {
-    att: { gold: war.att.gold, rice: Math.max(0, war.att.rice - (attWins ? proj(surv.att) : 0)) },
-    def: { gold: shrink(war.def.gold), rice: shrink(Math.max(0, war.def.rice - proj(surv.def))) },
+    att: { gold: war.att.gold, rice: Math.max(0, war.att.rice - (attWins ? proj(surv.att, 'att') : 0)) },
+    def: { gold: shrink(war.def.gold), rice: shrink(Math.max(0, war.def.rice - proj(surv.def, 'def'))) },
   };
   // City damage when the attacker wins (11:CD68) replaces the field-battle occupation formula.
   if (attWins) {

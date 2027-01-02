@@ -1,0 +1,48 @@
+{
+  "id": "gameplay",
+  "version": "1.10.0",
+  "name": {
+    "zh-Hans": "我就看看 · 玩法与剧本合集",
+    "en": "我就看看 · Gameplay and campaigns"
+  },
+  "author": "我就看看",
+  "description": {
+    "zh-Hans": "九项通用玩法、中国战国七雄争霸和日本战国天下布武。两张地图、十一个剧本和各自的名将玩法可分别开启。",
+    "en": "Nine general gameplay mods, two maps and eleven campaigns across the Warring States of China and Sengoku Japan."
+  },
+  "gameplay": [
+    "growth-stats",
+    "manual-tactical",
+    "domestic-exp",
+    "corps",
+    "coalition",
+    "peerless-officers",
+    "elite-troops",
+    "officer-titles",
+    "japan-sengoku-heroes",
+    "founding",
+    "zhanguo-troops",
+    "zhanguo-heroes",
+    "zhanguo-leagues"
+  ],
+  "i18n": {
+    "zh-Hant": "locales/zh-Hant.json"
+  },
+  "maps": [
+    "japan-sengoku",
+    "china-zhanguo"
+  ],
+  "scenarios": [
+    "japan-sengoku-1551",
+    "japan-sengoku-1560",
+    "japan-sengoku-1570",
+    "japan-sengoku-1582",
+    "japan-sengoku-1600",
+    "zhanguo-260",
+    "zhanguo-356",
+    "zhanguo-318",
+    "zhanguo-284",
+    "zhanguo-230",
+    "zhanguo-heroes"
+  ]
+}

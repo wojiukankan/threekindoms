@@ -1,6 +1,6 @@
 import { rule } from '../../../../engine/core/ruleset.js';
 import { treaty } from './relations.js';
-import { command, successRate, effect } from './command-hooks.js';
+import { command, commandCost, successRate, effect } from './command-hooks.js';
 import { mods } from '../../../../engine/mod/runtime.js';
 import { roll100 } from './random.js';
 import { t } from '../../../../engine/i18n/i18n.js';
@@ -18,7 +18,9 @@ function allianceOfferImpl(g, cid, actor, target) {
   if (p & 128) p = 0;
   if (roll100(r) >= successRate(g,p,'alliance',g.cities[cid],actor,target)) return { ok: true, msg: t('rules.ally_refused', { house: factionName(g, target) }) };
   const c = g.cities[cid], thr = c.gold > c.rice ? 3 : c.gold === c.rice ? 5 : 7;
-  return { ok: true, quote: 4 * (100 - p), kind: r(10) < thr ? 'gold' : 'rice', target, msg: t('rules.ally_willing', { house: factionName(g, target) }) };
+  const kind = r(10) < thr ? 'gold' : 'rice';
+  const quote = commandCost(g,4 * (100 - p),'alliance',c,actor,'player',kind);
+  return { ok: true, quote, kind, target, msg: t('rules.ally_willing', { house: factionName(g, target) }) };
 }
 function payAllianceImpl(g, cid, target, kind, amount, executor) {
   const c = g.cities[cid], me = c.faction;
@@ -26,9 +28,9 @@ function payAllianceImpl(g, cid, target, kind, amount, executor) {
   c[kind] -= amount;
   const dst = officerCity(g, g.factions[target].ruler);
   if (dst) dst[kind] = Math.min(9999, dst[kind] + amount);
-  treaty(g,me,target,12,'player');
+  const months = treaty(g,me,target,12,'player',executor);
   mods.emit('mission.success', g, { executor, city:c, action:'ally', source:'player' });
-  return { ok: true, msg: t('rules.ally_made', { house: factionName(g, target) }), noBook: true };
+  return { ok: true, msg: t('rules.ally_made', { house: factionName(g, target), months }), noBook: true };
 }
 // 废除同盟 (bank 28 $CD0A→$CEAD→$CEC7): an ally chosen under 同盟 skips the envoy and asks only for the book;
 // 是 clears both sides' timers through $D508 and nothing else — no envoy, payment, loyalty or reply. $0473=$80

@@ -11,7 +11,7 @@ import { Duel } from '../../engine/core/battle/skirmish.js';
 import { aiTurn } from '../../engine/core/turn/ai.js';
 import { suspend, takeSuspend } from '../../engine/core/save/suspend.js';
 import { mods } from '../../engine/mod/runtime.js';
-import { campaign } from '../../mods/gameplay/gameplay/corps/military.js';
+import { campaign } from '../../mods/wojiukankan/gameplay/corps/military.js';
 
 G.setData((await readOpening()).data);
 const trace=[];

@@ -6,11 +6,11 @@
 
 [战争与单挑](#combat) · [AI](#ai) · [界面扩展](#ui-extensions) · [数据注册](#registry) · [剧本](#scenarios) · [调试](#debug)
 
-钩子是游戏在特定时机调用模组代码的入口。当前游戏有 **53 个事件**（4 个按顺序等待、49 个同步通知）、**41 个数值修改点**和 **21 个规则钩子**。生命周期、按钮、控制器和两个模组自定义事件另列。
+钩子是游戏在特定时机调用模组代码的入口。新增的武将属性、战斗归属、命中和暴击接口见[战斗扩展](combat.md)。生命周期、按钮、控制器和两个模组自定义事件另列。
 
 | 注册方式 | 什么时候用 | 返回值 |
 | --- | --- | --- |
-| `mod.on(name, ctx => …)` | 某件事发生时执行操作，例如累计功劳 | 事件不使用返回值。只有下面列出的 4 个回合事件会等待 Promise。 |
+| `mod.on(name, ctx => …)` | 某件事发生时执行操作，例如累计功劳 | 事件不使用返回值。下面列出的 4 个回合事件和 `war.defenseControl` 会等待 Promise。 |
 | `mod.modify(name, (value, ctx) => …)` | 在原公式中调整数值 | 同步返回有限数字，包括 0。其他返回值保留原数值。 |
 | `mod.rules.register(name, ctx => …)` | 决定是否允许、选择对象或提供策略 | 同步返回该规则要求的值。返回 `undefined` 保留 `ctx.previous`，返回 `null` 会替换它。 |
 | `mod.rules.toggle(name, fn)` | 写开关类规则时更直观 | 与 `rules.register` 共用同一套处理逻辑。 |
@@ -18,6 +18,8 @@
 同类同名回调按优先级从小到大执行，默认 0。优先级相同时依次看模组加载顺序和登记顺序。数值和规则会逐个传递结果。例如先加 10 再乘 2，原值 30 会变成 80。普通事件共享武将、城市等对象的引用，直接改对象会影响游戏和后续回调。返回 `false` 不能取消一条事件。
 
 ## 回调拿到什么
+
+需要累计参战、单挑、政务和任职记录时，见[战绩统计与结算事件](statistics.md)。
 
 下表是游戏页面里的通用上下文。后文各表只列额外字段。传给 `register(mod)` 的是注册接口，具体动作发生时才会传入 `ctx`。实现见 [Runtime](../../engine/mod/runtime.js) 和[页面入口](../../engine/app.js)。
 
@@ -29,6 +31,8 @@
 | `actions.city`、`actions.officer` | 已绑定当前局的[行动接口](../../engine/mod/actions.js)，调用时省略第一个游戏参数。 |
 | `random(n)` | 使用本局随机序列。菜单绘制或查询条件可能重复运行，避免在这些位置抽随机数。 |
 | `ui`、`log` | 按钮、对话框、提示、选人选城等[界面工具](../../engine/mod/ui/components.js)，以及写入战略日志的函数。 |
+| `cityKnown`、`focusCity` | [按城市编号检查侦察状态和定位战略地图](civil-queries.md#城市位置侦察和军团归属)。 |
+| `refreshStrategy()` | 在战略地图上刷新城名标签、势力范围和界面。秘策注册时可设 `refresh:'strategy'`，让系统菜单切换开关时自动刷新。 |
 | `battle`、`selectDistrict` | 页面提供的战争操作和地图划区工具。白兵事件和控制器里的同名 `battle` 字段会覆盖页面服务，指向当前白兵战。 |
 
 `city`、`officer` 一般是对象，`executor`、`faction`、`id` 一般是编号，编号 0 有效。标题和选君主页面还没有本局，不能依赖 `game`、`actions` 或持久化状态。单独用 Node 创建 Runtime 时，页面提供的服务需要测试代码自己设置。
@@ -75,11 +79,22 @@
 
 ## 战争、白兵和单挑事件
 
+[部队编成](troops.md)介绍编成查询、逐队调整和保存。
+
+[白兵战事件和战术](effects.md)列出了正式部署、回合结束、战术使用和白兵结算的时机。
+
+按小队调整移动、近战和远射次数用 [`unit.actionLimits`](action-limits.md)。同一页介绍 `ai.battleAction`、`battle.actionState` 与 `battle.grantAction`。
+[普攻穿透和多目标](attack-targets.md)使用 `battle.attackRay` 查射线、`battle.attackTargets` 预览主副目标、`unit.attackTargets` 指定副目标和倍率、`unit.secondaryDamage` 修改副目标伤害。
+
+调整开局站位用 [`battle.deployPosition`](combat.md#调整开局位置)。[反击与体力恢复](combat.md#反击与白兵体力恢复)介绍 `unit.basePower`、`unit.counterAttack`、`battle.recoverHp` 和 `battle.hpRecovered`。士兵小队用 [`battle.recoverTroops` 和 `unit.troopsRecovered`](combat.md#恢复小队兵力)。
+
 [战争结算](../../mods/vanilla/rulesets/vanilla/battle/warcore.js)处理出征和城池归属，[白兵规则](../../mods/vanilla/rulesets/vanilla/battle/tactical.js)处理单位行动和单挑。自动结算战争不会逐步模拟白兵动作。
 
 | 事件名 | 额外字段 | 触发时机和用途 |
 | --- | --- | --- |
+| `war.defenseControl` | `city, from, attacker, ids, commander, control` | 电脑进攻玩家时，出征检查通过、守将尚在城内。可等待玩家选择。`city` 是守城对象，`from`、`attacker`、`commander` 分别是出发城、进攻势力、主将的编号，`ids` 是出征武将编号。设 `control.automatic = true` 自动结算。询问时已说明敌情，可设 `control.announced = true` 避免手动接战前重复提示。 |
 | `war.start` | `war` | 正式开战，出征队伍和双方军资已划入战斗。可记录参战名单。 |
+| `war.skirmishStart` | `field, war, day, attacker, defender, battle` | [交战双方、势力和布阵规则](combat.md#战争地图与白兵布阵)，布阵预览不重复触发。 |
 | `war.casualties` | `war, dead, captured` | 自动战斗计算出伤亡、俘虏之后，最终安置之前。可调整阵亡名单和 `captured.byAtt / byDef`。 |
 | `city.captured` | `city, previous` | 攻占敌城或直接占领空城。空城的旧归属为 `G.NONE`，不会另外触发开战或战后事件。 |
 | `officer.captured` | `officer, war` | 战后结算俘虏名单时，逐人通知。 |
@@ -106,6 +121,7 @@
 | `officer.expGain` | `officer` | 调整 `addExp` 入账前的经验。内部值 50 对应界面 1 点，修改后再判断是否升级。 |
 | `unit.actionCount` | `battle, unit` | 白兵单位行动次数，返回结果向下取整。 |
 | `battle.damage` | `battle, attacker, target, ranged` | 白兵攻击在攻防、兵种修正后、扣血前的伤害。最后向下取整且不低于 0。 |
+| `war.reserveReward` | `side, city, faction, enemyLosses, ownLosses, losses, war, settlement` | [战争实际兵损和预备兵奖励](war-losses.md)。在胜方战城入库一次，战后可读 `result.reserveReward.gain`。 |
 | `battle.morale` | `battle, side` | 白兵使用士气效果时增加的数值，传入的是增量。 |
 
 <a id="rules"></a>
@@ -153,17 +169,19 @@
 
 - `mod.secrets.register({ id, name, description, default:false })` 注册开局和系统菜单的开关。回调中读取 `ctx.secrets[id]`。系统菜单切换时可用 `change(game, on)` 处理副作用。见[开局界面](../../engine/mod/ui/setup.js)。
 - `mod.register('setup:level', spec)` 注册与难度绑定的一次性选项。`level` 从 0 开始，`apply(game)` 修改新局。可选的 `sequence` 是按键序列，见[君主城秘技](../../mods/vanilla/gameplay/max-ruler-city/main.js)。
-- `mod.tactical.registerController(spec)` 加入白兵战控制模式。进入和退出时分别调用 `onEnter`、`onExit`。每次由 `onUnitTurn({ battle, view, kindName, unit, panel, signal, ...ctx })` 给出一个动作，可以等待玩家输入。移动返回 `{ type:'move', x, y }`，攻击返回 `{ type:'attack', target }`，待机返回 `{ type:'wait' }`。按 `signal` 清理输入监听。见[控制器调度](../../engine/mod/ui/controllers.js)与[手动白兵](../../mods/gameplay/gameplay/manual-tactical/main.js)。
+- `mod.tactical.registerController(spec)` 加入白兵战控制模式。进入和退出时分别调用 `onEnter`、`onExit`。每次由 `onUnitTurn({ battle, view, kindName, unit, panel, signal, ...ctx })` 给出一个动作，可以等待玩家输入。移动返回 `{ type:'move', x, y }`，攻击返回 `{ type:'attack', target }`，待机返回 `{ type:'wait' }`。按 `signal` 清理输入监听。见[控制器调度](../../engine/mod/ui/controllers.js)与[手动白兵](../../mods/wojiukankan/gameplay/manual-tactical/main.js)。
 
 <a id="custom"></a>
 
 ## 模组间通信
 
+读取当前军团成员城市、军团长和方针用 [office.corps](civil-queries.md#城市位置侦察和军团归属)。
+
 `mod.emit(name, game, detail)` 同步发送自定义事件，其他模组用 `mod.on` 接收。建议在名字前加模组 ID，避免撞名。接收者拿到自己的上下文和发送方传入的字段，避免在 `detail` 里覆盖 `state`、`game` 等通用字段。
 
 | 事件 | 谁发送 | 谁使用 |
 | --- | --- | --- |
-| `corps.success` | [军团自治](../../mods/gameplay/gameplay/corps/main.js)在任务成功且军团长仍属己方时传入 `leader` | [内政经验](../../mods/gameplay/gameplay/domestic-exp/main.js)按月结算管理经验 |
+| `corps.success` | [军团自治](../../mods/wojiukankan/gameplay/corps/main.js)在任务成功且军团长仍属己方时传入 `leader` | [内政经验](../../mods/wojiukankan/gameplay/domestic-exp/main.js)按月结算管理经验 |
 | `corps.note` | 内政经验在军团获得经验时传入 `text` | 军团自治把文字放入本次月报 |
 
 这两个事件由模组主动发送。只加载接收方时，没有发送方就不会收到通知。若联动是可选的，可以直接订阅。若功能必须依赖另一个模组，在 `mod.json` 的 `dependencies` 里声明对方 ID。
@@ -176,6 +194,24 @@
 
 ## 执行顺序和数据提供者
 
+### 只订阅需要的内容
+
+`mod.on`、`mod.modify` 和 `mod.rules.register` 的最后一个参数支持以下选择条件。省略条件时沿用原来的调用范围。
+
+```js
+mod.modify('officer.stat', n => n + 1, {keys:['war'], stable:true});
+mod.modify('battle.damage', n => n + 2, {kinds:['arc'], priority:10});
+mod.on('city.developed', ({state}) => state.set('last','land'), {actions:['land']});
+```
+
+| 选项 | 匹配内容 |
+| --- | --- |
+| `keys` | 事件的 `key`，例如属性名 `war`、`int`，或战绩事件的 `duel.wins` |
+| `kinds` | 优先看 `unit`，再看 `attacker`、`event.u`，匹配基础兵种或扩展兵种完整键。没有小队时看 `kind` |
+| `actions` | 事件的 `action`，例如 `land` |
+
+同一数组内任一项命中即可。多个条件需要同时命中，空数组不匹配任何值。条件在创建上下文前判断，未命中的回调不会执行。优先级和普通订阅一起排序。条件只看事件本身提供的字段，不从存档猜测缺少的值。只关心武力时，写 `keys:['war']` 可省去智力和人德查询时的回调。对于同一次选人中结果稳定的属性修改器，可以另外声明 [stable](development.md)。
+
 事件、数值、规则、菜单都可以在最后传入 `{ priority: -10 }`。数字越小越早执行，默认 0。数字相同时按模组加载顺序，再按登记顺序。清单里的优先级决定模组加载顺序，这里的优先级只作用于同一类、同名的回调。旧写法不用改。
 
 ```js
@@ -184,6 +220,8 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 ```
 
 在局内回调里用 `mod.providers.get('example.badges', game, { city })` 同步收集各提供者的结果，得到按优先级排序的数组，跳过 `undefined`。提供者用于合并多份数据，规则用于决定一个结果。需要有调用方读取提供者，才会运行。
+
+战略地图刷新时读取 `strategy.districts`。参见[军团自治](../../mods/wojiukankan/gameplay/corps/main.js)，返回由 `{ id, ids, color, name }` 组成的数组，分别给出军团编号（1 到 4）、城市编号列表、固定颜色和军团名称。只标记玩家的城市，未列出的己方城市按直辖处理。城名旁显示编号，开启「势力」时再画辖区分界线。
 
 事件、规则、数值和提供者传入城市对象时，上下文补充 `cityId`、`governor`（太守编号）、`faction`。传入武将对象时补充 `officerId`。已有字段优先。没有监听的钩子不会创建模组上下文，回调列表只在加载模组时排序。
 
@@ -199,16 +237,18 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `command.before` | 事件。在进入指令函数前通知，返回值不影响执行。 |
 | `command.failed` | 事件。不可执行、判定失败、招募被拒、搜索落空等情况，传入 `result`。 |
 | `command.after` | 事件。执行结束时传入 `result, success`，失败也会通知。实际开发收益仍看 `city.developed.gain`。 |
-| `command.cost` | 数值。按 `resource` 分金、米，修改开发、防灾、施舍、赏金、读书、治疗、购买装备、雇用的实付消耗。开发的原投入仍用于计算效果。 |
+| `command.cost` | 数值。按 `resource` 分金、米，修改开发、防灾、施舍、赏金、读书、治疗、购买装备、雇用和结盟的实付消耗。开发的原投入仍用于计算效果。搜索到付费录用时，报价和扣费都会查询 `hire` 费用。回调应保持无副作用，调用 `G.hire` 仍传搜索结果的原价 `price`，避免重复打折。 |
 | `command.bookCost` | 数值。玩家指令栏每次的书本消耗，非负整数，0 为免费。批量按次数累计，军团和电脑自行管理行动预算。 |
-| `command.successRate` | 数值。修改同盟报价、诱纳、离间的随机判定阈值。原版仍按原有随机表抽取。 |
-| `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。 |
+| `command.successRate` | 数值。修改同盟报价、诱纳、离间和招募的判定阈值。招募用 `action: "hire"`，`target` 是候选人编号。玩家和军团只在搜索遇到有心向的武将时判定，原值为 87.5 或 18.75。未改动时保留原版抽签。电脑按每名候选人的原判定值查询，执行人是太守。直接加入、自动投奔和付费雇用没有这次判定。 |
+| `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。玩家、军团和电脑读书都传 `school`。连续读书的费用预估也会用每次的最低收益查询，回调中请勿改动存档或抽签。 |
 
 指令事件覆盖 [commands.js](../../mods/vanilla/rulesets/vanilla/commands.js) 的开发、防灾、赏赐、施舍、读书、治疗、征兵、调动、运输、任命、买卖、买装备、搜索和雇用，以及 [diplomacy.js](../../mods/vanilla/rulesets/vanilla/diplomacy.js) 的外交指令。搜索后付费是 `hire`，同盟付款是 `payAlliance`，均不会重复扣书。出征、侦察、记录等界面流程不经过这些指令函数。原版电脑独立行动也不模拟点击指令。查询类回调在预览和结算时可能多次执行，请保持无副作用。
 
 <a id="officers"></a>
 
 ## 武将
+
+[战绩](statistics.md)、[特性与封号](traits.md)使用同一个武将编号。在回调中通过 `ctx.stats`、`ctx.traits` 和 `ctx.titles` 查询本局数据。带兵上限、换装、命中、暴击和掉落见[战斗扩展](combat.md)。
 
 | 名称 | 类型 | 时机与字段 |
 | --- | --- | --- |
@@ -225,11 +265,13 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `officer.loyaltyGain` | 数值 | 改变 `changeLoyalty` 的有符号增量，之后按上下限截断。 |
 | `officer.levelUpGain` | 数值 | 升级加武力前，收到 `officer, previousStats, key`，返回本次增量。 |
 
-`officer.stat` 已接入开发费用与效果、搜索、外交、继承、自动战力、战场计略、白兵与单挑的主要属性计算。用 `G.officerStat(game, id, 'int')` 读取加成后的智力。原始属性、读书成长上限和存档继续用基础值。临时加成不回写基础属性，成长强化也按基础体力上限结算。
+`officer.stat` 已接入开发费用与效果、搜索、外交、继承、自动战力、战场计略、白兵与单挑的主要属性计算。用 `G.officerStat(game, id, 'int')` 读取加成后的智力。武将资料、名单和战场面板显示加成后的武力、智力、人德，可以超过 100。资料中的括号表示已计入的属性变化。读书和升级按基础值判断能否成长，临时加成不回写存档基础属性，成长强化也按基础体力上限结算。
 
 <a id="cities"></a>
 
 ## 城市、征兵和运输
+
+[统一内政收益与单城征收预览](civil-queries.md)覆盖电脑、玩家及军团的结算流程。
 
 | 钩子 | 类型和用法 |
 | --- | --- |
@@ -263,10 +305,12 @@ mod.modify('city.transportLoss', (loss, { resource, amount }) =>
 | `faction.relationship` | 数值 | 按 `faction, target` 查询当前有效同盟月数。大于 0 时视为友军，用于出征判断、电脑目标、军团和势力栏。按方向查询，想让两边都停战需覆盖两个方向。外交菜单仍以实际条约为准。 |
 | `diplomacy.before` | 事件或规则 | 外交尝试前先发事件，再查同名规则。用 `mod.on` 观察，用 `mod.rules.register` 返回 false 或原因文字可让该次尝试不执行。默认允许。 |
 | `diplomacy.after` | 事件 | 每次尝试结束后提供 `result, success`，成功与否都可以记录。 |
-| `alliance.duration` | 数值 | 签约时修改期限，单位为月。玩家原值 12，电脑主动签约原值 10。双方写入同一个值。 |
-| `alliance.created` | 事件 | 双方条约写入后收到 `faction, target, duration, source`。只在期限大于 0 时通知。 |
+| `alliance.duration` | 数值 | 修改期限，单位为月。玩家付款时查询，电脑提出同盟时查询一次，实际签约沿用该期限。对方可能拒绝，请勿在此发放结盟奖励。玩家原值 12，电脑主动签约原值 10。回调收到 `faction, target, source, executor`。玩家的执行人是付款时传入的使者，电脑是君主。双方写入同一个值。 |
+| `alliance.created` | 事件 | 双方条约写入后收到 `faction, target, duration, source, executor`。由模组直接设立的同盟可以没有执行人。只在期限大于 0 时通知。 |
 | `alliance.broken` | 事件 | 主动解除已有条约后收到 `faction, target, remaining`。remaining 是解除前还剩几个月。 |
 | `alliance.expired` | 事件 | 换月扣减期限后，每对到期势力只通知一次，`faction` 为较小编号，`target` 为较大编号。 |
+
+结盟报价走 `command.cost` 的 `alliance` 动作。`resource` 为 `gold` 或 `rice`。玩家用 `G.allianceOffer` 获得已修正的 `quote`，调用 `G.payAlliance` 时直接传这个数和同一名使者，不会重复打折。电脑按原版实际转移的低字节金额询价。报价不变时保留原版的全额库存检查，报价变化后按新金额检查库存、显示和支付。
 
 外交的 `action` 包括 `alliance`（提议）、`payAlliance`（玩家付款）、`breakAlliance`（解约）、`lure`（诱纳）、`sow`（离间）。前 3 种的 `target` 是势力编号，后 2 种是武将编号。提议成功只代表对方报了价。统计正式结盟次数时只订阅 `alliance.created`，避免把提议和付款算两次。
 
@@ -284,15 +328,23 @@ mod.modify('alliance.duration', (months, { source }) =>
 ## 战争地图与单挑
 
 - `war.beforeStart` 规则在玩家、军团或电脑准备出征时收到 from、to、ids、commander、gold、rice 和 source，返回 false 可放弃本次出征。AI 之前的调兵筹粮仍保留。
+- [实际命中与追加施计](skills.md#实际命中率)用 `war.strategyProbability` 调整单次命中百分比、`war.strategyRetryChance` 调整未命中时免费重试的概率、`war.strategyRepeatChance` 调整命中时免费追加的概率。`war.strategyTickDamage` 调整延迟损兵。
+- [计策作用目标](strategy-area.md)用规则 `war.strategyTargets` 返回受影响的敌军及各自伤害倍率。
+- [计策射程](strategy-range.md)用 `war.strategyRange` 调整，选敌、电脑、命中预览和结算共用。
 - `war.dayStart` 和 `war.dayEnd` 事件提供 field、war、day。第一天部署完触发开始，守方结束行动换日时触发结束。读战场中断档不会重复发。
+- [战争地图持续状态](war-effects.md)通过 `mod.warEffects.register` 注册单位或整军效果。用 `field.addWarEffect` 施加或刷新，`war.effectApplied`、`war.effectExpired` 通知变化。
 - 数值 `war.foodCost` 按 side 调整每日耗粮，`war.moveCost` 按 unit、x、y、terrain 调整移动消耗，`war.attackRange` 调整普通攻击的横纵格数之和。
-- `war.strategyCost` 调整行动力（最低 1，ai=true 为电脑实扣），`war.strategyChance` 改命中门槛，`war.strategyEffect` 改兵力、体力、军粮损失或持续时间（key 为 soldiers、hp、rice、stop、qimen）。提供 unit、计策 id，命中和效果另有 target。
+- `war.strategyCost` 调整行动力（最低 1，ai=true 为电脑实扣），`war.strategyChance` 改命中门槛，`war.strategyEffect` 改兵力、体力、军粮损失或持续时间（key 为 soldiers、hp、rice、stop、qimen）。提供 unit、计策 id，命中和效果另有 target。效果回调中 `primaryTarget` 是施计时选中的主目标，`target` 是当前结算的单位。
 - 自动战斗用 `war.autoResolve` 规则调整攻方是否获胜，默认值为原判定，`war.captureChance` 数值调整败方幸存武将被俘几率。
 - 单挑按每招结算。数值 `duel.winChance` 改逐招命中门槛，`duel.damage` 改命中后的伤害，提供 duel、side、cmd。原版查表抽签的门槛不等于百分比。
 
 <a id="ai"></a>
 
 ## 电脑决策
+
+[内政收益、城市收入预览与电脑选城](civil-queries.md)说明 `city.civilGain`、`G.previewCityIncome` 和 `ai.targetScore` 的原始分数与首选路线。
+
+- [部队编成、补给和自动战斗](troops.md)包含 `ai.battleOrders`、`ai.battleTactic`、`war.foodCost`、`war.autoTroopStrength`、`war.autoOfficerStrength` 和 `war.autoStrength`。玩家指挥、电脑指挥和整场自动结算的区别见[联调指南](compatibility.md)。
 
 - 事件 `ai.turnStart`、`ai.turnEnd` 传入 faction。中断档接着结算内政时只补结束事件，带 resumed。
 - 数值 `ai.commandScore` 在 ai.policy 之后依次调整 attack、other、domestic 三个权重，全为零则只处理内政。`ai.targetScore` 给邻接敌城打分（city 为出发城，target 为目标编号），`ai.officerScore` 调整出征武将排序。高分优先。
@@ -302,7 +354,52 @@ mod.modify('alliance.duration', (months, { source }) =>
 
 ## 界面扩展
 
+要让玩家在模组管理页调参数，先看[参数类型、分组和预设](settings.md)。下列接口在游戏界面重绘时调用。可以返回文字、DOM 节点、`{label,value}`、`{label,render(close)}` 或这些内容组成的数组。没有要显示的内容时可以不返回。涉及扣费、加成或写入存档的操作放到点击回调或对应事件里。
+
+| 注册入口 | 显示位置 | 附加参数 |
+| --- | --- | --- |
+| `mod.ui.officer.badges(fn)` | 武将详情的势力、等级标签旁 | `officer, officerId, live`，平时 live 为空，战时可读 live.side 和当前兵力 |
+| `mod.ui.officer.composition(fn)` | 武将资料的编成区域 | [原版编成、当前编成与保存方法](troops.md) |
+| `mod.ui.battle.actions(fn)` | 白兵操作栏，手动控制模式也显示 | `battle, side, officer, officerId, round, paused, auto`，side 为玩家一方 a 或 d |
+| `mod.ui.battle.results(fn)` | 白兵结算的返回按钮上方 | `battle, side, officer, officerId, round, result`，result 是本次白兵结算 |
+| `mod.ui.war.results(fn)` | 大地图战争的双方战损表下方 | `war, side, win, result, settlement, before, start`。side 为 att 或 def，result 和 settlement 同 war.end，before 是双方结算前的武将编号列表，start 按编号记录开战兵数 |
+
+自动结算没有打开战报时，界面回调不会执行。要在两条路径上记录战绩，用[战绩统计](statistics.md)和结算事件。武将卡对相同兵种、效果、来源、强度、层数和剩余时间的多个小队只显示一枚标记，每队的实际效果仍独立结算。
+
+```js
+export function register(mod) {
+  mod.ui.battle.actions(({ui, battle, side}) => ui.h('button', {
+    class:'tq-btn',
+    onclick:() => ui.toast(String(battle.side[side].tp)),
+  }, '查计策点'));
+  mod.ui.battle.results(({side, result}) => ({
+    label:'我方损兵', value:side === 'a' ? result.lossA : result.lossD,
+  }));
+}
+```
+
 在 register 中调用 `mod.ui.officer.fields(fn)`、`mod.ui.city.fields(fn)`，返回 {label,value} 或 DOM 节点。`mod.ui.officer.tabs`、`mod.ui.city.tabs`、`mod.ui.faction.tabs` 返回 {label,render(close)}，点击后在独立面板展示 render 返回的节点。城市详情沿用侦察限制。也可用 `mod.ui.slot('city.fields', fn, {priority:10})`。
+
+`mod.ui.officer.art(fn)` 可以按武将的 `key` 覆盖立绘。选君主页也会调用，`game` 为 `null`，请用 `source.scenario` 和 `source.map` 判断剧本与地图。回调还收到 `officerId`、`kind` 和 `mood`。按优先级从小到大取第一个非空 URL 字符串，未覆盖的图片沿用当前立绘包。图片不写入存档，战斗造型仍由 `artOf` 决定。
+
+| kind | 用途 | mood |
+| --- | --- | --- |
+| `portrait` | 武将资料的主立绘 | `null` |
+| `halfbody` | 选君主、战斗大图和结局的半身像 | `null` |
+| `face` | 名册、对白等处的头像 | `calm`、`angry`、`joy`、`grief` |
+
+下面的例子共用一张头像。若准备了四张表情图，可在 `kind === 'face'` 时用 `mood` 拼接文件名。ZIP 动态路径用 `mod.asset` 从当前玩法目录取图，内置版相对脚本地址解析。
+
+```js
+export function register(mod) {
+  const folders = {portrait:'portraits', halfbody:'halfbody', face:'faces'};
+  mod.ui.officer.art(({source, key, kind}) => {
+    if (source.scenario !== 'japan-sengoku-1560' || key !== 'sg_oda_nobunaga') return;
+    const path = `art/${folders[kind]}/${key}.webp`;
+    return mod.asset ? mod.asset(path) : new URL(path, import.meta.url).href;
+  });
+}
+```
 
 `mod.ui.map.markers` 返回 [{cityId,label}]，`mod.ui.map.overlays` 返回不拦截点击的地图覆盖节点。`mod.ui.hud.widgets` 在顶栏显示节点。`mod.ui.settings` 给管理页增加节点，收到 draft 设置草稿。`mod.ui.scenarioSelect` 给开局页增加节点。界面重绘时会再次调用，避免在里面发奖励。标题页的 game 可以为空。
 
@@ -312,7 +409,7 @@ mod.modify('alliance.duration', (months, { source }) =>
 
 ## 数据注册
 
-`mod.traits`、`skills`、`strategies`、`items`、`equipment`、`troops`、`buildings`、`technologies`、`events`、`officers`、`factions`、`scenarios` 都支持 register、get、list。登记时返回 `模组ID/条目ID`，同一类别在本 MOD 内的 id 应唯一。加载完再调用 get('farm')、get('other/farm') 或 list() 查询。只把键和游戏进度存入 state。条目本身不会写进存档。
+`mod.traits`、`titles`、`effects`、`skills`、`strategies`、`items`、`equipment`、`troops`、`buildings`、`technologies`、`events`、`officers`、`factions`、`scenarios` 都支持 register、get、list。登记时返回 `模组ID/条目ID`，同一类别在本 MOD 内的 id 应唯一。加载完再调用 get('farm')、get('other/farm') 或 list() 查询。只把键和游戏进度存入 state。条目本身不会写进存档。
 
 ```js
 mod.traits.register({
@@ -323,7 +420,7 @@ mod.traits.register({
 });
 ```
 
-when 决定该条目的 modifiers 和 on 是否生效。已分配的技能还会检查持有人。历史事件可挂到 month.start。技能分配、提供 cast 的战争计策、装备加成和掉落见[技能开发指南](skills.md)。剧本有内置选择入口。单独注册名称不会自动增加装备栏、兵种动画、武将编号或势力席位。新增地图实体仍可使用数据包。
+武将个人特性可以用 [traits.assign 和局内特性接口](traits.md) 分配。when 决定该条目的 modifiers 和 on 是否生效。已分配的技能还会检查持有人。历史事件可挂到 month.start。技能分配、提供 cast 的战争计策、装备加成和掉落见[技能开发指南](skills.md)。剧本有内置选择入口。[扩展兵种](troops.md)要指定基底并加入编成才会参战。单独注册名称不会自动增加装备栏、兵种动画、武将编号或势力席位。新增地图实体仍可使用数据包。
 
 <a id="scenarios"></a>
 

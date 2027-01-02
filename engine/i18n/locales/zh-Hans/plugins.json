@@ -61,6 +61,7 @@
  "plugins.readme": "说明",
  "plugins.bundleReadme": "整包说明",
  "plugins.default": "恢复默认",
+ "plugins.presets": "参数预设",
  "plugins.settings": "参数设置",
  "plugins.configHint": "新局采用此设置，已有存档沿用原值。",
  "plugins.up": "上移",

@@ -29,16 +29,16 @@
 
 在 `bundle.json` 旁边放一份 `README.md`，发布整个项目时会自动打进 ZIP，对应管理页的「整包说明」。组件的说明放在各自清单旁边，例如 `gameplay/traits/readme.md`。ZIP 内的 README 文件名不区分大小写。游戏能显示标题、列表、表格和代码，外部链接和图片只显示文字。
 
-每个项目只有一份源码，放在 `mods/<目录名>/` 下。内置项目按 [mods/index.json](../../mods/index.json) 中的目录顺序发现。每个目录的 `bundle.json` 提供项目 ID 和各组件列表。项目 ID 用于安装和更新，玩法 ID 决定设置、依赖和存档键。例如[我就看看 · 五项玩法合集](../../mods/gameplay/bundle.json)的项目 ID 是 `gameplay`，「我就看看 · 军团自治」的玩法 ID 仍为 `corps`。整包安装、更新与卸载，五个玩法的开关和设置各自保存。
+每个项目只有一份源码，放在 `mods/<目录名>/` 下。内置项目按 [mods/index.json](../../mods/index.json) 中的目录顺序发现。每个目录的 `bundle.json` 提供项目 ID 和各组件列表。项目 ID 用于安装和更新，玩法 ID 决定设置、依赖和存档键。例如[我就看看 · 玩法与剧本合集](../../mods/wojiukankan/bundle.json)的项目 ID 是 `gameplay`，「我就看看 · 军团自治」的玩法 ID 仍为 `corps`。整包安装、更新与卸载，九个玩法的开关和设置各自保存。
 
 [示例合集](../../mods/examples/bundle.json)演示混合内容的目录结构。关羽火攻在 gameplay 下，十城试局和江南扩城各有一份地图和一份剧本。这两个剧本通过 map 字段绑定地图。「五城决胜」复用十城地图，选用速战规则集。加城样例在 packs 下，单独从标题画面选择。运行 `pack examples` 发布全部示例，运行 `pack sample-10` 只发布十城地图和同名剧本。
 
 [原版项目](../../mods/vanilla/bundle.json)内 `rulesets/vanilla/` 由引擎同步导入，七个秘策在 gameplay 下。这个项目依赖引擎模块，不作为可选 ZIP 发布。普通玩法用相对路径引用组件自己的文件。地图清单中的 maps/<id>/… 属于逻辑路径，目录变更无需修改地图引用和存档。
 
 ```sh
-node tools/mods/bundle.mjs pack gameplay
+node tools/mods/bundle.mjs pack wojiukankan
 node tools/mods/bundle.mjs pack examples
-node tools/mods/bundle.mjs combine sample-10 gameplay --id ten-cities --name 十城试局
+node tools/mods/bundle.mjs combine sample-10 wojiukankan --id ten-cities --name 十城试局
 node tools/mods/bundle.mjs check dist/mods/ten-cities.zip
 ```
 
@@ -51,15 +51,15 @@ node tools/mods/bundle.mjs check dist/mods/ten-cities.zip
 制作剧本、地图、玩法、规则集或数据包时，照常填写简体中文。运行 `pack` 或 `combine` 就会从要发布的内容中提取用字，在 ZIP 里写入 `locales/zh-Hant.json` 并自动登记路径。打包不改源码，不执行玩法脚本。外部模组无需改动 `engine/i18n/zhtable.js`。
 
 ```sh
-node tools/mods/bundle.mjs pack ctxpilot-scenarios
-node tools/mods/bundle.mjs check dist/mods/ctxpilot-scenarios.zip
+node tools/mods/bundle.mjs pack ctxpilot
+node tools/mods/bundle.mjs check dist/mods/ctxpilot.zip
 ```
 
 第一次打包会下载 OpenCC ver.1.2.0 的文本词典，缓存于 `~/.cache/hd2d-opencc/ver.1.2.0/`。之后可离线使用。没有缓存又无法下载时，工具会提示并保留已有转换词条，仍会生成 ZIP。恢复联网后重新打包即可补全自动转换。游戏运行时不下载词典。
 
 ### 指定人名和地名的写法
 
-如需指定译法或在源码页面直接预览，先运行 `node tools/mods/bundle.mjs hant ctxpilot-scenarios`，把最后的参数换成自己的项目名。命令会更新**项目根目录**的转换表，并在 `bundle.json` 中登记以下字段。
+如需指定译法或在源码页面直接预览，先运行 `node tools/mods/bundle.mjs hant ctxpilot`，把最后的参数换成自己的项目名。命令会更新**项目根目录**的转换表，并在 `bundle.json` 中登记以下字段。
 
 ```json
 {

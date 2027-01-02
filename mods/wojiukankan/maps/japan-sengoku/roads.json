@@ -1,0 +1,370 @@
+{
+  "matsumae": [
+    "hirosaki"
+  ],
+  "hirosaki": [
+    "sannohe",
+    "hiyama",
+    "matsumae"
+  ],
+  "sannohe": [
+    "shizukuishi",
+    "hirosaki"
+  ],
+  "shizukuishi": [
+    "hiyama",
+    "teraike",
+    "sannohe"
+  ],
+  "hiyama": [
+    "yokote",
+    "hirosaki",
+    "shizukuishi"
+  ],
+  "yokote": [
+    "yamagata",
+    "teraike",
+    "hiyama"
+  ],
+  "teraike": [
+    "iwadeyama",
+    "odaka",
+    "shizukuishi",
+    "yokote"
+  ],
+  "iwadeyama": [
+    "yamagata",
+    "yonezawa",
+    "teraike"
+  ],
+  "yamagata": [
+    "yonezawa",
+    "shibata",
+    "yokote",
+    "iwadeyama"
+  ],
+  "yonezawa": [
+    "kurokawa",
+    "odaka",
+    "iwadeyama",
+    "yamagata"
+  ],
+  "kurokawa": [
+    "shibata",
+    "shirakawa",
+    "yonezawa"
+  ],
+  "odaka": [
+    "shirakawa",
+    "ota",
+    "teraike",
+    "yonezawa"
+  ],
+  "shirakawa": [
+    "utsunomiya",
+    "ota",
+    "kurokawa",
+    "odaka"
+  ],
+  "ota": [
+    "utsunomiya",
+    "koga",
+    "odaka",
+    "shirakawa",
+    "kururi"
+  ],
+  "utsunomiya": [
+    "minowa",
+    "koga",
+    "shirakawa",
+    "ota"
+  ],
+  "koga": [
+    "edo",
+    "kawagoe",
+    "ota",
+    "utsunomiya"
+  ],
+  "edo": [
+    "kururi",
+    "kawagoe",
+    "odawara",
+    "koga"
+  ],
+  "kururi": [
+    "ota",
+    "edo"
+  ],
+  "kawagoe": [
+    "minowa",
+    "odawara",
+    "koga",
+    "edo"
+  ],
+  "odawara": [
+    "kofu",
+    "sunpu",
+    "edo",
+    "kawagoe"
+  ],
+  "minowa": [
+    "usui",
+    "kasugayama",
+    "utsunomiya",
+    "kawagoe"
+  ],
+  "usui": [
+    "ueda",
+    "minowa"
+  ],
+  "shibata": [
+    "kasugayama",
+    "yamagata",
+    "kurokawa"
+  ],
+  "kasugayama": [
+    "kaizu",
+    "toyama",
+    "minowa",
+    "shibata"
+  ],
+  "kaizu": [
+    "ueda",
+    "fukashi",
+    "kasugayama"
+  ],
+  "ueda": [
+    "kofu",
+    "fukashi",
+    "usui",
+    "kaizu"
+  ],
+  "kofu": [
+    "sunpu",
+    "takato",
+    "odawara",
+    "ueda"
+  ],
+  "fukashi": [
+    "takato",
+    "toyama",
+    "kaizu",
+    "ueda"
+  ],
+  "takato": [
+    "gifu",
+    "okazaki",
+    "kofu",
+    "fukashi"
+  ],
+  "sunpu": [
+    "hikuma",
+    "odawara",
+    "kofu"
+  ],
+  "hikuma": [
+    "okazaki",
+    "sunpu"
+  ],
+  "okazaki": [
+    "kiyosu",
+    "takato",
+    "hikuma"
+  ],
+  "kiyosu": [
+    "gifu",
+    "ise",
+    "okazaki"
+  ],
+  "gifu": [
+    "gujo",
+    "sekigahara",
+    "takato",
+    "kiyosu"
+  ],
+  "gujo": [
+    "toyama",
+    "ichijodani",
+    "gifu"
+  ],
+  "toyama": [
+    "kanazawa",
+    "kasugayama",
+    "fukashi",
+    "gujo"
+  ],
+  "kanazawa": [
+    "ichijodani",
+    "toyama"
+  ],
+  "ichijodani": [
+    "odani",
+    "wakasa",
+    "gujo",
+    "kanazawa"
+  ],
+  "odani": [
+    "sekigahara",
+    "kyoto",
+    "ichijodani"
+  ],
+  "sekigahara": [
+    "kyoto",
+    "ise",
+    "gifu",
+    "odani"
+  ],
+  "ise": [
+    "nara",
+    "kiyosu",
+    "sekigahara"
+  ],
+  "kyoto": [
+    "nara",
+    "osaka",
+    "tanba",
+    "wakasa",
+    "odani",
+    "sekigahara"
+  ],
+  "wakasa": [
+    "tanba",
+    "ichijodani",
+    "kyoto"
+  ],
+  "tanba": [
+    "himeji",
+    "tottori",
+    "kyoto",
+    "wakasa"
+  ],
+  "nara": [
+    "osaka",
+    "saika",
+    "ise",
+    "kyoto"
+  ],
+  "osaka": [
+    "saika",
+    "himeji",
+    "kyoto",
+    "nara"
+  ],
+  "saika": [
+    "shozui",
+    "nara",
+    "osaka"
+  ],
+  "himeji": [
+    "tottori",
+    "okayama",
+    "shozui",
+    "tanba",
+    "osaka"
+  ],
+  "tottori": [
+    "toda",
+    "okayama",
+    "tanba",
+    "himeji"
+  ],
+  "okayama": [
+    "koriyama",
+    "sanuki",
+    "himeji",
+    "tottori"
+  ],
+  "toda": [
+    "koriyama",
+    "yamaguchi",
+    "tottori"
+  ],
+  "koriyama": [
+    "yamaguchi",
+    "yuzuki",
+    "okayama",
+    "toda"
+  ],
+  "yamaguchi": [
+    "shimonoseki",
+    "toda",
+    "koriyama"
+  ],
+  "shimonoseki": [
+    "kokura",
+    "yamaguchi"
+  ],
+  "shozui": [
+    "sanuki",
+    "oko",
+    "saika",
+    "himeji"
+  ],
+  "sanuki": [
+    "yuzuki",
+    "okayama",
+    "shozui"
+  ],
+  "yuzuki": [
+    "oko",
+    "funai",
+    "koriyama",
+    "sanuki",
+    "nakamura"
+  ],
+  "oko": [
+    "nakamura",
+    "shozui",
+    "yuzuki"
+  ],
+  "nakamura": [
+    "yuzuki",
+    "oko"
+  ],
+  "kokura": [
+    "dazaifu",
+    "funai",
+    "shimonoseki"
+  ],
+  "dazaifu": [
+    "saga",
+    "kumamoto",
+    "kokura"
+  ],
+  "saga": [
+    "omura",
+    "kumamoto",
+    "dazaifu"
+  ],
+  "omura": [
+    "kumamoto",
+    "saga"
+  ],
+  "funai": [
+    "kumamoto",
+    "tonokori",
+    "yuzuki",
+    "kokura"
+  ],
+  "kumamoto": [
+    "hitoyoshi",
+    "dazaifu",
+    "saga",
+    "omura",
+    "funai"
+  ],
+  "hitoyoshi": [
+    "tonokori",
+    "kagoshima",
+    "kumamoto"
+  ],
+  "tonokori": [
+    "kagoshima",
+    "funai",
+    "hitoyoshi"
+  ],
+  "kagoshima": [
+    "hitoyoshi",
+    "tonokori"
+  ]
+}

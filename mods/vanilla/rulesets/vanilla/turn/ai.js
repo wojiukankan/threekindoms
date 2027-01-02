@@ -1,17 +1,20 @@
+import { warring } from '../warring.js';
+import { prepareCampaign } from './campaign.js';
 import { bindRule, rule } from '../../../../../engine/core/ruleset.js';
 import { canInvade, debutYear } from '../balance.js';
-import { aiAttempt, endDiplomacy, relationship, treaty } from '../relations.js';
-import { successRate } from '../command-hooks.js';
-import { draftRate, cityCap, resourceGain, delivered, population } from '../city-hooks.js';
+import { aiAttempt, endDiplomacy, relationship, proposeTreaty } from '../relations.js';
+import { commandCost, effect, successRate } from '../command-hooks.js';
+import { draftRate, cityCap, resourceGain, delivered, civilGain } from '../city-hooks.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
 // faction/difficulty/situation weights (`10:A19C` uses D4AD, so sums above 16 never reach the last
 // branches), then attack/vacant expansion, inner moves + BD7A reinforcement, diplomacy, or domestic work.
-import { studyAllowed, changeLoyalty } from '../commands.js';
+import { studyAllowed, changeLoyalty, changeEquipment, troopCap } from '../commands.js';
 import { stat, data, rng, NONE, SERVING, UNAPPEARED, RONIN, roads, citiesOf, troopsOf, isRuler, officerCity, maxHp } from '../../../../../engine/core/game/context.js';
 import { recruitLoyalty, searchQueue, preferLost } from '../officers.js';
 import { books } from '../opening.js';
 import { canMarch, setupWar, occupyEmpty, autoBattle } from '../battle/warcore.js';
+import { marchFoodCost } from '../../../../../engine/core/battle/armies.js';
 import { phantomWar } from './ahuinan.js';
 import { tableDraws } from '../random.js';
 
@@ -48,7 +51,8 @@ const playTurn = rule('aiTurn', async function playTurn(g,f,io) {
   const spend = (n) => (pts -= n) > 0;
   // A war on the player hands over the points left at that moment: a war suspended on the field (战场中断, engine/core/save/suspend.js)
   // resumes the rest of this turn through aiDomestic with them, as the turn itself goes on below once the war is settled.
-  const base = io; io = { ...base, war: (war) => base.war(war, { faction: f, pts }) };
+  const base = io;
+  io = { ...base, war: (war, announced) => base.war(war, announced ? { faction:f, pts, announced:true } : { faction:f, pts }) };
   // A00F is entered twice per turn and runs the whole prelude each time: phase 0 then reads the weights (A043),
   // phase 1 draws from them (A19C), so the second pass does not change them.
   housekeeping(g, f, r, spend);
@@ -57,8 +61,8 @@ const playTurn = rule('aiTurn', async function playTurn(g,f,io) {
     w = w.map((n,i)=>Math.max(0,Math.floor(mods.modify('ai.commandScore',g,n,{faction:f,action:['attack','other','domestic'][i]}))));
   }
   // An empty draw range would never terminate. Keep a custom table immutable.
-  const total=w[0]+w[1]+w[2];
-  if (!Number.isFinite(total) || total<=0) w=[0,0,1];
+  let total=w[0]+w[1]+w[2];
+  if (!Number.isFinite(total) || total<=0) { w=[0,0,1]; total=1; }
   if (pts > 0) housekeeping(g, f, r, spend);
   if (pts > 0) plan.prelude?.(g, f, spend);
   if (pts <= 0 || g.over) return;
@@ -69,16 +73,23 @@ const playTurn = rule('aiTurn', async function playTurn(g,f,io) {
   // (weights 15/5/6, gate 20: 24.6% of turns, not 18.8%), and the remake took fewer empty cities than the
   // original (docs/dev/pitfalls/rules.md, 123@devblog).
   const td = tableDraws(r), x = td(Math.min(16, w[0] + w[1] + w[2]), 15);
-  if (x < w[0]) {
-    await attackBranch(g, f, r, io, spend, td(100));
-  } else if (x < w[0] + w[1]) {
+  const campaign=warring(g);
+  const count=campaign ? g.factions.filter(h=>h.ruler!=null).length : 0;
+  const boost=count<=2 ? 2 : count<=5 ? 1.5 : count<=10 ? 1.2 : 1;
+  if (campaign ? r(100)<Math.min(95,boost*100*w[0]/total) : x < w[0]) {
+    const fronts=campaign ? Math.min(4,1+Math.floor(citiesOf(g,f).length/12)) : 1;
+    for (let i=0;i<fronts && pts>0 && !g.over;i++) {
+      if (i && !spend(10)) break;
+      if (await attackBranch(g,f,r,io,spend,td(100))!=='war' || g.factions[f].ruler==null) break;
+    }
+  } else if (campaign ? r(w[1]+w[2]||1)<w[1] : x < w[0] + w[1]) {
     // B49C/B5FC: 10 of 50 → diplomacy, otherwise B4AC → BD7A; both then enter BEC7.
     const diplomacy = r(50)<10;
     if (mods.has('ai.diplomacyDecision') ? mods.rule('ai.diplomacyDecision',g,diplomacy,{faction:f}) : diplomacy) {
       const y = r(90); await (y < 30 ? incite : y < 60 ? recruit : ally)(g, f, r, io);
     } else if ((!mods.has('ai.defenseDecision') || mods.rule('ai.defenseDecision',g,true,{faction:f})) && redeploy(g, f, spend) && pts > 0) reinforce(g, f, spend);
   }
-  aiDomestic(g, f, pts, r);
+  if (!campaign || (!g.over && g.factions[f].ruler!=null)) aiDomestic(g, f, pts, r);
 });
 
 // BEC7's domestic loop with `pts` points left: the end of every AI turn (aiTurn), and the rest of one whose war on the
@@ -160,6 +171,23 @@ const moveTo = (g, f, from, to, id) => {
   if (mods.has('officer.moved')) mods.emit('officer.moved',g,{officer:g.officers[id],from:from.id,to:to.id,city:to,source:'ai'});
 };
 
+// Keep the best score only for this scan. Legacy callbacks may vary between
+// reads, including the original first comparison against self in redeploy.
+function bestSlot(ids, score, compareSelf = false) {
+  let best = 0;
+  if (!mods.stableStats) {
+    for (let i=compareSelf ? 0 : 1; i<ids.length; i++)
+      if (score(ids[i]) >= score(ids[best])) best=i;
+  } else if (ids.length > 1) {
+    let top=score(ids[0]);
+    for (let i=1; i<ids.length; i++) {
+      const n=score(ids[i]);
+      if (n >= top) { best=i; top=n; }
+    }
+  }
+  return best;
+}
+
 // A00F prelude: ruler retreat (C50E), talent search (C5D2/C6CC), medical (C79A), governor (C9A5), rice sale (CC12).
 export const housekeeping = rule('housekeeping', function housekeeping(g, f, r, spend) {
   const D = data(), ruler = g.factions[f].ruler, aff = preferLost(g, f) ? [] : D.rules.search_preference[String(f)] || [], odds = policy(g, f).searchOdds;
@@ -174,13 +202,13 @@ export const housekeeping = rule('housekeeping', function housekeeping(g, f, r, 
         const o = g.officers[id];
         if (debutYear(g,id) > g.year) break;
         if (o.status !== UNAPPEARED) continue;
-        if (r(100) < (aff.includes(id) ? 90 : odds.miss) && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
+        if (r(100) < successRate(g,aff.includes(id) ? 90 : odds.miss,'hire',c,c.officers[0],id,'ai') && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
       }
     }
     if (r(100) < odds.ronin && c.officers.length < 10) {
       // C6CC (好战 odds.ronin/roninMiss): every ronin spends its affinity draw (C66F 10/90) before the here-or-adjacent check.
       const near = [c.id, ...roads(c.id)];
-      const o = g.officers.find((x) => x.status === RONIN && r(100) < (aff.includes(x.id) ? 90 : odds.roninMiss) && near.includes(x.loc));
+      const o = g.officers.find((x) => x.status === RONIN && r(100) < successRate(g,aff.includes(x.id) ? 90 : odds.roninMiss,'hire',c,c.officers[0],x.id,'ai') && near.includes(x.loc));
       if (o && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; o.loyalty = policy(g, f).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[ruler],'virtue'), o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); }
     }
   }
@@ -190,7 +218,10 @@ export const housekeeping = rule('housekeeping', function housekeeping(g, f, r, 
   for (const c of citiesOf(g, f)) {
     if (!c.officers.length) continue;
     let gov = c.officers.findIndex((id) => g.officers[id].loyalty === 100);
-    if (gov < 0) c.officers.forEach((id, i) => { if (gov < 0 || g.officers[id].loyalty + stat(g,g.officers[id],'virtue') >= g.officers[c.officers[gov]].loyalty + stat(g,g.officers[c.officers[gov]],'virtue')) gov = i; });
+    if (gov < 0) {
+      const score = id => g.officers[id].loyalty + stat(g,g.officers[id],'virtue');
+      gov = bestSlot(c.officers,score);
+    }
     [c.officers[0], c.officers[gov]] = [c.officers[gov], c.officers[0]];
     if (gov > 0 && mods.has('officer.appointed')) mods.emit('officer.appointed',g,{officer:g.officers[c.officers[0]],city:c,previous:c.officers[gov],source:'ai'});
     if (gov > 0) mods.emit('city.governorChanged', g, { city:c, previous:c.officers[gov], id:c.officers[0] });
@@ -298,7 +329,7 @@ const cover = (g, f, c, k, need, spend) => { while (c[k] < need) { const t = req
 // A481 (and BD7A): fill one officer to 1000. Reserve strictly above the need transfers directly; otherwise buy
 // floor((need-reserve)/100)+1 hundreds at 20 gold each (an exact match still buys one extra hundred).
 function fillPlan(g,c,o) {
-  const need = 1000 - o.soldiers;
+  const need = troopCap(g,o.id) - o.soldiers;
   if (c.reserve > need) return { cost:0, reserve:c.reserve-need };
   const {gain,cost} = draftRate(g,c,'ai');
   if (!gain) return null;
@@ -308,7 +339,9 @@ function fillPlan(g,c,o) {
 function fill(g,c,o,plan,paid) {
   if (paid) c.gold -= plan.cost;
   c.reserve = Math.min(cityCap(g,c,'reserve',9999),plan.reserve);
-  o.soldiers = 1000;
+  const before=o.soldiers;
+  o.soldiers = troopCap(g,o.id);
+  if (before!==o.soldiers) mods.emit('officer.troopsChanged',g,{officer:o,city:c,before,delta:o.soldiers-before,source:'ai'});
 }
 
 // A79C: the first n officers by floor(war/2)+loyalty, loyalty 100 excluded, last slot on ties.
@@ -331,6 +364,14 @@ async function attackBranch(g, f, r, io, spend, gate) {
 }
 
 const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) {
+  if (warring(g)) {
+    const march=prepareCampaign(g,f,r,spend,policy(g,f).pickTarget?.(g,f),moveTo,cover);
+    if (!march || !canMarch(g,march,'ai')) return false;
+    const interactive=!g.factions[g.cities[march.to].faction].ai;
+    const result=await dispatch(g,f,io,march);
+    // Resuming a suspended player battle continues directly with domestic orders.
+    return interactive ? 'playerWar' : result;
+  }
   if (gate < (g.level === 2 ? 30 : 20)) return vacant(g, f, r, spend); // A1C5, drawn with the dispatch above
   const open = canInvade(g);
   if (!open) return false;
@@ -342,8 +383,9 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
     for (const city of citiesOf(g,f)) for (const n of roads(city.id)) {
       const t=g.cities[n];
       if (t.faction===NONE || t.faction===f || relationship(g,f,t.faction)>0) continue;
-      const base = preferred?.target===n && preferred.source===city.id ? 100 : -t.officers.length;
-      const score = mods.modify('ai.targetScore',g,base,{faction:f,city,target:n});
+      const isPreferred = preferred?.target===n && preferred.source===city.id;
+      const baseScore = isPreferred ? 100 : -t.officers.length;
+      const score = mods.modify('ai.targetScore',g,baseScore,{faction:f,city,target:n,baseScore,preferred:isPreferred});
       if (score>best || (score===best && (n!==target || city.officers.length>=g.cities[source].officers.length))) {
         best=score; target=n; source=city.id;
       }
@@ -376,13 +418,13 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
   if (early) {
     n = outCount(g, src.officers.length, r, plan.keepDrop); ids = marchers(g, src, n);
     if (!ids.length || ids.length >= src.officers.length) return false;
-    if (!plan.strengthCheck(g, g.cities[target], ids.length)) return false;
+    if (!plan.strengthCheck(g, g.cities[target], ids.length, ids)) return false;
   }
-  // A45C/A481: every officer in the source to 1000, 2 points each. Short of gold, A55C requisitions it; when
+  // A45C/A481: every officer in the source to capacity, 2 points each. Short of gold, A55C requisitions it; when
   // no city can pay, the whole attack is dropped for domestic work (no one marches under strength).
   for (const id of [...src.officers]) {
     const o = g.officers[id];
-    if (o.soldiers >= 1000) continue;
+    if (o.soldiers >= troopCap(g,id)) continue;
     const draft = fillPlan(g,src,o);
     if (!draft) return false;
     const t = cover(g, f, src, 'gold', draft.cost, spend);
@@ -390,19 +432,34 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
     fill(g,src,o,draft,true);
     if (!spend(2)) return true;
   }
-  // A6C9: marching count and supplies (rice 120 each, gold 100 each ± draw100), requisitioned or → domestic.
-  if (!early) n = outCount(g, src.officers.length, r, plan.keepDrop);
-  const rice = n * 120, gold = Math.max(0, n * 100 + (r(256) >= 128 ? 1 : -1) * r(100));
+  // A6C9 budgets for n full officers before A79C excludes loyal officers.
+  // Only select earlier when a supply rule needs the actual filled roster.
+  const quote = mods.has('officer.troopCap') || mods.has('troops') || mods.has('war.foodCost');
+  if (!early) {
+    n = outCount(g, src.officers.length, r, plan.keepDrop);
+    if (quote) ids = marchers(g, src, n);
+  }
+  const rice = quote ? marchFoodCost(g,{ from:source, to:target, ids }) : n * 120;
+  const gold = Math.max(0, n * 100 + (r(256) >= 128 ? 1 : -1) * r(100));
   for (const [k, amt] of [['gold', gold], ['rice', rice]]) { const t = cover(g, f, src, k, amt, spend); if (t !== true) return t === null; }
-  if (!early) { ids = marchers(g, src, n); if (!ids.length || ids.length >= src.officers.length) return false; }
+  if (!early) { ids ??= marchers(g, src, n); if (!ids.length || ids.length >= src.officers.length) return false; }
   if (!canMarch(g,{from:source,to:target,ids,commander:ids[0],gold,rice},'ai')) return false;
+  return dispatch(g,f,io,{from:source,to:target,ids,gold,rice});
+});
+
+async function dispatch(g,f,io,{from:source,to:target,ids,gold,rice}) {
+  // Ask while the governor and garrison still belong to the city. setupWar moves them into the battle.
+  const city = g.cities[target], control = {};
+  if (!g.factions[city.faction].ai && mods.has('war.defenseControl')) {
+    await mods.sequence('war.defenseControl',g,{city,from:source,attacker:f,ids,commander:ids[0],control});
+  }
   const war = setupWar(g, { from: source, to: target, ids, commander: ids[0], gold, rice });
-  if (!g.factions[war.defender].ai) { await io.war(war); return 'war'; }
+  if (!g.factions[war.defender].ai && !control.automatic) { await io.war(war, control.announced); return 'war'; }
   const res = autoBattle(g, war);
   await io.event({ type: 'autobattle', war, res });
-  await io.afterWar(war);
+  await io.afterWar(war,res);
   return 'war'; // one expedition per turn
-});
+}
 
 function vacant(g, f, r, spend) {
   // B10E: average officers over own frontier cities (else all); <2 → abandon a city, 2–3 → domestic,
@@ -471,8 +528,7 @@ function redeploy(g, f, spend) {
         let dst = null;
         for (const c of g.cities) if (c !== src && (c === home || (c.faction === f && isFront(g, f, c))) && c.officers.length < 10 && link(src.id, c.id) && (dst == null || c.officers.length < dst.officers.length)) dst = c;
         if (!dst) break;
-        let pick = src.officers[0];
-        for (const id of src.officers) if (stat(g,g.officers[id],'war') >= stat(g,g.officers[pick],'war')) pick = id;
+        const pick = src.officers[bestSlot(src.officers,id => stat(g,g.officers[id],'war'),true)];
         moveTo(g, f, src, dst, pick);
         if (!spend(2)) return false;
       }
@@ -489,7 +545,7 @@ function reinforce(g, f, spend) {
   for (const c of citiesOf(g, f)) {
     if ((c.gold & 255) * 256 < 300) continue;
     c.officers.forEach((id, i) => {
-      if (g.officers[id].soldiers >= 1000) return;
+      if (g.officers[id].soldiers >= troopCap(g,id)) return;
       const s = i === 0 ? 100 : stat(g,g.officers[id],'war');
       if (s >= top) { top = s; best = { c, o: g.officers[id] }; }
     });
@@ -513,7 +569,7 @@ function develop(field) {
   return (g, c, r) => {
     const cost = 10 + r(14);
     if (c.gold < cost) return false;
-    const gain = devGain(g, c, cost);
+    const gain = civilGain(g,c,field,devGain(g,c,cost),'ai',c.officers[0]);
     c.gold -= cost;
     c.gov = Math.min(cityCap(g,c,'gov'), c.gov + (gain >= 31 ? 2 : 1));
     const before = c[field];
@@ -538,7 +594,7 @@ export const DO = {
     const gain = devGain(g, c, cost);
     c.gold -= cost;
     c.gov = Math.min(cityCap(g,c,'gov'), c.gov + 1);
-    c.pop = Math.min(cityCap(g,c,'pop'), c.pop + population(g,c,Math.floor(gain/2),'ai',c.officers[0]));
+    c.pop = Math.min(cityCap(g,c,'pop'), c.pop + civilGain(g,c,'pop',Math.floor(gain/2),'ai',c.officers[0]));
     developed(g, c, 'pop', cost, before);
     return true;
   },
@@ -547,7 +603,9 @@ export const DO = {
     const before = c.disaster;
     const cost = 10 + r(10);
     if (c.gold < cost) return false;
-    c.gold -= cost; c.disaster = Math.min(cityCap(g,c,'disaster'), c.disaster + Math.floor((cost * data().rules.ai_domestic.disaster_multiplier_tenths[g.level]) / 10));
+    const gain = Math.floor((cost * data().rules.ai_domestic.disaster_multiplier_tenths[g.level]) / 10);
+    c.gold -= cost;
+    c.disaster = Math.min(cityCap(g,c,'disaster'), c.disaster + civilGain(g,c,'disaster',gain,'ai',c.officers[0]));
     developed(g, c, 'disaster', cost, before);
     return true;
   },
@@ -556,7 +614,8 @@ export const DO = {
     const before = c.gov;
     const gc = 30 + r(30); if (c.gold < gc) return false; c.gold -= gc;
     const rc = 30 + r(30); if (c.rice < rc) return false; c.rice -= rc; // gold already spent is not refunded
-    c.gov = Math.min(cityCap(g,c,'gov',99), c.gov + Math.floor((gc + rc) / [25, 20, 15][g.level]));
+    const gain = Math.floor((gc + rc) / [25, 20, 15][g.level]);
+    c.gov = Math.min(cityCap(g,c,'gov',99), c.gov + civilGain(g,c,'gov',gain,'ai',c.officers[0]));
     developed(g, c, 'gov', gc, before, rc);
     return true;
   },
@@ -575,7 +634,7 @@ export const DO = {
     const id = !studyAllowed(g) ? null : [...c.officers].sort((a, b) => g.officers[a].int - g.officers[b].int).find((x) => g.officers[x].int >= 50 && g.officers[x].int < 80);
     if (id == null) return false;
     const cost = 20 + r(10); if (c.gold < cost) return false;
-    const gain = data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5);
+    const gain = effect(g,data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5),'school',c,id,'ai');
     c.gold -= cost; g.officers[id].int += gain;
     mods.emit('officer.studySuccess', g, { officer:g.officers[id], city:c, source:'ai', result:{ ok:true, gain, cost } });
     return true;
@@ -612,12 +671,20 @@ export const equipPick = rule('equipPick', function equipPick(g, c) {
   const D = data();
   if (!D.cities[c.id].facilities.weapons) return null;
   const stock = D.cities[c.id].ai_shop; // its own table (0x164FE), not the player's shop with 关王刀 and 蛇矛
-  let best = null, item = null;
+  let best = null, item = null, top;
+  const stable = mods.stableStats;
   for (const id of c.officers) {
     const o = g.officers[id], grp = Math.floor(o.weapon / 8);
     let it = stock.find((e) => e < 24 && Math.floor(e / 8) === grp && e > o.weapon);
     if (it == null) it = stock.find((e) => e >= 24 && e - 24 > o.armor);
-    if (it != null && (best == null || stat(g,o,'war') >= stat(g,g.officers[best],'war'))) { best = id; item = it; }
+    if (it == null) continue;
+    if (best != null) {
+      const score = stat(g,o,'war');
+      if (!stable || top == null) top = stat(g,g.officers[best],'war');
+      if (!(score >= top)) continue;
+      if (stable) top = score;
+    }
+    best = id; item = it;
   }
   if (best == null) return null;
   const price = item < 24 ? D.equipment[item].price : 240;
@@ -630,7 +697,7 @@ export const equip = rule('equip', function equip(g, c, r, spend) {
     const p = equipPick(g, c);
     if (p == null) return bought;
     c.gold -= p.price;
-    if (p.item < 24) g.officers[p.id].weapon = p.item; else g.officers[p.id].armor = p.item - 24;
+    changeEquipment(g,p.id,p.item,'ai');
     mods.emit('officer.equipped',g,{officer:g.officers[p.id],item:p.item,source:'ai'});
     bought = true;
     if (!spend(5)) return true;
@@ -644,11 +711,15 @@ const maxBy = (arr, f) => arr.reduce((best, x) => (best == null || f(x) >= f(bes
 // lured man has left, 10:BD07 for 离间) from $3E=0 with >=. null when the ruler stands alone ($3D stays FF): no portrait.
 export const informant = rule('informant', function informant(g, f) {
   const ruler = g.factions[f]?.ruler; let best = null, top = 0;
-  for (const c of g.cities) if (c.faction === f) for (const id of c.officers) if (id !== ruler && stat(g,g.officers[id],'int') >= top) { top = stat(g,g.officers[id],'int'); best = id; }
+  for (const c of g.cities) if (c.faction === f) for (const id of c.officers) if (id !== ruler) {
+    const score = stat(g,g.officers[id],'int');
+    if (score >= top) { top = mods.stableStats ? score : stat(g,g.officers[id],'int'); best = id; }
+  }
   return best;
 });
 async function incite(g, f, r, io) {
-  const actor = maxBy(citiesOf(g, f).flatMap((c) => c.officers), (id) => stat(g,g.officers[id],'int'));
+  const officers = citiesOf(g, f).flatMap(c => c.officers);
+  const actor = officers[bestSlot(officers,id => stat(g,g.officers[id],'int'))] ?? null;
   const city = maxBy(g.cities.filter((c) => c.faction !== f && c.faction !== NONE && !g.factions[c.faction].ai && c.officers.length >= 6), (c) => c.officers.length);
   if (actor == null || !city) return;
   const cands = city.officers.filter((id) => g.officers[id].loyalty >= 50 && g.officers[id].loyalty <= 89 && !isRuler(g, id));
@@ -701,14 +772,19 @@ async function ally(g, f, r, io) {
   if (tc <= mine.length + 2) return;
   const gold = r(100) < 50, amount = (3 * tc + 7) * (gold ? 4 : 6), kind = gold ? 'gold' : 'rice';
   const home = officerCity(g, fac.ruler);
-  if (!home || home[kind] < amount) return;
-  const detail = {action:'alliance',faction:f,executor:fac.ruler,target,city:home,kind,cost:amount & 255};
+  if (!home) return;
+  // Vanilla tests the whole amount but offers and pays only the low byte.
+  // If a modifier changes the quote, use its actual cost for all three.
+  const quote = amount & 255;
+  const paid = commandCost(g,quote,'alliance',home,fac.ruler,'ai',kind);
+  if (home[kind] < (paid === quote ? amount : paid)) return;
+  const detail = {action:'alliance',faction:f,executor:fac.ruler,target,city:home,kind,cost:paid};
   if (!aiAttempt(g,detail)) return;
-  const accepted = g.factions[target].ai ? true : await io.allianceOffer(f, kind, amount & 255);
+  const proposal = proposeTreaty(g,f,target,10,'ai',fac.ruler);
+  const accepted = g.factions[target].ai ? true : await io.allianceOffer(f, kind, paid, proposal.duration);
   if (!accepted) return endDiplomacy(g,detail,{ok:true,failed:true},false);
-  const paid = amount & 255; // only the low byte is transferred (原版缺陷)
   home[kind] -= paid; const dst = officerCity(g, g.factions[target].ruler); if (dst) dst[kind] = Math.min(9999, dst[kind] + paid);
-  treaty(g,f,target,10,'ai');
+  proposal.sign();
   endDiplomacy(g,detail,{ok:true},true);
   mods.emit('mission.success', g, { executor:fac.ruler, action:'ally', source:'ai' });
   await io.event({ type: 'aiAlliance', faction: f, target });

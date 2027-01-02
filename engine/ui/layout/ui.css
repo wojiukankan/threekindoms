@@ -325,9 +325,11 @@ body.h-vigdim .cmd-preview { display: none; } /* a show is up (from the book's b
 .endturn { position: fixed; bottom: 12px; right: 12px; }
 body.handoff .dock, body.handoff .endturn { pointer-events: none; opacity: .45; filter: saturate(.4); transition: opacity .3s, filter .3s; }
 .ctag { position: relative; pointer-events: auto; cursor: pointer; transform: translateY(var(--dy, 0px)) scale(var(--s, 1)); opacity: var(--o, 1); transition: box-shadow .15s, background .15s, opacity .3s; font: 600 13px/1.2 var(--serif); color: var(--ink, #fff4dc); text-align: center; text-shadow: 0 1px 2px #000; padding: 1px 5px 1px; border-radius: 3px; background: var(--tag-bg); box-shadow: inset 0 -2px 0 var(--c), 0 2px 6px #0006; }
-/* The name alone, in its owner's ink (citytags.js tagHtml, 阿拉神丁@qq 2026-11-19); the owner's name under it only while pointed
+/* The city name uses its owner's ink (citytags.js setCityTag, 阿拉神丁@qq 2026-11-19); the owner's name under it only while pointed
    at or offered in a map pick, and 无主 always (.open), so an empty city never rests on its colour alone. */
 .ctag small { display: none; }
+.ctag .district-badge { display: inline-grid; place-items: center; vertical-align: .07em; width: 1.15em; height: 1.15em; margin-left: .28em; border-radius: 50%; font: 800 .91em/1 system-ui, sans-serif; color: #191511; text-shadow: none; box-shadow: 0 0 0 1px #130e09b0; pointer-events: none; }
+.citypanel .city-district { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 10px; padding: 5px 12px; font-size: 13px; line-height: 1.35; background: #08060330; }
 .ctag small.open, .ctag.hov small, .ctag.cand small { display: block; }
 .ctag.far:not(.hov, .cand) small { display: none; }
 /* A tag stepped up out of a neighbour's way hangs on a thin leader down to its city (strategy.js update, T14). */
@@ -655,6 +657,7 @@ body.cine .warmini, body.cine .waredges, body.cine .warroster, body.scenic .warm
 @keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
 .dmg { font: 900 26px/1 var(--serif); color: #fff; -webkit-text-stroke: 2px #000; text-shadow: 0 3px 0 #000, 0 0 12px #f40; white-space: nowrap; }
 .dmg.attacker { color: #9cc8ff; } .dmg.defender { color: #ffb0a0; }
+.dmg.recovery { color: #9ff39b; text-shadow: 0 3px 0 #000, 0 0 12px #184d2b; }
 /* 单挑 feedback tiers: a 牵制 graze is small, a 舍身 blow is big; misses and words carry no hit glow. */
 .dmg.light, .dmg.graze { font-size: 19px; text-shadow: 0 2px 0 #000; } .dmg.heavy { font-size: 38px; text-shadow: 0 3px 0 #000, 0 0 18px #f60; }
 .dmg.miss, .dmg.word { font: 600 18px/1 var(--serif); letter-spacing: .12em; color: #e8e2d4; -webkit-text-stroke: 0; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
@@ -747,6 +750,7 @@ body[data-screen="war"] .sysbtns { --sys-top: max(64px, calc(var(--warbar-b, 0px
 .tq-formation h2 { font: 46px/1 var(--brush); margin: 6px 0 0; color: #fff3d6; letter-spacing: .12em; text-shadow: 0 4px 0 #3a1008, 0 0 40px rgba(246,160,60,.35); }
 .tq-formation .tq-sub { margin: 6px 0 0; text-shadow: 0 1px 4px #000; }
 .tq-kinds { display: flex; gap: 8px; margin-bottom: 10px; } .tq-kinds span { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 2px 8px; border-radius: 999px; font-size: 15px; letter-spacing: .06em; color: #f3e6c8; background: rgba(12,8,5,.72); border: 1px solid var(--tq-line); }
+.tq-kinds.extended { max-width: 92vw; overflow-x: auto; white-space: nowrap; }
 .tq-kinds i { display: block; width: 14px; height: 14px; } .tq-kinds svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .tq-forms { display: grid; grid-template-columns: repeat(4, minmax(150px, 250px)); gap: 14px; }
 .tq-form { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; column-gap: 10px; text-align: left; padding: 10px 14px 10px 10px; border-radius: 14px; border: 1px solid var(--tq-line); cursor: pointer; color: var(--ink);
@@ -937,7 +941,7 @@ body.h-tq #ui-top.h-shade { z-index: 15; }
 .tq-ask small { font-size: 14px; color: var(--dim); letter-spacing: .04em; }
 .tq-start { bottom: auto; top: 15%; padding: 8px 16px; }
 .tq-start .tq-btn.primary { padding: 8px 22px; font-size: 18px; } .tq-start kbd { margin-left: 8px; font-size: 12px; opacity: .75; }
-.tq-result { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: min(560px, 92vw); padding: 26px 30px; text-align: center; border-radius: 20px; z-index: 3;
+.tq-result { max-height: calc(var(--vh) - 16px); overflow-y: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: min(560px, 92vw); padding: 26px 30px; text-align: center; border-radius: 20px; z-index: 3;
   background: linear-gradient(160deg, rgba(40,26,14,.94), rgba(12,8,5,.96)); border: 1px solid var(--tq-gold2); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 60px rgba(246,160,60,.12); animation: tqPop .45s cubic-bezier(.2,.9,.3,1.2) both; }
 .tq-result h2 { font: 54px/1.1 var(--brush); margin: 6px 0 18px; color: #ffe08a; letter-spacing: .14em; text-shadow: 0 4px 0 #3a1008; }
 .tq-res-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
@@ -961,6 +965,7 @@ body.h-tq #ui-top.h-shade { z-index: 15; }
 /* tactic badges over the troop chip (tacticalview.js badges()): a corner mark in the effect's colour; a hindrance carries the rounds left */
 .tk .fxs { position: absolute; right: calc(100% + 3px); bottom: calc(50% + 10px); width: 17px; display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
 .tk .fxs b { position: relative; display: block; width: 15px; height: 15px; border-radius: 50%; font: 700 11px/15px var(--serif); text-align: center; color: #14100a; background: var(--fx); box-shadow: 0 0 0 1px rgba(0,0,0,.75), 0 0 6px var(--fx); text-shadow: none; }
+.tk .fxs b.fx-custom { --fx: #c070ff; }
 .tk .fxs b.bad { width: 17px; height: 17px; line-height: 17px; font-size: 12px; animation: tq-low .9s ease-in-out infinite alternate; }
 .tk .fxs b.bad::after { content: attr(data-n); position: absolute; left: -5px; top: -6px; min-width: 11px; height: 11px; padding: 0 1px; border-radius: 6px; font: 700 10px/11px var(--serif); color: #fff; background: #1a0f22; box-shadow: 0 0 0 1px var(--fx); }
 /* exact strength at the right end while paused or Alt is held */
@@ -974,6 +979,8 @@ body.h-tq #ui-top.h-shade { z-index: 15; }
 :lang(zh-Hant) .tk.cav .sb::before { content: '騎'; } :lang(zh-Hant) .tk.gen .sb::before { content: '將'; }
 /* English: the troop types' initials (infantry, archers, cavalry; G the general). */
 :lang(en) .tk.inf .sb::before { content: 'I'; } :lang(en) .tk.arc .sb::before { content: 'A'; } :lang(en) .tk.cav .sb::before { content: 'C'; } :lang(en) .tk.gen .sb::before { content: 'G'; }
+.tk .sb[data-troop] { white-space: nowrap; }
+.tk:is(.inf,.arc,.cav) .sb[data-troop]::before { content: attr(data-troop); }
 .tk.gen .sb u { position: absolute; top: -2px; bottom: -2px; left: var(--gate); width: 2px; background: #ffe08a; box-shadow: 0 0 3px #ffd060; }
 .tk.gen .sb::after { content: attr(data-n); position: absolute; left: calc(100% + 4px); top: 50%; transform: translateY(-50%); padding: 0 3px; border-radius: 3px; white-space: nowrap; font: 700 12px/15px var(--serif); color: #fff3d6; background: #0c0a08; text-shadow: none; }
 .tk.gen .sb.low { background: linear-gradient(90deg, #ffd34d var(--w), #17120c var(--w)); animation: tq-low .9s ease-in-out infinite alternate; }
@@ -1091,7 +1098,10 @@ body.touch .tq.tight :is(.tq-cmd, .tq-tac, .tq-ctrl .tq-btn) { min-height: 40px;
 .tagc { font-size: 14px; padding: 0 7px; border: 1px solid var(--gold2); border-radius: 2px; color: var(--gold); }
 /* 白兵 / 单挑 资料: whose sheet it is, in the side's own colour on the field (blue ours, red theirs). */
 .tagc.ocard-side.me { border-color: #6ab8ff; color: #cfe6ff; background: rgba(60,130,220,.28); } .tagc.ocard-side.foe { border-color: #ff8a70; color: #ffd9cf; background: rgba(210,70,50,.28); }
-.meter { display: grid; grid-template-columns: 40px 1fr 52px; gap: 10px; align-items: center; font-size: 15px; }
+.meter { display: grid; grid-template-columns: 40px minmax(0, 1fr) var(--meter-value, 52px); gap: 10px; align-items: center; font-size: 15px; }
+.ocard-info.adjusted { --meter-value: minmax(72px, max-content); }
+.meter b small { margin-left: 4px; font-size: 13px; color: var(--good); white-space: nowrap; }
+.meter b small.bad { color: var(--bad); }
 .meter span { color: var(--dim); } .meter b { text-align: right; font-variant-numeric: tabular-nums; }
 .meter .track { height: 8px; border-radius: 4px; background: #0008; box-shadow: inset 0 0 0 1px #ffffff12; overflow: hidden; }
 .meter .track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a8803c, #f2d48c); animation: meterIn .6s cubic-bezier(.2,.9,.3,1) both; transform-origin: left; }
@@ -1597,10 +1607,11 @@ body[data-input=pad][data-screen=strategy][data-pad-record-keys~="view"] .roadsb
 /* An officer's row (city panel, pickers): a little air between War / Int / Vir / Loy and their numbers. */
 :lang(en) .off :is(.sub, .pair) { column-gap: 6px; } :lang(en) .off .sub b { margin-left: 2px; }
 /* The officer card's meters: "Loyalty" and "Virtue" in the label column (40px held 忠诚). */
-:lang(en) .meter { grid-template-columns: 56px 1fr 52px; }
+:lang(en) .meter { grid-template-columns: 56px minmax(0, 1fr) var(--meter-value, 52px); }
 /* The war map's card: "Tr" / "HP" beside the bars (1.1em held 兵 / 体). */
 :lang(en) .unitpanel .bar { grid-template-columns: 1.6em minmax(0, 1fr) 4.6em; }
 :lang(en) body.flat2d .unitpanel .bar { grid-template-columns: 1.6em minmax(0, 1fr) 4.4em; }
+body .unitpanel .bars.with-cap .bar { grid-template-columns: max-content minmax(0, 1fr) minmax(9ch, max-content); }
 /* The war bar, one line across a 1280px window: "Battle of Chang'an", "Mobility" and "Troops … Rice … Gold …" are longer
    than 长安之战 / 机动力 / 兵…米…金…; a window under 1100px wraps it as before. */
 :lang(en) .warbar { gap: 12px; padding: 6px 14px; }
@@ -1639,6 +1650,11 @@ body:not(.phone) .setup .rulers.many-houses {
   overflow-y:auto; min-height:160px; grid-auto-rows:minmax(212px,auto);
   grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); align-content:start;
 }
+/* Keep four to six full-width characters on one line in compact ruler cards. */
+.setup .many-houses .ruler b:is(:lang(zh),:lang(ja)) {
+  font-size:clamp(15px, calc(90px / var(--glyphs)), 22px); letter-spacing:0;
+}
+body:not(.phone) .many-houses .ruler .rstat { font-size:13px; gap:4px; }
 .legend.many-houses { max-height:40vh; overflow-y:auto; }
 
 /* Independent campaign preview. Each pane scrolls separately on short screens. */

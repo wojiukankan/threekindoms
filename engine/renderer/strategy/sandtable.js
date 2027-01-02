@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { U, SEASON_GLSL, SAND_REF, seasonalPiece, seasonalWater } from '../environment/seasons.js';
-import { ownerLayout, houseColor } from '../../core/entity/identity.js';
+import { ownerLayout, houseColor, nextFactionId } from '../../core/entity/identity.js';
 import { NONE } from '../../core/game/game.js';
 import { townSeat } from './packgeo.js';
 import { toX, toZ } from './worldmap.js';
@@ -43,7 +43,7 @@ const SEA_SHELF_BIAS = 5.5, SEA_SHELF = [0.05, 0.75], SEA_SHELF_TINT = 0.45, SEA
 // Wash colours keep the flags' identities in snow and ochre fields; the wash changes chroma, not the painted texture.
 export const TERRITORY_PALETTE = ['#5a5a66', '#d12d3e', '#7a4ad0', '#ff7a1a', '#3f8f4f', '#c060a0', '#2f9fb0'];
 // A pack's house (8 and up) washes in its own land colour; a slot with no house stays grey so no seam can read as black.
-export const territoryHex = (f, factions) => TERRITORY_PALETTE[f] ?? factions?.[f]?.colors?.land ?? (f>7 && factions?.[f] ? houseColor(f) : '#8a8a8a');
+export const territoryHex = (f, factions) => TERRITORY_PALETTE[f] ?? factions?.[f]?.colors?.land ?? (f>7 ? houseColor(f) : '#8a8a8a');
 export const TERRITORY_FILL = [0.008, 0.5], TERRITORY_RIM_FILL = 0.2, TERRITORY_BAND_WORLD = [0.35, 4.5];
 export const TERRITORY_MID_BOOST = 0.08; // more chroma between the accepted near and far looks, without changing either end
 export const TERRITORY_BORDER_HALF_PX = 1.35, TERRITORY_NEUTRAL_BORDER = 0.55, TERRITORY_FOCUS_SCALE = 0.7;
@@ -137,7 +137,7 @@ export function buildSandtable(scene, S, opts = {}) {
   let smoothX, smoothY; // the border grid is only needed if the player asks to see territory
   const uDetailFade = { value: 0 }; // bakeView disables the live-only sea and hamlet fade
   const uTerritory = { value: new THREE.Vector4() };
-  const {high:HI,slots:SLOTS} = ownerLayout(opts.factions?.length ?? 0);
+  const {high:HI,slots:SLOTS} = ownerLayout(nextFactionId(opts.factions ?? []) + 1);
   const highType=HI===1 ? 'float' : 'vec'+HI;
   const highTerms=fn=>Array.from({length:HI},(_,bit)=>fn(HI===1?'':'.'+'xyz'[bit],8<<bit)).join(' ');
   const territoryColors = new Float32Array(SLOTS * 3); TERRITORY_PALETTE.forEach((c, i) => new THREE.Color(c).toArray(territoryColors, i * 3));
@@ -442,22 +442,39 @@ export function buildSandtable(scene, S, opts = {}) {
   // A tile nearer the camera than LOD_NEAR draws its full meshes, further than LOD_FAR its light ones (the gap stops it flickering).
   const LOD_NEAR = 15, LOD_FAR = 16.5, lods = [], hamletMats = [];
   // A pack's towns: their seats on the board, and the small pieces their walls would stand in lifted (a tree through a
-  // roof). The long ranges and massifs stay; tools/mods/check_pack.mjs warns a pack author off them.
+  // roof). Independent maps can also fit mountain models to gaps between towns.
   const baked = opts.independent ? [] : meta.cities;
   const extra = (opts.cities ?? []).slice(baked.length).map((c) => {
     if (opts.owns && !opts.owns(c)) { const { x, z } = opts.seat?.(c) ?? { x: toX(c.lon), z: toZ(c.lat) }; return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y: SEA_Y, ms: 1, mod: true, away: true }; }
-    const { x, z, y } = townSeat(c, meta.size, heightAt);
-    return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y, ms: 1, mod: true };
+    const { x, z, y, half } = townSeat(c, meta.size, heightAt, opts.scales?.[c.id]);
+    return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y, half, ms: 1, mod: true };
   });
   const STAY = new Set(['range-a', 'range-b', 'massif', 'ridge']);
-  const lifted = (kind, x, z) => !STAY.has(kind) && extra.some((c) => !c.away && Math.hypot(x - c.x, z - c.z) < meta.size[TIER[c.tier]] * 0.65 + (meta.size[kind] ?? 0) / 2);
+  const lifted = (kind, x, z) => !STAY.has(kind) && extra.some((c) => !c.away && Math.hypot(x - c.x, z - c.z) < meta.size[TIER[c.tier]] * (opts.scales?.[c.id] ?? 1) * 0.65 + (meta.size[kind] ?? 0) / 2);
   for (const [kind, arr] of Object.entries(meta.pieces)) {
     if (UNSEEN.has(kind)) continue;
+    // Fit once per instance, shared by its mesh parts. Keep the cached board untouched.
+    const fitted = opts.fitMountains && STAY.has(kind) ? new Array(arr.length / 6) : null;
     const parts = partsOf(S.models[kind], kind), tiles = new Map(), grid = RANGE_PIECES.has(kind) ? RANGE_TILES : T;
     if (kind === 'hamlet') for (const { mat } of parts) { mat.transparent = true; hamletMats.push(mat); }
     const farGeos = []; S.farModels?.[kind]?.updateMatrixWorld(true); S.farModels?.[kind]?.traverse((o) => { if (o.isMesh) farGeos.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); });
     if (SEASONED[kind]) farGeos.forEach((g, i) => { if (parts[i]) fitFarFootprint(parts[i].geo, g, kind); });
-    for (let i = 0; i < arr.length / 6; i++) { if (extra.length && lifted(kind, arr[i * 6], arr[i * 6 + 2])) continue; if (opts.seams && kind !== 'boat' && heightAt(arr[i * 6], arr[i * 6 + 2]) < SEA_Y + 0.01) continue; /* in the sea the seam's easing made */ const t = tileOf(arr[i * 6], arr[i * 6 + 2], grid); if (!tiles.has(t)) tiles.set(t, []); tiles.get(t).push(i); }
+    for (let i = 0; i < arr.length / 6; i++) {
+      const x = arr[i * 6], z = arr[i * 6 + 2];
+      if (extra.length && lifted(kind, x, z)) continue;
+      if (opts.seams && kind !== 'boat' && heightAt(x, z) < SEA_Y + 0.01) continue;
+      if (fitted) {
+        const radius = meta.size[kind] * Math.max(1, arr[i * 6 + 5]) / 2;
+        let scale = arr[i * 6 + 4];
+        for (const c of extra) if (!c.away)
+          scale = Math.min(scale, (Math.hypot(x - c.x, z - c.z) - c.half) / radius);
+        if (scale <= 0) continue;
+        fitted[i] = scale;
+      }
+      const t = tileOf(x, z, grid);
+      if (!tiles.has(t)) tiles.set(t, []);
+      tiles.get(t).push(i);
+    }
     for (const [t, ids] of tiles) {
       const neighbors = treeNeighbors.get(kind), keep = (i) => kind === 'grove' || neighbors[i] > TREE_ISOLATED_MAX_NEIGHBORS;
       let kept = ids.length;
@@ -466,7 +483,8 @@ export function buildSandtable(scene, S, opts = {}) {
       parts.forEach(({ geo: g, mat }, pi) => {
         const im = new THREE.InstancedMesh(g, mat, ids.length);
         ids.forEach((i, n) => {
-          const [x, y, z, ry, s, sx] = arr.slice(i * 6, i * 6 + 6);
+          const [x, y, z, ry, scale, sx] = arr.slice(i * 6, i * 6 + 6);
+          const s = fitted?.[i] ?? scale;
           im.setMatrixAt(n, M4.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, ry), SC.set(s * sx, s, s)));
           if (SEASONED[kind]) { const v = TREE_VALUE[0] + rnd(i) * (TREE_VALUE[1] - TREE_VALUE[0]); C.setRGB(v * (0.97 + rnd(i + 7) * 0.06), v, v * (0.92 + rnd(i + 3) * 0.08)); im.setColorAt(n, C); }
         });
@@ -516,11 +534,12 @@ export function buildSandtable(scene, S, opts = {}) {
     return tiers.get(kind);
   };
 
-  const nearestCity = (x, z) => nearestSeat(x, z, cities);
+  const nearestCity = (x, z) => opts.inTerritory && !opts.inTerritory(x, z) ? -1 : nearestSeat(x, z, cities);
   // Each vertex belongs to the nearest city in the warped board. This geometry never changes when an owner changes.
   let near = null; const gapSea = new Map(); const cityOwner = new Int16Array(cities.length), cityHue = new Array(cities.length);
   return {
     heightAt, surfaceAt, ground, table, cities, roadPath, cityModel, size: meta.size, sea: SEA_Y,
+    territoryCells: () => near,
     // For tools/assets/maps/bake_strategy_flat.mjs --towns --style only: every model of a style, as a pack using all its tiers would fetch.
     async loadCityStyle(style) {
       const loader = new GLTFLoader();
@@ -551,7 +570,8 @@ export function buildSandtable(scene, S, opts = {}) {
     setTerritoryFocus(on) { territoryFocus = !!on; }, // candidate rings and war standards stay above territory ink
     // The tint at any point of the land, for the 2D map's grid (strategy.js bakeView). A vertex's near and strength above are this same rule.
     tintAt(x, z) {
-      return { near: nearestCity(x, z), k: 1 };
+      const nearest = nearestCity(x, z);
+      return { near: nearest, k: nearest < 0 ? 0 : 1 };
     },
     // Every piece on its full mesh whatever the distance, for the bake (update() would switch them back).
     nearLods() {
@@ -567,7 +587,7 @@ export function buildSandtable(scene, S, opts = {}) {
       }
       for (let ci = 0; ci < cities.length; ci++) { cityOwner[ci] = factionOfCity(ci); cityHue[ci] = colorOfCity(ci); }
       for (let i = 0; i < N; i++) {
-        const ci = near[i], faction = cityOwner[ci], hue = H[i] >= SEA_Y ? cityHue[ci] : null, p = i * 4;
+        const ci = near[i], faction = ci < 0 ? NONE : cityOwner[ci], hue = ci >= 0 && H[i] >= SEA_Y ? cityHue[ci] : null, p = i * 4;
         ownerTint[p] = hue?.r ?? 0; ownerTint[p + 1] = hue?.g ?? 0; ownerTint[p + 2] = hue?.b ?? 0; ownerTint[p + 3] = hue ? 1 : 0;
         borders[p] = borders[p + 1] = borders[p + 2] = TERRITORY_DISTANCE_MAX; for (let h=0;h<HI;h++) bordersHi[i*HI+h] = TERRITORY_DISTANCE_MAX;
         borders[p + 3] = player !== NONE && faction === player ? 1 : 0;
@@ -575,7 +595,7 @@ export function buildSandtable(scene, S, opts = {}) {
       }
       // Seed only real land/land owner edges, including the unowned frontier, never a coastline.
       const seed = (a, b, step) => {
-        if (H[a] < SEA_Y || H[b] < SEA_Y) return;
+        if (H[a] < SEA_Y || H[b] < SEA_Y || near[a] < 0 || near[b] < 0) return;
         const fa = cityOwner[near[a]], fb = cityOwner[near[b]], bits = fa ^ fb;
         if (!bits) return;
         for (let k = 0; k < 3; k++) if (bits & (1 << k)) { borders[a * 4 + k] = Math.min(borders[a * 4 + k], step / 2); borders[b * 4 + k] = Math.min(borders[b * 4 + k], step / 2); }
@@ -604,7 +624,14 @@ export function buildSandtable(scene, S, opts = {}) {
         if (k + 1 < GW) relax(i, i + 1, dx); if (j + 1 < GH) { relax(i, i + GW, dz); if (k) relax(i, i + GW - 1, diag); if (k + 1 < GW) relax(i, i + GW + 1, diag); }
       }
       for (let i = 0; i < N; i++) {
-        const p = i * 4, faction = cityOwner[near[i]];
+        const p = i * 4;
+        // Masked vertices neither draw a border nor pull its smoothed contour toward a fictitious owner.
+        if (near[i] < 0) {
+          borders[p] = borders[p + 1] = borders[p + 2] = 0;
+          for (let h=0;h<HI;h++) bordersHi[i*HI+h] = 0;
+          continue;
+        }
+        const faction = cityOwner[near[i]];
         borderInfo[p] = Math.min(borders[p], borders[p + 1], borders[p + 2]);
         for (let k = 0; k < 3; k++) if (!(faction & (1 << k))) borders[p + k] = -borders[p + k];
         for (let h=0;h<HI;h++) { borderInfo[p] = Math.min(borderInfo[p], bordersHi[i*HI+h]); if (!(faction & (8<<h))) bordersHi[i*HI+h] = -bordersHi[i*HI+h]; }

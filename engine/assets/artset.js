@@ -95,6 +95,7 @@ export async function loadArt({ desk = false } = {}) {
     const set = setOf((rel) => `${CLASSIC}${rel}`, lists), officers = wholeOfficers(set);
     if (officers) {
       bundled = true; classic = set;
+      if (own.defaultClassic && stored() == null) choice = 'classic';
       pack = { name: String(own.name ?? t('art.classic_pack')), version: String(own.version ?? ''), lists, officers, bytes: 0, bundled: true };
       if (globalThis.indexedDB) db().then((d) => removeStored(d).finally(() => d.close())).catch(() => {});
       show();
@@ -114,7 +115,7 @@ export const artLost = () => { const l = lost; lost = false; return l; };
 // name: the pack's own (its pack.json), else the classic pack's name in the player's language.
 export const classicPack = () => (pack ? { name: pack.name ?? t('art.classic_pack'), version: pack.version, officers: pack.officers, bytes: pack.bytes, bundled: !!pack.bundled } : null);
 // The 旧版 came with the game (the APK) and this device has not chosen between the two yet: the first start asks (engine/app.js).
-export const artUnchosen = () => bundled && stored() == null;
+export const artUnchosen = () => bundled && choice !== 'classic' && stored() == null;
 // The same officer in each set, for that question: { v2, classic } picture addresses.
 export const artSample = (id) => ({ v2: base.portraits[id] ?? null, classic: bundled ? classic.portraits[id] ?? null : null });
 export const artSet = () => (choice === 'classic' && classic ? 'classic' : 'v2');

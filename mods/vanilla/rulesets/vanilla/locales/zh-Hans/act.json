@@ -148,6 +148,7 @@
  "act.smithy_who": "为谁购买装备？",
  "act.city_gold": "城金",
  "act.smithy_confirm": "为{who}购买{item}，需要金 {price}。",
+ "act.troops_variable": "预备兵 <b>{n}</b>　带兵数 / 上限　（不消耗命令书）",
  "act.troops_head": "预备兵 <b>{n}</b>　每将最多1000兵　（不消耗命令书）",
  "act.troops_fill": "补满",
  "act.troops_clear_tip": "把兵全部退回预备兵（预备兵最多10000）",

@@ -63,7 +63,7 @@ test('a disabled AI plugin leaves the base policy intact even for an old warlike
   assert.equal(game.warlikeFought, undefined);
 });
 
-test('AI simulation matches pre-extraction stats for all rulers and difficulties, with both switch values', async () => {
+test('AI simulation matches the per-target strategy XP baseline for all rulers, difficulties and both switch values', async () => {
   const { execFileSync } = await import('node:child_process');
   const { fileURLToPath } = await import('node:url');
   const script = fileURLToPath(new URL('../../tools/simulation/sim_warlike.mjs', import.meta.url));

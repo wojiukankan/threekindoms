@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readOpening } from '../../tools/database/read_base.mjs';
+import * as G from '../../engine/core/game/game.js';
+import { mods } from '../../engine/mod/runtime.js';
+import * as corps from '../../mods/wojiukankan/gameplay/corps/main.js';
+import { create } from '../../mods/wojiukankan/gameplay/corps/manager.js';
+
+test('a new corps waits for its first allowance and headless turns still save a report', async () => {
+  G.setData((await readOpening()).data);
+  mods.services.G = G;
+  await mods.install({id:'corps',version:'1'},corps);
+  const g = G.newGame(1,1,7);
+  mods.start(g,false,{}, {corps:{autonomy:true}});
+  const data = g.mods.corps.data;
+  const begin = () => mods.sequence('faction.turnStart',g,{faction:g.player});
+  const end = () => mods.sequence('faction.turnEnd',g,{faction:g.player});
+  await begin();
+  const a = create(data.groups);
+  a.ids = [1];
+  a.policy = 'civil';
+  await end();
+  assert.equal(data.report,undefined);
+  g.month++;
+  await begin();
+  await end();
+  const saved = data.report;
+  assert.equal(saved.date,'189/2');
+  assert.equal(saved.count,1);
+  assert.ok(saved.rows[0].notes.length);
+  let panels = 0;
+  mods.services.ui = {panel:() => panels++};
+  await end();
+  assert.equal(panels,0);
+  assert.equal(data.report,saved);
+  // Even if orders remain, a finished game has no actions or new report.
+  g.month++;
+  await begin();
+  g.over = {type:'gameover'};
+  await end();
+  assert.equal(panels,0);
+  assert.equal(data.report,saved);
+  assert.deepEqual(mods.errors,[]);
+});

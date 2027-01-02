@@ -1,5 +1,5 @@
 import { h,modal } from '../components/ui.js';
-import { t,locale,table } from '../../i18n/i18n.js';
+import { t,locale,table,formatYear } from '../../i18n/i18n.js';
 import { scopedText } from '../../i18n/bundle-hant.js';
 import { campaignPlan } from '../../mod/order.js';
 import { rulesetId } from '../../core/ruleset.js';
@@ -77,7 +77,7 @@ export function chooseCampaign(rows,current,read,catalog,prefs,rulesets) {
       try {
         const {data}=await job;
         if(job!==pending) return;
-        detail.append(h('small',{},t('campaign.detail',{year:row.start.year,map:row.map?.id??row.map,
+        detail.append(h('small',{},t('campaign.detail',{year:formatYear(row.start.year),map:row.map?.id??row.map,
           houses:data.factions.filter(f=>f.ruler!=null).length,cities:data.cities.length})),preview(data,row));
         go.disabled=false;
       } catch(e) {
@@ -85,7 +85,7 @@ export function chooseCampaign(rows,current,read,catalog,prefs,rulesets) {
       }
     }
     for(const row of rows) list.append(h('button',{class:'btn','data-campaign':row.id,onclick:()=>show(row)},
-      scopedText(row,label(row.name),'scenario'),h('small',{},String(row.start.year))));
+      scopedText(row,label(row.name),'scenario'),h('small',{},formatYear(row.start.year))));
     show(rows.find(row=>row.id===current)??rows[0]);
     return [h('div',{class:'campaign-columns'},list,detail),h('div',{class:'foot'},
       h('button',{class:'btn',onclick:()=>close(null)},t('ui.cancel')),go)];

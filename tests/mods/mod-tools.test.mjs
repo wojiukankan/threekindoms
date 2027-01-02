@@ -46,6 +46,11 @@ test('create, check, index and play a mod without touching the project catalog',
   assert.match(open(),/2/);
 
   const meta = json('a-mod/gameplay/a-mod/mod.json');
+  write('a-mod/gameplay/a-mod/mod.json',{...meta,settings:{
+    sound:{type:'boolean',default:false}, mode:{type:'enum',default:'simple',options:['simple',{value:'full'}]},
+    rate:{type:'percent',default:30}, speed:{type:'range',min:1,max:10,step:0.5,default:1.5},
+  }});
+  ok(run('check','a-mod'));
   write('a-mod/gameplay/a-mod/mod.json',{...meta,dependencies:['missing']});
   assert.match(run('check','a-mod').stderr,/missing/);
   write('a-mod/gameplay/a-mod/mod.json',{...meta,dependencies:['z-mod']});
@@ -64,7 +69,7 @@ test('create, check, index and play a mod without touching the project catalog',
   assert.deepEqual(json('index.json'),['z-mod','a-mod']);
 });
 
-test('pack and combine from real source directories into a separate output tree', t=>{
+test('pack and combine from real source directories into a separate output tree', async t=>{
   const root=mkdtempSync(join(tmpdir(),'hd2d-pack-'));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   const script=new URL('../../tools/mods/bundle.mjs',import.meta.url);
@@ -73,12 +78,28 @@ test('pack and combine from real source directories into a separate output tree'
     assert.equal(result.status,0,result.stderr);
   };
   const load=name=>unpack(readFileSync(join(root,'dist/mods',name+'.zip')));
-  run('pack','gameplay');
-  const game=load('gameplay');
+  run('pack','wojiukankan');
+  const game=load('wojiukankan');
   assert.equal(game.id,'gameplay');
-  assert.equal(game.name['zh-Hans'],'我就看看 · 五项玩法合集');
-  assert.deepEqual(game.items.map(p=>p.id),['growth-stats','manual-tactical','domestic-exp','corps','coalition']);
-  for (const item of game.items) assert.match(item.name,/^我就看看 · .+/);
+  assert.equal(game.name['zh-Hans'],'我就看看 · 玩法与剧本合集');
+  assert.deepEqual(game.items.filter(p=>p.kind==='mod').map(p=>p.id),['growth-stats','manual-tactical','domestic-exp','corps','coalition','peerless-officers','elite-troops','officer-titles','japan-sengoku-heroes','founding','zhanguo-troops','zhanguo-heroes','zhanguo-leagues']);
+  for (const item of game.items.filter(p=>p.kind==='mod')) assert.match(item.name,/^我就看看 · .+/);
+  run('pack','ctxpilot');
+  assert.equal(load('ctxpilot').id,'ctxpilot-scenarios');
+  assert.equal(load('ctxpilot').items.length,8);
+  // Build scripts may still address the project by its stable ID.
+  for (const folder of ['wojiukankan','ctxpilot']) {
+    const {id,items}=load(folder);
+    run('pack',id);
+    const oldName=load(id);
+    assert.equal(oldName.id,id);
+    assert.deepEqual(oldName.items.map(i=>i.id),items.map(i=>i.id));
+  }
+  run('pack','jicki');
+  const jicki=load('jicki');
+  assert.deepEqual(jicki.items.map(p=>p.id),['ai-combat','city-overview','ai-targeting']);
+  assert.match(await jicki.readme(),/Copyright \(c\) 2026 tianlin/);
+  for (const item of jicki.items) assert.match(await item.readme(),/jicki\/threekindoms/);
   run('pack','examples');
   assert.equal(load('examples').items.length,8);
   run('pack','sample-10');

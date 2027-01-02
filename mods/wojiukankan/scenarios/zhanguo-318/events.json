@@ -1,0 +1,337 @@
+{
+  "search_table": {
+    "kuaiji": [
+      "zg_yue_wang_wu_jiang"
+    ],
+    "ji": [
+      "zg_su_li",
+      "zg_yan_wu_cheng_wang"
+    ],
+    "suiyang": [
+      "zg_tang_yang"
+    ],
+    "luoyang": [
+      "zg_du_he",
+      "zg_zhou_nan_wang",
+      "zg_xi_zhou_wu_gong",
+      "zg_dong_zhou_jun"
+    ],
+    "linzi": [
+      "zg_feng_xuan",
+      "zg_lu_zhong_lian"
+    ],
+    "handan": [
+      "zg_chu_long",
+      "zg_yue_cheng"
+    ],
+    "ying": [
+      "zg_zi_lan"
+    ],
+    "qufu": [
+      "zg_zang_cang",
+      "zg_yue_zheng_ke",
+      "zg_lu_wen_gong",
+      "zg_lu_qing_gong"
+    ],
+    "puyang": [
+      "zg_wei_huai_jun"
+    ],
+    "shouchun": [
+      "zg_zhuang_qiao"
+    ],
+    "jinyang": [
+      "zg_gong_zi_zhang",
+      "zg_yu_qing"
+    ],
+    "wuyang": [
+      "zg_ju_xin"
+    ],
+    "jimo": [
+      "zg_da_zi",
+      "zg_jun_wang_hou"
+    ],
+    "xinzheng": [
+      "zg_han_min"
+    ],
+    "chen": [
+      "zg_nao_chi"
+    ],
+    "daliang": [
+      "zg_hou_ying",
+      "zg_tang_ju"
+    ],
+    "yewang": [
+      "zg_tai_zi_ji_se"
+    ],
+    "ju": [
+      "zg_chu_zi"
+    ],
+    "lixia": [
+      "zg_zou_yan"
+    ],
+    "yangle": [
+      "zg_qi_jie"
+    ],
+    "anyi": [
+      "zg_mang_mao",
+      "zg_wei_an_xi_wang"
+    ],
+    "wan": [
+      "zg_zhuang_xin"
+    ],
+    "ye": [
+      "zg_xu_jia",
+      "zg_xin_ling_jun"
+    ],
+    "xianyang": [
+      "zg_jing_yang_jun"
+    ],
+    "yiyang": [
+      "zg_han_xi_wang"
+    ],
+    "yueyang": [
+      "zg_gao_ling_jun"
+    ],
+    "yong": [
+      "zg_hu_shang"
+    ],
+    "guiling": [
+      "zg_wei_qi",
+      "zg_zhu_hai"
+    ],
+    "dai": [
+      "zg_gong_sun_long",
+      "zg_mao_sui"
+    ],
+    "changsha": [
+      "zg_zhao_chang"
+    ],
+    "fenyin": [
+      "zg_duan_gan_zi"
+    ],
+    "julu": [
+      "zg_ping_yuan_jun"
+    ],
+    "xue": [
+      "zg_diao_bo"
+    ],
+    "yuyang": [
+      "zg_yan_hui_wang"
+    ],
+    "wuan": [
+      "zg_xu_li"
+    ],
+    "wu": [
+      "zg_jing_yang"
+    ],
+    "jinling": [
+      "zg_chun_shen_jun"
+    ],
+    "pingyang": [
+      "zg_jin_bi"
+    ],
+    "chencang": [
+      "zg_meng_ao"
+    ],
+    "shanggui": [
+      "zg_wang_he"
+    ],
+    "yangdi": [
+      "zg_han_yang"
+    ],
+    "yanmen": [
+      "zg_zhao_bao"
+    ],
+    "yiling": [
+      "zg_xun_zi"
+    ],
+    "yan": [
+      "zg_jing_cuo"
+    ],
+    "shangyi": [
+      "zg_si_ma_geng"
+    ],
+    "chenggao": [
+      "zg_cheng_yang_jun"
+    ],
+    "langya": [
+      "zg_qi_xiang_wang"
+    ],
+    "shaoliang": [
+      "zg_wu_da_fu_ben"
+    ],
+    "hangu": [
+      "zg_wang_ji"
+    ],
+    "jingxing": [
+      "zg_pang_nuan"
+    ],
+    "gaotang": [
+      "zg_wang_sun_jia"
+    ],
+    "changping": [
+      "zg_jin_tou"
+    ],
+    "wuguan": [
+      "zg_li_bing"
+    ],
+    "zhu": [
+      "zg_chu_kao_lie_wang"
+    ],
+    "linjin": [
+      "zg_qin_xiao_wen_wang"
+    ],
+    "fangcheng": [
+      "zg_tang_le"
+    ],
+    "shangdang": [
+      "zg_zhang_ping"
+    ],
+    "wuzhong": [
+      "zg_yue_jian"
+    ],
+    "tao": [
+      "zg_xue_ju_zhou"
+    ],
+    "jiangzhou": [
+      "zg_ba_warrior"
+    ]
+  },
+  "join_table": {
+    "zg_qin": [
+      "zg_qin_wu_wang",
+      "zg_bai_qi",
+      "zg_qin_zhao_xiang_wang",
+      "zg_wang_jian"
+    ],
+    "zg_yan": [
+      "zg_yue_yi"
+    ],
+    "zg_qi": [
+      "zg_qi_min_wang",
+      "zg_tian_dan"
+    ],
+    "zg_zhao": [
+      "zg_zhao_she",
+      "zg_lian_po",
+      "zg_lin_xiang_ru",
+      "zg_zhao_hui_wen_wang"
+    ],
+    "zg_chu": [
+      "zg_chu_qing_xiang_wang"
+    ]
+  },
+  "succession": {
+    "zg_qin": [
+      "zg_qin_wu_wang",
+      "zg_qin_zhao_xiang_wang",
+      "zg_zhang_yi",
+      "zg_si_ma_cuo",
+      "zg_chu_li_ji",
+      "zg_wei_ran",
+      "zg_gan_mao",
+      "zg_wei_zhang",
+      "zg_xiang_shou",
+      "zg_ren_bi",
+      "zg_gong_zi_hua",
+      "zg_mi_rong",
+      "zg_xuan_tai_hou",
+      "zg_xie_zi",
+      "zg_wu_huo",
+      "zg_meng_yue"
+    ],
+    "zg_chu": [
+      "zg_chu_qing_xiang_wang",
+      "zg_zhao_yang",
+      "zg_jing_cui",
+      "zg_tang_mei",
+      "zg_zhao_hua",
+      "zg_chen_zhen",
+      "zg_jing_li",
+      "zg_qu_gai",
+      "zg_zhao_ju",
+      "zg_zhao_shu",
+      "zg_qu_yuan",
+      "zg_jin_shang",
+      "zg_zheng_xiu"
+    ],
+    "zg_zhao": [
+      "zg_zhao_hui_wen_wang",
+      "zg_fei_yi",
+      "zg_gong_zi_cheng",
+      "zg_niu_jian",
+      "zg_zhao_gu",
+      "zg_li_dui",
+      "zg_zhao_shao",
+      "zg_tian_bu_li",
+      "zg_lou_huan",
+      "zg_zhao_zao"
+    ],
+    "zg_qi": [
+      "zg_qi_min_wang",
+      "zg_sun_bin",
+      "zg_kuang_zhang",
+      "zg_meng_chang_jun",
+      "zg_tian_ying",
+      "zg_wang_zhu",
+      "zg_tian_pan",
+      "zg_zhong_li_chun",
+      "zg_tian_ba",
+      "zg_shen_dao",
+      "zg_yan_chu"
+    ],
+    "zg_wei": [
+      "zg_wei_zhao_wang",
+      "zg_gong_sun_yan",
+      "zg_zhai_zhang",
+      "zg_gong_sun_xi",
+      "zg_shi_qi",
+      "zg_hui_shi",
+      "zg_tian_xu"
+    ],
+    "zg_yan": [
+      "zg_yan_zhao_wang",
+      "zg_su_qin",
+      "zg_qin_kai",
+      "zg_gong_ta",
+      "zg_guo_wei",
+      "zg_zi_zhi",
+      "zg_shi_pi",
+      "zg_su_dai",
+      "zg_lu_mao_shou"
+    ],
+    "zg_han": [
+      "zg_bao_yuan",
+      "zg_gong_zhong_chi",
+      "zg_han_chen",
+      "zg_zhang_kai_di",
+      "zg_shen_chai",
+      "zg_tai_zi_huan",
+      "zg_gong_shu",
+      "zg_han_xiang_wang"
+    ],
+    "zg_zhou": [
+      "zg_yan_shuai"
+    ],
+    "zg_lu": [
+      "zg_meng_zi"
+    ],
+    "zg_song": [
+      "zg_hui_ang",
+      "zg_song_xing",
+      "zg_zhuang_zhou"
+    ],
+    "zg_zhongshan": [
+      "zg_si_ma_xi"
+    ],
+    "zg_ba": [
+      "zg_ba_man_zi"
+    ],
+    "zg_shu": [
+      "zg_wang_zi_an_yang",
+      "zg_chen_zhuang",
+      "zg_ju_hou_jia_meng"
+    ],
+    "zg_wei_minor": []
+  }
+}

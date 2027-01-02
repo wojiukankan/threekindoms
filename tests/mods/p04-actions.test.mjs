@@ -7,7 +7,7 @@ import {registerRuleset,selectRuleset} from '../../engine/core/ruleset.js';
 import {actions} from '../../engine/mod/actions.js';
 import {mods} from '../../engine/mod/runtime.js';
 import {conscriptCity} from '../../mods/vanilla/gameplay/warlike-ai/policy.js';
-import {govern} from '../../mods/gameplay/gameplay/corps/policy.js';
+import {govern} from '../../mods/wojiukankan/gameplay/corps/policy.js';
 
 G.setData((await readOpening()).data);
 function select(t,rules) {

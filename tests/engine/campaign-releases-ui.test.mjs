@@ -8,9 +8,9 @@ const releases = [
   {id:'heroes-gathering',ruler:'吕布',key:'lv_bu',aging:false},
   {id:'coalition-190',ruler:'孙坚',key:'sun_jian',aging:true},
 ];
-const gameplay = ['corps','domestic-exp','growth-stats'];
+const gameplay = ['corps','domestic-exp','growth-stats','peerless-officers','elite-troops'];
 const json = file => JSON.parse(readFileSync(file));
-const root='mods/ctxpilot-scenarios';
+const root='mods/ctxpilot';
 const bundle=json(root+'/bundle.json');
 const archive=buildBundle(bundle,root);
 
@@ -20,7 +20,7 @@ for (const {id,ruler,key,aging} of releases) test(id+' in the collection: select
   // Simulate a player with only the base game and optional gameplay installed.
   // Loading files from a matching built-in campaign must not mask an incomplete ZIP.
   const page=await server.open('&flat&fixedseed',{setup:ctx=>ctx.route('**/mods/index.json',route=>
-    route.fulfill({json:json('mods/index.json').filter(folder=>folder!==bundle.id)}))});
+    route.fulfill({json:json('mods/index.json').filter(folder=>'mods/'+folder!==root)}))});
   page.setDefaultTimeout(20000);
   await skipIntro(page);
   await page.locator('[data-mod-manager]').click();
@@ -90,5 +90,11 @@ for (const {id,ruler,key,aging} of releases) test(id+' in the collection: select
       g.mods.corps.secrets.autonomy,g.mods['domestic-exp'].secrets.experience,
       g.officers[who].virtue,g.officers[who].exp,mods.errors];
   },result.who),[id,30,ruler,portrait.art,aging,true,true,17,100,[]]);
+  if (key==='lv_bu') {
+    await page.locator('.citypanel .roster .off',{hasText:ruler}).click();
+    await page.locator('.ocard').getByRole('button',{name:'飞将'}).click();
+    const details=page.getByRole('dialog',{name:'飞将'});
+    assert.match(await details.innerText(),/骑射兵.*行动 3 次.*连续近战 3 次.*最多远射 1 次.*60%/);
+  }
   assert.deepEqual(page.errors,[]);
 });

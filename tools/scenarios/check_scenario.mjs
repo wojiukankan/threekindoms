@@ -34,7 +34,7 @@ export async function checkScenario(id,get=read) {
     if(row.appear==='absent') continue;
     active.add(n);
     const year=row.year??meta.start.year;
-    if(!Number.isInteger(year)||year>who?.death||year<(row.birth??who?.birth??0)||
+    if(!Number.isInteger(year)||year>who?.death||year<(row.birth??who?.birth??-Infinity)||
        (row.appear==='initial' && year>meta.start.year)) fail('officers',i+' year '+year);
     if(!['initial','search_city','automatic_faction'].includes(row.appear)) fail('officers',i+' appear');
     if(row.appear!=='automatic_faction'&&!cities.some(c=>c.id===city(row.city))) fail('officers',i+' city '+row.city);

@@ -29,7 +29,7 @@ export async function exportMap({scenario='vanilla-189',pack,id,out}) {
     const row=pick(c,['id','key','boardId','style','mod','facilities','rice_rate','shop','field_shop','ai_shop']);
     row.calamity=d.rules.drought_cities.includes(c.id)?'drought':'flood';
     cities.push(row);
-    sites.push(pick(c,['id','key','lon','lat','tier','seat','hist','fort','bank']));
+    sites.push(pick(c,['id','key','lon','lat','tier','seat','hist','fort','bank','scale']));
     roads[c.key]=c.roads.map(n=>d.cities[n].key);
     bindings[c.key]=templates[c.key]??{terrain:c.like??c.id};
   }
@@ -38,7 +38,7 @@ export async function exportMap({scenario='vanilla-189',pack,id,out}) {
   for(const [lang,dict] of Object.entries(d.strings??{}))
     locales[lang]=Object.fromEntries(Object.entries(dict).filter(([k])=>/^(city|seat)\./.test(k)));
   put('locales',locales);
-  put('map',{id,version:'1.0.0',files,resources:base.resources,boards:d.pack?.boards??base.boards??[],
+  put('map',{id,version:'1.0.0',files,resources:base.resources,...pick(base,['viewport','territory','cityScale']),boards:d.pack?.boards??base.boards??[],
     includes:[...new Set([...(base.includes??[]),...(pack?[pack]:[])])]});
   if (!out) addComponent(project,'maps',id);
   return d;

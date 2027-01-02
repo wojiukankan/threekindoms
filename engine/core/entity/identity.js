@@ -1,6 +1,8 @@
 // IDs belong to the content, never to the position of a row in an input file.
 // Dynamic copies share their template's key; only a numeric query can name one.
 export const NONE = 7;
+// The first extra house skips the neutral city slot.
+export const nextFactionId = factions => Math.max(NONE + 1, factions.length);
 const indexes = new WeakMap();
 function lookup(rows,key) {
   let index=indexes.get(rows);

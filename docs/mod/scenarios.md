@@ -17,6 +17,12 @@
 
 武将和城市通过数字 `id` 合并。每个原版编号各有一条公共资料和一条开局资料。存档、道路和事件表都引用这些编号，调整排列时保留编号。月份从 0 开始。
 
+## 公元前纪年
+
+开局的 `start.year`、武将的 `birth`、登场 `year` 和寿命 `death` 都用连续整数。公元前 N 年填 `1 - N`，例如公元前 260 年填 `-259`，公元前 1 年填 `0`，次年是公元 1 年。公元后的年份照常填写。生年不详可省略。寿命年是开始接受自然死亡判定的年份。
+
+游戏、钩子和存档保留这个数值，界面显示时用 `G.formatYear(g.year)`，中文返回「公元前260」或「189」。计算月份用 `g.year * 12 + g.month`。月数可能为负，判断有没有记录请用 `value != null`。可以用 `G.cityKnown(g, id)` 查询玩家当前能否看到一座城的情报。
+
 ## 加载与存档
 
 游戏先合并公共资料与开局，再加入城址，最后叠加玩家选择的数据包。每次切换数据包都从干净的基础数据开始。玩法 MOD 注册的剧本仅在新开局时覆盖城市、势力和武将数据，基于同一开局的选项共用存档栏位。独立剧本按自己的来源区分存档。开局年月只在新建游戏时使用。读档沿用存档内的年月、归属和武将状态，保留版本 2 的格式和版本 1 的迁移流程。旧档无需补写剧本编号。
@@ -80,7 +86,7 @@ node tools/scenarios/build_scenario_zip.mjs my-189 /tmp/my-189.zip
 
 dependencies 列出剧本必需的玩法 MOD。按已有依赖顺序加载，临时启用范围限当前剧本页，缺失或循环项在预览中列出。recommended 仅作推荐。作者用 author，局部文字用 `"locales":{"zh-Hans":"locales/zh-Hans.json","en":"locales/en.json"}`。文件为扁平键值表，例如 `{"officer.guest":"客将"}`。同一个键优先使用剧本文字，再查地图及基础语言表。
 
-在[我就看看 · 五项玩法合集](../../mods/gameplay/README.md)中，成长强化（`growth-stats`）和讨伐联盟（`coalition`）启用后对新局和旧档都生效。军团自治（`corps`）和内政经验（`domestic-exp`）加载后仍按本局秘策选择。推荐列表不会自动勾选。
+在[我就看看 · 玩法与剧本合集](../../mods/wojiukankan/README.md)中，成长强化（`growth-stats`）和讨伐联盟（`coalition`）启用后对新局和旧档都生效。军团自治（`corps`）和内政经验（`domestic-exp`）加载后仍按本局秘策选择。推荐列表不会自动勾选。
 
 ## 安装
 
@@ -113,16 +119,16 @@ node --test tests/engine/scenarios-ui.test.mjs
 
 ## CtxPilot · 八剧本合集
 
-[合集清单](../../mods/ctxpilot-scenarios/bundle.json)登记八个剧本，各自的数据在 `mods/ctxpilot-scenarios/scenarios/<id>/`。它们共用内置的 `vanilla-30` 地图和 `vanilla` 规则集，显示名称带有「CtxPilot ·」前缀，保留各自的剧本 ID 和存档。以下命令打包并检查整个合集。单独发布时，把 `pack` 后的项目名换成剧本 ID 即可。
+[合集清单](../../mods/ctxpilot/bundle.json)登记八个剧本，各自的数据在 `mods/ctxpilot/scenarios/<id>/`。它们共用内置的 `vanilla-30` 地图和 `vanilla` 规则集，显示名称带有「CtxPilot ·」前缀，保留各自的剧本 ID 和存档。以下命令打包并检查整个合集。单独发布时，把 `pack` 后的项目名换成剧本 ID 即可。
 
 ```sh
-node tools/mods/bundle.mjs pack ctxpilot-scenarios
-node tools/mods/bundle.mjs check dist/mods/ctxpilot-scenarios.zip
+node tools/mods/bundle.mjs pack ctxpilot
+node tools/mods/bundle.mjs check dist/mods/ctxpilot.zip
 ```
 
 ### 英雄集结
 
-[英雄集结](../../mods/ctxpilot-scenarios/scenarios/heroes-gathering/README.md)使用原版地图。四家为曹操、刘备、孙权和吕布，寿命规则只在这个剧本中关闭。预览使用 `?scenarios`，发布使用以下命令。玩家导入生成的 ZIP 后在「新的征程」选择，未导入时保留原有直接开局流程。
+[英雄集结](../../mods/ctxpilot/scenarios/heroes-gathering/README.md)使用原版地图。四家为曹操、刘备、孙权和吕布，寿命规则只在这个剧本中关闭。预览使用 `?scenarios`，发布使用以下命令。玩家导入生成的 ZIP 后在「新的征程」选择，未导入时保留原有直接开局流程。
 
 ```sh
 node tools/scenarios/build_opening.mjs heroes-gathering
@@ -135,7 +141,7 @@ node tools/simulation/check_opening.mjs heroes-gathering --months 120 --seeds 3
 
 ### 190 关东义兵
 
-[关东义兵](../../mods/ctxpilot-scenarios/scenarios/coalition-190/README.md)是四方开局。曹操、袁绍、孙坚的营地用兖州、冀州和新野作为补给点，都能直达洛阳。三家开局同盟 12 个月。董卓据洛阳、长安、安定、凉州。保留自然寿命和战死判定，孙策为孙坚的首位继承人。
+[关东义兵](../../mods/ctxpilot/scenarios/coalition-190/README.md)是四方开局。曹操、袁绍、孙坚的营地用兖州、冀州和新野作为补给点，都能直达洛阳。三家开局同盟 12 个月。董卓据洛阳、长安、安定、凉州。保留自然寿命和战死判定，孙策为孙坚的首位继承人。
 
 ```sh
 node tools/scenarios/build_opening.mjs coalition-190
@@ -151,9 +157,9 @@ node --test tests/engine/{convert-openings,campaign-releases-ui}.test.mjs
 
 [其余六个剧本](../../tools/scenarios/sources/README.md#直接维护的剧本)直接维护各自目录中的 JSON 文件，无需运行生成器。
 
-- 参考[群雄逐鹿](../../mods/ctxpilot-scenarios/scenarios/rivals-194/)，先在 `scenario.json` 设定势力和同盟，再按 `cities.json` 中的名单顺序安排太守。君主放在所在城市的首位，`officers.json` 中的驻地和势力要一致。
-- 参考[官渡对峙](../../mods/ctxpilot-scenarios/scenarios/guandu-200/)，把自动投奔和搜索队列按年份从早到晚排列。首位继承人尚未登场时，电脑会选名单中下一位在任者。
-- 参考[五丈原对峙](../../mods/ctxpilot-scenarios/scenarios/wuzhang-234/)，若原版模板寿命早于开局年份，可在 `addOfficers` 中以新 key 建立剧本专用条目。只把新 key 放入驻军或登场队列，并同步调整继承人和语言表。
+- 参考[群雄逐鹿](../../mods/ctxpilot/scenarios/rivals-194/)，先在 `scenario.json` 设定势力和同盟，再按 `cities.json` 中的名单顺序安排太守。君主放在所在城市的首位，`officers.json` 中的驻地和势力要一致。
+- 参考[官渡对峙](../../mods/ctxpilot/scenarios/guandu-200/)，把自动投奔和搜索队列按年份从早到晚排列。首位继承人尚未登场时，电脑会选名单中下一位在任者。
+- 参考[五丈原对峙](../../mods/ctxpilot/scenarios/wuzhang-234/)，若原版模板寿命早于开局年份，可在 `addOfficers` 中以新 key 建立剧本专用条目。只把新 key 放入驻军或登场队列，并同步调整继承人和语言表。
 
 以 194 年为例，在源码页面加 `?scenario=rivals-194` 可以直接预览。发布前从仓库根目录执行以下命令。
 
@@ -163,3 +169,11 @@ node tools/simulation/check_opening.mjs rivals-194 --months 120 --seeds 3
 node tools/mods/bundle.mjs pack rivals-194
 node tools/mods/bundle.mjs check dist/mods/rivals-194.zip
 ```
+
+## 同一地图的多个时代
+
+[七雄争霸](../../mods/wojiukankan/zhanguo.md)的六个开局都引用 `china-zhanguo`。每期独立填写驻军、投奔、搜索和继承表。对照[商鞅变法](../../mods/wojiukankan/scenarios/zhanguo-356/)与[长平之战](../../mods/wojiukankan/scenarios/zhanguo-260/)，同一城市可以在剧本语言表里覆盖 `city.<key>` 的名字，道路和战场引用不变。战国群英荟萃用 `balance.aging: false` 关闭自然老死。
+
+## 开局同盟与出兵
+
+[五国攻秦](../../mods/wojiukankan/scenarios/zhanguo-318/scenario.json)把开局盟期直接写在各势力的 `alliance` 表里，键为对方的本地数字编号，值为月数。引擎在开局时写入双边关系，读档继续倒计时。用 `G.relationship` 检查当前盟约，避免每月刷新期限。[合纵连横](../../mods/wojiukankan/gameplay/zhanguo-leagues/main.js)通过 `ai.policy` 调整选城和集兵，保留先前模组给出的预算和强度判断。

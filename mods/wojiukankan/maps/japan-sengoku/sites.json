@@ -1,0 +1,548 @@
+{
+  "cities": [
+    {
+      "id": 0,
+      "key": "matsumae",
+      "lon": 140.188801,
+      "lat": 41.617003,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 1,
+      "key": "hirosaki",
+      "lon": 140.47,
+      "lat": 40.69,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 2,
+      "key": "sannohe",
+      "lon": 141.25,
+      "lat": 40.38,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 3,
+      "key": "shizukuishi",
+      "lon": 140.98,
+      "lat": 39.69,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 4,
+      "key": "hiyama",
+      "lon": 140.08,
+      "lat": 40.18,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 5,
+      "key": "yokote",
+      "lon": 140.57,
+      "lat": 39.32,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 6,
+      "key": "teraike",
+      "lon": 141.28,
+      "lat": 38.66,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 7,
+      "key": "iwadeyama",
+      "lon": 140.87,
+      "lat": 38.65,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 8,
+      "key": "yamagata",
+      "lon": 140.364638,
+      "lat": 38.210908,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 9,
+      "key": "yonezawa",
+      "lon": 140.32,
+      "lat": 37.8,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 10,
+      "key": "kurokawa",
+      "lon": 139.93,
+      "lat": 37.49,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 11,
+      "key": "odaka",
+      "lon": 140.987638,
+      "lat": 37.511254,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 12,
+      "key": "shirakawa",
+      "lon": 140.21,
+      "lat": 37.14,
+      "tier": "pass",
+      "style": "japan"
+    },
+    {
+      "id": 13,
+      "key": "ota",
+      "lon": 140.479946,
+      "lat": 36.518306,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 14,
+      "key": "utsunomiya",
+      "lon": 139.88,
+      "lat": 36.56,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 15,
+      "key": "koga",
+      "lon": 139.747638,
+      "lat": 36.248746,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 16,
+      "key": "edo",
+      "lon": 139.642118,
+      "lat": 35.666068,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 17,
+      "key": "kururi",
+      "lon": 140.1,
+      "lat": 35.29,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 18,
+      "key": "kawagoe",
+      "lon": 139.27,
+      "lat": 35.92,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 19,
+      "key": "odawara",
+      "lon": 139.042118,
+      "lat": 35.283932,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 20,
+      "key": "minowa",
+      "lon": 138.937638,
+      "lat": 36.351254,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 21,
+      "key": "usui",
+      "lon": 138.68,
+      "lat": 36.57,
+      "tier": "pass",
+      "style": "japan"
+    },
+    {
+      "id": 22,
+      "key": "shibata",
+      "lon": 139.33,
+      "lat": 37.95,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 23,
+      "key": "kasugayama",
+      "lon": 138.341523,
+      "lat": 37.057868,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 24,
+      "key": "kaizu",
+      "lon": 138.13,
+      "lat": 36.69,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 25,
+      "key": "ueda",
+      "lon": 138.34,
+      "lat": 36.36,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 26,
+      "key": "kofu",
+      "lon": 138.57,
+      "lat": 35.68,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 27,
+      "key": "fukashi",
+      "lon": 137.83,
+      "lat": 36.22,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 28,
+      "key": "takato",
+      "lon": 138.06,
+      "lat": 35.83,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 29,
+      "key": "sunpu",
+      "lon": 138.38,
+      "lat": 34.98,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 30,
+      "key": "hikuma",
+      "lon": 137.646832,
+      "lat": 34.776312,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 31,
+      "key": "okazaki",
+      "lon": 137.16,
+      "lat": 34.96,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 32,
+      "key": "kiyosu",
+      "lon": 136.84,
+      "lat": 35.21,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 33,
+      "key": "gifu",
+      "lon": 136.672118,
+      "lat": 35.453932,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 34,
+      "key": "gujo",
+      "lon": 136.97,
+      "lat": 35.75,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 35,
+      "key": "toyama",
+      "lon": 137.21,
+      "lat": 36.69,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 36,
+      "key": "kanazawa",
+      "lon": 136.715556,
+      "lat": 36.56,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 37,
+      "key": "ichijodani",
+      "lon": 136.3,
+      "lat": 36,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 38,
+      "key": "odani",
+      "lon": 136.278384,
+      "lat": 35.686472,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 39,
+      "key": "sekigahara",
+      "lon": 136.41,
+      "lat": 35.29,
+      "tier": "pass",
+      "style": "japan"
+    },
+    {
+      "id": 40,
+      "key": "ise",
+      "lon": 136.459946,
+      "lat": 34.751694,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 41,
+      "key": "kyoto",
+      "lon": 135.67,
+      "lat": 35.1,
+      "tier": "capital",
+      "style": "japan"
+    },
+    {
+      "id": 42,
+      "key": "wakasa",
+      "lon": 135.510599,
+      "lat": 35.416498,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 43,
+      "key": "tanba",
+      "lon": 135.18,
+      "lat": 35.18,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 44,
+      "key": "nara",
+      "lon": 136.01,
+      "lat": 34.46,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 45,
+      "key": "osaka",
+      "lon": 135.52,
+      "lat": 34.69,
+      "tier": "capital",
+      "style": "japan"
+    },
+    {
+      "id": 46,
+      "key": "saika",
+      "lon": 135.301111,
+      "lat": 34.23,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 47,
+      "key": "himeji",
+      "lon": 134.69,
+      "lat": 34.84,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 48,
+      "key": "tottori",
+      "lon": 134.24,
+      "lat": 35.5,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 49,
+      "key": "okayama",
+      "lon": 133.94,
+      "lat": 34.66,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 50,
+      "key": "toda",
+      "lon": 133.18,
+      "lat": 35.36,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 51,
+      "key": "koriyama",
+      "lon": 132.71,
+      "lat": 34.67,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 52,
+      "key": "yamaguchi",
+      "lon": 131.47,
+      "lat": 34.18,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 53,
+      "key": "shimonoseki",
+      "lon": 131.041158,
+      "lat": 34.125575,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 54,
+      "key": "shozui",
+      "lon": 134.55,
+      "lat": 34.12,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 55,
+      "key": "sanuki",
+      "lon": 133.86,
+      "lat": 34.31,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 56,
+      "key": "yuzuki",
+      "lon": 132.79,
+      "lat": 33.84,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 57,
+      "key": "oko",
+      "lon": 133.62,
+      "lat": 33.61,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 58,
+      "key": "nakamura",
+      "lon": 132.94,
+      "lat": 32.99,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 59,
+      "key": "kokura",
+      "lon": 130.88,
+      "lat": 33.88,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 60,
+      "key": "dazaifu",
+      "lon": 130.52,
+      "lat": 33.51,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 61,
+      "key": "saga",
+      "lon": 130.3,
+      "lat": 33.25,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 62,
+      "key": "omura",
+      "lon": 130.081111,
+      "lat": 32.91,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 63,
+      "key": "funai",
+      "lon": 131.61,
+      "lat": 33.24,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 64,
+      "key": "kumamoto",
+      "lon": 130.71,
+      "lat": 32.81,
+      "tier": "major",
+      "style": "japan"
+    },
+    {
+      "id": 65,
+      "key": "hitoyoshi",
+      "lon": 130.77,
+      "lat": 32.22,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 66,
+      "key": "tonokori",
+      "lon": 131.42,
+      "lat": 32.07,
+      "tier": "county",
+      "style": "japan"
+    },
+    {
+      "id": 67,
+      "key": "kagoshima",
+      "lon": 130.55,
+      "lat": 31.6,
+      "tier": "major",
+      "style": "japan"
+    }
+  ]
+}

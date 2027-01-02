@@ -14,6 +14,7 @@ import { plan } from '../order.js';
 import { savePolicy, sessionRequirements } from '../state.js';
 import { has, t } from '../../i18n/i18n.js';
 import { showReadme } from './readme.js';
+import { settings } from './settings.js';
 
 export const managerTitle = t('plugins.title');
 export const local = text => typeof text === 'string' ? text : (english && text?.en) || text?.['zh-Hans'] || text?.en || '';
@@ -45,33 +46,6 @@ function grouped(shipped, archives, list) {
     }
   }
   return {groups,owners};
-}
-
-function settings(p,d) {
-  const entries = Object.entries(p.settings ?? {});
-  if (!entries.length) return null;
-  const reset = [];
-  const fields = entries.map(([key,s])=>{
-    const name = local(s.name) || key;
-    const input = h('input',{type:'number', min:s.min, max:s.max, value:d.settings[key] ?? s.default,
-      'aria-label':name, 'data-setting':key});
-    const commit = () => {
-      const n = input.valueAsNumber;
-      input.value = d.settings[key] = Number.isFinite(n) && !input.validity.stepMismatch
-        ? Math.min(s.max ?? Infinity,Math.max(s.min ?? -Infinity,n)) : s.default;
-    };
-    input.addEventListener('change',commit);
-    reset.push(()=>{ input.value = d.settings[key] = s.default; });
-    const step = delta => button('mod-step',{'aria-label':name + (delta>0?' +':' −'),onclick:()=>{
-      input.stepUp(delta);
-      commit();
-    }},delta>0?'+':'−');
-    return h('div',{class:'mod-field'},h('span',{},label(p,name)),
-      h('div',{class:'mod-number'},step(-1),input,step(1)));
-  });
-  return h('div',{class:'mod-settings',role:'group','aria-label':t('plugins.settings')},
-    ...fields,button('mod-help',{onclick:()=>reset.forEach(fn=>fn())},t('plugins.default')),
-    h('small',{},t('plugins.configHint')));
 }
 
 function arrange(list,draft) {

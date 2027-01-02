@@ -1,0 +1,17 @@
+{
+  "id": "ai-targeting",
+  "name": "name",
+  "author": "author",
+  "description": "description",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "enabledByDefault": false,
+  "labels": "locales/strings.json",
+  "settings": {
+    "food": {"type": "boolean", "name": "food", "default": true},
+    "flanks": {"type": "boolean", "name": "flanks", "default": true},
+    "pressure": {"type": "boolean", "name": "pressure", "default": true},
+    "preference": {"name": "preference", "default": 5, "min": 0, "max": 20}
+  }
+}

@@ -1,3 +1,4 @@
+import { mortality } from './warring.js';
 import { rule } from '../../../../engine/core/ruleset.js';
 import { mods } from '../../../../engine/mod/runtime.js';
 import { stat, NONE, DEAD, D, maxHp, rng, officerCity, citiesOf, SERVING, UNAPPEARED, RONIN, roads } from '../../../../engine/core/game/context.js';
@@ -19,6 +20,7 @@ export function queueHead(g, list) {
 // out of 王莆, core/turn/ahuinan.js); prefer = faction he favours when found.
 export function debutInfo(id,g=mods.current) {
   const o = D.officers[id];
+  if (o.localName) return {year:o.year,prefer:null,kind:'local',city:o.city};
   if (o.clone) return { year: o.year, prefer: null, kind: 'phantom' };
   const prefer = Object.entries(D.rules.search_preference).find(([, ids]) => ids.includes(id))?.[0];
   const base = { year: debutYear(g,id), prefer: prefer == null ? null : Number(prefer) };
@@ -97,7 +99,7 @@ export const preferOf = (g, id) => { const f = prefHouse(id); return f == null |
 // 武将不老 (officer.aging): nobody dies of age; war deaths stay.
 export const naturalDeaths = rule('naturalDeaths', function(g, f) {
   if (!mods.rule('officer.aging', g, g.balance?.aging??defaults.aging, { faction:f })) return [];
-  const r = rng(g), dead = [], ruler = g.factions[f].ruler;
+  const rate=mortality(g), r = rng(g), dead = [], ruler = g.factions[f].ruler;
   for (const c of citiesOf(g, f)) {
     for (let i = 0; i < c.officers.length; i++) { // the original advances the slot even after compaction (skip quirk kept)
       const id = c.officers[i];
@@ -110,7 +112,7 @@ export const naturalDeaths = rule('naturalDeaths', function(g, f) {
   function dies(id) {
     const d = g.year - (g.officers[id].death??D.officers[id].death);
     const chances=g.balance?.deathChance??defaults.deathChance;
-    return d >= 0 && r(200) < chances[Math.min(chances.length-1,d)] && deathAllowed(g,id,'aging');
+    return d >= 0 && r(200) < rate * chances[Math.min(chances.length-1,d)] && deathAllowed(g,id,'aging');
   }
 });
 export function kill(g, id) {

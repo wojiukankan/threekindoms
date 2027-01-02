@@ -71,6 +71,9 @@ function inspect(key,meta) {
   }
   check(object(meta.settings ?? {}),'settings 应为对象');
   for (const [name,s] of Object.entries(meta.settings ?? {})) {
+    if (s?.type === 'boolean' && typeof s.default === 'boolean') continue;
+    if (s?.type === 'enum' && Array.isArray(s.options) &&
+        s.options.some(option => (object(option) ? option.value : option) === s.default)) continue;
     check(object(s) && Number.isFinite(s.default) && (s.min == null || Number.isFinite(s.min) && s.min <= s.default)
       && (s.max == null || Number.isFinite(s.max) && s.max >= s.default),'检查设置 '+name+' 的 default、min 和 max');
   }

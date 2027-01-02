@@ -2,7 +2,7 @@ import { neighbours } from '../../core/entity/roads.js';
 // Strategy roads: receives the scene, board, city positions and ground height; owns the paths and the 道路 overview.
 import * as THREE from 'three';
 import { SEA_Y } from './worldmap.js';
-import { courseOf, waterIndex, wetCostOf } from './packgeo.js';
+import { courseOf, roadStyle, waterIndex, wetCostOf } from './packgeo.js';
 
 // How a pack road's course reads fresh water (it takes the course that crosses the least of it).
 const ROAD_WATER_CELL = 0.5, ROAD_WATER_MARGIN = 0.09;
@@ -10,12 +10,12 @@ const ROAD_WATER_CELL = 0.5, ROAD_WATER_MARGIN = 0.09;
 export function createStrategyRoads({ scene, data, sand, world, cityPos, groundY }) {
   // Roads: ribbons draped on the land, bowing round any city that sits on the straight line; a crossing by sea (辽东–青州 over
   // the 渤海) is a dashed sea lane. The procedural board (no sand table) draws them always, as packed earth.
-  const paths = new Map();
+  const paths = new Map(), style = roadStyle(data);
   let wetCost = null; // the sand table's, for a pack's roads (set below): how much of a course runs over fresh water
   const pathOf = (a, b) => {
     const key = a < b ? `${a}-${b}` : `${b}-${a}`;
     if (!paths.has(key) && sand && world.roadPath(Math.min(a, b), Math.max(a, b))) paths.set(key, world.roadPath(Math.min(a, b), Math.max(a, b)));
-    if (!paths.has(key)) paths.set(key, courseOf(Math.min(a, b), Math.max(a, b), cityPos, groundY, wetCost));
+    if (!paths.has(key)) paths.set(key, courseOf(Math.min(a, b), Math.max(a, b), cityPos, groundY, wetCost, style.scale));
     const pts = paths.get(key);
     return a < b ? pts : [...pts].reverse();
   };
@@ -39,16 +39,16 @@ export function createStrategyRoads({ scene, data, sand, world, cityPos, groundY
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx); g.computeVertexNormals();
     return g;
   };
-  const dash = (run) => Math.floor(run / 0.12) % 2 === 0;
+  const dash = (run) => Math.floor(run / style.dash) % 2 === 0;
   if (!sand) for (const c of data.cities) for (const n of neighbours(data,c.id)) if (c.id < n) { // the sand table's roads are in its bake
-    const g = ribbon(pathOf(c.id, n), 0.03, 0.02, (atSea, run, end) => [atSea ? lane : dirt, atSea ? (dash(run) ? 0.75 : 0) : end ? 0.4 : 0.8]);
+    const g = ribbon(pathOf(c.id, n), 0.03 * style.scale, 0.02, (atSea, run, end) => [atSea ? lane : dirt, atSea ? (dash(run) ? 0.75 : 0) : end ? 0.4 : 0.8]);
     const road = new THREE.Mesh(g, roadMat); road.receiveShadow = true; road.renderOrder = 2; scene.add(road);
   }
   // On the sand table no road is drawn until asked for (2026-11-21): its ground carries none (tools/assets/models/sandtable_deroad.py took the
   // baked roads out of the pictures), so a pack may lay towns and roads anywhere without a second network beside the old one. The
   // 道路 overview below and the selected city's beads (strategymarks.js) are the roads. No bridge either, the board's own (sandtable.js
   // UNSEEN) or one for a pack's road. A pack road's course still takes the bow that crosses the least fresh water.
-  if (sand && data.pack) {
+  if (sand && (data.pack || style.scale !== 1)) {
     // A pack's extension regions bring their own rivers (sandregions.js); without one, the original board's alone.
     wetCost = wetCostOf(waterIndex(sand.regions?.length ? [...sand.meta.water, ...sand.regions.flatMap((r) => r.meta.water)] : sand.meta.water, { cell: ROAD_WATER_CELL, margin: ROAD_WATER_MARGIN }));
   }
@@ -60,8 +60,8 @@ export function createStrategyRoads({ scene, data, sand, world, cityPos, groundY
     const edge = new THREE.Color('#2a1606'), gold = new THREE.Color('#ffd878'), sea = new THREE.Color('#e8f4ff');
     for (const c of data.cities) for (const n of neighbours(data,c.id)) if (c.id < n) {
       const pts = pathOf(c.id, n);
-      const under = new THREE.Mesh(ribbon(pts, 0.075, 0.035, (atSea, run) => [edge, atSea ? (dash(run) ? 0.5 : 0) : 0.55]), mat);
-      const line = new THREE.Mesh(ribbon(pts, 0.036, 0.04, (atSea, run) => [atSea ? sea : gold, atSea ? (dash(run) ? 0.95 : 0) : 0.95]), mat);
+      const under = new THREE.Mesh(ribbon(pts, style.edge / 2, 0.035, (atSea, run) => [edge, atSea ? (dash(run) ? 0.5 : 0) : 0.55]), mat);
+      const line = new THREE.Mesh(ribbon(pts, style.width / 2, 0.04, (atSea, run) => [atSea ? sea : gold, atSea ? (dash(run) ? 0.95 : 0) : 0.95]), mat);
       under.renderOrder = 3; line.renderOrder = 4; grp.add(under, line);
     }
     scene.add(grp); return grp;

@@ -4,10 +4,10 @@ import { readOpening } from '../../tools/database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
 import * as battle from '../../engine/core/battle/warcore.js';
 import { mods } from '../../engine/mod/runtime.js';
-import * as corps from '../../mods/gameplay/gameplay/corps/main.js';
-import * as exp from '../../mods/gameplay/gameplay/domestic-exp/main.js';
-import { create, reconcile } from '../../mods/gameplay/gameplay/corps/manager.js';
-import { deliver } from '../../mods/gameplay/gameplay/corps/logistics.js';
+import * as corps from '../../mods/wojiukankan/gameplay/corps/main.js';
+import * as exp from '../../mods/wojiukankan/gameplay/domestic-exp/main.js';
+import { create, reconcile } from '../../mods/wojiukankan/gameplay/corps/manager.js';
+import { deliver } from '../../mods/wojiukankan/gameplay/corps/logistics.js';
 G.setData((await readOpening()).data);
 Object.assign(mods.services,{G,battle});
 await mods.install({id:'corps',version:'1'},corps);
@@ -23,6 +23,21 @@ function start() {
 }
 const begin = g => mods.sequence('faction.turnStart',g,{faction:1});
 const end = g => mods.sequence('faction.turnEnd',g,{faction:1,io:{event:async()=>{}}});
+
+test('corps providers expose current ownership without changing orders or repairing the save',()=>{
+  const {g,a,ctx}=start();
+  a.ids.push(1,g.factions[1].city,2);
+  a.orders.push({kind:'gold',amount:12});
+  a.leader=null;
+  const before=structuredClone(g.mods);
+  const groups=mods.provide('office.corps',g,{}).flat();
+  assert.deepEqual(groups,[{id:a.id,ids:[1],leader:g.cities[1].officers[0],policy:'civil'}]);
+  assert.deepEqual(mods.provide('office.corpsLeaders',g,{}).flat(),[]);
+  groups[0].ids.push(3);
+  assert.deepEqual(g.mods,before);
+  ctx.secrets.autonomy=false;
+  assert.deepEqual(mods.provide('office.corps',g,{}).flat(),[]);
+});
 
 test('direct books, one monthly budget, save/load and city losses',async () => {
   const {g,a,ctx}=start();

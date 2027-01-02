@@ -9,15 +9,30 @@ import { NONE, D, rng } from '../../../../engine/core/game/context.js';
 // every year, and the AI's vacant expansion subtracts them from what it must bring (B1FD). Skipping them made the AI
 // take far fewer empty cities (docs/dev/pitfalls/rules.md, 123@devblog).
 const GOV_C = (t) => (t <= 50 ? 50 : t <= 70 ? 60 : t <= 80 ? 70 : t <= 90 ? 80 : t <= 99 ? 90 : 100);
+function seasonalIncome(g,city,kind,rates,preview) {
+  const value = kind === 'gold' ? city.industry : city.land;
+  const q = Math.floor((city.pop * (Math.floor(value / rates[0]) + rates[1])) / (kind === 'gold' ? 80 : 60));
+  let amount = Math.floor((q * GOV_C(city.gov)) / 100);
+  if (mods.has('ai.income')) amount = mods.modify('ai.income',g,amount,{city,kind,preview});
+  if (mods.has('city.income')) amount = mods.modify('city.income',g,amount,{city,kind,preview});
+  return resourceGain(g,city,kind,Math.floor(amount),'season','income',preview);
+}
+
+// The income ledger reports the gross amount, even when storage is full.
+// Queries also show how much would actually fit, without running a turn.
+export const previewCityIncome = rule('previewCityIncome', function(g, ref, kind) {
+  const city = typeof ref === 'number' ? g.cities[ref] : ref;
+  const amount = seasonalIncome(g,city,kind,D.rules.income_ab[g.level],true);
+  const before = city[kind], cap = cityCap(g,city,kind,undefined,true);
+  const after = Math.min(cap,before + amount);
+  return { amount, gain:after - before, before, after, cap };
+});
+
 export const income = rule('income', function(g, kind) {
-  const [A, B] = D.rules.income_ab[g.level];
+  const rates = D.rules.income_ab[g.level];
   const out = [];
   for (const c of [...g.cities].reverse()) {
-    const Dv = kind === 'gold' ? c.industry : c.land, N = kind === 'gold' ? 80 : 60;
-    const q = Math.floor((c.pop * (Math.floor(Dv / A) + B)) / N);
-    const baseIncome = mods.modify('ai.income', g, Math.floor((q * GOV_C(c.gov)) / 100), { city:c, kind });
-    const income = Math.floor(mods.modify('city.income', g, baseIncome, { city:c, kind }));
-    const inc = resourceGain(g,c,kind,income,'season','income');
+    const inc = seasonalIncome(g,c,kind,rates,false);
     c[kind] = Math.min(cityCap(g,c,kind), c[kind] + inc);
     out.push([c.id, inc]);
   }

@@ -243,5 +243,6 @@ export default {
 "officer_alias.mi_fang":"糜芳",
 "officer_alias.mi_zhu":"糜竺",
 "officer_alias.ren_shuang":"任双",
-"officer_alias.yiqu":"義渠"
+"officer_alias.yiqu":"義渠",
+"records.bce":"紀元前{year}"
 };

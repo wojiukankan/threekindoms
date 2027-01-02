@@ -1,0 +1,618 @@
+{
+  "xianyang": {
+    "terrain": 13,
+    "entries": {
+      "yueyang": 12,
+      "yong": 8,
+      "shangyi": 21
+    }
+  },
+  "yueyang": {
+    "terrain": 13,
+    "entries": {
+      "shangyi": 21,
+      "hangu": 21,
+      "linjin": 12,
+      "yiqu": 8,
+      "xianyang": 22
+    }
+  },
+  "yong": {
+    "terrain": 12,
+    "entries": {
+      "chencang": 13,
+      "yiqu": 4,
+      "xianyang": 11
+    }
+  },
+  "chencang": {
+    "terrain": 25,
+    "entries": {
+      "shanggui": 9,
+      "nanzheng": 26,
+      "yong": 7
+    }
+  },
+  "didao": {
+    "terrain": 6,
+    "entries": {
+      "shanggui": 9,
+      "yiqu": 7
+    }
+  },
+  "shanggui": {
+    "terrain": 25,
+    "entries": {
+      "yiqu": 7,
+      "nanzheng": 27,
+      "chencang": 27,
+      "didao": 9
+    }
+  },
+  "yiqu": {
+    "terrain": 9,
+    "entries": {
+      "fushi": 6,
+      "shaoliang": 7,
+      "yueyang": 7,
+      "yong": 26,
+      "didao": 26,
+      "shanggui": 26
+    }
+  },
+  "fushi": {
+    "terrain": 9,
+    "entries": {
+      "shaoliang": 7,
+      "yunzhong": 6,
+      "yiqu": 26
+    }
+  },
+  "shangyi": {
+    "terrain": 12,
+    "entries": {
+      "wuguan": 11,
+      "xianyang": 8,
+      "yueyang": 8
+    }
+  },
+  "chengdu": {
+    "terrain": 13,
+    "entries": {
+      "luocheng": 12,
+      "jiangzhou": 21
+    }
+  },
+  "jiangzhou": {
+    "terrain": 10,
+    "entries": {
+      "yiling": 15,
+      "jiameng": 3,
+      "chengdu": 11
+    }
+  },
+  "nanzheng": {
+    "terrain": 25,
+    "entries": {
+      "jiameng": 26,
+      "yan": 27,
+      "chencang": 7,
+      "shanggui": 9
+    }
+  },
+  "jiameng": {
+    "terrain": 25,
+    "entries": {
+      "jianmen": 26,
+      "jiangzhou": 27,
+      "nanzheng": 7
+    }
+  },
+  "luocheng": {
+    "terrain": 13,
+    "entries": {
+      "jianmen": 12,
+      "chengdu": 22
+    }
+  },
+  "anyi": {
+    "terrain": 21,
+    "entries": {
+      "yewang": 12,
+      "fenyin": 13,
+      "pingyang": 12,
+      "hangu": 22,
+      "linjin": 22
+    }
+  },
+  "daliang": {
+    "terrain": 13,
+    "entries": {
+      "guiling": 12,
+      "xinzheng": 22,
+      "chenggao": 8,
+      "suiyang": 21,
+      "chen": 21
+    }
+  },
+  "ye": {
+    "terrain": 21,
+    "entries": {
+      "yewang": 22,
+      "puyang": 12,
+      "handan": 12,
+      "wuan": 13
+    }
+  },
+  "yewang": {
+    "terrain": 10,
+    "entries": {
+      "luoyang": 11,
+      "chenggao": 15,
+      "changping": 3,
+      "anyi": 11,
+      "ye": 15
+    }
+  },
+  "guiling": {
+    "terrain": 21,
+    "entries": {
+      "puyang": 13,
+      "tao": 20,
+      "daliang": 22
+    }
+  },
+  "shaoliang": {
+    "terrain": 23,
+    "entries": {
+      "linjin": 18,
+      "yiqu": 24,
+      "fushi": 21
+    }
+  },
+  "puyang": {
+    "terrain": 10,
+    "entries": {
+      "handan": 3,
+      "gaotang": 15,
+      "ye": 11,
+      "guiling": 15
+    }
+  },
+  "fenyin": {
+    "terrain": 10,
+    "entries": {
+      "pingyang": 15,
+      "anyi": 15
+    }
+  },
+  "xinzheng": {
+    "terrain": 21,
+    "entries": {
+      "yangdi": 22,
+      "chenggao": 13,
+      "chen": 20,
+      "daliang": 12
+    }
+  },
+  "yiyang": {
+    "terrain": 13,
+    "entries": {
+      "yangdi": 21,
+      "luoyang": 12,
+      "hangu": 8
+    }
+  },
+  "yangdi": {
+    "terrain": 13,
+    "entries": {
+      "luoyang": 8,
+      "fangcheng": 22,
+      "xinzheng": 12,
+      "yiyang": 8
+    }
+  },
+  "luoyang": {
+    "terrain": 13,
+    "entries": {
+      "chenggao": 12,
+      "yewang": 12,
+      "yiyang": 22,
+      "yangdi": 21
+    }
+  },
+  "chenggao": {
+    "terrain": 25,
+    "entries": {
+      "daliang": 27,
+      "yewang": 9,
+      "xinzheng": 27,
+      "luoyang": 26
+    }
+  },
+  "pingyang": {
+    "terrain": 13,
+    "entries": {
+      "jinyang": 12,
+      "changping": 21,
+      "shangdang": 12,
+      "anyi": 22,
+      "fenyin": 22
+    }
+  },
+  "handan": {
+    "terrain": 13,
+    "entries": {
+      "julu": 12,
+      "wuan": 22,
+      "ye": 22,
+      "puyang": 21
+    }
+  },
+  "jinyang": {
+    "terrain": 13,
+    "entries": {
+      "yanmen": 12,
+      "jingxing": 12,
+      "shangdang": 21,
+      "pingyang": 22
+    }
+  },
+  "dai": {
+    "terrain": 25,
+    "entries": {
+      "yanmen": 26,
+      "ji": 27,
+      "wuyang": 27
+    }
+  },
+  "lingshou": {
+    "terrain": 13,
+    "entries": {
+      "julu": 21,
+      "wuyang": 12,
+      "jingxing": 22
+    }
+  },
+  "changping": {
+    "terrain": 25,
+    "entries": {
+      "shangdang": 7,
+      "yewang": 27,
+      "pingyang": 9
+    }
+  },
+  "julu": {
+    "terrain": 20,
+    "entries": {
+      "wuyang": 14,
+      "gaotang": 18,
+      "handan": 21,
+      "lingshou": 14
+    }
+  },
+  "wuan": {
+    "terrain": 23,
+    "entries": {
+      "shangdang": 24,
+      "ye": 18,
+      "handan": 20
+    }
+  },
+  "yanmen": {
+    "terrain": 25,
+    "entries": {
+      "yunzhong": 9,
+      "jinyang": 26,
+      "dai": 7
+    }
+  },
+  "yunzhong": {
+    "terrain": 9,
+    "entries": {
+      "fushi": 26,
+      "yanmen": 7
+    }
+  },
+  "ji": {
+    "terrain": 13,
+    "entries": {
+      "wuyang": 22,
+      "yuyang": 12,
+      "wuzhong": 21,
+      "dai": 8
+    }
+  },
+  "wuyang": {
+    "terrain": 10,
+    "entries": {
+      "wuzhong": 15,
+      "dai": 3,
+      "lingshou": 11,
+      "julu": 15,
+      "ji": 3
+    }
+  },
+  "yangle": {
+    "terrain": 25,
+    "entries": {
+      "xiangping": 7,
+      "yuyang": 9,
+      "wuzhong": 26
+    }
+  },
+  "xiangping": {
+    "terrain": 21,
+    "entries": {
+      "yuyang": 22,
+      "yangle": 22
+    }
+  },
+  "yuyang": {
+    "terrain": 23,
+    "entries": {
+      "wuzhong": 18,
+      "ji": 18,
+      "yangle": 20,
+      "xiangping": 20
+    }
+  },
+  "wuzhong": {
+    "terrain": 16,
+    "entries": {
+      "ji": 20,
+      "wuyang": 20,
+      "yangle": 10,
+      "yuyang": 11
+    }
+  },
+  "linzi": {
+    "terrain": 5,
+    "entries": {
+      "jimo": 2,
+      "ju": 8,
+      "lixia": 7
+    }
+  },
+  "jimo": {
+    "terrain": 22,
+    "entries": {
+      "ju": 19,
+      "langya": 19,
+      "linzi": 13
+    }
+  },
+  "ju": {
+    "terrain": 12,
+    "entries": {
+      "qufu": 13,
+      "xue": 13,
+      "langya": 11,
+      "linzi": 8,
+      "jimo": 4
+    }
+  },
+  "qufu": {
+    "terrain": 20,
+    "entries": {
+      "tao": 21,
+      "lixia": 14,
+      "xue": 18,
+      "ju": 16
+    }
+  },
+  "suiyang": {
+    "terrain": 20,
+    "entries": {
+      "tao": 14,
+      "xue": 16,
+      "chen": 21,
+      "pengcheng": 16,
+      "daliang": 14
+    }
+  },
+  "tao": {
+    "terrain": 21,
+    "entries": {
+      "xue": 20,
+      "gaotang": 12,
+      "guiling": 13,
+      "qufu": 12,
+      "suiyang": 20
+    }
+  },
+  "lixia": {
+    "terrain": 23,
+    "entries": {
+      "gaotang": 21,
+      "linzi": 20,
+      "qufu": 18
+    }
+  },
+  "xue": {
+    "terrain": 21,
+    "entries": {
+      "pengcheng": 20,
+      "ju": 12,
+      "qufu": 13,
+      "suiyang": 22,
+      "tao": 22
+    }
+  },
+  "langya": {
+    "terrain": 15,
+    "entries": {
+      "jimo": 10,
+      "ju": 17
+    }
+  },
+  "gaotang": {
+    "terrain": 10,
+    "entries": {
+      "puyang": 11,
+      "julu": 11,
+      "tao": 15,
+      "lixia": 15
+    }
+  },
+  "ying": {
+    "terrain": 21,
+    "entries": {
+      "changsha": 20,
+      "yiling": 13,
+      "yan": 12,
+      "zhu": 12
+    }
+  },
+  "shouchun": {
+    "terrain": 10,
+    "entries": {
+      "chen": 3,
+      "jinling": 15,
+      "pengcheng": 3,
+      "zhu": 11
+    }
+  },
+  "chen": {
+    "terrain": 21,
+    "entries": {
+      "zhu": 20,
+      "fangcheng": 22,
+      "daliang": 13,
+      "xinzheng": 13,
+      "suiyang": 12,
+      "shouchun": 20
+    }
+  },
+  "wan": {
+    "terrain": 5,
+    "entries": {
+      "yan": 8,
+      "wuguan": 7,
+      "fangcheng": 2
+    }
+  },
+  "changsha": {
+    "terrain": 15,
+    "entries": {
+      "zhu": 10,
+      "ying": 10
+    }
+  },
+  "wu": {
+    "terrain": 3,
+    "entries": {
+      "kuaiji": 10,
+      "jinling": 0,
+      "pengcheng": 0
+    }
+  },
+  "kuaiji": {
+    "terrain": 26,
+    "entries": {
+      "jinling": 9,
+      "wu": 9
+    }
+  },
+  "jinling": {
+    "terrain": 10,
+    "entries": {
+      "pengcheng": 3,
+      "shouchun": 11,
+      "wu": 15,
+      "kuaiji": 15
+    }
+  },
+  "pengcheng": {
+    "terrain": 21,
+    "entries": {
+      "suiyang": 22,
+      "xue": 13,
+      "shouchun": 20,
+      "wu": 20,
+      "jinling": 20
+    }
+  },
+  "yiling": {
+    "terrain": 25,
+    "entries": {
+      "yan": 7,
+      "jiangzhou": 26,
+      "ying": 27
+    }
+  },
+  "yan": {
+    "terrain": 12,
+    "entries": {
+      "zhu": 11,
+      "nanzheng": 8,
+      "ying": 13,
+      "wan": 4,
+      "yiling": 13
+    }
+  },
+  "zhu": {
+    "terrain": 15,
+    "entries": {
+      "ying": 17,
+      "shouchun": 10,
+      "chen": 10,
+      "changsha": 17,
+      "yan": 16
+    }
+  },
+  "hangu": {
+    "terrain": 9,
+    "entries": {
+      "yueyang": 26,
+      "anyi": 6,
+      "yiyang": 7
+    }
+  },
+  "wuguan": {
+    "terrain": 25,
+    "entries": {
+      "shangyi": 9,
+      "wan": 27
+    }
+  },
+  "linjin": {
+    "terrain": 9,
+    "entries": {
+      "yueyang": 26,
+      "anyi": 7,
+      "shaoliang": 6
+    }
+  },
+  "jingxing": {
+    "terrain": 9,
+    "entries": {
+      "jinyang": 26,
+      "lingshou": 6
+    }
+  },
+  "shangdang": {
+    "terrain": 9,
+    "entries": {
+      "pingyang": 26,
+      "jinyang": 6,
+      "changping": 26,
+      "wuan": 7
+    }
+  },
+  "fangcheng": {
+    "terrain": 9,
+    "entries": {
+      "yangdi": 6,
+      "chen": 7,
+      "wan": 26
+    }
+  },
+  "jianmen": {
+    "terrain": 9,
+    "entries": {
+      "jiameng": 6,
+      "luocheng": 26
+    }
+  }
+}

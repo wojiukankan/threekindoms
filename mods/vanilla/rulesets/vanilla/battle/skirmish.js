@@ -1,4 +1,6 @@
 import { rule, ruleClass } from '../../../../../engine/core/ruleset.js';
+import { troopInfo, troopDamage } from '../../../../../engine/core/battle/troop-types.js';
+import { troopComposition } from '../../../../../engine/core/battle/troops.js';
 import { battleEquipment } from './equipment.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // 白兵 and 单挑 resolver (6.4). Kept from the original: squad split (k=ceil(N/100), even split,
@@ -12,29 +14,21 @@ import { stat, data, isRuler, maxHp } from '../../../../../engine/core/game/cont
 import { addExp } from '../officers.js';
 import { tableDraws, realChance } from '../random.js';
 
-const CASTLE = 5;
 const B = (h) => (h < 15 ? 20 : h < 35 ? 40 : h < 60 ? 50 : h < 80 ? 70 : h < 90 ? 85 : h < 100 ? 95 : 100);
 const C = (w) => (w < 65 ? 45 : w < 80 ? 50 : w < 87 ? 55 : w < 92 ? 60 : w < 97 ? 65 : 70);
 const HIT = [[70, 75, 60], [55, 60, 70], [80, 50, 60]];
 
-function squads(g, o, castleDef) {
-  const D = data(), n = o.soldiers, k = Math.ceil(n / 100);
-  const band = stat(g,o,'war') >= 80 ? '80-99' : stat(g,o,'war') >= 50 ? '50-79' : '0-49';
-  const comp = D.composition.find((c) => c.level === o.level && c.war === band) || { inf: 5, arc: 3, cav: 2 };
-  const q = Math.floor(n / Math.max(1, k)), rem = n % Math.max(1, k), out = [];
-  for (let i = 0; i < k; i++) {
-    let type = i < comp.inf ? 'inf' : i < comp.inf + comp.arc ? 'arc' : 'cav';
-    if (castleDef && type === 'inf') type = 'arc';
-    out.push({ type, hp: q + (i < rem ? 1 : 0) });
-  }
-  return out;
+function squads(g, officer, side, terrain) {
+  const slots = troopComposition(g, officer, { side, terrain });
+  const k = slots.length || 1, q = Math.floor(officer.soldiers / k), rem = officer.soldiers % k;
+  return slots.map((troop, i) => ({ type:troopInfo(troop).base, troop, hp:q + (i < rem ? 1 : 0) }));
 }
 
 export const skirmish = rule('skirmish', function skirmish(g, aId, dId, terrain, r, human = null) {
   const A = g.officers[aId], Dd = g.officers[dId];
   const eq = o => battleEquipment(g,o);
-  const mk = (o, id, castleDef) => ({ id, o, F: Math.floor((C(stat(g,o,'war')) * stat(g,o,'war')) / 100) + 9 - r(9), eq: eq(o), sq: squads(g, o, castleDef), hp: o.hp, start: o.soldiers });
-  const side = { a: mk(A, aId, false), d: mk(Dd, dId, terrain === CASTLE) };
+  const mk = (o, id, side) => ({ id, o, F: Math.floor((C(stat(g,o,'war')) * stat(g,o,'war')) / 100) + 9 - r(9), eq: eq(o), sq: squads(g, o, side, terrain), hp: o.hp, start: o.soldiers });
+  const side = { a: mk(A, aId, 'a'), d: mk(Dd, dId, 'd') };
   const tl = []; let duel = null, fate = { a: null, d: null };
   const capT = [45, 40, 30][g.level], capP = [55, 50, 30][g.level];
   const live = (s) => side[s].sq.filter((x) => x.hp > 0);
@@ -43,7 +37,7 @@ export const skirmish = rule('skirmish', function skirmish(g, aId, dId, terrain,
     for (const type of ['inf', 'arc', 'cav', 'gen']) for (const s of ['a', 'd']) {
       const me = side[s], foe = side[s === 'a' ? 'd' : 'a'], fs = s === 'a' ? 'd' : 'a';
       const actors = type === 'gen' ? (me.hp > 0 ? [{ type: 'gen', hp: me.hp }] : []) : live(s).filter((x) => x.type === type);
-      for (const act of actors) for (let k = 0; k < (type === 'cav' || type === 'gen' ? 2 : 1); k++) {
+      for (const act of actors) for (let k = 0, n = troopInfo(act.troop)?.actions ?? 2; k < n; k++) {
         if (fate.a || fate.d || duel) break;
         const targets = live(fs);
         const hitGeneral = foe.hp > 0 && onGen[fs] < 1 && (!targets.length || (type !== 'arc' && targets.length <= 1 && r(100) < 50));
@@ -54,13 +48,15 @@ export const skirmish = rule('skirmish', function skirmish(g, aId, dId, terrain,
         let F = me.F; if (type === 'arc') F = Math.floor((70 * F) / 100);
         let dmg = Math.floor(((F + (type === 'gen' ? me.eq.atk : 0)) * B(H)) / 100);
         if (hitGeneral) {
-          const d2 = Math.max(0, Math.floor(dmg / 2) - foe.eq.def);
+          const base = Math.max(0, Math.floor(dmg / 2) - foe.eq.def);
+          const d2 = Math.floor(troopDamage(base, act, { kind:'gen' }));
           foe.hp = Math.max(0, foe.hp - d2);
           addExp(g, me.id, Math.floor(d2 / 2));
           if (foe.hp <= 0) { fate[fs] = 'dead'; tl.push({ type: 'death', who: foe.id, by: me.id }); }
         } else {
           const t = targets[r(targets.length)];
           if (t.type === 'cav') dmg = Math.floor(dmg / 2) + Math.floor(dmg / 4);
+          dmg = Math.floor(troopDamage(dmg, act, { kind:t.type, troop:t.troop }));
           const lost = Math.min(t.hp, dmg); t.hp -= lost;
           addExp(g, me.id, Math.floor(dmg / 2));
         }

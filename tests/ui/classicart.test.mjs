@@ -63,6 +63,28 @@ const officers = (n) => `导入完成，${n} 位武将已换成旧版立绘。`;
 const ALL = classicPackFiles();
 const WHOLE = Object.keys(ALL).filter((k) => /portraits\/\d+\.webp$/.test(k)).length;
 
+test('an original-media APK defaults to classic art and respects a saved choice on update', async () => {
+  const page = await game.open('', { setup: async ctx => {
+    await ctx.route('**/assets/characters/classic/**', route => {
+      const file = route.request().url().split('/classic/').pop();
+      if (file === 'pack.json') return route.fulfill({ json: { version:'0.4.4', defaultClassic:true } });
+      const body = ALL['classic-art/' + file];
+      return body ? route.fulfill({body,contentType:file.endsWith('.json')?'application/json':'image/webp'}) : route.fulfill({status:404});
+    });
+  }});
+  const selection = () => page.evaluate(async () => {
+    const art = await import('./engine/assets/artset.js');
+    return [art.artSet(),art.artUnchosen(),art.classicPack()?.officers];
+  });
+  assert.deepEqual(await selection(), ['classic',false,WHOLE]);
+  await page.evaluate(async () => (await import('./engine/assets/artset.js')).setArtSet('v2'));
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.debug);
+  assert.deepEqual(await selection(), ['v2',false,WHOLE]);
+  assert.deepEqual(page.errors,[]);
+  await page.context().close();
+});
+
 test('a browser has no 立绘 row and keeps no store', async () => {
   const page = await game.open();
   await skipIntro(page); await page.click('.sysmenu-btn');

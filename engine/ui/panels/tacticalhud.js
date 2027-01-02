@@ -1,3 +1,4 @@
+import { slot } from '../../mod/ui/slots.js';
 import { controllers } from '../../mod/ui/controllers.js';
 // 白兵 command console and battle loop. The player commands one side of a core/battle/tactical.js battle:
 // formation, standing orders per troop type (前进/后退/待机/包围), six tactics, pause / speed / auto,
@@ -8,7 +9,7 @@ import { COMMANDS, TACTICS, FORMATIONS, KINDS } from '../../core/battle/tactical
 import { ORIGINAL, paceSpeed } from '../pace.js';
 import { realChance } from '../../core/random/origrng.js';
 import { stage as markStage, fresh, GUARD } from '../components/commitguard.js'; // `stage` is runTactical's 单挑 stage below
-import { maxHp, armyName, equipName } from '../../core/game/game.js';
+import { maxHp, armyName, equipName, troopInfo, troopTypes, troopComposition } from '../../core/game/game.js';
 import { zh } from '../../i18n/lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
 import { t, tn } from '../../i18n/i18n.js';
 
@@ -34,8 +35,6 @@ const kindName = (k) => t(`tactical.kind_${k}`);
 const CMD_ICON = { advance: '▶', retreat: '◀', wait: '■', surround: '◎' };
 // One-character order names for the compact console (the full name is in each button's tooltip): tactical.cmd_short_*.
 const cmdShort = (c) => t(`tactical.cmd_short_${c}`);
-// What each tactic does (tactical.tip_*).
-const tacticTip = (id) => t(`tactical.tip_${id}`);
 // The battle's ground by core/battle/tactical.js terrain index, for its label under the round (tactical.field_*).
 const FIELD = ['forest', 'sand', 'plain', 'river', 'mountain', 'castle'];
 // Each formation's line on its card (tactical.form_note_*), by index of core/battle/tactical.js FORMATIONS.
@@ -58,6 +57,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // warm: run once the field is first laid, before anything shows on it (app.js: its shaders compile while the cut-in covers it).
 export async function runTactical({ battle, hs, looks, troopLooks = {}, view, duel: stage, audio, face, name, D, banner, message, profiles = null, warm = null }) {
   const S = battle.side[hs], E = S.foe, es = hs === 'a' ? 'd' : 'a';
+  const tacticTip = id => tn(`tactical.tip_${id}`, battle.tacticDuration(hs, id));
   const root = h('div', { class: 'tq', 'data-side': looks[hs] });
   document.body.append(root);
   // The battle opens paused: orders and tactics (定身 first, say) can be set before anything moves, and
@@ -115,8 +115,8 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   // ownOnly: while the formation is being chosen only our men stand on the field, as the original shows none of
   // the enemy's until both are chosen (analysis/runtime/skirmish-natural/skirmish-entry.png); pointing at a
   // formation lines ours up in it. The field stays laid, so only the men are made again (tacticalview sameField).
-  const redeploy = (ownOnly = false) => {
-    battle.units = []; battle.deploy();
+  const redeploy = ({ ownOnly = false, preview = true } = {}) => {
+    battle.deploy({ preview });
     if (ownOnly) battle.units = battle.units.filter((u) => u.side === hs);
     view.build(battle, looks, troopLooks);
   };
@@ -126,15 +126,23 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   // pointed at. The picker opens on the formation he (else the army) deployed last, 长蛇 the first time.
   let selected = choosing ? lastForm.get(S.id) ?? armyForm ?? 0 : 0;
   S.formation = selected;
-  redeploy(choosing);
+  // Load only uniforms used by this battle, including the other formation cards.
+  battle.deploy({ preview:true });
+  const previews = choosing ? FORMATIONS.map((_,formation) =>
+    troopComposition(battle.g, S.o, { battle, side:hs, formation })) : [];
+  const variants = [...new Set(previews.flat())].map(troop => ({ side:hs, troop }));
+  await view.prepareTroops?.([...battle.units, ...variants], looks);
+  if (choosing) battle.units = battle.units.filter(u => u.side === hs);
+  view.build(battle, looks, troopLooks);
   await warm?.();
   if (choosing) {
-    // The squads this general fields and each one's troop type (the split is the same in every formation: core/battle/tactical.js deploy()).
-    const kinds = []; for (const u of battle.units) if (u.side === hs && u.kind !== 'gen') kinds[u.idx] = u.kind;
-    const count = (k) => kinds.filter((x) => x === k).length;
+    // The shape is the order group. The legend identifies each actual troop,
+    // including multiple variants in a group and formation-dependent choices.
+    const deployed = () => battle.units.filter(u => u.side === hs && u.kind !== 'gen');
+    const kinds = formation => [null, ...previews[formation].map(key => troopInfo(key).base)];
     let framePick = () => {}; // fits the field between the picker's two bands
     let shown = selected, note = () => {}; // note: what is picked and what is only looked at, set once the picker is made
-    const look = (i) => { if (i === shown) return; shown = i; S.formation = i; redeploy(true); note(); };
+    const look = (i) => { if (i === shown) return; shown = i; S.formation = i; redeploy({ ownOnly:true }); note(); };
     S.formation = await new Promise((resolve) => {
       const duelist = (X, cls) => h('div', { class: `tq-vs-side ${cls}` }, figure(X.id), h('b', {}, name(X.id)), h('span', {}, t('tactical.vs_stats', { troops: X.o.soldiers, war: X.o.war, int: X.o.int })));
       const cards = FORMATIONS.map((n, i) => h('button', { class: 'tq-form', 'aria-pressed': 'false', onmouseenter: () => look(i), onfocus: () => look(i),
@@ -142,7 +150,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         // From the keys: Enter on another card picks it (the click above); a new Enter on the picked one deploys it (held: refused).
         onkeydown: (e) => { if (e.key === 'Enter' && !e.fromPad && i === selected) { e.preventDefault(); go(e); } } }, // the pad's A comes as an Enter too: it only picks, X deploys
         h('i', { class: 'tq-picked' }, t('tactical.form_picked')),
-        h('div', { class: 'tq-form-svg', html: formationSvg(D.formations[i], kinds, hs) }), h('b', {}, n),
+        h('div', { class: 'tq-form-svg', html: formationSvg(D.formations[i], kinds(i), hs) }), h('b', {}, n),
         // (the picture shows how each stands; the line says what it is for)
         h('small', {}, t(`tactical.form_note_${FORM_NOTE[i]}`))));
       const peek = h('p', { class: 'tq-peeknote' });
@@ -154,6 +162,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       };
       const deploy = h('button', { class: 'tq-btn primary tq-deploy arming', 'data-pad': 'x', onclick: go });
       note = () => {
+        updateLegend();
         cards.forEach((c, i) => { c.classList.toggle('on', i === selected); c.classList.toggle('peek', i === shown && i !== selected); c.setAttribute('aria-pressed', String(i === selected)); });
         const keys = document.body.dataset.input !== 'pad'; // the pad's 部署 shows its button
         peek.textContent = shown !== selected ? t('tactical.form_preview', { form: FORMATIONS[shown] }) : t(keys ? 'tactical.form_selected_keys' : 'tactical.form_selected', { form: FORMATIONS[selected] });
@@ -165,8 +174,15 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       // The field is the picture to choose by (暴力倾向@devblog, 2026-11-13): the title keeps to a band at the top and the cards to one at
       // the bottom, nothing darkens or blurs the ground between, and the camera fits the board into that gap (framePick), so every
       // squad and its troop chip shows as the pointed-at formation lines them up. The legend names the marks the cards draw.
-      const legend = h('div', { class: 'tq-kinds', 'aria-label': t('tactical.our_forces') }, h('span', { class: 'gn' }, h('i', { html: '<svg viewBox="0 0 12 12"><circle class="gn" cx="6" cy="6" r="4.6"/></svg>' }), t('tactical.legend_gen')),
-        ...[['inf', t('tactical.legend_inf')], ['arc', t('tactical.legend_arc')], ['cav', t('tactical.legend_cav')]].filter(([k]) => count(k)).map(([k, n]) => h('span', {}, h('i', { html: `<svg viewBox="0 0 12 12">${kindMark(k, 6, 6, 3.8)}</svg>` }), `${n} ×${count(k)}`)));
+      const legend = h('div', { class:'tq-kinds', 'aria-label':t('tactical.our_forces') });
+      const updateLegend = () => {
+        const squads = deployed();
+        const count = key => squads.filter(u => (u.troop ?? u.kind) === key).length;
+        legend.classList.toggle('extended', squads.some(u => u.troop && u.troop !== u.kind));
+        legend.replaceChildren(h('span', { class:'gn' }, h('i', { html:'<svg viewBox="0 0 12 12"><circle class="gn" cx="6" cy="6" r="4.6"/></svg>' }), t('tactical.legend_gen')),
+          ...troopTypes().filter(row => count(row.key)).map(row =>
+            h('span', { 'data-troop':row.key }, h('i', { html:`<svg viewBox="0 0 12 12">${kindMark(row.base, 6, 6, 3.8)}</svg>` }), `${row.name} ×${count(row.key)}`)));
+      };
       const head = h('div', { class: 'tq-form-head' }, h('h2', {}, t('tactical.choose_formation')),
         h('p', { class: 'tq-sub' }, t('tactical.form_sub', { who: name(S.id), troops: S.o.soldiers, foe: name(E.id), foe_troops: E.o.soldiers })));
       const foot = h('div', { class: 'tq-form-foot' }, legend, forms, h('div', { class: 'tq-deploybar' }, peek, deploy));
@@ -184,7 +200,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     S.formation = 0;
     log0 = t('tactical.log_castle', { who: name(S.id) });
   }
-  redeploy();
+  redeploy({ preview:false });
   battle.aiCommands(es); battle.aiTactic(es);
 
   // ---------- Console ----------
@@ -204,6 +220,30 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     h('span', {}, t('tactical.hp_short', { hp: X.hp }), fate ? h('em', {}, t('tactical.hp_fate', { fate })) : low ? h('em', {}, t(mine ? 'tactical.hp_low_mine' : 'tactical.hp_low_foe', { soon })) : gate == null && !mine ? h('em', {}, t('tactical.hp_never')) : null));
   };
   let toldCapture = false, fxHold = null; // fxHold: the effects as they stood before our cast, shown until its performance has told the outcome
+  // Identical effects on several squads get a single chip on the officer card.
+  // Keep per-unit rows intact for the map and the effect API.
+  const cardEffects = side => {
+    const rows = fxHold?.[side] ?? battle.effects(side);
+    if (!rows.some(e => e.unit)) return rows;
+    const seen = new Set();
+    return rows.filter(e => {
+      if (!e.unit) return true;
+      const key = JSON.stringify([e.id,e.source,e.on,e.strength,e.stacks,e.n]);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+  const effectBadge = e => {
+    const name = e.name ?? t(`tactical.fx_${e.id}_name`);
+    const mark = e.char ?? t(`tactical.fx_${e.id}_char`);
+    const does = e.description ?? t(`tactical.fx_${e.id}_does`, {range:e.strength ?? 2});
+    const label = e.n === Infinity ? name + ' ∞' : tn('tactical.fx_rounds', e.n, {name});
+    const tip = e.n === Infinity ? does : tn('tactical.fx_tip', e.n, {does});
+    const title = e.source == null ? tip : tip + ' · ' + e.source;
+    return h('span', {class:`fx-${e.name == null ? e.id : 'custom'} ${e.bad ? 'bad' : ''}`,title},
+      h('b', {}, mark), label, e.stacks > 1 ? ' ×' + e.stacks : null);
+  };
   const card = (s) => {
     const X = battle.side[s], troops = battle.troops(s), mine = s === hs;
     return h('div', { class: `tq-card ${mine ? 'me' : 'foe'} ${s === 'a' ? 'l' : 'r'} ${looks[s]}` },
@@ -211,10 +251,10 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       h('div', { class: 'tq-info' },
         h('div', { class: 'tq-name' }, name(X.id), h('small', {}, t('tactical.card_army', { army: armyName(X.o.army), lv: X.o.level }))),
         hpBar(s, X, mine),
-        h('div', { class: 'tq-bar tr', title: t('tactical.troops_tip') }, h('i', { style: { width: `${Math.min(100, troops / 10)}%` } }), h('span', {}, t('tactical.troops_short', { n: troops }))),
+        h('div', { class: 'tq-bar tr', title: t('tactical.troops_tip') }, h('i', { style: { width: `${100 * troops / Math.max(1000, X.start)}%` } }), h('span', {}, t('tactical.troops_short', { n: troops }))),
         h('div', { class: 'tq-tp', title: t('tactical.tp_tip') }, ...Array.from({ length: Math.max(X.tp, 0) }, () => h('i')), h('em', {}, t('tactical.tp_short', { n: Math.max(0, X.tp) }))),
         // what works on this general's side (core/battle/tactical.js effects()): a foe's 咒缚 shows on the bound one's card, not the caster's
-        h('div', { class: 'tq-fx' }, ...(fxHold?.[s] ?? battle.effects(s)).map((e) => h('span', { class: `fx-${e.id} ${e.bad ? 'bad' : ''}`, title: tn('tactical.fx_tip', e.n, { does: t(`tactical.fx_${e.id}_does`) }) }, h('b', {}, t(`tactical.fx_${e.id}_char`)), tn('tactical.fx_rounds', e.n, { name: t(`tactical.fx_${e.id}_name`) }))))));
+        h('div', { class: 'tq-fx' }, ...cardEffects(s).map(effectBadge))));
   };
   // The cards stand over their own troops, as in the original: the attacker's on the left, the defender's on the right.
   const drawTop = () => top.replaceChildren(card('a'),
@@ -272,23 +312,25 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const landing = battle.blastAt?.(hs) ?? null; let blastOk = false;
     let running = null; // (phone) the tactic of ours in force, worn by the folded strip
     const tacs = TACTICS.map((tac) => {
+      const cost = battle.tacticCost(hs, tac.id);
       const edge = tac.id === 'blast' && !landing && !!battle.blastAt;
-      const ok = S.tp >= tac.cost && battle.canTactic(hs, tac.id) && !edge && !auto && !battle.over && !queued && !casting && !battle.duel;
+      const ok = S.tp >= cost && battle.canTactic(hs, tac.id) && !edge && !auto && !battle.over && !queued && !casting && !battle.duel;
       if (tac.id === 'blast') blastOk = ok;
       const aimAt = (on) => { if (tac.id !== 'blast') return; aiming = on && ok; view.aim?.(aiming ? landing : null); };
       const live = battle.untold(hs, tac.id) ? 0 : Math.max(0, (fxHold?.fx ?? S.fx)[tac.id] || 0); // ours running: the button wears the rounds left on its corner (not before a cast under 自动 is told)
       if (live && !running) running = [tac, live];
-      return h('button', { class: `tq-tac ${live ? `live fx-${tac.id}` : ''}${PHONE && armed === tac.id ? ' armed' : ''}`, disabled: !ok, title: [tacticTip(tac.id), S.tp < tac.cost ? t('tactical.tac_cost_short', { cost: tac.cost, tp: S.tp }) : t('tactical.tac_cost', { cost: tac.cost }), live ? tn('tactical.tac_live', live) : !battle.canTactic(hs, tac.id) ? t('tactical.tac_busy') : edge ? t('tactical.tac_edge') : null].filter((x) => x != null).join('\n'),
+      return h('button', { class: `tq-tac ${live ? `live fx-${tac.id}` : ''}${PHONE && armed === tac.id ? ' armed' : ''}`, disabled: !ok, title: [tacticTip(tac.id), S.tp < cost ? t('tactical.tac_cost_short', { cost, tp: S.tp }) : t('tactical.tac_cost', { cost }), live ? tn('tactical.tac_live', live) : !battle.canTactic(hs, tac.id) ? t('tactical.tac_busy') : edge ? t('tactical.tac_edge') : null].filter((x) => x != null).join('\n'),
         onmouseenter: () => aimAt(true), onfocus: () => aimAt(true), onmouseleave: () => aimAt(false), onblur: () => aimAt(false), onclick: () => { if (queued || casting || battle.duel) return; if (phoneTouch() && armed !== tac.id) { arm(tac.id); unfold('tac'); return; } armed = null; control.interrupt(); queued = tac.id; if (PHONE) open = null; drawConsole(); resume(); } },
-        h('b', {}, tac.name), h('span', {}, tac.cost), live ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.tac_live', live) }, tn('tactical.rounds_short', live)) : null);
+        h('b', {}, tac.name), h('span', {}, cost), live ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.tac_live', live) }, tn('tactical.rounds_short', live)) : null);
     });
     const fold = PHONE ? h('button', { class: `tq-tac tq-tacfold${running ? ` live fx-${running[0].id}` : ''}`, 'aria-expanded': String(open === 'tac'), title: t('tactical.tactics'),
       onclick: () => { if (open === 'tac') armed = null; unfold(open === 'tac' ? null : 'tac'); } },
       h('b', {}, t('tactical.tactics')), h('span', { 'aria-label': t('tactical.tp_tip') }, S.tp), running ? h('u', { class: 'tq-tac-live', 'aria-label': tn('tactical.fold_live', running[1], { name: running[0].name }) }, `${running[0].name}${running[1]}`) : null) : null;
     const tactics = h('div', { class: `tq-tactics${PHONE && open === 'tac' ? ' open' : ''}` }, ...tacs, fold);
+    const extra = slot('battle.actions',battle.g,{battle,side:hs,officer:S.o,round:battle.round,paused,auto});
     if (control.active) {
       con.replaceChildren(control.panel ?? h('div', { class:'tq-controller-panel' }), tactics,
-        h('div', { class:'tq-ctrl' },
+        h('div', { class:'tq-ctrl' }, ...extra,
           h('button', { class:'tq-btn', 'data-pad':'start', onclick:e => begun ? setPaused(!(paused || holding)) : begin(e) },
             t(paused || holding ? 'tactical.resume' : 'tactical.pause')),
           h('button', { class:'tq-btn', 'data-orders':'1', onclick:() => switchMode(null) }, t('tactical.orders')),
@@ -303,7 +345,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         h('div', { class: 'tq-ctrl' },
           h('button', { class: `tq-btn ${paused || holding ? 'on' : ''}${holding ? ' pending' : ''}`, title: t('tactical.pause_tip'), 'data-pad': 'start', onclick: (e) => (begun ? setPaused(!(paused || holding)) : begin(e)) }, paused || holding ? t('tactical.resume') : t('tactical.pause'), h('kbd', { class: 'pad-only' })),
           h('div', { class: 'tq-speed' }, h('kbd', { class: 'pad-only', 'data-glyph': 'lt' }), ...[0.5, 1, 2, 4].map((v) => h('button', { class: `tq-btn ${speed === v ? 'on' : ''}`, title: v < 1 ? t('tactical.slow_tip') : null, onclick: () => { speed = v; view.setSpeed(rate()); drawConsole(); } }, `${v}×`)), h('kbd', { class: 'pad-only', 'data-glyph': 'rt' })),
-          ...control.controls(switchMode),
+          ...control.controls(switchMode), ...extra,
           h('button', { class: `tq-btn ${auto ? 'on' : ''}`, title: t('tactical.auto_tip'), 'data-pad': 'y', onclick: () => { auto = !auto; if (auto) { battle.aiCommands(hs); } drawConsole(); } }, t('tactical.auto'), h('kbd', { class: 'pad-only' })),
           h('button', { class: `tq-btn warn${PHONE && armed === 'withdraw' ? ' armed' : ''}`, onclick: () => { if (PHONE && armed !== 'withdraw') { arm('withdraw'); return; } armed = null; battle.withdrawAll(hs); log(t('tactical.log_withdraw_all')); drawConsole(); } }, PHONE && armed === 'withdraw' ? t('tactical.confirm_withdraw') : t('tactical.withdraw_all')))),
       ...(told ? [h('div', { class: 'tq-told' }, told, h('b', {}, t(armed === 'withdraw' ? 'tactical.told_again_withdraw' : 'tactical.told_again')))] : []));
@@ -613,8 +655,11 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       const action = await control.decide(ev.u);
       go();
       if (!action || paused || queued) {
-        battle.currentUnit = null;
-        battle.queue.unshift(ev.u);
+        if (battle.cancelChoice) battle.cancelChoice();
+        else {
+          battle.currentUnit = null;
+          battle.queue.unshift(ev.u);
+        }
         continue;
       }
       ev = battle.perform(action);
@@ -625,7 +670,18 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
     const t0 = performance.now(), budget = ORIGINAL.skirmishRound / rate(), left = battle.queue.length + 1;
     if (ev.type === 'capture') captureSound(audio);
     acting = true;
-    try { await view.play(ev, hooks); if (holding || looking) await view.settle?.(); } finally { acting = false; }
+    try {
+      await view.play(ev, hooks);
+      if (ev.secondaryHits) {
+        let from = ev.t;
+        for (const hit of ev.secondaryHits) {
+          await view.play(hit, hooks, from);
+          from = hit.t;
+        }
+      }
+      if (ev.counter) await view.play(ev.counter, hooks);
+      if (holding || looking) await view.settle?.();
+    } finally { acting = false; }
     if (holding || looking) { holding = false; if (battle.over) drawConsole(); else setPaused(true); }
     if (ev.type === 'round') {
       const rest = Math.min(ORIGINAL.skirmishAct / rate(), budget - (performance.now() - roundAt - heldFor()));
@@ -640,8 +696,9 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       const wait = t0 + beat - performance.now();
       if (wait > 0) await beatWait(wait);
     }
-    if (ev.type === 'attack' && ev.kill && ev.t.kind === 'gen') log(t('tactical.log_killed', { who: name(battle.side[ev.t.side].id) }));
-    if (ev.type === 'attack' && ev.spared) log(t('tactical.log_captured', { who: name(battle.side[ev.t.side].id) }));
+    const blow = ev.counter ?? ev.secondaryHits?.at(-1) ?? ev;
+    if (blow.type === 'attack' && blow.kill && blow.t.kind === 'gen') log(t('tactical.log_killed', { who: name(battle.side[blow.t.side].id) }));
+    if (blow.type === 'attack' && blow.spared) log(t('tactical.log_captured', { who: name(battle.side[blow.t.side].id) }));
     if (ev.type === 'exit' && ev.pursuit) {
       const p = ev.pursuit, nm = name(battle.side[ev.u.side].id);
       log(p.hit ? t('tactical.log_pursued', { who: nm, dmg: p.dmg, from: p.from, to: p.from - p.dmg }) : t('tactical.log_escaped', { who: nm }));
@@ -660,6 +717,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
       h('span', {}, t('tactical.res_lost', { n: s === 'a' ? res.lossA : res.lossD })), h('span', {}, t('tactical.res_left', { troops: res[s].soldiers, hp: res[s].hp })),
       battle.side[s].pursuit ? h('span', { class: 'tq-res-note' }, battle.side[s].pursuit.hit ? t('tactical.res_pursued', { dmg: battle.side[s].pursuit.dmg }) : t('tactical.res_escaped')) : null,
       res[s].fate ? h('em', {}, t(`tactical.fate_${res[s].fate}`)) : null))),
+    ...slot('battle.results',battle.g,{battle,side:hs,officer:S.o,round:battle.round,result:res}),
     h('button', { class: 'tq-btn primary', onclick: () => done?.() }, t('tactical.back_to_war')));
   con.inert = true; con.setAttribute('aria-hidden', 'true'); for (const b of con.querySelectorAll('button')) { b.dataset.oldTab = b.hasAttribute('tabindex') ? String(b.tabIndex) : ''; b.tabIndex = -1; } // The orders fade out under the result and must leave keyboard and pad navigation (including Chromium 101).
   root.append(sum);

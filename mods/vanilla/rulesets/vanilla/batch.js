@@ -5,7 +5,7 @@
 // where the next one could not be given (the gold, the books, a cap), and says where and why. Rules only: no rendering.
 import { rule } from '../../../../engine/core/ruleset.js';
 import { name, maxHp } from '../../../../engine/core/game/context.js';
-import { commandCost } from './command-hooks.js';
+import { commandCost, effect } from './command-hooks.js';
 import { studyFee, heal, study, reward, charity, search } from './commands.js';
 import { sow, lure } from './diplomacy.js';
 import { strategy } from './battle/field.js';
@@ -147,7 +147,7 @@ export function castRun(field, u, id, t, n) {
       else if (t?.gone) stop = { why: 'gone', msg: tr(t.fate === 'captured' ? 'batch.target_captured' : t.fate === 'dead' ? 'batch.target_dead' : 'batch.target_left', { who: who() }) };
       else if (last.hit && UNTIL_HIT.includes(id)) stop = { why: 'took', msg: id === 8 ? tr('batch.defected', { who: who() }) : tr('batch.took', { name: S.name }) };
       else if (last.hit && last.hits.length && !last.hits.some((h) => h.soldiers || h.hp || h.rice)) stop = { why: 'nothing', msg: last.hits.some((h) => h.rice != null) ? tr('batch.no_enemy_rice') : last.hits.every((h) => h.soldiers != null && !field.O(h.u.id).soldiers) ? tr('batch.no_troops', { who: [...new Set(last.hits.map((h) => name(h.u.id)))].join(tr('rules.list_sep')) }) : tr('batch.no_loss') };
-      else if (t && LONE_LOSS.includes(id) && !field.O(t.id).soldiers) stop = { why: 'nothing', msg: tr('batch.no_troops', { who: who() }) };
+      else if (t && LONE_LOSS.includes(id) && !field.strategyHasTroops(u,id,t)) stop = { why: 'nothing', msg: tr('batch.no_troops', { who: who() }) };
       else if (t && id === 5 && !field.chest(t.side).rice) stop = { why: 'nothing', msg: tr('batch.no_enemy_rice') };
       else {
         cost = field.strategyCost(u,id);
@@ -166,7 +166,15 @@ export function castRun(field, u, id, t, n) {
 export const healNeed = rule('healNeed', function healNeed(g, id, until) { const o = g.officers[id]; return until ? Math.ceil((maxHp(o) - o.hp) / 35) : 1; });
 export const studyNeed = rule('studyNeed', function studyNeed(g, id, until, city) {
   let int = g.officers[id].int, n = 0, gold = 0;
-  while (int < 80) { const [cost, base] = studyFee(int); n++; gold += city ? commandCost(g,cost,'school',city,id) : cost; int += base; if (!until) break; }
+  while (int < 80) {
+    const [cost, base] = studyFee(int);
+    n++; gold += city ? commandCost(g,cost,'school',city,id) : cost;
+    if (!until) break;
+    const gain = city ? effect(g,base,'school',city,id) : base;
+    // studyRun stops after a zero-gain lesson.
+    if (!gain) break;
+    int += gain;
+  }
   return { n, gold };
 });
 // Infinity: the least a gift can raise 忠诚 is 0 (a ruler of little 人德 giving little), so only the books bound it.

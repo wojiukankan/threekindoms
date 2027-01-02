@@ -23,6 +23,7 @@ import { createStrategyShell } from './renderer/strategy/strategyshell.js';
 import { loadSandtable } from './renderer/strategy/sandtable.js';
 import { createTitle } from './ui/panels/titlescreen.js';
 import { bootSplash } from './ui/panels/bootsplash.js';
+import { troopLookRequests } from './renderer/tactical/troop-looks.js';
 import { createTacticalView } from './renderer/tactical/tacticalview.js';
 import { createDuelView } from './renderer/duel/duelview.js';
 import { runTactical, resetFormations } from './ui/panels/tacticalhud.js';
@@ -41,7 +42,7 @@ import { suspend, peekSuspend, takeSuspend, dropSuspend, withSuspendLock } from 
 import { warFate } from './ui/panels/warreport.js';
 import { autoBattle, canMarch, setupWar, occupyEmpty, resolveWar, loserQueue, winnerQueue, retreatOptions } from './core/battle/warcore.js';
 import { Field, strategyInfo } from './core/battle/field.js';
-import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking } from './ui/components/ui.js';
+import { $, $$, keyName, h, pressable, clear, root, layer, modal, message, toast, banner, officerRow, officerTable, pickOfficers, sliders, confirmBox, face, avatar, figure, blocking, troopReading } from './ui/components/ui.js';
 import { loadArt, classicPack, artSet, setArtSet, importArt, removeArt, artLost, ART_SETS, CLASSIC_ONLINE, onlineArt, nativeApp, downloadArt, cancelDownload, artUnchosen, artSample } from './assets/artset.js';
 import { MONTH_NAMES, SEASON_OF, WEATHER_OF } from './renderer/environment/seasons.js';
 import { ORIGINAL, PACES, paceSpeed, paceLabel, setPace, paced, hold } from './ui/pace.js';
@@ -115,6 +116,19 @@ const {effective:pluginPrefs,required:campaignMods}=campaignPlan(activeCampaign,
 const pluginsById=new Map(catalog.map(p=>[p.id,p]));
 const openModManager=()=>manage(bundled,bundles,campaignMods);
 mods.services.G = G;
+mods.services.refreshStrategy = () => {
+  if (g && mode === strategy && document.body.dataset.screen === 'strategy') {
+    strategy.refresh(g);
+    hud();
+  }
+};
+mods.services.cityKnown = id => !!g?.cities[id] && cityKnown(id);
+mods.services.focusCity = id => {
+  if (mode !== strategy || !g?.cities[id] || g.cities[id].placeholder || mapPick) return false;
+  if (!onCity(id)) return false;
+  strategy.focusCity(id);
+  return true;
+};
 mods.services.battle = { canMarch, setupWar, occupyEmpty, autoBattle, command:w => fieldWar(w, 'att') };
 mods.services.selectDistrict = async (title, ids, end, describe, color, toggle) => {
   const paint = () => {
@@ -126,7 +140,7 @@ mods.services.selectDistrict = async (title, ids, end, describe, color, toggle) 
   };
   try {
     const picking = pickOnMap(title, ids, describe, { note:'', session:{ end,
-      pick(id) { toggle(id); paint(); },
+      pick(id) { toggle(id); strategy.refresh(g); paint(); },
     } });
     paint();
     await picking;
@@ -195,7 +209,7 @@ const loadTroops = async () => {
 // not in the release packages (platforms/desktop/build-app.mjs); there, or when one will not load, the squads wear the original kinds.
 let troopLookList;
 async function loadTroopLooks(looks, wear) {
-  const want = ['a', 'd'].flatMap((s) => Object.values(wear[s] ?? {}).map((l) => `${looks[s]}-${l}`)).filter((k) => !sprites[`troop-${k}`]);
+  const want = troopLookRequests(looks, wear, sprites);
   if (!want.length) return;
   troopLookList ??= await optional(json('assets/sprites/troops/looks.json')) ?? [];
   const strip = async (k) => ({ meta: await (await fetch(`assets/sprites/troops/${k}.json`)).json(), tex: await loadPixelTexture(`assets/sprites/troops/${k}.png`) });
@@ -1575,6 +1589,11 @@ function sysButtons() {
     ), group('show',
     item(() => t('title.pace_row', { pace: paceLabel() }), (b) => { const i = PACES.findIndex(([v]) => v === paceSpeed()); setPace(PACES[(i + 1) % PACES.length][0]); b.textContent = t('title.pace_row', { pace: paceLabel() }); },
       t('title.pace_title')),
+    campaignPace() && item(aiPaceLabel, b=>{
+      aiPace=(aiPace+1)%4;
+      try { localStorage.setItem('hd2d-campaign-pace',String(aiPace)); } catch {}
+      b.textContent=aiPaceLabel();
+    },t('title.ai_pace_tip')),
     item(() => t(vignettesOn() ? 'title.vignettes_on' : 'title.vignettes_off'), (b) => { setVignettes(!vignettesOn()); b.textContent = t(vignettesOn() ? 'title.vignettes_on' : 'title.vignettes_off'); }, t('title.vignettes_title')),
     item(() => t('title.shake_row', { level: shakeText() }), (b) => { const i = SHAKES.findIndex(([v]) => v === shakeLevel()); setShakeLevel(SHAKES[(i + 1) % SHAKES.length][0]); b.textContent = t('title.shake_row', { level: shakeText() }); },
       t('title.shake_title')),
@@ -1582,7 +1601,7 @@ function sysButtons() {
     group('rules',
     g ? item(() => t('title.talent_row', { mode: TALENT_MODES[talentMode] }), (b) => { const ks = Object.keys(TALENT_MODES); setTalentMode(ks[(ks.indexOf(talentMode) + 1) % ks.length]); b.textContent = t('title.talent_row', { mode: TALENT_MODES[talentMode] }); },
       t('title.talent_title')) : '',
-    ...(g ? secretRows(g, item, { talent:refreshTalentNote, school:markNoStudy, save:markFreeSave, hud:() => hud() }) : []),
+    ...(g ? secretRows(g, item, { talent:refreshTalentNote, school:markNoStudy, save:markFreeSave, hud:() => hud(), strategy:mods.services.refreshStrategy }) : []),
     ), group('records',
     g ? recordItem('save',
       t('title.save_title', { save: actName('save') })) : '',
@@ -1650,7 +1669,7 @@ function writeRecord(n, cost = bookPrice(saveCity(),'save')) {
 // A slot's numeral, looked up when shown (记录三, Record 3).
 const slotNo = (n) => t(`records.slot_no_${n}`);
 const stamp = (at) => { if (!at) return t('records.old_record'); const d = new Date(at), p = (n) => String(n).padStart(2, '0'); return t('records.stamp', { mo: d.getMonth() + 1, d: d.getDate(), hh: p(d.getHours()), mm: p(d.getMinutes()) }); };
-const recordLine = (s) => tn('records.line', G.citiesOf(s, s.player).length, { y: s.year, m: s.month + 1, ruler: name(s.factions[s.player].ruler) });
+const recordLine = (s) => tn('records.line', G.citiesOf(s, s.player).length, { y: G.formatYear(s.year), m: s.month + 1, ruler: name(s.factions[s.player].ruler) });
 const recordName = (n) => n === 'quick' || n == null ? t('records.quick_save') : t('records.slot', { no: slotNo(n) });
 // A record's rule switches, then when it was written: 武将不老 · 免费记录 · 11月2日 20:15.
 const recordFlags = (s) => [...secretNames(s), stamp(s.savedAt)].join(' · ');
@@ -1948,8 +1967,8 @@ async function title() {
         if (result?.record) begin(result.record.g, true, result.record);
         else { toast(`<em>${t(result?.changed ? 'setup.suspend_changed' : 'setup.suspend_lost')}</em>`, 3000); title(); }
       } }, t('setup.resume_battle'),
-        h('small', {}, recordWarning(held.g) || t('setup.resume_battle_line', { city: cityName(held.war.city), day: held.field.day, y: held.g.year, m: held.g.month + 1, ruler: name(held.g.factions[held.g.player].ruler) }))) : null,
-      saved ? h('button', { class: 'btn', onclick: () => { audio.unlock(); begin(saved, true); } }, saved.auto ? t('setup.continue_last') : t('setup.continue'), h('small', {}, recordWarning(saved) || t('setup.continue_line', { what: saved.auto ? t('setup.left_off') : recordName(saved.slot), y: saved.year, m: saved.month + 1, ruler: name(saved.factions[saved.player].ruler) }))) : null,
+        h('small', {}, recordWarning(held.g) || t('setup.resume_battle_line', { city: cityName(held.war.city), day: held.field.day, y: G.formatYear(held.g.year), m: held.g.month + 1, ruler: name(held.g.factions[held.g.player].ruler) }))) : null,
+      saved ? h('button', { class: 'btn', onclick: () => { audio.unlock(); begin(saved, true); } }, saved.auto ? t('setup.continue_last') : t('setup.continue'), h('small', {}, recordWarning(saved) || t('setup.continue_line', { what: saved.auto ? t('setup.left_off') : recordName(saved.slot), y: G.formatYear(saved.year), m: saved.month + 1, ruler: name(saved.factions[saved.player].ruler) }))) : null,
       count > 1 || (count && saved===auto && recordWarning(saved)) ? h('button', { class: 'btn', onclick: async () => {
         audio.unlock(); const pick = await pickSlot('load', list, saved.slot); if (!pick) return;
         const current = recordAt(pick.n);
@@ -2039,7 +2058,17 @@ async function setup() {
     }
   }, h('option',{value:''},t('setup.scenario_base')),
     ...scenarios.map(s=>h('option',{value:s.key},modLabel(s.name)||s.key))) : null;
-  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level, undefined, scenarioKey); levelExtras.apply(ng); applyOptions(ng, opts); begin(ng, false, null, { modSecrets }); } }, t('setup.start'));
+  const launch = (player = ruler, configure) => {
+    start.disabled = true;
+    for (const button of actions) button.disabled = true;
+    const ng = G.newGame(player, level, undefined, scenarioKey, configure);
+    levelExtras.apply(ng);
+    applyOptions(ng, opts);
+    begin(ng, false, null, { modSecrets });
+  };
+  const actions = modButtons('setup.actions', null, { opening: () => opening, launch });
+  const start = h('button', { class: 'btn primary setup-start', disabled: true,
+    style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (!start.disabled) launch(); } }, t('setup.start'));
   // The original's order, then a pack's houses (7, the unowned, is never one).
   const houses = () => {
     const ids = G.playableFactions(opening).map(f=>f.id);
@@ -2055,18 +2084,18 @@ async function setup() {
     if (ids.length > 10) rulers.style.setProperty('--rows', 2); // ui.css: the rulers' height in the setup's column
     rulers.replaceChildren(...ids.map((f) => {
     const fac = opening.factions[f], cs = opening.cities.filter((c) => c.faction === f), offs = cs.reduce((a, c) => a + c.officers.length, 0);
-    const o = opening.officers[fac.ruler];
-    return h('div', { class: `panel ruler ${ruler === f ? 'on' : ''}`, style: { '--c': colorOf(f) }, 'aria-pressed': ruler === f ? 'true' : 'false', title: ruler === f ? t('setup.ruler_again') : t('setup.ruler_pick', { ruler: name(fac.ruler) }),
+    const o = opening.officers[fac.ruler], rulerName = name(fac.ruler);
+    return h('div', { class: `panel ruler ${ruler === f ? 'on' : ''}`, style: { '--c': colorOf(f) }, 'aria-pressed': ruler === f ? 'true' : 'false', title: ruler === f ? t('setup.ruler_again') : t('setup.ruler_pick', { ruler: rulerName }),
       ...pressable(() => { if (ruler === f) return start.click(); ruler = f; start.disabled = false; start.textContent = t('setup.ruler_go', { ruler: name(fac.ruler) }); keep(rulers, drawRulers); }) },
       figure(fac.ruler), h('i', { class: 'chip' }),
-      h('div', { class: 'meta' }, h('b', {}, name(fac.ruler)),
+      h('div', { class: 'meta' }, h('b', { style: `--glyphs:${rulerName.length}` }, rulerName),
         h('div', { class: 'rstat' }, h('span', {}, t('game.abbr_war'), h('em', {}, o.war)), h('span', {}, t('game.abbr_int'), h('em', {}, o.int)), h('span', {}, t('game.abbr_virtue'), h('em', {}, o.virtue))),
         h('small', {}, `${tn('setup.n_cities', cs.length)} · ${tn('setup.n_officers', offs)}`), h('small', { class: 'towns' }, cs.map((c) => cityName(c.id)).join(' · '))));
     }));
   };
   drawRulers();
   root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? levelExtras.buttons : null, ...extraOpts, ...modButtons('setup', null), scenarioPicker, ...slot('scenarioSelect',null,{scenarios,scenarioPicker})), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
-    h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), start)));
+    h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), ...actions, start)));
 }
 
 // ---------- Game ----------
@@ -2129,7 +2158,7 @@ async function begin(state, loaded, resume = null, { keepSuspend = false, notice
     await fade(false); // a resumed war fades in on its own field (fieldWar)
   }
   mods.notify('ready', g);
-  if (!loaded) await message(t('game.intro_title'), t('game.intro', { y: g.year, ruler: name(g.factions[g.player].ruler), city: cityName(g.factions[g.player].city), cost: t(saveIsFree(g) ? 'game.intro_free' : 'game.intro_cost') }), g.factions[g.player].ruler);
+  if (!loaded) await message(t('game.intro_title'), t('game.intro', { y: G.formatYear(g.year), ruler: name(g.factions[g.player].ruler), city: cityName(g.factions[g.player].city), cost: t(saveIsFree(g) ? 'game.intro_free' : 'game.intro_cost') }), g.factions[g.player].ruler);
   if (loaded) g.endTurn = false;
   try { if (resume) await resumeWar(resume); await G.run(g, io); } catch (e) { console.error(e); await message(t('game.error'), String(e.stack || e)); }
   await ending();
@@ -2164,7 +2193,7 @@ function hud() {
     ...(layer ? [layer] : []), sysButtons(),
     h('div', { class: 'panel topbar' },
       ...slot('hud.widgets',g,{faction:pf}),
-      h('span', { class: 'date' }, t('game.date_bar', { y: g.year, m: g.month + 1 }), h('span', { class: `season s${Math.floor(g.month / 3)}`, title: t('game.season_tip', { month: MONTH_NAMES[g.month], weather: WEATHER_OF(g.month) }) }, SEASON_OF(g.month), h('small', {}, WEATHER_OF(g.month)))),
+      h('span', { class: 'date' }, t('game.date_bar', { y: G.formatYear(g.year), m: g.month + 1 }), h('span', { class: `season s${Math.floor(g.month / 3)}`, title: t('game.season_tip', { month: MONTH_NAMES[g.month], weather: WEATHER_OF(g.month) }) }, SEASON_OF(g.month), h('small', {}, WEATHER_OF(g.month)))),
       // the words sit in their own spans: a phone puts them away (engine/ui/layout/phone.css), which it cannot do to bare text (D88)
       h('span', { class: 'who turn' }, h('i', { class: 'dot', style: { background: colorOf(turnF ?? pf) } }), h('span', {}, turnF === pf ? t('game.turn_mine', { ruler: name(g.factions[pf].ruler) }) : turnF == null ? t('game.turn_wait') : t('game.turn_other', { house: factionName(turnF) }))),
       turnF === pf ? h('span', { class: 'who' }, h('span', {}, t('game.orders')), bookPips(), h('b', {}, `${g.books}/${bookTotal}`)) : null,
@@ -2420,6 +2449,7 @@ function onCity(cid) {
   // There it only closes the open command list; another city is still chosen by tapping it.
   if (PHONE && cid == null && sel != null) { commandDock.close?.(); return; }
   sel = cid; strategy.select(cid); hud();
+  return true;
 }
 
 // 搜索 never reveals who is left to find; the city remembers only what the player's own searches turned up,
@@ -2428,7 +2458,7 @@ function onCity(cid) {
 function noteSearch(cid, what) { (g.searched ||= {})[cid] = { at: g.year * 12 + g.month, what }; }
 function searchNote(cid) {
   const s = g.searched?.[cid]; if (!s) return null;
-  return h('p', { class: 'hint searchnote' }, t('game.search_note', { y: Math.floor(s.at / 12), m: (s.at % 12) + 1, what: B.searchNoteText(s.what) }));
+  return h('p', { class: 'hint searchnote' }, t('game.search_note', { y: G.formatYear(Math.floor(s.at / 12)), m: ((s.at % 12 + 12) % 12) + 1, what: B.searchNoteText(s.what) }));
 }
 
 // 登场情报 (N22): how much the 人物志 and the city panel tell about where officers come from. 'seen' (default)
@@ -2454,6 +2484,7 @@ const debutShown = (id) => talentMode === 'all' || (talentMode === 'seen' && g.o
 function debutText(id) {
   const d = G.debutInfo(id);
   if (d.kind === 'initial') return t('game.debut_start', { city: cityName(d.city) });
+  if (d.kind === 'local') return t('game.debut_local',{city:cityName(d.city)});
   if (d.kind === 'phantom') return t('game.debut_phantom');
   if (d.kind === 'search') return talentMode === 'all' ? t('game.debut_search_nth', { city: cityName(d.city), n: d.order }) : t('game.debut_search', { city: cityName(d.city) });
   return t('game.debut_auto', { house: factionName(d.faction) });
@@ -2463,7 +2494,7 @@ function waitText(id) {
   if (d.kind === 'auto' && g.factions[d.faction].ruler == null) return [t('game.wait_fallen'), 'bad'];
   const list = d.kind === 'search' ? G.searchQueue(d.city) : G.joinQueue(d.faction), head = G.queueHead(g, list);
   if (head?.id !== id) return [t('game.wait_ahead', { n: list.slice(0, d.order - 1).filter((i) => g.officers[i].status === G.UNAPPEARED).length }), ''];
-  if (!head.ready) return [t('game.wait_from', { y: d.year }), ''];
+  if (!head.ready) return [t('game.wait_from', { y: G.formatYear(d.year) }), ''];
   if (d.kind === 'search') return g.cities[d.city].officers.length >= 10 ? [t('game.wait_city_full'), 'bad'] : [t('game.wait_findable'), 'go'];
   const c = g.cities[g.factions[d.faction].city];
   return c.faction === d.faction && c.officers.length < 10 ? [t('game.wait_soon'), 'go'] : [t('game.wait_capital_full'), 'bad'];
@@ -2484,7 +2515,7 @@ function talentNote(cid) {
   if (talentMode === 'all') {
     if (tal.head) {
       const pf = G.preferOf(g, tal.head.id), lean = pf != null && pf !== c.faction ? t('game.talent_lean', { house: factionName(pf) }) : '';
-      parts.push(tal.head.ready ? t('game.talent_ready', { name: name(tal.head.id), lean }) : t('game.talent_later', { name: name(tal.head.id), y: G.debutYear(g,tal.head.id), lean }));
+      parts.push(tal.head.ready ? t('game.talent_ready', { name: name(tal.head.id), lean }) : t('game.talent_later', { name: name(tal.head.id), y: G.formatYear(G.debutYear(g,tal.head.id)), lean }));
       if (tal.left > 1) parts.push(t('game.talent_left', { n: tal.left - 1 }));
     } else parts.push(t('game.talent_none'));
   } else parts.push(!tal.head ? t('game.talent_none') : tal.head.ready ? t('game.talent_hint') : t('game.talent_not_now'));
@@ -2507,18 +2538,20 @@ async function roster({ city = null } = {}) {
   const debutCity = (id) => G.debutInfo(id).city ?? null;
   const rank = (id) => { const st = statusOf(id), fc = G.factionOf(g, id); return st === G.SERVING ? (fc === g.player ? 0 : 1 + fc) - (G.isRuler(g, id) ? 0.5 : 0) : st === G.RONIN ? 10 : st === G.UNAPPEARED ? 20 : 30; };
   const COLS = [
-    [t('game.abbr_war'), (id) => g.officers[id].war], [t('game.abbr_int'), (id) => g.officers[id].int], [t('game.abbr_virtue'), (id) => g.officers[id].virtue],
+    ...['war','int','virtue'].map(key => [t(`game.abbr_${key}`), id => G.officerStat(g,id,key)]),
     // 体 is the 体力上限, not this month's 体力 (真真@devblog, 2026-11-25): the list compares officers, the card shows the rest.
     [t('game.abbr_hp'), (id) => G.maxHp(g.officers[id], id)],
-    [t('game.col_debut'), (id) => -G.debutYear(g,id), (id) => (debutShown(id) ? t('game.year', { y: G.debutYear(g,id) }) : '—'), () => talentMode !== 'off'],
+    [t('game.col_debut'), (id) => -G.debutYear(g,id), (id) => (debutShown(id) ? t('game.year', { y: G.formatYear(G.debutYear(g,id)) }) : '—'), () => talentMode !== 'off'],
   ];
   const visible = (id) => statusOf(id) !== G.UNAPPEARED || talentMode === 'all';
-  const all = g.officers.map((o) => o.id).filter(visible); // the record's cast, 阿会喃 copies included
+  // Borrowed templates may belong to a different era. Keep actual deaths and in-game additions.
+  const cast = g.officers.filter(o => o.status !== G.DEAD || D.officers[o.id]?.appear !== 'absent');
+  const all = cast.map((o) => o.id).filter(visible);
   const counts = Object.fromEntries(STATES.map(([k]) => [k, k === 'all' ? all.length : all.filter((id) => statusOf(id) === k).length]));
-  const hidden = g.officers.length - all.length;
+  const hidden = cast.length - all.length;
   const table = h('table', { class: 'otable wikitable' }), total = h('span', { class: 'hint count' });
   const chips = h('div', { class: 'tabs wikistates' }), fsel = h('select', { 'aria-label': t('game.filter_house'), 'data-pad-updown': '', onchange: (e) => { f.fac = e.target.value; draw(); } },
-    h('option', { value: 'all' }, t('game.all_houses')), ...g.factions.map((x) => h('option', { value: x.id }, x.ruler == null ? t('game.house_fallen', { house: factionName(x.id) }) : factionName(x.id))));
+    h('option', { value: 'all' }, t('game.all_houses')), ...g.factions.filter(x => x.id !== NONE).map((x) => h('option', { value: x.id }, x.ruler == null ? t('game.house_fallen', { house: factionName(x.id) }) : factionName(x.id))));
   const csel = h('select', { 'aria-label': t('game.filter_city'), 'data-pad-updown': '', onchange: (e) => { f.city = e.target.value === 'all' ? 'all' : Number(e.target.value); draw(); } },
     h('option', { value: 'all' }, t('game.all_cities')), ...D.cities.map((c) => h('option', { value: c.id, selected: c.id === city ? true : null }, cityName(c.id))));
   const q = h('input', { type: 'search', placeholder: t('game.find_placeholder'), 'aria-label': t('game.find_label'), oninput: (e) => { f.typed = e.target.value.trim(); f.q = toHans(f.typed); draw(); } });
@@ -2570,14 +2603,14 @@ function cityStats(c) {
 }
 
 // What the player knows of a city: all of his own and of an empty one; of a rival's, what 侦察 found this month or the three before.
-const cityKnown = (cid) => { const c = g.cities[cid]; return c.faction === g.player || c.faction === NONE || (g.scouted?.[cid] ?? -1) >= g.year * 12 + g.month - 3; };
+const cityKnown = cid => G.cityKnown(g, cid);
 function cityPanel(cid) {
   if (cid !== tabCity) { tab = 'city'; tabOpen = false; cmdFocus = null; tabCity = cid; } // the command menu's group, and its list closed (below)
   const c = g.cities[cid], dc = D.cities[cid], own = c.faction === g.player, f = D.cities[cid].facilities;
   const showDetail = cityKnown(cid);
   const ruler = c.faction !== NONE ? g.factions[c.faction].ruler : null;
   const details = [
-    // A rival's numbers wait for 侦察, on the phone too: the map no longer gives his officer count (citytags.js tagHtml).
+    // A rival's numbers wait for 侦察, on the phone too: the map no longer gives his officer count (citytags.js setCityTag).
     ...(showDetail ? [...slot('city.fields',g,{city:c}), ...slot('city.tabs',g,{city:c})] : []),
     showDetail ? cityStats(c) : h('p', { class: 'hint', style: { padding: '8px 14px' } }, t('game.need_scout')),
     // 市集 is the original's 商店 (rice and treasure are traded there); its prices are in the 买米 / 卖米 window, and on the tag's
@@ -2603,7 +2636,7 @@ function cityPanel(cid) {
   if (own && g.current === g.player && !g.over) root().append(commandDock(cid));
 }
 
-// Officer sheet: portrait, attribute meters (0–100), troops, gear.
+// Officer sheet: portrait, effective abilities, troops, gear.
 // Experience as the original shows it (raw / 50, research/experience-evidence.md) with the next level's mark,
 // so a player can see who is close to a level; 等级 8 is the last.
 const expText = (o) => o.level >= 8 ? t('game.exp_max', { exp: Math.floor(o.exp / 50) }) : t('game.exp_next', { exp: Math.floor(o.exp / 50), next: D.rules.level_exp[o.level - 1] / 50 });
@@ -2615,17 +2648,12 @@ const sEl = (tag, attrs = {}, ...kids) => {
   return el;
 };
 let radarUid = 0;
-// The detail sheet's four-stat reading: 体力 is this officer's maximum-HP attribute (体力上限), not the
-// current health shown by the adjacent meter; 武力, 智力 and 人德 are each against 100. The two-field
-// battle profiles keep their compact meters and leave the chart out.
-function officerRadar(id) {
-  const o = g.officers[id], cx = 100, cy = 101, r = 61;
-  const dims = [
-    { key: 'hp', label: t('game.hp'), v: Math.max(0, Math.min(1, G.maxHp(o, id) / 100)) },
-    { key: 'war', label: t('game.war'), v: Math.max(0, Math.min(1, o.war / 100)) },
-    { key: 'int', label: t('game.int'), v: Math.max(0, Math.min(1, o.int / 100)) },
-    { key: 'virtue', label: t('game.virtue'), v: Math.max(0, Math.min(1, o.virtue / 100)) },
-  ];
+// Scale all four axes together when bonuses take an ability past 100. The HP axis uses maximum HP.
+function officerRadar(id, stats) {
+  const cx = 100, cy = 101, r = 61, scale = Math.max(100, ...Object.values(stats));
+  const dims = Object.entries(stats).map(([key,value]) => ({
+    key, label:t(`game.${key}`), v:Math.max(0,value / scale),
+  }));
   const at = (i, d) => {
     const a = -Math.PI / 2 + i * Math.PI / 2;
     return [cx + Math.cos(a) * r * d, cy + Math.sin(a) * r * d];
@@ -2635,7 +2663,7 @@ function officerRadar(id) {
   const labels = [[cx, 22, 'middle'], [192, cy + 5, 'end'], [cx, 190, 'middle'], [8, cy + 5, 'start']];
   const fillId = `radar-fill-${id}-${++radarUid}`;
   return h('div', { class: 'ocard-radar' },
-    sEl('svg', { class: 'radar-chart', viewBox: '0 0 200 200', role: 'img', 'aria-label': dims.map((d) => d.label).join(t('game.dot_sep')) },
+    sEl('svg', { class: 'radar-chart', viewBox: '0 0 200 200', role: 'img', 'aria-label': dims.map(d => `${d.label} ${stats[d.key]}`).join(t('game.dot_sep')) },
       sEl('defs', {}, sEl('linearGradient', { id: fillId, x1: '0', y1: '0', x2: '1', y2: '1' },
         sEl('stop', { offset: '0', 'stop-color': '#f2d48c', 'stop-opacity': '.42' }),
         sEl('stop', { offset: '1', 'stop-color': '#c8402f', 'stop-opacity': '.18' }))),
@@ -2652,25 +2680,36 @@ function officerRadar(id) {
 function officerSheet(id, { live = null, history = null } = {}) {
   const o = g.officers[id], d = D.officers[id], eq = D.equipment, f = live?.faction ?? G.factionOf(g, id), w = eq[o.weapon], a = eq[24 + o.armor];
   const hp = live?.hp ?? o.hp, soldiers = live?.soldiers ?? o.soldiers;
-  const meter = (k, v, max = 100, cls = '') => h('div', { class: `meter ${cls}` }, h('span', {}, k), h('div', { class: 'track' }, h('i', { style: { width: `${Math.max(0, Math.min(100, (100 * v) / max))}%` } })), h('b', {}, max === 100 ? v : `${v}/${max}`));
-  const meters = [meter(t('game.hp'), hp, G.maxHp(o, id), hp < G.maxHp(o, id) / 2 ? 'low' : ''), meter(t('game.war'), o.war, 100, 'war'), meter(t('game.int'), o.int, 100, 'int'), meter(t('game.virtue'), o.virtue, 100, 'vir'), meter(t('game.loyalty'), o.loyalty, 100, o.loyalty < 60 ? 'low' : 'loy')];
+  const stats = { hp:G.officerStat(g,id,'maxHp'), war:G.officerStat(g,id,'war'),
+    int:G.officerStat(g,id,'int'), virtue:G.officerStat(g,id,'virtue') };
+  const meter = (key, value, cls, max = 100, delta = 0) => h('div', { class:`meter ${cls}` },
+    h('span', {}, t(`game.${key}`)),
+    h('div', { class:'track' }, h('i', { style:{ width:`${Math.max(0, Math.min(100, 100 * value / max))}%` } })),
+    h('b', {}, max === 100 ? value : `${value}/${max}`,
+      delta ? h('small', { class:delta > 0 ? 'good' : 'bad' }, `(${delta > 0 ? '+' : ''}${delta})`) : null));
+  const abilities = ['war','int','virtue'];
+  const meters = [meter('hp', hp, hp < stats.hp / 2 ? 'low' : '', stats.hp),
+    ...abilities.map(key => meter(key, stats[key], key === 'virtue' ? 'vir' : key, 100, stats[key] - o[key])),
+    meter('loyalty', o.loyalty, o.loyalty < 60 ? 'low' : 'loy')];
   return h('div', { class: 'ocard' },
     face(id),
-    h('div', { class: 'ocard-info' },
+    h('div', { class: abilities.some(key => stats[key] !== o[key]) ? 'ocard-info adjusted' : 'ocard-info' },
       live ? h('h4', { class: 'ocard-name' }, name(id)) : null,
       h('div', { class: 'ocard-tags' },
         live?.side ? h('span', { class: `tagc ocard-side ${live.mine ? 'me' : 'foe'}` }, t(`game.side_${live.mine ? 'ours' : 'theirs'}_${live.side === 'a' ? 'attack' : 'defend'}`)) : null,
         o.status === G.SERVING ? h('span', { class: 'owner', style: { background: colorOf(f) } }, factionName(f)) : h('span', { class: 'owner' }, { [G.RONIN]: t('game.state_ronin'), [G.UNAPPEARED]: t('game.state_unseen'), [G.DEAD]: t('game.state_dead') }[o.status]),
-        G.isRuler(g, id) ? h('span', { class: 'tagc' }, t('game.ruler')) : null, h('span', { class: 'tagc' }, t('game.army_tag', { army: G.armyName(o.army) })), h('span', { class: 'tagc' }, t('game.level_tag', { n: o.level }))),
+        G.isRuler(g, id) ? h('span', { class: 'tagc' }, t('game.ruler')) : null, h('span', { class: 'tagc' }, t('game.army_tag', { army: G.armyName(o.army) })), h('span', { class: 'tagc' }, t('game.level_tag', { n: o.level })),
+        ...slot('officer.badges',g,{officer:o,live})),
       ...modButtons('officer', g, { officer:o, live }),
       ...slot('officer.fields',g,{officer:o,live}), ...slot('officer.tabs',g,{officer:o,live}),
-      live ? meters : h('div', { class: 'ocard-ability' }, officerRadar(id), h('div', { class: 'ocard-meters' }, ...meters)),
+      ...slot('officer.composition',g,{officer:o,live}),
+      live ? meters : h('div', { class: 'ocard-ability' }, officerRadar(id,stats), h('div', { class: 'ocard-meters' }, ...meters)),
       h('div', { class: 'stats ocard-gear' },
-        h('div', {}, h('span', {}, t('game.troops')), h('b', {}, soldiers)), h('div', {}, h('span', {}, t('game.exp')), h('b', {}, expText(o))),
+        h('div', {}, h('span', {}, t('game.troops')), h('b', {}, troopReading(soldiers,G.troopCap(g,id)))), h('div', {}, h('span', {}, t('game.exp')), h('b', {}, expText(o))),
         h('div', {}, h('span', {}, t('game.weapon')), h('b', {}, w ? h('img', { class: 'eqi', src: equipIcon(o.weapon), alt: '' }) : null, `${w ? G.equipName(o.weapon) : '—'}`, w ? h('small', {}, t('game.atk', { n: w.atk })) : null)),
         h('div', {}, h('span', {}, t('game.armor')), h('b', {}, a ? h('img', { class: 'eqi', src: equipIcon(24 + o.armor), alt: '' }) : null, `${a ? G.equipName(24 + o.armor) : '—'}`, a ? h('small', {}, t('game.dfn', { n: a.dfn })) : null))),
       live ? null : h('div', { class: 'ocard-meta' },
-        h('p', { class: 'hint' }, t('game.debut_year', { y: G.debutYear(g,id) }), debutShown(id) ? `${t('game.dot_sep')}${debutText(id)}` : '', o.status === G.UNAPPEARED && talentMode === 'all' ? `${t('game.dot_sep')}${waitText(id)[0]}` : ''),
+        h('p', { class: 'hint' }, t('game.debut_year', { y: G.formatYear(G.debutYear(g,id)) }), debutShown(id) ? `${t('game.dot_sep')}${debutText(id)}` : '', o.status === G.UNAPPEARED && talentMode === 'all' ? `${t('game.dot_sep')}${waitText(id)[0]}` : ''),
         history ? h('button', {
           class: 'btn mini history-toggle',
           'aria-expanded': 'false',
@@ -2725,9 +2764,11 @@ const DESC = {
   buy_rice: 'cmdmenu.desc_buy_rice', sell_rice: 'cmdmenu.desc_sell_rice', sell_treasure: 'cmdmenu.desc_sell_treasure', hospital: 'cmdmenu.desc_clinic', school: 'cmdmenu.desc_school', smithy: 'cmdmenu.desc_smithy',
   alliance: 'cmdmenu.desc_alliance', lure: 'cmdmenu.desc_lure', sow: 'cmdmenu.desc_discord',
 };
-const descOf = (a) => (DESC[a] ? t(DESC[a]) : '');
 // A row's tooltip: the description, and why it cannot be done when it cannot.
-const rowTitle = (a, why) => (why ? t('cmdmenu.title_blocked', { desc: descOf(a), why }) : descOf(a));
+const rowTitle = (a, why, params) => {
+  const desc = DESC[a] ? t(DESC[a], params) : '';
+  return why ? t('cmdmenu.title_blocked', { desc, why }) : desc;
+};
 // The field's village kinds are the ROM's (data/war-maps, field.js); a player reads the 病院 as 医馆, as in the city's menu.
 const VILLAGE_NAME = { get hospital() { return t('cmd.village_hospital'); } };
 // What a command's row says under its name when it can be done (方案: docs/界面说明文字整改清单_2026-11-30.md, 命令栏逐项验收):
@@ -2737,7 +2778,7 @@ const VILLAGE_NAME = { get hospital() { return t('cmd.village_hospital'); } };
 // there, for a player about to march on an ally.
 const NOTE = { march: 'cmdmenu.note_march', move: 'cmdmenu.note_dispatch', conscript: 'cmdmenu.note_conscript', scout: 'cmdmenu.note_scout',
   transport: 'cmdmenu.note_transport', reward: 'cmdmenu.note_reward', sell_treasure: 'cmdmenu.note_sell_treasure', hospital: 'cmdmenu.note_clinic', school: 'cmdmenu.note_school', alliance: 'cmdmenu.note_alliance' };
-const noteOf = (a) => (NOTE[a] ? t(NOTE[a]) : '');
+const noteOf = (a, params) => (NOTE[a] ? t(NOTE[a], params) : '');
 const FREE = new Set(['troops', 'appoint']);
 function bookPrice(cid, act) {
   if (FREE.has(act) || ((act === 'save' || act === 'quick_save') && saveIsFree(g))) return 0;
@@ -2843,9 +2884,10 @@ function commandDock(cid) {
     // <small> stays when empty: markNoStudy writes into it, and it holds the grid's middle column for 免令.
     acts.replaceChildren(...(tabOpen ? TABS[tab] : []).map((a) => {
       const why = blocked(cid, a);
-      return h('button', { class: 'cmd', role: 'menuitem', 'data-act': a, disabled: !!why, title: rowTitle(a, why), onclick: () => runCommand(cid, a),
+      const params = a === 'conscript' ? G.draftRate(g, g.cities[cid]) : undefined;
+      return h('button', { class: 'cmd', role: 'menuitem', 'data-act': a, disabled: !!why, title: rowTitle(a, why, params), onclick: () => runCommand(cid, a),
         onmouseenter: () => show(a), onmouseleave: hide, onfocus: () => show(a), onblur: hide },
-        h('b', {}, actName(a)), h('small', {}, why ?? noteOf(a)), freeAct(a) ? freeMark() : null);
+        h('b', {}, actName(a)), h('small', {}, why ?? noteOf(a, params)), freeAct(a) ? freeMark() : null);
     }), ...(tabOpen ? modButtons(tab, g, { city:g.cities[cid], cityId:cid }, (fn, spec) =>
       runCommand(cid, null, async () => {
         const result = await fn();
@@ -3543,17 +3585,18 @@ function troopsDialog(cid) {
   return modal(actName('troops'), (close) => {
     const list = h('div', {}), top = h('p', { class: 'hint' });
     const draw = () => {
-      top.innerHTML = t('act.troops_head', { n: c.reserve });
+      const custom = c.officers.some(id=>G.troopCap(g,id)!==G.PER_OFFICER);
+      top.innerHTML = t(custom?'act.troops_variable':'act.troops_head', { n: c.reserve });
       list.replaceChildren(...c.officers.map((id) => h('div', { class: 'row' },
         h('span', { style: { minWidth: '80px', fontWeight: 600 } }, name(id)),
         h('button', { class: 'btn', onclick: () => { G.assignTroops(g, cid, id, -1); draw(); } }, '−100'),
-        h('span', { class: 'val' }, g.officers[id].soldiers),
+        h('span', { class: 'val' }, g.officers[id].soldiers,custom?' / '+G.troopCap(g,id):''),
         h('button', { class: 'btn', onclick: () => { G.assignTroops(g, cid, id, 1); draw(); } }, '+100'),
-        h('button', { class: 'btn', onclick: () => { for (let k = 0; k < 10; k++) G.assignTroops(g, cid, id, 1); draw(); } }, t('act.troops_fill')),
+        h('button', { class: 'btn', onclick: () => { const steps=Math.ceil(G.troopCap(g,id)/100); for (let k = 0; k < steps; k++) G.assignTroops(g, cid, id, 1); draw(); } }, t('act.troops_fill')),
         // 清空 (82游戏电影圈的TONY老师@devblog #816): 补满's mirror, the same −100 steps until none is left; the 10000
         // reserve cap can stop it short, as it stops −100.
-        h('button', { class: 'btn', title: t('act.troops_clear_tip'), onclick: () => { for (let k = 0; k < 11; k++) G.assignTroops(g, cid, id, -1); draw(); } }, t('act.troops_clear')),
-        h('small', { class: 'hint' }, t('act.troops_row', { army: G.armyName(g.officers[id].army), war: g.officers[id].war })))));
+        h('button', { class: 'btn', title: t('act.troops_clear_tip'), onclick: () => { for (let k = Math.ceil(g.officers[id].soldiers/100); k > 0; k--) G.assignTroops(g, cid, id, -1); draw(); } }, t('act.troops_clear')),
+        h('small', { class: 'hint' }, t('act.troops_row', { army: G.armyName(g.officers[id].army), war: G.officerStat(g,id,'war') })))));
     };
     draw();
     return [top, list, h('div', { class: 'foot' }, h('button', { class: 'btn primary', onclick: () => { close(true); strategy.refresh(g); hud(); } }, t('act.done')))];
@@ -3578,9 +3621,11 @@ async function expedition(cid) {
   const lead = c.officers.find((id) => ids.includes(id)), byRuler = ids.length > 1 && G.isRuler(g, lead);
   const cmd = ids.length === 1 || byRuler ? lead : (await pickOfficers(g, t('sortie.commander'), ids))?.[0];
   if (cmd == null) return;
+  const march = [cmd, ...ids.filter(id => id !== cmd)];
+  const per = G.warFoodCost(g, march, { war:{ from:cid, city:to, attacker:c.faction, defender:dest.faction, att:{ ids:march } } });
   const v = await sliders(t('sortie.supplies'), [{ key: 'gold', label: t('act.gold'), min: 0, max: c.gold, step: 10, value: Math.min(c.gold, 100) }, { key: 'rice', label: t('act.rice'), min: 0, max: c.rice, step: 10, value: Math.min(c.rice, ids.length * 150) }],
     { note: t('sortie.supplies_note'), ok: actName('march'),
-      live: (x) => { const per = Math.floor((ids.reduce((a, id) => a + g.officers[id].soldiers, 0) * 4) / 1000), days = per ? Math.floor(x.rice / per) : Infinity;
+      live: (x) => { const days = per ? Math.floor(x.rice / per) : Infinity;
         const span = `<b class="${days < 10 ? 'bad' : days < 30 ? 'warn' : 'good'}">${days >= 30 ? t('sortie.days_30') : tn('sortie.days', days)}</b>`;
         return t('sortie.upkeep', { per, days: span, gold: c.gold - x.gold, rice: c.rice - x.rice }); } });
   if (!v) return;
@@ -3737,6 +3782,7 @@ async function fieldWar(w, humanSide, { after = { kind: humanSide === 'att' ? 'a
     h('div', { class: `result ${win ? 'win' : 'lose'}` }, h('h2', {}, win ? t('warui.result_win') : t('warui.result_lose')), h('p', {}, t('warui.result_line', { city: cityName(w.city), day: field.day, why: t(`warui.why_${over.why}`) })),
       h('p', { class: 'result-owner' }, t('warui.result_owner', { city: cityName(w.city), house: factionName(g.cities[w.city].faction) }))),
     h('div', { class: 'ledgers' }, ledger(humanSide), ledger(humanSide === 'att' ? 'def' : 'att')),
+    ...slot('war.results',g,{war:w,side:humanSide,win,before,start,result:out,settlement:res}),
     h('div', { class: 'foot' }, h('button', { class: 'btn primary', onclick: () => close(true) }, t('warui.back_to_map')))], { wide: true, label: win ? t('warui.win') : t('warui.lose') });
   await fade(true);
   warNav?.dispose(); warNav = null; warRoster?.dispose(); warRoster = null; war?.dispose?.(); war = null; document.body.dataset.screen = 'strategy'; setMode(strategy);
@@ -4022,7 +4068,7 @@ function actPanel(info, was) {
     // Who strikes whom is the panel's head and step line (张飞 · 命令 › 攻击 › 文丑); on a phone the two figure lines name them again.
     const sum = strike ? [
       // Phone: the foe's card shows his name and bars only (its figures are a hover's on a desktop), so the two are set side by side here.
-      ...(PHONE ? [[u, info.o, 'mine'], [tgt, attacks?.find((r) => r.u === tgt)?.o, 'foe']].filter(([, o]) => o).map(([x, o, c]) => h('p', { class: `ap-vs ${c}` }, h('b', {}, name(x.id)), t('actpanel.vs', { war: o.war, int: o.int, lv: o.level, n: o.soldiers, hp: o.hp }))) : []),
+      ...(PHONE ? [[u, info.o, 'mine'], [tgt, attacks?.find((r) => r.u === tgt)?.o, 'foe']].filter(([, o]) => o).map(([x, o, c]) => h('p', { class: `ap-vs ${c}` }, h('b', {}, name(x.id)), t('actpanel.vs', { war: G.officerStat(g,x.id,'war'), int: G.officerStat(g,x.id,'int'), lv: o.level, n: o.soldiers, hp: o.hp }))) : []),
       // Every line stays at every size: these are what the cards do not say. (What to press is the button's, ⏎ or the pad's A on it.)
       h('p', {}, t('actpanel.ground'), h('b', {}, strike.ground), strike.castle ? t('actpanel.ground_castle', { who: name(tgt.id) }) : ''),
       strike.commander ? h('p', { class: 'ap-key' }, t('actpanel.foe_commander')) : null,
@@ -4326,8 +4372,14 @@ function duelStage() {
 function cineFlash() { const f = $('#cine .flash'); if (!f) return; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 
 // What the player sees of each rules event. AI events are timed to the original's windows (engine/ui/pace.js).
+const campaignPace=()=>['china-zhanguo','japan-sengoku'].includes(g?.content?.map?.id ?? g?.content?.map);
+let aiPace=0;
+try { aiPace=[0,1,2,3][Number(localStorage.getItem('hd2d-campaign-pace'))] ?? 0; } catch {}
+const aiPaceLabel=()=>t('title.ai_pace_'+aiPace);
+const instantAI=()=>aiPace===3 && campaignPace();
 let aiShown = 0; // ms the current AI turn spent showing its events (io.aiTurn holds only the rest)
 async function showEvent(e) {
+  const opening=g.realm?.firstOrder && g.turnIdx===0;
   const P = g.player;
   switch (e.type) {
     case 'income': {
@@ -4336,6 +4388,10 @@ async function showEvent(e) {
       // The month's event stops the music for its own cue and card, as the original's 税金/收米 events do.
       if (!mine.length) break;
       const kind = e.kind === 'gold' ? 'tax' : 'harvest';
+      if (opening) {
+        addLog(mine.map(([cid,v])=>t(`io.${kind}_city`,{city:cityName(cid),n:v})).join(t('io.income_sep')));
+        break;
+      }
       const cue = () => { if (!audio.cue('cue-income')) audio.sfx('sfx-income'); };
       if (!(await playVignette({ scene: e.kind === 'gold' ? 'tax' : 'harvest', caption: t(`io.${kind}_caption`), audio, onShow: cue }))) cue();
       await message(t(`io.${kind}_title`),
@@ -4346,7 +4402,7 @@ async function showEvent(e) {
     case 'disaster': {
       const kind = e.kind === 'drought' ? 'drought' : 'flood', mine = e.list.filter(([cid]) => mineCity(cid)), what = t(`io.${kind}`);
       addLog(t('io.disaster_log', { what, cities: e.list.map(([cid]) => cityName(cid)).join(t('io.list_sep')) || t('io.none') }));
-      if (!e.list.length) break;
+      if (!e.list.length || (!mine.length && (opening || instantAI()))) break;
       // The struck cities are framed on the map and flash under 旱灾 / 洪水 while the land itself is shown (its
       // picture, engine/ui/panels/vignette.js), then the window tells who was hit (playtest of 2026-10-31, F09). Presentation
       // only: the rules core decided all of it. The original shows every 旱灾 / 洪水 for 286 frames, whoever it
@@ -4356,7 +4412,7 @@ async function showEvent(e) {
       const tint = e.kind === 'drought' ? '#ffb040' : '#5aa8ff', pic = paced(ORIGINAL.disaster * (mine.length ? 0.6 : 1));
       for (const cid of cids) strategy.announce(cid, what, tint, pic + (mine.length ? paced(ORIGINAL.disaster) : 400)); // and on under the player's own window
       const names = (list) => list.map(([cid]) => cityName(cid)).join(t('io.list_sep'));
-      const shown = await playVignette({ scene: e.kind, caption: t(`io.${kind}_caption`, { cities: names(mine.length ? mine : e.list) }), audio, duration: pic, onShow: () => audio.cue('cue-disaster') });
+      const shown = !opening && await playVignette({ scene: e.kind, caption: t(`io.${kind}_caption`, { cities: names(mine.length ? mine : e.list) }), audio, duration: pic, onShow: () => audio.cue('cue-disaster') });
       if (!shown) audio.cue('cue-disaster');
       // The struck city's governor tells it: 忧 for the damage, 喜 for 「不过请放心」 where 防灾 held (bank 25 $A850 / $A88D).
       const gov = (list) => g.cities[list[0][0]].officers[0] ?? null;
@@ -4366,6 +4422,7 @@ async function showEvent(e) {
       if (!mine.length && !shown) await message(what, t(`io.${kind}_other`, { cities: e.list.map(([cid]) => `<span style="color:${colorOf(g.cities[cid].faction)}">${cityName(cid)}</span>`).join(t('io.list_sep')) }), null, 'calm', { auto: pic });
       break;
     }
+    case 'localTalent': addLog(t('game.local_joins',{who:e.ids.map(name).join(t('io.list_sep'))})); break;
     case 'join': addLog(t('io.join_log', { who: name(e.id), house: factionName(e.faction) })); if (e.faction === P) await message(t('io.join_title'), e.lord != null ? t('io.join_lord', { who: name(e.id), lord: name(e.lord) }) : t('io.join', { who: name(e.id) }), e.id, 'joy'); break;
     case 'death': for (const id of e.list) { addLog(t('io.death_log', { who: name(id) })); if (e.faction === P) await message(t('io.death_title'), t('io.death', { who: name(id) }), id, 'grief'); } break;
     // Another faction's succession and fall close by themselves after the original's 240 frames.
@@ -4374,6 +4431,7 @@ async function showEvent(e) {
     case 'autobattle': {
       const { war: w, res } = e, winner = res.attWins ? w.attacker : w.defender;
       addLog(t(res.attWins ? 'io.aiwar_log_won' : 'io.aiwar_log_lost', { att: factionName(w.attacker), city: cityName(w.city), def: factionName(w.defender) }));
+      if (instantAI()) break;
       // The original plays every war between two AI factions in three beats of 142 frames under its phrase 162
       // (7.09 s in all): a small framed window at one side of the map plays a picture for each
       // (left in one replayed war, right in the other; here the side clear of both cities),
@@ -4438,6 +4496,7 @@ async function showEvent(e) {
 const mineCity = (cid) => g.cities[cid]?.faction === g.player;
 const io = {
   async event(e) {
+    if (instantAI() && e.type==='autobattle') return showEvent(e);
     // the 战略中 plaque steps aside while an event has the screen (it sits where the message box opens)
     const t0 = performance.now(), plaque = $('.aiturn'); plaque?.classList.add('aside');
     try { await showEvent(e); } finally { aiShown += performance.now() - t0; plaque?.classList.remove('aside'); }
@@ -4445,6 +4504,7 @@ const io = {
   },
   async aiTurn(f) {
     if (inWar() || warCtx || document.body.dataset.screen === 'war') return;
+    if (instantAI()) return aiTurn(g,f,io);
     // The original shows the whole map and 「××军　战略中」 for 90 frames; the faction's own domestic orders
     // and moves are not shown. Its events (an AI war, a disaster) play in their own frames on top of those
     // 90, so the plaque holds 1.5 s of its own: the time spent showing events does not count against it.
@@ -4455,7 +4515,8 @@ const io = {
     await aiTurn(g, f, io);
     if (inWar() || warCtx || document.body.dataset.screen === 'war') { plaque.remove(); return; }
     strategy.refresh(g); hud();
-    const left = aiShown === Infinity ? 0 : ORIGINAL.aiTurn - (performance.now() - t0 - aiShown) * paceSpeed();
+    const duration=campaignPace() && aiPace ? [0,500,100,0][aiPace]*paceSpeed() : ORIGINAL.aiTurn;
+    const left = aiShown === Infinity ? 0 : duration - (performance.now() - t0 - aiShown) * paceSpeed();
     if (left > 0 && !g.over) await hold(left, { el: plaque });
     plaque.classList.remove('in'); setTimeout(() => plaque.remove(), 200);
   },
@@ -4467,15 +4528,15 @@ const io = {
     // The struck city's governor brings the news, as the 旱灾 / 洪水 and 暴乱 windows have it (已试玩中@devblog #592:
     // the attacker's commander used to speak, though the player is the one attacked). He holds the city (w.def.ids[0]) and looks angry, about to meet them.
     const gov = w.def.ids[0] ?? null, troops = w.att.ids.reduce((a, id) => a + (g.officers[id].soldiers || 0), 0);
-    await message(t('io.invaded_title'), `${tn('io.invaded', w.att.ids.length, { house: factionName(w.attacker), lead: name(w.att.ids[0]), troops, from: cityName(w.from), city: cityName(w.city) })}${gov != null ? t('io.invaded_gov', { who: name(gov) }) : ''}`, gov, 'angry');
+    if (!budget?.announced) await message(t('io.invaded_title'), `${tn('io.invaded', w.att.ids.length, { house: factionName(w.attacker), lead: name(w.att.ids[0]), troops, from: cityName(w.from), city: cityName(w.city) })}${gov != null ? t('io.invaded_gov', { who: name(gov) }) : ''}`, gov, 'angry');
     await fieldWar(w, 'def', { after: { kind: 'def', faction: budget?.faction ?? w.attacker, pts: budget?.pts ?? 0 } });
   },
-  async allianceOffer(f, kind, amount) {
-    const yes = await confirmBox(t('io.ally_envoy_title'), t(kind === 'gold' ? 'io.ally_offer_gold' : 'io.ally_offer_rice', { house: factionName(f), n: amount }));
+  async allianceOffer(f, kind, amount, months = 10) {
+    const yes = await confirmBox(t('io.ally_envoy_title'), t(kind === 'gold' ? 'io.ally_offer_gold' : 'io.ally_offer_rice', { house: factionName(f), n: amount, months }));
     if (yes) await message(actName('alliance'), t('io.ally_done', { house: factionName(f) }), g.factions[g.player].ruler, 'joy'); // 喜 (bank 28 $D2BA)
     return yes;
   },
-  async afterWar() { await G.checkFactions(g, io); strategy.refresh(g); },
+  async afterWar(war, result) { await G.checkFactions(g, io, result?.adrift); if (!instantAI()) strategy.refresh(g); },
   async chooseHeir(f, cands, why) {
     if (why === 'captured') await message(t('io.ruler_captured_title'), t('io.ruler_captured'));
     else await message(t('io.ruler_died_title'), t('io.ruler_died'));
@@ -4494,13 +4555,14 @@ const io = {
       // The view as the player left it goes with the turn: the AI turns' events take it to their cities and zoom out.
       endPlayer = () => { playerPose = strategy.pose(); res(); };
       tabOpen = false; cmdFocus = null; // a new month starts with the command list closed
+      if (instantAI()) strategy.refresh(g);
       // Back over the city the player was working in (else the ruler's) at their own zoom and turn of the map, under the
       // turn banner: the AI turn had left the view on its last event (晚风和远方丶@bilibili, 2026-11-08). C still resets it all.
       sel = sel != null && mineCity(sel) ? sel : g.factions[g.player].city; strategy.select(sel); strategy.returnTo(sel, playerPose);
       if (inWar() || warCtx || document.body.dataset.screen === 'war') { res(); return; }
       document.body.dataset.screen = 'strategy'; hud();
       // No sound of its own: the original changes months with no sound call (D43; the war-start phrase used to play here).
-      await banner(t('io.turn_banner', { y: g.year, m: g.month + 1, month: MONTH_NAMES[g.month], ruler: name(g.factions[g.player].ruler) }), colorOf(g.player));
+      await banner(t('io.turn_banner', { y: G.formatYear(g.year), m: g.month + 1, month: MONTH_NAMES[g.month], ruler: name(g.factions[g.player].ruler) }), colorOf(g.player));
     });
   },
 };
@@ -4538,7 +4600,7 @@ async function ending() {
     stage = await playUnification({ g, D, ruler, score: o.score, parts: G.unificationParts(g), officers, list: list.split('\n').map((l) => l.trim()).filter(Boolean), onReady: () => fade(false) });
   } else if (o.type === 'gameover') {
     audio.playBgm('bgm-gameover'); await fade(true);
-    stage = await playFall([t('io.fall_date', { y: g.year, m: g.month + 1 }), t('io.fall_line', { house: factionName(P) })], t('io.fall_end'), () => fade(false));
+    stage = await playFall([t('io.fall_date', { y: G.formatYear(g.year), m: g.month + 1 }), t('io.fall_line', { house: factionName(P) })], t('io.fall_end'), () => fade(false));
   } else if (o.type === 'talent') {
     audio.playBgm('bgm-gameover'); await fade(true);
     stage = await playFall([t('io.talent_line')], t('io.talent_end'), () => fade(false));

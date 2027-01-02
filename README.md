@@ -4,32 +4,37 @@
 
 **HD-2D 重制版的原作者是 [tianlin](https://github.com/tianlin)。** 感谢他开源 [Three Kingdoms HD-2D](https://github.com/tianlin/threekindoms)。重制版参照 1992 年 NAMCO 的 FC 游戏《三国志II 霸王的大陆》，用像素角色和 3D 地形重现了战略沙盘、白兵战和武将单挑。
 
-「我就看看」从 tianlin 的 [v0.5.0](https://github.com/tianlin/threekindoms/tree/v0.5.0) Fork 了这个项目，在[本仓库的 `mod` 分支](https://github.com/wojiukankan/threekindoms/tree/mod)继续开发。我们加入了手动白兵、军团自治等玩法，增加了模组管理和 Android 打包支持。**八个扩展剧本均改编自 [CtxPilot 的《Late-Eastern-Han-Dynasty》](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty)。**
+「我就看看」从 tianlin 的 [v0.5.0](https://github.com/tianlin/threekindoms/tree/v0.5.0) Fork 了这个项目，在[本仓库的 `mod` 分支](https://github.com/wojiukankan/threekindoms/tree/mod)继续开发。我们加入了手动白兵、军团自治等玩法，增加了模组管理和 Android 打包支持。**八个三国扩展剧本均改编自 [CtxPilot 的《Late-Eastern-Han-Dynasty》](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty)。**
 
-[我们改了什么](#我们改了什么) · [剧本来源与改编](#剧本来源与改编) · [安装模组](#安装模组) · [制作模组](#制作模组) · [从源码运行](#从源码运行) · [开发与打包](#开发与打包) · [鸣谢](#开源项目与剧本鸣谢)
+[安装模组](#安装模组) · [内置合集](mods/README.md) · [三国剧本来源与改编](#剧本来源与改编) · [制作模组](#制作模组) · [从源码运行](#从源码运行) · [开发与打包](#开发与打包) · [鸣谢](#开源项目与剧本鸣谢)
 
 ## 我们改了什么
 
-我们把基础规则、地图、剧本和玩法拆开，让玩家可以自由搭配不同作者的模组。原版 30 城地图、189 年「群雄并起」和[基础规则](mods/vanilla/readme.md)随游戏加载。「武将不老」「三顾模式」「电脑好战」等[原版秘策](docs/mod/official.md)仍可选用。下面两组玩法和八个扩展剧本都已内置，默认关闭，可以[按需开启](#安装模组)。
+我们把基础规则、地图、剧本和玩法拆开，让玩家可以自由搭配不同作者的模组。原版 30 城地图、189 年「群雄并起」和[基础规则](mods/vanilla/readme.md)随游戏加载。「武将不老」「三顾模式」「电脑好战」等[原版秘策](mods/vanilla/readme.md#秘策与秘技)仍可选用。游戏内置了三国、中国战国和日本战国共 19 个扩展剧本。扩展玩法和扩展剧本默认关闭，可以[按需开启](#安装模组)。
 
-### 我就看看 · 八项玩法
+### 我就看看 · 玩法与剧本合集
+
+[中国战国 · 七雄争霸](mods/wojiukankan/zhanguo.md)包含 72 城地图、六个开局、七国军制、七雄名将和合纵连横。
+
+[日本战国 · 天下布武](mods/wojiukankan/README.md#日本战国--天下布武)包含 68 城地图、五个开局和战国名将。可单独开启想玩的年代，搭配以下九项通用玩法。
 
 | 玩法 | 开启后怎么玩 |
 | --- | --- |
-| [手动白兵](https://github.com/wojiukankan/threekindoms/blob/mod/mods/wojiukankan/gameplay/manual-tactical/readme.md) | 进入白兵战后点「手动」。点黄格移动，点红色目标攻击，或选「待机」。随时可以切回「将令」或「自动」。 |
-| [精锐兵种](https://github.com/wojiukankan/threekindoms/blob/mod/mods/wojiukankan/gameplay/elite-troops/readme.md) | 重步兵在前排挡伤害，弩兵可以原地连射两次，骑射兵可以射完再走。布阵时自动编入，也能在武将资料的「兵种编成」里逐队调整。 |
-| [无双名将](https://github.com/wojiukankan/threekindoms/blob/mod/mods/wojiukankan/gameplay/peerless-officers/readme.md) | 26 位名将各有一项特性，敌我双方都能用。吕布的骑兵每回合能行动三次，郭嘉用计失手后能免费再试一次。点武将资料里的特性名查看详情。 |
-| [武将封号](https://github.com/wojiukankan/threekindoms/blob/mod/mods/wojiukankan/gameplay/officer-titles/readme.md) | 打胜仗、赢单挑、招揽人才、治理城池都能挣封号。共八种，每种三级，一人可以同时获得多个封号。 |
-| [成长强化](https://github.com/wojiukankan/threekindoms/blob/mod/mods/wojiukankan/gameplay/growth-stats/readme.md) | 武力较低的武将升级时能提高体力上限，读书成功还能增加人德。两项上限可在模组管理里调整。 |
-| [内政经验](https://github.com/wojiukankan/threekindoms/blob/mod/mods/wojiukankan/gameplay/domestic-exp/readme.md) | 文官也能靠开发、防灾、招人和外交升级。行动有实际收获才给经验，电脑也适用。 |
-| [军团自治](https://github.com/wojiukankan/threekindoms/blob/mod/mods/wojiukankan/gameplay/corps/readme.md) | 有两座城后，点「军团 → 新建军团」，把后方交给军团长。最多委任四个军团，各自领命令书，能管内政、运粮、调将和出征。 |
-| [讨伐联盟](https://github.com/wojiukankan/threekindoms/blob/mod/mods/wojiukankan/gameplay/coalition/readme.md) | 一方占到全图三分之一的城时，若至少有两家电脑势力与它接壤且未与它结盟，这些邻国会结盟讨伐 36 个月。玩家和电脑都可能成为目标。 |
+| [自建势力](mods/wojiukankan/gameplay/founding/readme.md) | 在「新的征程」选一座空城，用当年在野武将或自定义武将组建自己的势力。 |
+| [手动白兵](mods/wojiukankan/gameplay/manual-tactical/readme.md) | 进入白兵战后点「手动」。点黄格移动，点红色目标攻击，或选「待机」。随时可以切回「将令」或「自动」。 |
+| [精锐兵种](mods/wojiukankan/gameplay/elite-troops/readme.md) | 重步兵在前排挡伤害，弩兵可以原地连射两次，骑射兵可以射完再走。布阵时自动编入，也能在武将资料的「兵种编成」里逐队调整。 |
+| [无双名将](mods/wojiukankan/gameplay/peerless-officers/readme.md) | 26 位名将各有一项特性，敌我双方都能用。吕布的骑兵每回合能行动三次，郭嘉用计失手后能免费再试一次。点武将资料里的特性名查看详情。 |
+| [武将封号](mods/wojiukankan/gameplay/officer-titles/readme.md) | 打胜仗、赢单挑、招揽人才、治理城池都能挣封号。共八种，每种三级，一人可以同时获得多个封号。 |
+| [成长强化](mods/wojiukankan/gameplay/growth-stats/readme.md) | 武力较低的武将升级时能提高体力上限，读书成功还能增加人德。两项上限可在模组管理里调整。 |
+| [内政经验](mods/wojiukankan/gameplay/domestic-exp/readme.md) | 文官也能靠开发、防灾、招人和外交升级。行动有实际收获才给经验，电脑也适用。 |
+| [军团自治](mods/wojiukankan/gameplay/corps/readme.md) | 有两座城后，点「军团 → 新建军团」，把后方交给军团长。最多委任四个军团，各自领命令书，能管内政、运粮、调将和出征。 |
+| [讨伐联盟](mods/wojiukankan/gameplay/coalition/readme.md) | 一方占到全图三分之一的城时，若至少有两家电脑势力与它接壤且未与它结盟，这些邻国会结盟讨伐 36 个月。玩家和电脑都可能成为目标。 |
 
 **试试把「无双名将」和「武将封号」一起打开。** 关羽靠「军神」把带兵上限从 1,000 提到 1,300，参战获胜 10 场拿到三级「常胜将军」后能带 1,600 人。多出来的兵要自己分给他。
 
 ### jicki · 君主列传
 
-我们参考 [jicki 的设计](https://github.com/wojiukankan/threekindoms/blob/mod/docs/mod/jicki.md)，用本项目的模组接口重新实现了[三个独立玩法](https://github.com/wojiukankan/threekindoms/blob/mod/mods/jicki/README.md)。
+我们参考 [jicki 的设计](docs/mod/jicki.md)，用本项目的模组接口重新实现了[三个独立玩法](mods/jicki/README.md)。
 
 - **城池总览**让你在一张表里比较各城的兵力、钱粮、太守和预估收入，点城名就能回到地图定位。
 - **电脑择城优化**让电脑在出兵前比较守军、补给和侧翼威胁，选择进攻路线。
@@ -45,20 +50,20 @@
 
 | 剧本 | 原 ID | 开局看点 |
 | --- | ---: | --- |
-| [184 黄巾之乱](https://github.com/wojiukankan/threekindoms/blob/mod/mods/ctxpilot/scenarios/yellow-turbans-184/README.md) | 3 | 皇甫嵩两线用兵，张角兄弟南下，韩遂从西侧进攻。 |
-| [190 关东义兵](https://github.com/wojiukankan/threekindoms/blob/mod/mods/ctxpilot/scenarios/coalition-190/README.md) | 2 | 曹操、袁绍和孙坚结盟一年，三路都能直攻董卓把守的洛阳。 |
-| [194 群雄逐鹿](https://github.com/wojiukankan/threekindoms/blob/mod/mods/ctxpilot/scenarios/rivals-194/README.md) | 5 | 吕布和曹操隔路对峙，刘备在徐州辅佐陶谦。 |
-| [200 官渡对峙](https://github.com/wojiukankan/threekindoms/blob/mod/mods/ctxpilot/scenarios/guandu-200/README.md) | 6 | 刘备、张飞投奔袁绍，关羽却在替曹操守许都。 |
-| [208 赤壁前夜](https://github.com/wojiukankan/threekindoms/blob/mod/mods/ctxpilot/scenarios/chibi-208/README.md) | 7 | 刘备只剩江夏一城，与孙权的盟约还有一年。 |
-| [219 汉中与襄樊](https://github.com/wojiukankan/threekindoms/blob/mod/mods/ctxpilot/scenarios/hanzhong-219/README.md) | 8 | 魏延守汉中，关羽与曹仁对峙，孙权有机会西进荆州。 |
-| [234 五丈原对峙](https://github.com/wojiukankan/threekindoms/blob/mod/mods/ctxpilot/scenarios/wuzhang-234/README.md) | 9 | 诸葛亮和司马懿隔关相望，蜀吴结盟牵制魏军。 |
-| [英雄集结](https://github.com/wojiukankan/threekindoms/blob/mod/mods/ctxpilot/scenarios/heroes-gathering/README.md) | 1 | 不同年代的名将同场，分属曹操、刘备、孙权、吕布四家，关闭自然死亡。 |
+| [184 黄巾之乱](mods/ctxpilot/scenarios/yellow-turbans-184/README.md) | 3 | 皇甫嵩两线用兵，张角兄弟南下，韩遂从西侧进攻。 |
+| [190 关东义兵](mods/ctxpilot/scenarios/coalition-190/README.md) | 2 | 曹操、袁绍和孙坚结盟一年，三路都能直攻董卓把守的洛阳。 |
+| [194 群雄逐鹿](mods/ctxpilot/scenarios/rivals-194/README.md) | 5 | 吕布和曹操隔路对峙，刘备在徐州辅佐陶谦。 |
+| [200 官渡对峙](mods/ctxpilot/scenarios/guandu-200/README.md) | 6 | 刘备、张飞投奔袁绍，关羽却在替曹操守许都。 |
+| [208 赤壁前夜](mods/ctxpilot/scenarios/chibi-208/README.md) | 7 | 刘备只剩江夏一城，与孙权的盟约还有一年。 |
+| [219 汉中与襄樊](mods/ctxpilot/scenarios/hanzhong-219/README.md) | 8 | 魏延守汉中，关羽与曹仁对峙，孙权有机会西进荆州。 |
+| [234 五丈原对峙](mods/ctxpilot/scenarios/wuzhang-234/README.md) | 9 | 诸葛亮和司马懿隔关相望，蜀吴结盟牵制魏军。 |
+| [英雄集结](mods/ctxpilot/scenarios/heroes-gathering/README.md) | 1 | 不同年代的名将同场，分属曹操、刘备、孙权、吕布四家，关闭自然死亡。 |
 
 ## 安装模组
 
 ### 开启游戏自带的模组
 
-「我就看看 · 八项玩法合集」「jicki · 君主列传」「CtxPilot · 八剧本合集」都可以直接开启，**不用下载 ZIP**。
+「我就看看 · 玩法与剧本合集」「jicki · 君主列传」「CtxPilot · 八剧本合集」都可以直接开启，**不用下载 ZIP**。
 
 1. 在标题画面点「模组管理」，从左侧选一个合集。
 2. 打开想玩的单项，或用「整包开关」全部开启。点「说明」看用法，有参数的玩法可以在这里调整。
@@ -88,95 +93,24 @@
 
 ## 制作模组
 
-先按[从源码运行](#从源码运行)准备好开发环境。保持开发服务器运行，另开一个终端，在仓库根目录执行下面的命令。示例用 `my-mod` 作为项目 ID。做自己的版本时，把命令和路径里的 `my-mod` 一起换成自己的 ID。
+第一次制作可以跟着[入门教程](docs/mod/quickstart.md)做一个每月多发一张命令书的玩法，在游戏里验证效果，再打包成 ZIP。
 
-### 1. 创建一个每月多发一张命令书的玩法
-
-```bash
-node tools/mods/create_mod.mjs my-mod "每月多一张命令书"
-```
-
-工具会在 `mods/my-mod/` 生成一个按钮示例。把 `mods/my-mod/gameplay/my-mod/main.js` 的内容替换成下面这段代码。
-
-```js
-export function register(mod) {
-  mod.modify('faction.bookCount', (books, { game, faction }) =>
-    faction === game.player ? books + 1 : books
-  )
-}
-```
-
-游戏每月给各势力发命令书时，会把原本的数量传给这个函数。玩家多拿一张，电脑照旧。再把 `locales/strings.json` 里的玩法介绍和项目的 `README.md` 改成实际效果。
-
-| 项目内的文件 | 改什么 |
-| --- | --- |
-| `bundle.json` | 整合包的 ID、名称、版本，以及包里有哪些玩法、地图和剧本。打包时只收录清单列出的组件。 |
-| `README.md` | 写给玩家的安装和使用说明，游戏里点「整包说明」可以看到。 |
-| `gameplay/my-mod/mod.json` | 玩法 ID、版本、入口文件、依赖和默认开关。 |
-| `gameplay/my-mod/main.js` | 在 `register(mod)` 里注册按钮、事件和规则。可参考[关羽火攻示例](mods/examples/gameplay/skill-demo/main.js)。 |
-| `gameplay/my-mod/locales/strings.json` | 修改按钮名、玩法介绍、提示语等中英文文字。 |
-
-### 2. 检查并在游戏里试用
-
-```bash
-node tools/mods/check_mod.mjs my-mod
-node tools/mods/check_mod.mjs --all --index
-```
-
-第一条检查清单、脚本语法和依赖。第二条检查全部项目，并把新项目登记进 [mods/index.json](mods/index.json)。
-
-刷新本地游戏，在「模组管理」里只开启刚做的「每月多一张命令书」，保留默认基础规则，点「应用并重新加载」。用 189 年剧本选刘备，首月应有 **4 张命令书**。关闭这个玩法后再开同样的新局，应恢复为 3 张。
-
-### 3. 给同一个包加剧本（可选）
-
-如果只做玩法，可以直接打包。想沿用 30 城地图改开局，用下面的命令复制一份 189 年剧本。工具会把新剧本登记到同一个 `bundle.json`。
-
-```bash
-node tools/scenarios/create_scenario.mjs my-mod vanilla-189
-```
-
-在 `mods/my-mod/scenarios/my-mod/` 里编辑剧本。调动武将时，城里的驻军名单和武将自己的驻地要对得上。
-
-| 文件 | 可以改的内容 |
-| --- | --- |
-| `locales/summary.json` | 剧本名和简介 |
-| `scenario.json` | 开局年月、势力、地图和规则集 |
-| `cities.json` | 城池归属、驻军和钱粮 |
-| `officers.json` | 武将归属、驻地、兵力和登场时间 |
-
-改好后检查剧本，再更新索引。
-
-```bash
-node tools/scenarios/check_scenario.mjs my-mod
-node tools/mods/check_mod.mjs --all --index
-```
-
-刷新后在「模组管理」里开启新剧本，应用后到「新的征程」查看开局。想自己画地图或只加几座城，可以分别看[地图与剧本制作](docs/mod/map-scenario-tools.md)和[增量数据包示例](mods/examples/packs/sample-cities/readme.md)。
-
-### 4. 打包给其他玩家
-
-```bash
-node tools/mods/bundle.mjs pack my-mod
-node tools/mods/bundle.mjs check dist/mods/my-mod.zip
-```
-
-第一条生成 **`dist/mods/my-mod.zip`**，第二条用游戏的导入程序检查 ZIP，列出组件和外部依赖。示例里的 `外部地图 vanilla-30` 由游戏自带。用到其他作者的地图或玩法时，在说明里写清还要安装哪些包。
-
-把生成的 ZIP 按[安装模组](#安装模组)里的步骤导入，确认能用后就可以分享这个文件。发布更新时保留整合包和组件的 ID，调高对应的版本号。
-
-已有项目可以直接打包。例如 `node tools/mods/bundle.mjs pack wojiukankan` 会生成八项玩法合集，`node tools/mods/bundle.mjs pack corps` 只打包军团自治。
-
-更多示例见[玩法开发指南](docs/mod/development.md)、[钩子速查](docs/mod/hooks.md)、[武将特性](https://github.com/wojiukankan/threekindoms/blob/mod/docs/mod/traits.md)、[规则集](docs/mod/rulesets.md)、[整合包格式](docs/mod/bundle.md)和[制作工具](docs/mod/author-tools.md)。
+- 想改玩法，查[开发指南](docs/mod/development.md)、[钩子速查表](docs/mod/hooks.md)和[示例合集](mods/examples/README.md)。
+- 想改开局，先看[地图与剧本制作](docs/mod/map-scenario-tools.md)。只给原版加城、加路或加武将，可以写 [JSON 数据包](mods/README.md#地图数据包)。
+- 准备发布时，按[制作工具](docs/mod/author-tools.md)检查项目，再核对[整合包格式](docs/mod/bundle.md)。
 
 ## 从源码运行
 
-准备好 Git、Node.js 22 或更高版本和 Python 3。先从 [tianlin 的 v0.5.0 发布页](https://github.com/tianlin/threekindoms/releases/tag/v0.5.0) 下载素材包 `threekindoms-assets-0.5.0.zip`。下面假设文件保存在 `~/Downloads/`。
+准备好 Git、Node.js 22 或更高版本和 Python 3。先从 [tianlin 的 v0.5.0 发布页](https://github.com/tianlin/threekindoms/releases/tag/v0.5.0) 下载素材包 `threekindoms-assets-0.5.0.zip`。中国战国另需下载[七雄争霸立绘包](https://github.com/wojiukankan/threekindoms/releases/tag/zhanguo-art-v1.0.0)。日本战国另需下载 [武将立绘包 1.0.0](https://github.com/wojiukankan/threekindoms/releases/download/japan-sengoku-art-v1.0.0/japan-sengoku-art-1.0.0.zip)。下面假设文件保存在 `~/Downloads/`。
 
 ```bash
 git clone --branch mod https://github.com/wojiukankan/threekindoms.git
 cd threekindoms
 npm --prefix platforms/desktop install
 python3 tools/assets/import_pack.py ~/Downloads/threekindoms-assets-0.5.0.zip
+# 只开发原版时可以跳过两套战国立绘
+python3 tools/assets/import_pack.py ~/Downloads/zhanguo-art-1.0.0.zip
+python3 tools/assets/import_pack.py ~/Downloads/japan-sengoku-art-1.0.0.zip
 python3 tools/dev/serve.py 8677
 ```
 
@@ -189,6 +123,7 @@ python3 tools/dev/serve.py 8677
 
 ```bash
 shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'
+shasum -a 256 -c ZHANGUO.sha256 JAPAN-SENGOKU.sha256 | grep -v ': OK$'
 ```
 
 v0.5.0 素材包缺少 `assets/maps/sandtable/flat/terrain/` 下的四张无城底图。只缺这四张时，原版地图和八个额外剧本都能玩。测试十城平面地图时，在仓库根目录解压 `map-terrain.zip`，或按[地图制作说明](docs/mod/maps.md)本地渲染。
@@ -226,7 +161,7 @@ node tools/i18n/i18n_build.mjs --check
 node tools/i18n/i18n_lint.mjs
 ```
 
-单独检查鸣谢可运行第一条命令。完整测试还需要齐全的素材、Google Chrome 和 Playwright（`npm install -g playwright`）。如果 Node.js 找不到全局安装的 Playwright，可将 `NODE_PATH` 设为 `npm root -g` 的输出路径。
+下面第一条命令检查文档和鸣谢。完整测试还需要齐全的素材、Google Chrome 和 Playwright（`npm install -g playwright`）。如果 Node.js 找不到全局安装的 Playwright，可将 `NODE_PATH` 设为 `npm root -g` 的输出路径。
 
 ```bash
 node --test tests/tools/doccheck.test.mjs
@@ -281,9 +216,9 @@ APK 输出到 `platforms/android/app/build/outputs/apk/`。Debug 包保留示例
 
 ## 开源项目与剧本鸣谢
 
-- 感谢 [jicki/threekindoms](https://github.com/jicki/threekindoms/tree/b875b18186eee56d106a831fa0baa1f6d9deae9d) 分享「君主列传」的玩法设计。该项目基于 tianlin 的原作，参考版本 [b875b18](https://github.com/jicki/threekindoms/commit/b875b18186eee56d106a831fa0baa1f6d9deae9d) 的提交署名为 zhihuanzhu。[jicki · 君主列传](https://github.com/wojiukankan/threekindoms/blob/mod/mods/jicki/README.md)收录电脑战斗强化、城池总览和电脑择城优化。详见[设计参考与许可说明](https://github.com/wojiukankan/threekindoms/blob/mod/docs/mod/jicki.md)。
+- 感谢 [jicki/threekindoms](https://github.com/jicki/threekindoms/tree/b875b18186eee56d106a831fa0baa1f6d9deae9d) 分享「君主列传」的玩法设计。该项目基于 tianlin 的原作，参考版本 [b875b18](https://github.com/jicki/threekindoms/commit/b875b18186eee56d106a831fa0baa1f6d9deae9d) 的提交署名为 zhihuanzhu。[jicki · 君主列传](mods/jicki/README.md)收录电脑战斗强化、城池总览和电脑择城优化。详见[设计参考与许可说明](docs/mod/jicki.md)。
 
-- CtxPilot · [Late-Eastern-Han-Dynasty](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/tree/8170b22097bb4658960446d0909ca5b9a44cf284/server/src/data)，提交 `8170b22097bb4658960446d0909ca5b9a44cf284`，[MIT 许可](tools/scenarios/sources/ctxpilot/LICENSE)。本项目的[八剧本合集](https://github.com/wojiukankan/threekindoms/blob/mod/mods/ctxpilot/README.md)参考了 scenarios.json 中第 1～3、5～9 号开局及 officers.json 与 cities.json 的人名和地名编号。按本项目 30 城地图重新安排驻军、兵力、经济、搜索与继承，未使用该项目的美术或音乐。见[来源和对照说明](tools/scenarios/sources/README.md)。
+- CtxPilot · [Late-Eastern-Han-Dynasty](https://github.com/CtxPilot/Late-Eastern-Han-Dynasty/tree/8170b22097bb4658960446d0909ca5b9a44cf284/server/src/data)，提交 `8170b22097bb4658960446d0909ca5b9a44cf284`，[MIT 许可](tools/scenarios/sources/ctxpilot/LICENSE)。本项目的[八剧本合集](mods/ctxpilot/README.md)参考了 scenarios.json 中第 1～3、5～9 号开局及 officers.json 与 cities.json 的人名和地名编号。按本项目 30 城地图重新安排驻军、兵力、经济、搜索与继承，未使用该项目的美术或音乐。见[来源和对照说明](tools/scenarios/sources/README.md)。
 
 ## 特别鸣谢
 

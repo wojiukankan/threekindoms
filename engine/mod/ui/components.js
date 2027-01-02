@@ -1,9 +1,10 @@
-import { h, modal, message, toast, banner, pickOfficers, pickCity } from '../../ui/components/ui.js';
+import { t } from '../../i18n/i18n.js';
+import { h, avatar, modal, message, toast, banner, pickOfficers, pickCity } from '../../ui/components/ui.js';
 import { mods } from '../runtime.js';
 import { local } from './manager.js';
 
 export const ui = {
-  h, message, toast, banner, panel:modal, selectOfficers:pickOfficers, selectCity:pickCity,
+  h, avatar, t, message, toast, banner, panel:modal, selectOfficers:pickOfficers, selectCity:pickCity,
   choice: (title, choices, text = '') => modal(title, close => [
     h('p', {}, text),
     h('div', { class:'foot' }, choices.map((choice,i) =>

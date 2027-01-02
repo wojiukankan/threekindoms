@@ -30,7 +30,7 @@ export function townShadow(half) {
   return g;
 }
 
-export function createStrategyCities({ scene, data, sand, world, sites, onCity, onHover, colorOf }) {
+export function createStrategyCities({ scene, data, sand, world, scales, sites, onCity, onHover, colorOf }) {
   // Town fabric for the strategy map: whitewashed walls and pale stone, so a city stands out on the green
   // like the FC map's white castles; roofs and wall tops take snow in winter.
   const lime = canvasTex(16, 16, (g) => {
@@ -92,7 +92,7 @@ export function createStrategyCities({ scene, data, sand, world, sites, onCity, 
       g.add(pole, flag); if (!st) g.add(hit);
       const top = new THREE.Box3().setFromObject(g).max.y;
       if (st) g.add(hit);
-      cityReach.push(st ? half * 1.28 + 0.1 : 0.56);
+      cityReach.push((st ? half * 1.28 + 0.1 : 0.56) * scales[i]);
       flag.material.color.set(color); flag.material.emissive.set(color);
       // CSS2DRenderer owns the outer element's transform, so the depth scale goes on the inner tag.
       const el = document.createElement('div'); el.className = 'ctag'; el.style.setProperty('--c', color);
@@ -103,7 +103,8 @@ export function createStrategyCities({ scene, data, sand, world, sites, onCity, 
       el.addEventListener('click', (e) => { e.stopPropagation(); onCity(c.id); });
       el.addEventListener('pointerenter', () => onHover(c.id)); el.addEventListener('pointerleave', () => onHover(null));
       const crown = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: '#ffe680' })); crown.position.y = top + 0.02; g.add(crown);
-      g.position.copy(cityPos[i]); g.scale.setScalar(st ? 1 : 1.28); g.userData.cityLayer = true; scene.add(g); cityGroups.push(g);
+      // Scale the whole group before batching so the shadow, flag, hit box and label anchor follow the walls.
+      g.position.copy(cityPos[i]); g.scale.setScalar((st ? 1 : 1.28) * scales[i]); g.userData.cityLayer = true; scene.add(g); cityGroups.push(g);
       marks.push({ flag, roof, glaze: null, el, crown, lab, dy: 0, w: 0, h: 0 });
     });
     // The cities' ~1200 static pieces become one mesh per material in world space (~50 draws instead of ~1200,

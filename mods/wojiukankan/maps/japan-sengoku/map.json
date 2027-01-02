@@ -1,0 +1,70 @@
+{
+  "id": "japan-sengoku",
+  "version": "1.0.0",
+  "files": {
+    "battles": "maps/vanilla-30/battles.json",
+    "fields": "maps/vanilla-30/fields.json",
+    "cities": "maps/japan-sengoku/cities.json",
+    "sites": "maps/japan-sengoku/sites.json",
+    "roads": "maps/japan-sengoku/roads.json",
+    "bindings": "maps/japan-sengoku/bindings.json",
+    "locales": "maps/japan-sengoku/locales.json"
+  },
+  "resources": {
+    "board": "assets/maps/sandtable/board/board.json",
+    "flat": "assets/maps/sandtable/flat/board.json",
+    "regions": "assets/maps/sandtable/regions/index.json",
+    "ground": "assets/maps/warground/maps",
+    "terrain": "assets/maps/sandtable/flat/terrain"
+  },
+  "boards": [
+    "north",
+    "japan"
+  ],
+  "viewport": {
+    "west": 128.6,
+    "east": 142.3,
+    "south": 30.7,
+    "north": 42.15
+  },
+  "territory": [
+    [
+      128.64,
+      30.74
+    ],
+    [
+      142.25,
+      30.74
+    ],
+    [
+      142.25,
+      41.6
+    ],
+    [
+      140.05,
+      42.13
+    ],
+    [
+      137.5,
+      41.2
+    ],
+    [
+      132.23,
+      36.7
+    ],
+    [
+      129.38,
+      34.26
+    ],
+    [
+      128.64,
+      33.25
+    ]
+  ],
+  "cityScale": 0.315,
+  "fitMountains": true,
+  "author": "wojiukankan",
+  "name": "name",
+  "description": "description",
+  "labels": "locales/summary.json"
+}

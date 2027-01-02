@@ -1,4 +1,5 @@
 import { ruleClass } from '../../../../../engine/core/ruleset.js';
+import { warFoodCost } from '../../../../../engine/core/battle/armies.js';
 import { battleSite, exits } from '../../../../../engine/core/entity/battles.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // War map rules (6.2, 6.7, 6.8, 6.10) without rendering. One Field per war; the renderer drives it.
@@ -12,6 +13,7 @@ import { addExp, takeLevelUps, spared, SPARED_HP, recruitLoyalty } from '../offi
 import { equipBlock, wearEquip } from '../commands.js';
 import { nameOf, t, t as tr, table } from '../../../../../engine/i18n/i18n.js'; // tr: where a target unit is called t
 import { Tactical } from './tactical.js';
+import { addWarEffect, removeWarEffect, getWarEffect, tickWarEffects, warEffectBadges } from './war-effects.js';
 import { roll100, realChance } from '../random.js';
 
 const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]]; // 上下左右
@@ -50,6 +52,25 @@ function invoke(spec,method,field,unit,target,extra,fallback) {
 }
 // The condition on the target alone, for the two whose `where` starts with one on the caster (whyNot names only the target's).
 const TARGET_WHERE = { 9: 'field.target_rockfall', 13: 'field.target_repeater' };
+const STRATEGY_RANGE = 5;
+const RANDOM_STRATEGIES = [2, 1, 3];
+const DIRECT_DAMAGE = new Set([0,1,3,4,6,7,9,12,13,14]);
+const CHAIN_DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+const CHAIN_DIAGONALS = [...CHAIN_DIRS,[1,1],[-1,1],[1,-1],[-1,-1]];
+
+// The original orders differ. Each loss pays experience and can level the
+// caster before rolling for the next target, so visit first and roll in place.
+function visitTargets(field,id,t,visit) {
+  if (id === 12 || id === 14) {
+    for (const v of field.component(t)) if (id === 14 || field.terr(v.x,v.y) === RIVER) visit(v);
+    return;
+  }
+  visit(t);
+  if (id === 7) for (const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+    const v = field.unitAt(t.x+dx,t.y+dy);
+    if (v && v.side === t.side) visit(v);
+  }
+}
 import { stratCount, specialCount, normalCount, grantedStrategies } from '../skills.js';
 import { aiSpecialInt } from '../data/strategist-levels.js';
 export { stratCount };
@@ -101,9 +122,21 @@ export const Field = ruleClass('Field', class Field {
     const cost = ai ? s.ai : s.cost;
     return mods.has('war.strategyCost') ? Math.max(1,this.adjust('war.strategyCost',cost,u,{id,ai})) : cost;
   }
+  strategyRange(u,id) {
+    if (id === 11) return 0; // 十面埋伏 is placed on the caster's own square.
+    const adjacent = id === 6 || id === 9 || id === 13;
+    const spec = typeof id === 'string' && mods.definition('strategies',id);
+    const base = adjacent ? 1 : spec?.range ?? STRATEGY_RANGE;
+    if (!mods.has('war.strategyRange')) return base;
+    const range = this.adjust('war.strategyRange',base,u,{id});
+    return adjacent ? Math.min(1,range) : range;
+  }
   strategyChance(u,id,target) {
     const spec=typeof id==='string' && mods.definition('strategies',id);
-    const raw = spec && spec.chance!=null ? invoke(spec,'chance',this,u,target,{},0)
+    if (id === 11 && !target) return 100;
+    // Keep the threshold hook even for a scripted cast with a zero base.
+    const raw = !target || this.dist(u,target) > this.strategyRange(u,id) ? 0
+      : spec && spec.chance!=null ? invoke(spec,'chance',this,u,target,{},0)
       : id === 8 ? this.lureChance(u,target) : this.hitChance(u,target);
     return mods.has('war.strategyChance') ? this.adjust('war.strategyChance',raw,u,{id,target}) : raw;
   }
@@ -112,7 +145,8 @@ export const Field = ruleClass('Field', class Field {
   snapshot() {
     const ambush = this.ambush && Object.fromEntries(Object.entries(this.ambush).map(([s, a]) => [s, a && { ...a, u: this.units.indexOf(a.u) }]));
     return structuredClone({ human: this.human, units: this.units, pool: this.pool, day: this.day, turn: this.turn, over: this.over, log: this.log,
-      commanderRetreat: this.commanderRetreat ?? null, ambush: ambush ?? null });
+      commanderRetreat: this.commanderRetreat ?? null, ambush: ambush ?? null,
+      ...(this.warEffects?.length ? {warEffects:this.warEffects} : {}) });
   }
   // The field again from a snapshot, on the game and war it was taken with (both restored from the same record). Nothing is
   // drawn and no role is reassigned, so the battle goes on exactly where it stood. `resumed` tells the war view to skip 布阵.
@@ -126,9 +160,14 @@ export const Field = ruleClass('Field', class Field {
     const zh = table('zh-Hans');
     for (const u of f.units) if (typeof u.stopBy === 'string') { const id = STRAT_KEYS.findIndex((k) => zh[`field.strat_${k}`] === u.stopBy); u.stopBy = id >= 0 ? id : null; }
     if (s.commanderRetreat) f.commanderRetreat = s.commanderRetreat;
+    if (s.warEffects?.length) { f.warEffects=s.warEffects; f.effectRevision=1; }
     if (s.ambush) f.ambush = Object.fromEntries(Object.entries(s.ambush).map(([k, a]) => [k, a && { ...a, u: f.units[a.u] }]));
     return f;
   }
+  addWarEffect(id,options) { return addWarEffect(this,id,options); }
+  getWarEffect(id,target) { return getWarEffect(this,id,target); }
+  removeWarEffect(id,target) { return removeWarEffect(this,id,target); }
+  warEffectBadges(unit) { return warEffectBadges(this,unit); }
   O(id) { return this.g.officers[id]; }
   get alive() { return this.units.filter((u) => !u.gone); }
   side(s) { return this.alive.filter((u) => u.side === s); }
@@ -155,12 +194,18 @@ export const Field = ruleClass('Field', class Field {
   }
 
   troops(s) { return this.side(s).reduce((a, u) => a + this.O(u.id).soldiers, 0); }
+  foodCost(side, preview = true) {
+    return warFoodCost(this.g, this.side(side).map(u => u.id), { field:this, side, preview });
+  }
   recover() {
-    const D = data();
-    for (const s of ['att', 'def']) {
-      const q = Math.min(9, Math.floor(this.troops(s) / 1000));
-      this.pool[s] = Math.min(this.pool[s] + D.rules.mobility_recover[q], D.rules.mobility_cap[q]);
-    }
+    for (const s of ['att', 'def']) this.pool[s] = this.recoveredPool(s);
+  }
+  recoveredPool(side) {
+    const D=data(), q=Math.min(9,Math.floor(this.troops(side)/1000));
+    const commander=this.side(side).find(u=>u.role===0);
+    const gain=this.adjust('war.actionGain',D.rules.mobility_recover[q],commander,{side});
+    const cap=this.adjust('war.actionCap',D.rules.mobility_cap[q],commander,{side});
+    return Math.min(this.pool[side]+gain,cap);
   }
   cost(u, x, y) {
     const o = this.O(u.id), D = data();
@@ -198,8 +243,7 @@ export const Field = ruleClass('Field', class Field {
   // he has now; the attacker acts after the day turns, when both pools recover and are capped (recover(), endTurn()).
   poolWhenNext(side) {
     if (side === this.turn || side === 'def') return this.pool[side];
-    const D = data(), q = Math.min(9, Math.floor(this.troops(side) / 1000));
-    return Math.min(this.pool[side] + D.rules.mobility_recover[q], D.rules.mobility_cap[q]);
+    return this.recoveredPool(side);
   }
   // The cells a side's generals could strike when it next acts: every cell beside one a general can walk to with the pool
   // less the cost of an attack (his own cell counts: he strikes without moving). The pool is shared, so this is how far any one of
@@ -236,10 +280,25 @@ export const Field = ruleClass('Field', class Field {
   attack(a, d) {
     this.pool[a.side] -= ATTACK_COST;
     const humanIn = this.human && (a.side === this.human || d.side === this.human);
-    const battle = new Tactical(this.g, a.id, d.id, this.terr(d.x, d.y), this.r, { human: humanIn ? (a.side === this.human ? 'a' : 'd') : null });
+    const battle = new Tactical(this.g, a.id, d.id, this.terr(d.x, d.y), this.r, {
+      human:humanIn ? (a.side === this.human ? 'a' : 'd') : null,
+      field:this, attacker:a, defender:d,
+    });
+    if (mods.has('war.skirmishStart')) mods.emit('war.skirmishStart',this.g,{
+      field:this, war:this.war, day:this.day, attacker:a, defender:d, battle,
+    });
     const res = { battle };
-    res.settle = () => { Object.assign(res, battle.result()); delete res.pending; this.applySkirmish(a, d, res); return res; };
-    res.auto = () => { battle.runAuto(); return res.settle(); };
+    let settled=false;
+    res.settle = () => {
+      if (!settled) {
+        settled=true;
+        Object.assign(res,battle.result());
+        delete res.pending;
+        this.applySkirmish(a,d,res);
+      }
+      return res;
+    };
+    res.auto = () => { if (!settled) battle.runAuto(); return res.settle(); };
     if (humanIn) res.pending = battle; else res.auto();
     return res;
   }
@@ -247,6 +306,7 @@ export const Field = ruleClass('Field', class Field {
     for (const [u, info] of [[a, res.a], [d, res.d]]) {
       const o = this.O(u.id);
       const before = o.hp;
+      if (this.war.losses) this.war.losses[u.side] += Math.max(0,o.soldiers-info.soldiers);
       o.soldiers = info.soldiers; o.hp = info.hp;
       if (o.hp < before) mods.emit('officer.injured',this.g,{officer:o,before,loss:before-o.hp,source:'battle',war:this.war});
       // A general slain in the 白兵 or its 单挑 pays the one who faced him floor((武力 + 智力) / 2), whatever experience he had
@@ -257,6 +317,7 @@ export const Field = ruleClass('Field', class Field {
       if (info.fate === 'defected') this.defect(u, u.side === 'att' ? 'def' : 'att');
     }
     this.checkCommanders();
+    mods.emit('war.skirmishResolved',this.g,{field:this,war:this.war,attacker:a,defender:d,result:res});
   }
   // A change of side on the war map (`$C766` codes 4..7: 单挑说得 结果 4, 计略 倒戈): he stays where he stands with the men he
   // has, under the other banner, and his loyalty is recomputed at once by the new ruler's 人德 (`11:$CF3F`). A commander
@@ -370,28 +431,33 @@ export const Field = ruleClass('Field', class Field {
     const custom = this.strategyCost !== Field.prototype.strategyCost || mods.has('war.strategyCost');
     return prices && custom ? list.map(s=>({...s,cost:this.strategyCost(u,s.id)})) : list;
   }
-  // Terrain/adjacency gate `$AD80` plus distance <6; target null for 十面埋伏.
+  // Terrain/adjacency gate `$AD80` plus casting range; target null for 十面埋伏.
   legal(u, id, t) {
     if (typeof id==='string') {
       const spec=mods.definition('strategies',id);
       return !!t && !t.gone && t.side!==u.side && this.knows(u,spec)
-        && this.dist(u,t)<=(spec.range??5) && (!spec.legal || !!invoke(spec,'legal',this,u,t,{},false));
+        && this.dist(u,t)<=this.strategyRange(u,id) && (!spec.legal || !!invoke(spec,'legal',this,u,t,{},false));
     }
     const T = (v) => this.terr(v.x, v.y);
     if (id === 11) return T(u) === FOREST && this.O(u.id).soldiers >= 100 && !this.ambush?.[u.side];
-    if (!t || t.gone || t.side === u.side || this.dist(u, t) >= 6) return false;
+    if (!t || t.gone || t.side === u.side || this.dist(u,t) > this.strategyRange(u,id)) return false;
     switch (id) {
       case 0: return T(t) === FOREST || T(t) === PLAIN;
       case 1: case 2: case 3: return T(t) === FOREST || T(t) === MOUNT;
       case 4: return T(t) === RIVER;
       case 5: return t.commander;
       case 6: return T(t) === CASTLE && this.adjacent(u, t);
-      case 7: return (T(t) === FOREST || T(t) === MOUNT) && this.enemyNeighbours(t).length > 0;
+      case 7: return (T(t) === FOREST || T(t) === MOUNT) && (mods.has('war.strategyTargets')
+        ? this.strategyTargets(u,id,t).length > 1 : this.enemyNeighbours(t).length > 0);
       case 8: return T(t) !== CASTLE;
       case 9: return (T(u) === MOUNT || T(u) === CASTLE) && this.adjacent(u, t) && T(t) !== CASTLE;
-      case 10: case 12: return T(t) === RIVER && this.enemyNeighbours(t, (e) => T(e) === RIVER).length > 0;
+      case 10: case 12:
+        if (T(t) !== RIVER) return false;
+        if (id === 12 && mods.has('war.strategyTargets')) return this.strategyTargets(u,id,t).some(({unit}) => this.adjacent(t,unit));
+        return this.enemyNeighbours(t, (e) => T(e) === RIVER).length > 0;
       case 13: return T(u) === CASTLE && this.adjacent(u, t);
-      case 14: return T(t) !== CASTLE && this.enemyNeighbours(t, (e) => T(e) !== CASTLE).length > 0;
+      case 14: return T(t) !== CASTLE && (mods.has('war.strategyTargets')
+        ? this.strategyTargets(u,id,t).length > 1 : this.enemyNeighbours(t, (e) => T(e) !== CASTLE).length > 0);
       case 15: return T(t) !== RIVER && T(t) !== CASTLE;
     }
     return false;
@@ -413,28 +479,93 @@ export const Field = ruleClass('Field', class Field {
     return why('no_target', { cond: TARGET_WHERE[id] ? t(TARGET_WHERE[id]) : strategyInfo(id).where });
   }
   hitChance(u, t) {
-    const d = this.dist(u, t); if (d >= 6) return 0;
+    // Range is checked by legal/strategyChance. Longer shots reuse the last
+    // entry so custom chance callbacks can still use this base formula.
+    const d = Math.min(STRATEGY_RANGE,this.dist(u,t));
     const a = this.O(u.id), b = this.O(t.id), D = u.side === this.human || !this.human ? 10 : [5, 10, 20][this.g.level];
-    let s = ([15, 10, 5, 0, -5, -10][d] + Math.max(stat(this.g,a,'int') - stat(this.g,b,'int'), 0) + 2 * Math.max(a.level - b.level, 0) + D) & 255;
-    if (s & 128) s = 0;
+    // Clamp the signed sum directly. Title bonuses can push a good roll
+    // past 127, where interpreting the low byte as signed used to invert it.
+    const s = [15, 10, 5, 0, -5, -10][d] + Math.max(stat(this.g,a,'int') - stat(this.g,b,'int'), 0)
+      + 2 * Math.max(a.level - b.level, 0) + D;
     return Math.min(95, Math.max(5, s));
   }
   lureChance(u, t) {
     const a = this.O(u.id), b = this.O(t.id);
-    if (this.dist(u, t) >= 6 || b.loyalty >= 71) return 0;
+    if (b.loyalty >= 71) return 0;
     return (b.loyalty <= 30 ? 60 : b.loyalty <= 50 ? 30 : 10) + Math.floor(((stat(this.g,a,'int') + stat(this.g,a,'virtue')) & 255) / 10) + 2 * Math.max(a.level - b.level, 0);
   }
   // What the player is told: the chance the cast really has. hitChance / lureChance are the numbers the roll is
   // compared with; the original's roll (core/random/origrng.js) comes under them more often than that many times in 100.
-  odds(u, id, t) { return Math.round(realChance(this.strategyChance(u,id,t))); }
+  strategyProbability(unit,id,target,threshold = this.strategyChance(unit,id,target)) {
+    const base = realChance(threshold);
+    if (!mods.has('war.strategyProbability') || id === 11) return base;
+    const percent = mods.modify('war.strategyProbability',this.g,base,{
+      field:this, war:this.war, unit, id, target, threshold,
+    });
+    return Math.max(0, Math.min(100,percent));
+  }
+  // The retry is a second roll of the original paid command. Its chance is
+  // quoted before payment, including any changes to the per-roll probability.
+  strategyRetryChance(unit,id,target,ai,threshold,probability) {
+    if (!target || id === 11 || !mods.has('war.strategyRetryChance')) return 0;
+    const chance = mods.modify('war.strategyRetryChance',this.g,0,{
+      field:this,war:this.war,unit,id,target,ai,threshold,probability,
+    });
+    return Math.min(10000,Math.max(0,Math.round(chance*100))) / 100;
+  }
+  odds(u, id, t, ai = u.side !== this.human) {
+    if (!mods.has('war.strategyRetryChance')) return Math.round(this.strategyProbability(u,id,t));
+    const threshold = this.strategyChance(u,id,t);
+    const percent = this.strategyProbability(u,id,t,threshold);
+    const retry = this.strategyRetryChance(u,id,t,ai,threshold,percent);
+    if (!retry) return Math.round(percent);
+    // Table outcomes are multiples of 1/256. Modified probabilities use
+    // 1/65536 steps, so this conversion is exact for both kinds of roll.
+    const p = Math.round(percent*65536/100)/65536;
+    return Math.round(100*p + (1-p)*retry*p);
+  }
   // Connected enemy component from t (right,left,down,up), castles excluded (`$B8A1`).
-  component(t) {
+  component(t, diagonal = false) {
+    const dirs = diagonal ? CHAIN_DIAGONALS : CHAIN_DIRS;
     const out = [t], seen = new Set([t]);
-    for (let i = 0; i < out.length; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (let i = 0; i < out.length; i++) for (const [dx, dy] of dirs) {
       const n = this.unitAt(out[i].x + dx, out[i].y + dy);
       if (n && n.side === t.side && !seen.has(n) && this.terr(n.x, n.y) !== CASTLE) { seen.add(n); out.push(n); }
     }
     return out;
+  }
+  // Projection only. Check the primary target separately in legal(), which
+  // also consults this list when a strategy needs a second affected enemy.
+  strategyTargets(u,id,t) {
+    if (!DIRECT_DAMAGE.has(id) || !t || t.gone || t.side === u.side) return [];
+    const base = [];
+    visitTargets(this,id,t,unit => base.push({unit,scale:1}));
+    if (!mods.has('war.strategyTargets')) return base;
+    const rows = mods.rule('war.strategyTargets',this.g,base,{field:this,war:this.war,unit:u,id,target:t});
+    if (!Array.isArray(rows)) return base;
+    const primary = {unit:t,scale:1}, targets = [primary], seen = new Set();
+    for (const row of rows) {
+      const unit = row?.unit ?? row, scale = row?.scale ?? 1;
+      if (!this.units.includes(unit) || unit.gone || unit.side !== t.side || seen.has(unit)) continue;
+      if (!Number.isFinite(scale) || scale <= 0) continue;
+      if ((id === 14 || id === 9) && this.terr(unit.x,unit.y) === CASTLE) continue;
+      if ((id === 4 || id === 12) && this.terr(unit.x,unit.y) !== RIVER) continue;
+      seen.add(unit);
+      if (unit === t) primary.scale = scale;
+      else targets.push({unit,scale});
+    }
+    return targets;
+  }
+  // An expanded area may still reach soldiers through an empty primary.
+  // Keep the original AI choice when a hook just observes a native area.
+  strategyHasTroops(u,id,t) {
+    if (this.O(t.id).soldiers) return true;
+    if (!mods.has('war.strategyTargets')) return false;
+    const targets = this.strategyTargets(u,id,t);
+    if (targets.length < 2) return false;
+    const original = new Set();
+    visitTargets(this,id,t,unit => original.add(unit));
+    return targets.some(({unit}) => !original.has(unit) && this.O(unit.id).soldiers);
   }
   // Whether the side to move may cast this 计略 now: one the unit knows, the mobility it costs still in the pool,
   // a legal target. The original admits a 计略 by its cost before it runs; a menu opened earlier does not count.
@@ -443,21 +574,67 @@ export const Field = ruleClass('Field', class Field {
       && this.strategies(u,false).some((s) => s.id === id) && (id === 11 ? this.legal(u, 11) : this.legal(u, id, t));
   }
   cast(u, id, t, ai = false, quoted) {
+    const plan = t && id !== 11 && mods.has('war.strategyRetryChance') ? {} : null;
+    const result=this.resolveStrategy(u,id,t,ai,quoted,false,plan);
+    if (!result.ok) return result;
+    const ctx = {field:this,war:this.war,unit:u,id,target:t,ai,result,repeat:false,retry:false};
+    mods.emit('war.strategyUsed',this.g,ctx);
+    if (!t || this.over || u.gone || t.gone) return result;
+    if (!result.hit) {
+      if (!plan?.chance || t.side === u.side ||
+          (plan.chance < 100 && this.r(10000) >= Math.round(plan.chance*100))) return result;
+      // Keep both events separate. The UI and batch runner see the final
+      // outcome, so a successful retry ends an until-hit run immediately.
+      const retry = this.resolveStrategy(u,id,t,ai,0,false,{...plan,retry:true});
+      mods.emit('war.strategyUsed',this.g,{...ctx,result:retry,retry:true});
+      return {...retry,first:result,retry,lines:[...result.lines,tr('warui.recast'),...retry.lines]};
+    }
+    if (!mods.has('war.strategyRepeatChance')) return result;
+    const chance = mods.modify('war.strategyRepeatChance',this.g,0,ctx);
+    if (chance <= 0 || !this.canCast(u,id,t,0) || (chance < 100 && this.r(10000) >= Math.round(chance*100))) return result;
+    // The second attempt is part of this one command. Roll and notify
+    // separately, but keep the batch length and total payment unchanged.
+    const repeat = this.resolveStrategy(u,id,t,ai,0,true);
+    if (!repeat.ok) return result;
+    mods.emit('war.strategyUsed',this.g,{...ctx,result:repeat,repeat:true});
+    return {...result, repeat, hits:result.hits.concat(repeat.hits), lines:result.lines.concat(repeat.lines)};
+  }
+  resolveStrategy(u,id,t,ai,quoted,repeat=false,plan=null) {
     const S = strategy(id), r = this.r, a = this.O(u.id), U = (n) => r(n), lines = [], hits = [];
     if (!S) return {ok:false,hit:false,name:id,lines,hits};
     // As before, AI plugin tactics are checked at the player rate, then charged at the AI rate.
     const cost = quoted ?? this.strategyCost(u,id,ai && typeof id !== 'string');
-    if ((!ai || typeof id==='string') && !this.canCast(u, id, t, cost)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < cost ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
-    this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
-    // Each general hurt pays at once: `$B68B` adds his loss to the cast's running total and hands that total to `$D7FB`, which
-    // halves it into the caster's experience and checks his level, one level a call. So a cast on several may raise him more than
-    // once, and the effects read his level anew for every target (`$B070`, `$B1E3`: record byte 0B), as L() does.
-    let acc = 0;
+    const retry = plan?.retry === true;
+    if (!retry && (!ai || typeof id==='string') && !this.canCast(u, id, t, cost)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < cost ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
+    // Project before spending, just as the target preview sees the board.
+    const area = retry ? plan.area :
+      mods.has('war.strategyTargets') && DIRECT_DAMAGE.has(id) ? this.strategyTargets(u,id,t) : null;
+    const p = retry ? plan.threshold : id === 11 ? 100 : this.strategyChance(u,id,t);
+    const percent = retry ? plan.percent :
+      id !== 11 && mods.has('war.strategyProbability') ? this.strategyProbability(u,id,t,p) : null;
+    if (plan && !retry) {
+      const chance = this.strategyRetryChance(u,id,t,ai,p,percent ?? realChance(p));
+      if (chance) Object.assign(plan,{chance,area,threshold:p,percent});
+    }
+    if (!repeat && !retry) this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
+    // Keep the hit roll separate from whether this cast changed the battle.
+    let effective = false;
     const L = () => a.level - 1;
-    const effect = (target,key,n) => this.adjust('war.strategyEffect',n,u,{id,target,key});
-    const loss = (v, n) => { const o = this.O(v.id), d = Math.min(o.soldiers, Math.max(0, effect(v,'soldiers',n))); o.soldiers -= d; acc += d; addExp(this.g, u.id, Math.floor(acc / 2)); hits.push({ u: v, soldiers: -d }); lines.push(tr('field.line_loss', { who: nm(v), n: d })); };
+    const effect = (target,key,n) => this.adjust('war.strategyEffect',n,u,{id,target,primaryTarget:t,key,repeat,retry});
+    const loss = (v, n) => {
+      const o = this.O(v.id), d = Math.min(o.soldiers, effect(v,'soldiers',n));
+      o.soldiers -= d;
+      if (this.war.losses && d>0) this.war.losses[v.side] += d;
+      // Level up between targets, paying only for this target's actual loss.
+      if (d) { effective = true; addExp(this.g, u.id, Math.floor(d / 2)); }
+      hits.push({ u: v, soldiers: -d });
+      lines.push(tr('field.line_loss', { who: nm(v), n: d }));
+    };
     const hp = (v, n) => { const o = this.O(v.id), d = Math.min(o.hp, Math.max(0, effect(v,'hp',n))); o.hp -= d;
-      if (d) mods.emit('officer.injured',this.g,{officer:o,before:o.hp+d,loss:d,source:'strategy',war:this.war});
+      if (d) {
+        effective = true;
+        mods.emit('officer.injured',this.g,{officer:o,before:o.hp+d,loss:d,source:'strategy',war:this.war});
+      }
       hits.push({ u: v, hp: -d }); lines.push(tr('field.line_hp', { who: nm(v), n: d })); if (o.hp <= 0) fall(v); };
     // 0 HP: slain, or under 武将不战死 taken by the caster's side at SPARED_HP (a ruler too).
     const fall = (v) => {
@@ -466,39 +643,74 @@ export const Field = ruleClass('Field', class Field {
       o.hp = SPARED_HP; v.gone = true; v.fate = 'captured'; v.capturedBy = u.side; lines.push(tr('field.line_captured', { who: nm(v) }));
     };
     const nm = (v) => name(v.id);
-    const fire = (v) => loss(v, ((Math.floor((stat(this.g,a,'int') * (9 + U(5))) / 10) + 10 * L()) & 255) + 30);
     if (id === 11) {
       a.soldiers -= 100; (this.ambush ||= {})[u.side] = { u, x: u.x, y: u.y, days: 5 };
-      return { ok: true, hit: true, name: S.name, lines: [tr('field.line_ambush_set', { who: nm(u) })], hits };
+      return { ok: true, hit: true, effective: false, name: S.name, lines: [tr('field.line_ambush_set', { who: nm(u) })], hits };
     }
-    const p = this.strategyChance(u,id,t);
-    if (roll100(r) >= p) return { ok: true, hit: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
+    // Observing the probability preserves the original table draw. A changed
+    // percentage still consumes a single draw and can use fractional values.
+    if (percent !== null && percent !== realChance(p)
+      ? r(65536) >= Math.round(percent*65536/100) : roll100(r) >= p)
+      return { ok: true, hit: false, effective: false, name: S.name, lines: [tr('field.line_failed', { name: S.name })], hits };
+    const stop = (v,days) => {
+      const duration = effect(v,'stop',days);
+      if (duration > Math.max(v.stop || 0,v.qimen || 0)) effective = true;
+      v.stop = duration;
+      v.stopBy = id;
+    };
     if (typeof id==='string') {
       const sustain=(days,data={})=>{
+        if (days >= 1) effective = true;
         (t.effects??=[]).push({id,caster:u.id,days:Math.floor(days),data});
       };
-      invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,loss,hp,effect,lines,hits,sustain},null);
+      invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,repeat,retry,loss,hp,effect,lines,hits,sustain},null);
+    } else if (DIRECT_DAMAGE.has(id)) {
+      const strike = (v,scale=1) => {
+        if (id === 1 || id === 9) {
+          const amount = Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10);
+          hp(v,Math.floor(amount*scale));
+          if (id === 1 || v.gone) return;
+        }
+        let amount;
+        switch (id) {
+          case 0: case 6: case 7:
+            amount = ((Math.floor((stat(this.g,a,'int') * (9 + U(5))) / 10) + 10 * L()) & 255) + 30; break;
+          case 3: case 9: amount = Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10); break;
+          case 4: case 12: amount = Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7; break;
+          case 13: amount = 150 + U(200) + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 2); break;
+          case 14: amount = Math.floor((stat(this.g,a,'int') * (30 + U(6))) / 10); break;
+        }
+        loss(v,Math.floor(amount*scale));
+      };
+      if (area) for (const {unit,scale} of area) strike(unit,scale);
+      else visitTargets(this,id,t,strike);
     } else switch (id) {
-      case 0: case 6: fire(t); break;
-      case 1: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); break;
-      case 2: t.stop = effect(t,'stop',u.side === 'def' ? 2 : 3); t.stopBy = 2; lines.push(tr('field.line_decoy', { who: nm(t) })); break;
-      case 3: loss(t, Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10)); break;
-      case 4: loss(t, Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7); break;
-      case 5: { const ch = this.chest(t.side), d = Math.min(ch.rice, effect(t,'rice',Math.floor((ch.rice * (10 + U(5))) / 100) + Math.floor(stat(this.g,a,'int') / 5))); ch.rice -= d; hits.push({ u: t, rice: -d }); lines.push(tr('field.line_rice_burnt', { n: d })); break; }
-      case 7: fire(t); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const n = this.unitAt(t.x + dx, t.y + dy); if (n && n.side === t.side) fire(n); } break;
+      case 2: stop(t,u.side === 'def' ? 2 : 3); lines.push(tr('field.line_decoy', { who: nm(t) })); break;
+      case 5: {
+        const ch = this.chest(t.side), d = Math.min(ch.rice, effect(t,'rice',Math.floor((ch.rice * (10 + U(5))) / 100) + Math.floor(stat(this.g,a,'int') / 5)));
+        ch.rice -= d;
+        effective = d > 0;
+        hits.push({ u: t, rice: -d });
+        lines.push(tr('field.line_rice_burnt', { n: d })); break;
+      }
       case 8: {
         this.defect(t, u.side);
+        effective = true;
         lines.push(tr('field.line_defect', { who: nm(t) })); break;
       }
-      case 9: hp(t, Math.floor((L() + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 10)) * (5 + U(3)) / 10)); if (!t.gone) loss(t, Math.floor((stat(this.g,a,'war') * (14 + U(7))) / 10)); break;
-      case 10: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) { v.stop = effect(v,'stop',3 + U(2) + (u.side === 'att' ? 1 : 0)); v.stopBy = 10; lines.push(tr('field.line_chained', { who: nm(v) })); } break;
-      case 12: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) loss(v, Math.floor((stat(this.g,a,'int') * (20 + U(7))) / 10) + L() + 7); break;
-      case 13: loss(t, 150 + U(200) + Math.floor(((stat(this.g,a,'war') + stat(this.g,a,'int')) & 255) / 2)); break;
-      case 14: for (const v of this.component(t)) loss(v, Math.floor((stat(this.g,a,'int') * (30 + U(6))) / 10)); break;
-      case 15: t.qimenCaster=u.id; t.qimen = effect(t,'qimen',5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0)); lines.push(tr('field.line_qimen', { who: nm(t) })); break;
+      case 10: for (const v of this.component(t)) if (this.terr(v.x, v.y) === RIVER) {
+        stop(v,3 + U(2) + (u.side === 'att' ? 1 : 0));
+        lines.push(tr('field.line_chained', { who: nm(v) }));
+      } break;
+      case 15: {
+        const days = effect(t,'qimen',5 + (r(256) & 3) + (u.side === 'att' ? 1 : 0));
+        effective = days > 0 && (days > (t.qimen || 0) || !this.qimenActive(t));
+        t.qimenCaster = u.id; t.qimen = days;
+        lines.push(tr('field.line_qimen', { who: nm(t) })); break;
+      }
     }
     this.checkCommanders();
-    return { ok: true, hit: true, name: S.name, lines, hits };
+    return { ok: true, hit: true, effective, name: S.name, lines, hits };
   }
   // 十面埋伏 trigger after a move ends (`$B933`): radius 2 around the ambush, target on forest.
   ambushCheck(mover) {
@@ -507,8 +719,10 @@ export const Field = ruleClass('Field', class Field {
     const a = this.O(am.u.id), raw = (((a.level - 1) << 4) | (ARMY_IDX[a.army] << 2)) & 255;
     const x = (raw * 8) & 255, b = x + raw, offset = (b + raw + (b >= 256 ? 1 : 0)) & 255;
     this.r(101);
-    const d = Math.min(this.O(mover.id).soldiers, Math.floor((stat(this.g,a,'int') * (30 + this.r(11))) / 10) + offset);
-    this.O(mover.id).soldiers -= d; this.ambush[foe] = null; addExp(this.g, am.u.id, Math.floor(d / 2));
+    const amount = Math.floor((stat(this.g,a,'int') * (30 + this.r(11))) / 10) + offset;
+    const d = this.tickDamage(am.u,mover,11,amount);
+    this.ambush[foe] = null; addExp(this.g, am.u.id, Math.floor(d / 2));
+    mods.emit('war.ambushHit',this.g,{field:this,war:this.war,unit:am.u,target:mover,damage:d});
     return { by: am.u, damage: d };
   }
 
@@ -521,7 +735,7 @@ export const Field = ruleClass('Field', class Field {
     if (this.day > MAX_DAY) return this.end('att', 'timeout');
     this.dayEvent('war.dayStart');
     for (const s of ['att', 'def']) {
-      const ch = this.chest(s), use = this.adjust('war.foodCost',Math.floor((this.troops(s) * 4) / 1000),null,{side:s});
+      const ch = this.chest(s), use = this.foodCost(s, false);
       ch.rice = Math.max(0, ch.rice - use);
       if (ch.rice <= 0) return this.end(s, 'rice'); // a zero balance runs out even when the day's use is 0
     }
@@ -533,7 +747,8 @@ export const Field = ruleClass('Field', class Field {
       if (u.qimen && this.qimenActive(u)) {
         const caster=this.qimenSource(u);
         u.qimen--; let v; do v = this.r(256); while (v >= 71);
-        const o = this.O(u.id), d = Math.min(o.soldiers, 80 + v); o.soldiers -= d;
+        const o = this.O(u.id), d = this.tickDamage(this.units.find(v=>v.id===caster),u,15,80+v);
+        if (d) mods.emit('war.strategyTick',this.g,{field:this,war:this.war,officerId:caster,target:u,id:15,damage:d});
         qimen.push({ u, loss: d }); totals.set(caster,(totals.get(caster)??0)+(o.soldiers & 255));
         if (!u.qimen) delete u.qimenCaster;
       }
@@ -541,9 +756,19 @@ export const Field = ruleClass('Field', class Field {
     }
     for (const [caster,sum] of totals) addExp(this.g,caster,Math.floor(sum/2));
     for (const s of ['att', 'def']) { const am = this.ambush?.[s]; if (am && --am.days <= 0) this.ambush[s] = null; }
+    if (this.warEffects?.length) return {qimen, effectHits:tickWarEffects(this)};
     return { qimen };
   }
   qimenSource(u) { return u.qimenCaster??entityId('officers',legacyCaster); }
+  tickDamage(unit,target,id,amount) {
+    const o = this.O(target.id);
+    const loss = mods.has('war.strategyTickDamage')
+      ? this.adjust('war.strategyTickDamage',amount,unit,{id,target,key:'soldiers'}) : amount;
+    const damage = Number.isFinite(loss) ? Math.min(o.soldiers,Math.max(0,Math.floor(loss))) : 0;
+    o.soldiers -= damage;
+    if (this.war.losses) this.war.losses[target.side] += damage;
+    return damage;
+  }
   legacyQimen(u) { return u.qimenCaster==null || u.qimenCaster===entityId('officers',legacyCaster); }
   kongmingOn() { return this.alive.some(u=>u.id===entityId('officers',legacyCaster)); }
   qimenActive(u) {
@@ -554,9 +779,15 @@ export const Field = ruleClass('Field', class Field {
       const spec=mods.definition('strategies',record.id);
       const unit=this.alive.find(u=>u.id===record.caster);
       if (!unit || !spec) return true;
-      if (record.days>0) invoke(spec,'onDay',this,unit,target,{
-        data:record.data,remaining:record.days,experience:n=>addExp(this.g,unit.id,n),
-      },null);
+      if (record.days>0) {
+        const before=this.O(target.id).soldiers;
+        invoke(spec,'onDay',this,unit,target,{
+          data:record.data,remaining:record.days,experience:n=>addExp(this.g,unit.id,n),
+          loss:n=>this.tickDamage(unit,target,record.id,n),
+        },null);
+        const damage=before-this.O(target.id).soldiers;
+        if (damage>0) mods.emit('war.strategyTick',this.g,{field:this,war:this.war,officerId:unit.id,target,id:record.id,damage});
+      }
       return --record.days>0;
     });
     if (!target.effects.length) delete target.effects;
@@ -586,7 +817,7 @@ export const Field = ruleClass('Field', class Field {
   // Role adjustment before acting (6.8 §6). Missions: 5 buy rice, 6 seek the hospital; a finished
   // mission (7) restores the saved role. Gold is only reserved (100 per rice run, 50 per hospital run).
   adjustRoles(s) {
-    const foe = s === 'att' ? 'def' : 'att', need = (x) => Math.floor((this.troops(x) * 4) / 1000), left = MAX_DAY - this.day;
+    const foe = s === 'att' ? 'def' : 'att', need = this.foodCost(s), foeNeed = this.foodCost(foe), left = MAX_DAY - this.day;
     const units = this.side(s), mine = units.filter((u) => !u.commander), ch = this.chest(s);
     for (const u of units) if (u.mission?.done) { u.role = u.mission.home; u.mission = null; }
     const missions = (k) => units.filter((u) => u.mission?.kind === k);
@@ -598,14 +829,14 @@ export const Field = ruleClass('Field', class Field {
     }
     const full = (u) => !u.mission && u.role >= 1 && u.role <= 4;
     const myRice = ch.rice, foeRice = this.chest(foe).rice;
-    if (myRice >= need(s) * left && foeRice < need(foe) * left && foeRice < need(foe) * 5) { for (const u of mine) if (full(u) && (u.role === 1 || u.role === 2)) u.role = 4; return; }
+    if (myRice >= need * left && foeRice < foeNeed * left && foeRice < foeNeed * 5) { for (const u of mine) if (full(u) && (u.role === 1 || u.role === 2)) u.role = 4; return; }
     const shop = this.villages.find((v) => v.kind === 'rice_shop'), hospital = this.villages.find((v) => v.kind === 'hospital');
-    if (myRice < need(s) * left && shop && ch.gold >= 100) {
+    if (myRice < need * left && shop && ch.gold >= 100) {
       if (!missions('rice').length) {
         const pick = [2, 4, 1, 3].map((role) => mine.find((u) => full(u) && u.role === role)).find(Boolean);
         if (pick) { pick.mission = { kind: 'rice', x: shop.x, y: shop.y, home: pick.role }; pick.role = 5; }
       }
-    } else if (myRice < need(s) * 10) { for (const u of mine) if (full(u)) u.role = 1; return; }
+    } else if (myRice < need * 10) { for (const u of mine) if (full(u)) u.role = 1; return; }
     if (hospital && ch.gold >= 50 && missions('heal').length < 2) {
       for (const u of mine) {
         if (missions('heal').length >= 2) break;
@@ -621,7 +852,7 @@ export const Field = ruleClass('Field', class Field {
     if (!arrive) return this.approach(u, m) || null;
     const log = [];
     if (m.kind === 'rice') {
-      const price = data().cities[this.war.city].rice_rate[1] || 1, need = Math.floor((this.troops(u.side) * 4) / 1000), left = MAX_DAY - this.day;
+      const price = data().cities[this.war.city].rice_rate[1] || 1, need = this.foodCost(u.side), left = MAX_DAY - this.day;
       const cap = Math.floor((ch.gold * 7) / 10), gap = (need * left - ch.rice) & 65535, cost = Math.floor((gap * 100) / price);
       if (ch.gold >= cost) { ch.gold -= cost; ch.rice += gap; log.push(t('rules.buy_rice_done', { n: gap })); }
       else { ch.gold -= cap; const got = Math.floor((cap * price) / 100); ch.rice += got; log.push(t('rules.buy_rice_done', { n: got })); }
@@ -735,27 +966,32 @@ export const Field = ruleClass('Field', class Field {
       const next=mods.rule('ai.strategyDecision',this.g,order.slice(),{field:this,unit:u,special});
       if (Array.isArray(next)) order=next.filter(id=>order.includes(id));
     }
-    const extended=order.some(id=>typeof id==='string' && id!=='rnd');
-    const targets = this.side(foe).filter(e=>extended || this.dist(u,e)<6).sort((a, b) => this.O(b.id).soldiers - this.O(a.id).soldiers);
+    const extended=mods.has('war.strategyRange') || this.strategyRange !== Field.prototype.strategyRange
+      || order.some(id=>typeof id==='string' && id!=='rnd');
+    const targets = this.side(foe).filter(e=>extended || this.dist(u,e)<=STRATEGY_RANGE).sort((a, b) => this.O(b.id).soldiers - this.O(a.id).soldiers);
     const needTroops = [0, 3, 4, 6, 7, 9, 12, 13, 14];
     for (let id of order) {
       if (id === 11) { if (this.pool[s] >= this.strategyCost(u,11) && this.legal(u, 11)) return this.doCast(u, 11, null); continue; }
+      // Before the random pick, skip enemies beyond every possible choice.
+      // Otherwise an unrelated distant target could consume a draw or end the search.
+      const range = !extended ? STRATEGY_RANGE : id === 'rnd'
+        ? Math.max(...RANDOM_STRATEGIES.map(sid => this.strategyRange(u,sid))) : this.strategyRange(u,id);
       for (const t of targets) {
+        if (extended && this.dist(u,t)>range) continue;
         if (typeof id==='string' && id!=='rnd') {
           const spec=mods.definition('strategies',id);
           if (this.canCast(u,id,t) && invoke(spec,'ai',this,u,t,{},false)) return this.doCast(u,id,t);
           continue;
         }
-        if (extended && this.dist(u,t)>=6) continue;
         let sid = id;
         if (id === 'rnd') {
           const tt = this.terr(t.x, t.y); if (tt !== FOREST && tt !== MOUNT) break;
           const k = this.r(256) & 3; if (!k) break;
-          sid = [0, 2, 1, 3][k]; if (sid === 3 && !this.O(t.id).soldiers) break;
+          sid = RANDOM_STRATEGIES[k-1]; if (sid === 3 && !this.strategyHasTroops(u,sid,t)) break;
           if (sid >= (stat(this.g,o,'int') < 40 ? 2 : stat(this.g,o,'int') < 60 ? 4 : 10)) break;
         }
         if (this.pool[s] < this.strategyCost(u,sid) || !this.legal(u, sid, t)) continue;
-        if (needTroops.includes(sid) && !this.O(t.id).soldiers) continue;
+        if (needTroops.includes(sid) && !this.strategyHasTroops(u,sid,t)) continue;
         if ((sid === 2 || sid === 10) && t.stop) continue;
         if (sid === 8 && this.O(t.id).loyalty >= 50) continue;
         if (sid === 15 && (t.qimen || !(stat(this.g,o,'war') >= 85 || stat(this.g,o,'int') >= 85) || o.soldiers < 700)) continue;

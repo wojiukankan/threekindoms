@@ -24,3 +24,6 @@ platforms/desktop/build/*.ico
 platforms/desktop/.webp-cache/
 platforms/desktop/.mobile-cache/
 /dist/mods/
+# Campaign portraits are distributed as separate Release assets.
+mods/wojiukankan/gameplay/japan-sengoku-heroes/art/**/*.webp
+mods/wojiukankan/gameplay/zhanguo-heroes/art/**/*.webp

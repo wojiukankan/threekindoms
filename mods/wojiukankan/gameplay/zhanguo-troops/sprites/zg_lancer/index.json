@@ -1,0 +1,35 @@
+{
+  "side": {
+    "frames": ["idle_a","idle_b","walk_1","walk_2","walk_3","walk_4","windup","strike","hurt","fall","cheer","dead"],
+    "cell": [128,88],
+    "anchor": 48,
+    "figH": 72,
+    "clips": {
+      "idle": [["idle_a",900],["idle_b",520]],
+      "walk": [["walk_1",130],["walk_2",130],["walk_3",130],["walk_4",130]],
+      "charge": [["walk_1",90],["walk_2",90],["walk_3",90],["walk_4",90]],
+      "attack": [["windup",150],["strike",80,"hit"],["strike",130]],
+      "hurt": [["hurt",170]],
+      "fall": [["hurt",90],["fall",220]],
+      "cheer": [["cheer",600]]
+    }
+  },
+  "turn": {
+    "frames": ["front_idle_a","front_idle_b","front_walk_1","front_walk_2","front_walk_3","front_walk_4","front_windup","front_strike","front_hurt","back_idle_a","back_idle_b","back_walk_1","back_walk_2","back_walk_3","back_walk_4","back_windup","back_strike","back_hurt"],
+    "cell": [84,88],
+    "anchor": 39,
+    "figH": 72,
+    "clips": {
+      "front:idle": [["front_idle_a",900],["front_idle_b",520]],
+      "front:walk": [["front_walk_1",130],["front_walk_2",130],["front_walk_3",130],["front_walk_4",130]],
+      "front:charge": [["front_walk_1",90],["front_walk_2",90],["front_walk_3",90],["front_walk_4",90]],
+      "front:attack": [["front_windup",150],["front_strike",80,"hit"],["front_strike",130]],
+      "front:hurt": [["front_hurt",170]],
+      "back:idle": [["back_idle_a",900],["back_idle_b",520]],
+      "back:walk": [["back_walk_1",130],["back_walk_2",130],["back_walk_3",130],["back_walk_4",130]],
+      "back:charge": [["back_walk_1",90],["back_walk_2",90],["back_walk_3",90],["back_walk_4",90]],
+      "back:attack": [["back_windup",150],["back_strike",80,"hit"],["back_strike",130]],
+      "back:hurt": [["back_hurt",170]]
+    }
+  }
+}

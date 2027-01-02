@@ -150,6 +150,8 @@ export function createWarRoster(war, host, { blocking = () => false } = {}) {
     }
     else if (u.stop) out.push([t('roster.badge_hold'), 'hold', tn('roster.days_left', u.stop, { what: holdName(u) })]);
     if (field.ambush?.[u.side]?.u === u) out.push([t('roster.badge_ambush'), 'ambush', t('war.in_ambush')]);
+    for (const effect of field.warEffectBadges?.(u) ?? [])
+      out.push([Array.from(effect.name)[0], 'hold', tn('roster.days_left',effect.days,{what:effect.name})]);
     const vk = field.village(u)?.kind;
     if (vk && SHOP_KINDS.has(vk)) out.push([villageMark(vk), 'place', t('roster.at', { place: villageName(vk) })]);
     else if (field.terr(u.x, u.y) === CASTLE) out.push([t('roster.badge_castle'), 'place', t('roster.in_castle')]);
@@ -344,7 +346,7 @@ export function createWarRoster(war, host, { blocking = () => false } = {}) {
     const canAct = field.turn === human && !st.deploying && !st.busy && !field.over;
     const waiting = !st.deploying && (field.turn !== human || st.busy);
     const key = [
-      field.day, field.turn, field.pool[human], st.sel?.id ?? '', st.deploying ? 1 : 0, waiting ? 1 : 0,
+      field.day, field.turn, field.pool[human], field.effectRevision, st.sel?.id ?? '', st.deploying ? 1 : 0, waiting ? 1 : 0,
       ...mine.map((u) => {
         const o = field.O(u.id);
         return `${u.id}:${u.commander ? 1 : 0}:${u.x},${u.y}:${o.soldiers}:${o.hp}:${u.qimen || 0}:${u.qimen ? field.qimenSource(u) + '/' + field.qimenActive(u) : ''}:${u.stop || 0}:${field.ambush?.[u.side]?.u === u ? 1 : 0}:${field.village(u)?.kind || ''}:${field.terr(u.x, u.y)}:${canAct && field.pool[human] >= ATTACK_COST && field.adjacentEnemies(u).length > 0 ? 1 : 0}`;

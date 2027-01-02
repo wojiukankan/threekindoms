@@ -4,7 +4,8 @@ import {join,resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {singleBundle} from '../mods/bundle.mjs';
 import {prepareBundleTables} from '../i18n/zh_hant_table.mjs';
-import {BASE_BOX,TIERS} from '../../engine/core/entity/pack.js';
+import {BASE_BOX,STYLES,TIERS} from '../../engine/core/entity/pack.js';
+import {rectangle,territoryMask} from '../../engine/renderer/strategy/map-layout.js';
 import {readMap} from '../../engine/resources/maps.js';
 import {read as json,root,componentDir,resolvePath} from '../database/read_base.mjs';
 import {addComponent} from '../database/content.mjs';
@@ -20,6 +21,10 @@ export function inspect(layout,exists=path=>existsSync(join(root,path))) {
   const boxes=[BASE_BOX,...Object.values(regions).flatMap(r=>Object.entries(r.boards??{}))
     .filter(([id])=>m.boards?.includes(id)).map(([,box])=>box)];
   if (!m.version || !m.id) errors.push('map.json: id/version');
+  if (m.viewport && !rectangle(m.viewport)) errors.push('map.json viewport');
+  if (m.territory && m.territory!=='all' && !territoryMask({geography:m})) errors.push('map.json territory');
+  if (m.cityScale!=null && !(Number.isFinite(m.cityScale) && m.cityScale>0)) errors.push('map.json cityScale');
+  for (const board of m.boards??[]) if (!Object.values(regions).some(r=>r.boards?.[board])) errors.push('unknown board '+board);
   for(const k of ['board','flat','ground','regions']) if(!m.resources?.[k]) errors.push('resources.'+k);
   for(const [k,path] of Object.entries(m.resources??{})) if(!exists(path)) errors.push(k+' missing '+path);
   if(m.resources?.terrain) for(const season of ['spring','summer','autumn','winter']){
@@ -35,12 +40,19 @@ export function inspect(layout,exists=path=>existsSync(join(root,path))) {
     seen.add(key);
     if(!Number.isInteger(id)||id<0||id>=cities.length||p?.key!==key) errors.push(key+' site id/key');
     if(!p || !TIERS.includes(p.tier) || !boxes.some(b=>inside(p.lon,b.lon)&&inside(p.lat,b.lat))) errors.push(key+' coordinates/tier');
+    const style=p?.style??c.style, scale=p?.scale??c.scale;
+    if(style!=null && !STYLES.includes(style)) errors.push(key+' style');
+    if(scale!=null && !(Number.isFinite(scale) && scale>0)) errors.push(key+' scale');
+    if(roads && !Array.isArray(roads[key])) errors.push(key+' missing roads');
     const list=roads?.[key]??c.roads?.map(n=>ids.get(n))??[];
     graph.set(key,list);
     if(new Set(list).size!==list.length) errors.push(key+' duplicate road');
+    if(bindings && !bindings[key]) errors.push(key+' missing battle binding');
     const spec=bindings?.[key]??{terrain:id}, n=spec.terrain;
     const choices=fields.deploy[spec.formation??n];
     if(!battles[n]||!choices||!Object.keys(choices).length) errors.push(key+' battle '+n);
+    if(spec.villages!=null && !fields.villages[spec.villages]) errors.push(key+' villages '+spec.villages);
+    if(spec.art!=null && !battles[spec.art]) errors.push(key+' art '+spec.art);
     for(const [from,entry] of Object.entries(spec.entries??{}))
       if(!list.includes(from)||!choices?.[entry]) errors.push(key+' deployment '+from+' -> '+entry);
     for(const to of spec.retreat??[]) if(!list.includes(to)) errors.push(key+' retreat '+to);

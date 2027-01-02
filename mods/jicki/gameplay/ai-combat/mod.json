@@ -1,0 +1,27 @@
+{
+  "id": "ai-combat",
+  "name": "name",
+  "author": "author",
+  "description": "description",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "enabledByDefault": false,
+  "labels": "locales/strings.json",
+  "settings": {
+    "strength": {
+      "type": "enum",
+      "name": "strength",
+      "default": "auto",
+      "options": [
+        {"value": "auto", "name": "auto"},
+        {"value": "low", "name": "low"},
+        {"value": "medium", "name": "medium"},
+        {"value": "high", "name": "high"},
+        {"value": "off", "name": "off"}
+      ]
+    },
+    "aim": {"name": "aim", "type": "boolean", "default": true},
+    "autoBattle": {"name": "autoBattle", "type": "boolean", "default": false}
+  }
+}

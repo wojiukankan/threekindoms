@@ -3,21 +3,29 @@ import { mods } from '../../../../engine/mod/runtime.js';
 import { commandCost } from './command-hooks.js';
 
 const caps = { land:999, industry:999, pop:9999, disaster:99, gov:100, gold:9999, rice:9999, treasure:99, reserve:10000 };
-export function cityCap(g,city,key,base = caps[key]) {
+export function cityCap(g,city,key,base = caps[key],preview = false) {
   if (!mods.has('city.statCap')) return base;
-  const cap = Math.max(0,Math.floor(mods.modify('city.statCap',g,base,{city,key})));
+  const cap = Math.max(0,Math.floor(mods.modify('city.statCap',g,base,{city,key,preview})));
   // A new lower cap must not confiscate resources already held.
   return cap === base ? base : Math.max(city[key],cap);
 }
 
-export function resourceGain(g,city,key,amount,source,action) {
+export function resourceGain(g,city,key,amount,source,action,preview = false) {
   const name = key === 'gold' ? 'city.goldGain' : 'city.riceGain';
   if (!mods.has(name)) return amount;
-  return Math.max(0,Math.floor(mods.modify(name,g,amount,{city,key,source,action})));
+  return Math.max(0,Math.floor(mods.modify(name,g,amount,{city,key,source,action,preview})));
 }
 
 export function population(g,city,gain,source,executor) {
   return mods.has('city.populationGain') ? Math.max(0,Math.floor(mods.modify('city.populationGain',g,gain,{city,source,executor}))) : gain;
+}
+
+// Both domestic formulas converge here, after their own modifiers and before
+// the city cap. Keep the player-only development hook out of AI turns.
+export function civilGain(g,city,action,gain,source,executor) {
+  if (action === 'pop') gain = population(g,city,gain,source,executor);
+  if (!mods.has('city.civilGain')) return gain;
+  return Math.max(0,Math.floor(mods.modify('city.civilGain',g,gain,{city,action,source,executor},executor)));
 }
 
 export function delivered(g,city,to,resource,amount,source) {

@@ -4,7 +4,7 @@
 // to those people, not earned by the player. Paintings: tools/assets/gen_ending_codex.sh → build_ending.py.
 // A click or key finishes what is being written, or moves on; nothing here can skip the result by accident, since the
 // hall waits for its own click and the input is ignored for a moment after each screen opens.
-import { name, equipName } from '../../core/game/game.js';
+import { name, equipName, formatYear } from '../../core/game/game.js';
 import { h, avatar, frame } from '../components/ui.js';
 // The 鸣谢 and makers are players' own names: rawText keeps them as written in 繁體 too.
 import { rawText } from '../../i18n/lang.js';
@@ -87,7 +87,7 @@ async function hall(stage, g, ruler, score, parts) {
     h('div', { class: 'end-frame' }, frame(ruler)), // 2:3 like the frame: the whole portrait, or the 旧版 waist-up figure (ui.js)
     h('div', { class: 'end-result-body' },
       h('h2', {}, t('ending.unified')),
-      h('p', { class: 'end-when' }, t('ending.when', { y: g.year, m: g.month + 1, who: name(ruler) })),
+      h('p', { class: 'end-when' }, t('ending.when', { y: formatYear(g.year), m: g.month + 1, who: name(ruler) })),
       h('p', { class: 'end-level' }, LEVEL[g.level] ?? ''),
       h('div', { class: 'end-score' }, h('span', {}, t('ending.score')), h('b', {}, score)),
       h('div', { class: 'end-parts' },

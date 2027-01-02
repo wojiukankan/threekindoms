@@ -41,6 +41,8 @@ const game = join(here, '../..');
 const argOf = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
 const out = argOf('--out') ? resolve(argOf('--out')) : join(here, 'app');
 const MOBILE = process.argv.includes('--mobile');
+// Optional, already encoded mobile media. Keep local art and audio outside Git.
+const originalAssets = MOBILE && process.env.APK_ORIGINAL_ASSETS;
 const mods = join(here, 'node_modules');
 
 // Generator inputs and editor-only material that the game never loads, the dropped generated score (新编, assets/audio/bgm-*), the
@@ -70,6 +72,12 @@ SKIP.push(new RegExp(`^assets/sprites/(officers|duel|march|source/officers|sourc
 
 rmSync(out, { recursive: true, force: true });
 const listed = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: game, encoding: 'utf8' }).split('\0');
+// Imported mod art is ignored by Git. Include it in desktop and mobile builds when present.
+for (const manifest of ['JAPAN-SENGOKU.sha256', 'ZHANGUO.sha256']) {
+  for (const line of readFileSync(join(game, manifest), 'utf8').trimEnd().split('\n')) {
+    listed.push(line.slice(66));
+  }
+}
 let files = 0, bytes = 0;
 for (const f of listed) {
   if (!f || !KEEP.some((r) => r.test(f)) || SKIP.some((r) => r.test(f))) continue;
@@ -125,24 +133,28 @@ for (const f of ['engine/i18n/i18n.js', 'engine/i18n/locales/zh-Hans.js', 'engin
 // SFX: the original-game file for every slot, moved to the front of the snapshot's manifest so it beats
 // a committed generated one (sfx-clash); slots without an original keep the committed/synth fallbacks.
 const manifest = JSON.parse(readFileSync(join(game, 'assets/manifest.json'), 'utf8'));
-const local = process.argv.includes('--no-original-music') ? /^assets\/audio\/remix\// : /^assets\/audio\/(remix|original)\//;
+const local = process.argv.includes('--no-original-music') ? /^assets\/audio\/remix\// :
+  originalAssets ? /^assets\/audio\/original\// : /^assets\/audio\/(remix|original)\//;
+const audioSource = f => originalAssets && f.startsWith('assets/audio/original/')
+  ? join(originalAssets, f.slice('assets/'.length)) : join(game, f);
 const music = {};
 if (!process.argv.includes('--generated-music')) for (const [slot, list] of Object.entries(manifest.audio || {})) {
   let picks = [];
-  if (slot.startsWith('bgm-') || slot.startsWith('cue-')) picks = [].concat(list).filter((f) => local.test(f) && existsSync(join(game, f)));
+  if (slot.startsWith('bgm-') || slot.startsWith('cue-')) picks = [].concat(list).filter((f) => local.test(f) && existsSync(audioSource(f)));
   else if (slot.startsWith('sfx-')) {
     const pick = `assets/audio/original/${slot}.mp3`;
-    if (!existsSync(join(game, pick))) continue;
+    if (!existsSync(audioSource(pick))) continue;
     manifest.audio[slot] = [pick, ...[].concat(list).filter((f) => f !== pick)];
     picks = [pick];
   }
   if (!picks.length) continue;
   music[slot] = picks;
   for (const pick of picks) {
-    if (existsSync(join(out, pick))) continue;
-    mkdirSync(dirname(join(out, pick)), { recursive: true });
-    cpSync(join(game, pick), join(out, pick));
-    files++; bytes += statSync(join(game, pick)).size;
+    const dst = join(out, pick);
+    if (existsSync(dst)) continue;
+    mkdirSync(dirname(dst), { recursive: true });
+    cpSync(audioSource(pick), dst);
+    files++; bytes += statSync(dst).size;
   }
 }
 writeFileSync(join(out, 'assets/manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
@@ -175,7 +187,20 @@ for (const { dir, ref: [from, to], in: file } of WEBP) {
 // picks one on the first start (engine/assets/artset.js artUnchosen). Re-encoded below as the shipped set is. A clone without that history
 // (the open-source mirror) builds without them, and the game then offers only the 铁线工笔 set as before.
 const CLASSIC_REF = '91ae9332^', CLASSIC_DIRS = ['portraits', 'faces', 'halfbody'];
-if (MOBILE) {
+if (originalAssets) {
+  const src = join(originalAssets, 'characters/classic'), dst = join(out, 'assets/characters/classic');
+  for (const dir of CLASSIC_DIRS) {
+    const folder = join(src,dir);
+    mkdirSync(join(dst,dir), {recursive:true});
+    for (const file of readdirSync(folder)) {
+      if (file !== 'index.json' && !/^\d{1,4}(?:-(?:calm|angry|joy|grief))?\.webp$/.test(file)) continue;
+      cpSync(join(folder,file),join(dst,dir,file));
+      files++; bytes += statSync(join(dst,dir,file)).size;
+    }
+  }
+  const pack = JSON.parse(readFileSync(join(src,'pack.json'),'utf8'));
+  writeFileSync(join(dst,'pack.json'), JSON.stringify({...pack,defaultClassic:true})+'\n');
+} else if (MOBILE) {
   let ref = null;
   try { ref = execFileSync('git', ['rev-parse', '--verify', '-q', '--short', `${CLASSIC_REF}^{commit}`], { cwd: game, encoding: 'utf8' }).trim(); } catch {}
   if (!ref) console.warn(`  --mobile: ${CLASSIC_REF} is not in this clone; the APK goes without the classic portraits`);
@@ -223,12 +248,14 @@ if (MOBILE) {
     { dir: 'assets/characters/classic/faces', args: ['-resize', '288', '0', '-q', '78'] },
     { dir: 'assets/characters/classic/halfbody', args: ['-q', '75'] },
   ];
-  const rows = SETS.flatMap(({ dir, args }) => listIn(dir, /\.webp$/).map((file) => ({ file, label: dir, args: [...args, '-alpha_q', '100', '-sharp_yuv', '-metadata', 'none'] })));
+  const rows = SETS.filter(({dir})=>!originalAssets || !dir.startsWith('assets/characters/classic/'))
+    .flatMap(({ dir, args }) => listIn(dir, /\.webp$/).map((file) => ({ file, label: dir, args: [...args, '-alpha_q', '100', '-sharp_yuv', '-metadata', 'none'] })));
   await recode(rows, '.webp', (src, dst, args) => run('cwebp', ['-quiet', ...args, src, '-o', dst]))
     .catch((e) => { throw new Error(`cwebp failed (brew install webp): ${e.message}`); });
   // BGM and cue phrases; the SFX (short, some placed to the frame) stay as they are.
   const AUDIO = [{ dir: 'assets/audio/remix', kbps: 128 }, { dir: 'assets/audio/original', kbps: 96 }];
-  const tracks = AUDIO.flatMap(({ dir, kbps }) => listIn(dir, /^(bgm|cue)-.*\.mp3$/).map((file) => ({ file, label: dir, args: ['-b:a', `${kbps}k`] })));
+  const tracks = AUDIO.filter(({dir})=>!originalAssets || dir!=='assets/audio/original')
+    .flatMap(({ dir, kbps }) => listIn(dir, /^(bgm|cue)-.*\.mp3$/).map((file) => ({ file, label: dir, args: ['-b:a', `${kbps}k`] })));
   await recode(tracks, '.mp3', (src, dst, args) => run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-map', '0:a', '-c:a', 'libmp3lame', ...args, '-f', 'mp3', dst]))
     .catch((e) => { throw new Error(`ffmpeg failed (brew install ffmpeg): ${e.message}`); });
 }

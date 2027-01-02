@@ -1,0 +1,402 @@
+{
+  "xianyang": [
+    "yueyang",
+    "yong",
+    "shangyi"
+  ],
+  "yueyang": [
+    "shangyi",
+    "hangu",
+    "linjin",
+    "yiqu",
+    "xianyang"
+  ],
+  "yong": [
+    "chencang",
+    "yiqu",
+    "xianyang"
+  ],
+  "chencang": [
+    "shanggui",
+    "nanzheng",
+    "yong"
+  ],
+  "didao": [
+    "shanggui",
+    "yiqu"
+  ],
+  "shanggui": [
+    "yiqu",
+    "nanzheng",
+    "chencang",
+    "didao"
+  ],
+  "yiqu": [
+    "fushi",
+    "shaoliang",
+    "yueyang",
+    "yong",
+    "didao",
+    "shanggui"
+  ],
+  "fushi": [
+    "shaoliang",
+    "yunzhong",
+    "yiqu"
+  ],
+  "shangyi": [
+    "wuguan",
+    "xianyang",
+    "yueyang"
+  ],
+  "chengdu": [
+    "luocheng",
+    "jiangzhou"
+  ],
+  "jiangzhou": [
+    "yiling",
+    "jiameng",
+    "chengdu"
+  ],
+  "nanzheng": [
+    "jiameng",
+    "yan",
+    "chencang",
+    "shanggui"
+  ],
+  "jiameng": [
+    "jianmen",
+    "jiangzhou",
+    "nanzheng"
+  ],
+  "luocheng": [
+    "jianmen",
+    "chengdu"
+  ],
+  "anyi": [
+    "yewang",
+    "fenyin",
+    "pingyang",
+    "hangu",
+    "linjin"
+  ],
+  "daliang": [
+    "guiling",
+    "xinzheng",
+    "chenggao",
+    "suiyang",
+    "chen"
+  ],
+  "ye": [
+    "yewang",
+    "puyang",
+    "handan",
+    "wuan"
+  ],
+  "yewang": [
+    "luoyang",
+    "chenggao",
+    "changping",
+    "anyi",
+    "ye"
+  ],
+  "guiling": [
+    "puyang",
+    "tao",
+    "daliang"
+  ],
+  "shaoliang": [
+    "linjin",
+    "yiqu",
+    "fushi"
+  ],
+  "puyang": [
+    "handan",
+    "gaotang",
+    "ye",
+    "guiling"
+  ],
+  "fenyin": [
+    "pingyang",
+    "anyi"
+  ],
+  "xinzheng": [
+    "yangdi",
+    "chenggao",
+    "chen",
+    "daliang"
+  ],
+  "yiyang": [
+    "yangdi",
+    "luoyang",
+    "hangu"
+  ],
+  "yangdi": [
+    "luoyang",
+    "fangcheng",
+    "xinzheng",
+    "yiyang"
+  ],
+  "luoyang": [
+    "chenggao",
+    "yewang",
+    "yiyang",
+    "yangdi"
+  ],
+  "chenggao": [
+    "daliang",
+    "yewang",
+    "xinzheng",
+    "luoyang"
+  ],
+  "pingyang": [
+    "jinyang",
+    "changping",
+    "shangdang",
+    "anyi",
+    "fenyin"
+  ],
+  "handan": [
+    "julu",
+    "wuan",
+    "ye",
+    "puyang"
+  ],
+  "jinyang": [
+    "yanmen",
+    "jingxing",
+    "shangdang",
+    "pingyang"
+  ],
+  "dai": [
+    "yanmen",
+    "ji",
+    "wuyang"
+  ],
+  "lingshou": [
+    "julu",
+    "wuyang",
+    "jingxing"
+  ],
+  "changping": [
+    "shangdang",
+    "yewang",
+    "pingyang"
+  ],
+  "julu": [
+    "wuyang",
+    "gaotang",
+    "handan",
+    "lingshou"
+  ],
+  "wuan": [
+    "shangdang",
+    "ye",
+    "handan"
+  ],
+  "yanmen": [
+    "yunzhong",
+    "jinyang",
+    "dai"
+  ],
+  "yunzhong": [
+    "fushi",
+    "yanmen"
+  ],
+  "ji": [
+    "wuyang",
+    "yuyang",
+    "wuzhong",
+    "dai"
+  ],
+  "wuyang": [
+    "wuzhong",
+    "dai",
+    "lingshou",
+    "julu",
+    "ji"
+  ],
+  "yangle": [
+    "xiangping",
+    "yuyang",
+    "wuzhong"
+  ],
+  "xiangping": [
+    "yuyang",
+    "yangle"
+  ],
+  "yuyang": [
+    "wuzhong",
+    "ji",
+    "yangle",
+    "xiangping"
+  ],
+  "wuzhong": [
+    "ji",
+    "wuyang",
+    "yangle",
+    "yuyang"
+  ],
+  "linzi": [
+    "jimo",
+    "ju",
+    "lixia"
+  ],
+  "jimo": [
+    "ju",
+    "langya",
+    "linzi"
+  ],
+  "ju": [
+    "qufu",
+    "xue",
+    "langya",
+    "linzi",
+    "jimo"
+  ],
+  "qufu": [
+    "tao",
+    "lixia",
+    "xue",
+    "ju"
+  ],
+  "suiyang": [
+    "tao",
+    "xue",
+    "chen",
+    "pengcheng",
+    "daliang"
+  ],
+  "tao": [
+    "xue",
+    "gaotang",
+    "guiling",
+    "qufu",
+    "suiyang"
+  ],
+  "lixia": [
+    "gaotang",
+    "linzi",
+    "qufu"
+  ],
+  "xue": [
+    "pengcheng",
+    "ju",
+    "qufu",
+    "suiyang",
+    "tao"
+  ],
+  "langya": [
+    "jimo",
+    "ju"
+  ],
+  "gaotang": [
+    "puyang",
+    "julu",
+    "tao",
+    "lixia"
+  ],
+  "ying": [
+    "changsha",
+    "yiling",
+    "yan",
+    "zhu"
+  ],
+  "shouchun": [
+    "chen",
+    "jinling",
+    "pengcheng",
+    "zhu"
+  ],
+  "chen": [
+    "zhu",
+    "fangcheng",
+    "daliang",
+    "xinzheng",
+    "suiyang",
+    "shouchun"
+  ],
+  "wan": [
+    "yan",
+    "wuguan",
+    "fangcheng"
+  ],
+  "changsha": [
+    "zhu",
+    "ying"
+  ],
+  "wu": [
+    "kuaiji",
+    "jinling",
+    "pengcheng"
+  ],
+  "kuaiji": [
+    "jinling",
+    "wu"
+  ],
+  "jinling": [
+    "pengcheng",
+    "shouchun",
+    "wu",
+    "kuaiji"
+  ],
+  "pengcheng": [
+    "suiyang",
+    "xue",
+    "shouchun",
+    "wu",
+    "jinling"
+  ],
+  "yiling": [
+    "yan",
+    "jiangzhou",
+    "ying"
+  ],
+  "yan": [
+    "zhu",
+    "nanzheng",
+    "ying",
+    "wan",
+    "yiling"
+  ],
+  "zhu": [
+    "ying",
+    "shouchun",
+    "chen",
+    "changsha",
+    "yan"
+  ],
+  "hangu": [
+    "yueyang",
+    "anyi",
+    "yiyang"
+  ],
+  "wuguan": [
+    "shangyi",
+    "wan"
+  ],
+  "linjin": [
+    "yueyang",
+    "anyi",
+    "shaoliang"
+  ],
+  "jingxing": [
+    "jinyang",
+    "lingshou"
+  ],
+  "shangdang": [
+    "pingyang",
+    "jinyang",
+    "changping",
+    "wuan"
+  ],
+  "fangcheng": [
+    "yangdi",
+    "chen",
+    "wan"
+  ],
+  "jianmen": [
+    "jiameng",
+    "luocheng"
+  ]
+}
