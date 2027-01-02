@@ -43,6 +43,20 @@ test('the same pair of seats fits once their models are scaled down',()=>{
   assert.deepEqual(compileMap(source).report.placement,[]);
 });
 
+test('compact maps can fit the decorative mountains without relaxing river or city spacing checks',()=>{
+  const spec={id:'trial',boards:['north','japan'],cityScale:0.315,placement:'check',cities:[
+    {key:'a',name:'三户',lon:141.25,lat:40.38,tier:'major'},
+    {key:'b',name:'邻城',lon:141.25,lat:40.38},
+    {key:'c',name:'湖畔',lon:136.08,lat:35.25},
+  ]};
+  const original=compileMap(spec);
+  assert.ok(original.report.placement[0].issues.includes('mountain'));
+  const map=compileMap({...spec,fitMountains:true});
+  assert.equal(map.manifest.fitMountains,true);
+  assert.deepEqual(map.report.placement[0].remaining,['overlap b']);
+  assert.ok(map.report.placement[2].remaining.length);
+});
+
 test('a coastal seat on the Japan extension moves onto dry land within budget',()=>{
   const source={id:'trial',boards:['north','japan'],cityScale:0.7,maxShift:0.6,
     cities:[{key:'a',name:'甲',lon:141.4,lat:42.5,tier:'county'}]};

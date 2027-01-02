@@ -442,22 +442,39 @@ export function buildSandtable(scene, S, opts = {}) {
   // A tile nearer the camera than LOD_NEAR draws its full meshes, further than LOD_FAR its light ones (the gap stops it flickering).
   const LOD_NEAR = 15, LOD_FAR = 16.5, lods = [], hamletMats = [];
   // A pack's towns: their seats on the board, and the small pieces their walls would stand in lifted (a tree through a
-  // roof). The long ranges and massifs stay; tools/mods/check_pack.mjs warns a pack author off them.
+  // roof). Independent maps can also fit mountain models to gaps between towns.
   const baked = opts.independent ? [] : meta.cities;
   const extra = (opts.cities ?? []).slice(baked.length).map((c) => {
     if (opts.owns && !opts.owns(c)) { const { x, z } = opts.seat?.(c) ?? { x: toX(c.lon), z: toZ(c.lat) }; return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y: SEA_Y, ms: 1, mod: true, away: true }; }
-    const { x, z, y } = townSeat(c, meta.size, heightAt, opts.scales?.[c.id]);
-    return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y, ms: 1, mod: true };
+    const { x, z, y, half } = townSeat(c, meta.size, heightAt, opts.scales?.[c.id]);
+    return { id: c.id, key: c.key, tier: c.tier, style: c.style, x, z, mx: x, mz: z, y, half, ms: 1, mod: true };
   });
   const STAY = new Set(['range-a', 'range-b', 'massif', 'ridge']);
   const lifted = (kind, x, z) => !STAY.has(kind) && extra.some((c) => !c.away && Math.hypot(x - c.x, z - c.z) < meta.size[TIER[c.tier]] * (opts.scales?.[c.id] ?? 1) * 0.65 + (meta.size[kind] ?? 0) / 2);
   for (const [kind, arr] of Object.entries(meta.pieces)) {
     if (UNSEEN.has(kind)) continue;
+    // Fit once per instance, shared by its mesh parts. Keep the cached board untouched.
+    const fitted = opts.fitMountains && STAY.has(kind) ? new Array(arr.length / 6) : null;
     const parts = partsOf(S.models[kind], kind), tiles = new Map(), grid = RANGE_PIECES.has(kind) ? RANGE_TILES : T;
     if (kind === 'hamlet') for (const { mat } of parts) { mat.transparent = true; hamletMats.push(mat); }
     const farGeos = []; S.farModels?.[kind]?.updateMatrixWorld(true); S.farModels?.[kind]?.traverse((o) => { if (o.isMesh) farGeos.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); });
     if (SEASONED[kind]) farGeos.forEach((g, i) => { if (parts[i]) fitFarFootprint(parts[i].geo, g, kind); });
-    for (let i = 0; i < arr.length / 6; i++) { if (extra.length && lifted(kind, arr[i * 6], arr[i * 6 + 2])) continue; if (opts.seams && kind !== 'boat' && heightAt(arr[i * 6], arr[i * 6 + 2]) < SEA_Y + 0.01) continue; /* in the sea the seam's easing made */ const t = tileOf(arr[i * 6], arr[i * 6 + 2], grid); if (!tiles.has(t)) tiles.set(t, []); tiles.get(t).push(i); }
+    for (let i = 0; i < arr.length / 6; i++) {
+      const x = arr[i * 6], z = arr[i * 6 + 2];
+      if (extra.length && lifted(kind, x, z)) continue;
+      if (opts.seams && kind !== 'boat' && heightAt(x, z) < SEA_Y + 0.01) continue;
+      if (fitted) {
+        const radius = meta.size[kind] * Math.max(1, arr[i * 6 + 5]) / 2;
+        let scale = arr[i * 6 + 4];
+        for (const c of extra) if (!c.away)
+          scale = Math.min(scale, (Math.hypot(x - c.x, z - c.z) - c.half) / radius);
+        if (scale <= 0) continue;
+        fitted[i] = scale;
+      }
+      const t = tileOf(x, z, grid);
+      if (!tiles.has(t)) tiles.set(t, []);
+      tiles.get(t).push(i);
+    }
     for (const [t, ids] of tiles) {
       const neighbors = treeNeighbors.get(kind), keep = (i) => kind === 'grove' || neighbors[i] > TREE_ISOLATED_MAX_NEIGHBORS;
       let kept = ids.length;
@@ -466,7 +483,8 @@ export function buildSandtable(scene, S, opts = {}) {
       parts.forEach(({ geo: g, mat }, pi) => {
         const im = new THREE.InstancedMesh(g, mat, ids.length);
         ids.forEach((i, n) => {
-          const [x, y, z, ry, s, sx] = arr.slice(i * 6, i * 6 + 6);
+          const [x, y, z, ry, scale, sx] = arr.slice(i * 6, i * 6 + 6);
+          const s = fitted?.[i] ?? scale;
           im.setMatrixAt(n, M4.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, ry), SC.set(s * sx, s, s)));
           if (SEASONED[kind]) { const v = TREE_VALUE[0] + rnd(i) * (TREE_VALUE[1] - TREE_VALUE[0]); C.setRGB(v * (0.97 + rnd(i + 7) * 0.06), v, v * (0.92 + rnd(i + 3) * 0.08)); im.setColorAt(n, C); }
         });

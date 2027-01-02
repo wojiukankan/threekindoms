@@ -2069,11 +2069,11 @@ async function setup() {
     if (ids.length > 10) rulers.style.setProperty('--rows', 2); // ui.css: the rulers' height in the setup's column
     rulers.replaceChildren(...ids.map((f) => {
     const fac = opening.factions[f], cs = opening.cities.filter((c) => c.faction === f), offs = cs.reduce((a, c) => a + c.officers.length, 0);
-    const o = opening.officers[fac.ruler];
-    return h('div', { class: `panel ruler ${ruler === f ? 'on' : ''}`, style: { '--c': colorOf(f) }, 'aria-pressed': ruler === f ? 'true' : 'false', title: ruler === f ? t('setup.ruler_again') : t('setup.ruler_pick', { ruler: name(fac.ruler) }),
+    const o = opening.officers[fac.ruler], rulerName = name(fac.ruler);
+    return h('div', { class: `panel ruler ${ruler === f ? 'on' : ''}`, style: { '--c': colorOf(f) }, 'aria-pressed': ruler === f ? 'true' : 'false', title: ruler === f ? t('setup.ruler_again') : t('setup.ruler_pick', { ruler: rulerName }),
       ...pressable(() => { if (ruler === f) return start.click(); ruler = f; start.disabled = false; start.textContent = t('setup.ruler_go', { ruler: name(fac.ruler) }); keep(rulers, drawRulers); }) },
       figure(fac.ruler), h('i', { class: 'chip' }),
-      h('div', { class: 'meta' }, h('b', {}, name(fac.ruler)),
+      h('div', { class: 'meta' }, h('b', { style: `--glyphs:${rulerName.length}` }, rulerName),
         h('div', { class: 'rstat' }, h('span', {}, t('game.abbr_war'), h('em', {}, o.war)), h('span', {}, t('game.abbr_int'), h('em', {}, o.int)), h('span', {}, t('game.abbr_virtue'), h('em', {}, o.virtue))),
         h('small', {}, `${tn('setup.n_cities', cs.length)} · ${tn('setup.n_officers', offs)}`), h('small', { class: 'towns' }, cs.map((c) => cityName(c.id)).join(' · '))));
     }));
@@ -2528,12 +2528,14 @@ async function roster({ city = null } = {}) {
     [t('game.col_debut'), (id) => -G.debutYear(g,id), (id) => (debutShown(id) ? t('game.year', { y: G.debutYear(g,id) }) : '—'), () => talentMode !== 'off'],
   ];
   const visible = (id) => statusOf(id) !== G.UNAPPEARED || talentMode === 'all';
-  const all = g.officers.map((o) => o.id).filter(visible); // the record's cast, 阿会喃 copies included
+  // Borrowed templates may belong to a different era. Keep actual deaths and in-game additions.
+  const cast = g.officers.filter(o => o.status !== G.DEAD || D.officers[o.id]?.appear !== 'absent');
+  const all = cast.map((o) => o.id).filter(visible);
   const counts = Object.fromEntries(STATES.map(([k]) => [k, k === 'all' ? all.length : all.filter((id) => statusOf(id) === k).length]));
-  const hidden = g.officers.length - all.length;
+  const hidden = cast.length - all.length;
   const table = h('table', { class: 'otable wikitable' }), total = h('span', { class: 'hint count' });
   const chips = h('div', { class: 'tabs wikistates' }), fsel = h('select', { 'aria-label': t('game.filter_house'), 'data-pad-updown': '', onchange: (e) => { f.fac = e.target.value; draw(); } },
-    h('option', { value: 'all' }, t('game.all_houses')), ...g.factions.map((x) => h('option', { value: x.id }, x.ruler == null ? t('game.house_fallen', { house: factionName(x.id) }) : factionName(x.id))));
+    h('option', { value: 'all' }, t('game.all_houses')), ...g.factions.filter(x => x.id !== NONE).map((x) => h('option', { value: x.id }, x.ruler == null ? t('game.house_fallen', { house: factionName(x.id) }) : factionName(x.id))));
   const csel = h('select', { 'aria-label': t('game.filter_city'), 'data-pad-updown': '', onchange: (e) => { f.city = e.target.value === 'all' ? 'all' : Number(e.target.value); draw(); } },
     h('option', { value: 'all' }, t('game.all_cities')), ...D.cities.map((c) => h('option', { value: c.id, selected: c.id === city ? true : null }, cityName(c.id))));
   const q = h('input', { type: 'search', placeholder: t('game.find_placeholder'), 'aria-label': t('game.find_label'), oninput: (e) => { f.typed = e.target.value.trim(); f.q = toHans(f.typed); draw(); } });

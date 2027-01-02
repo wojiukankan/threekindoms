@@ -7,11 +7,12 @@ import {waterIndex} from '../../engine/renderer/strategy/water-index.js';
 const circle=Array.from({length:16},(_,i)=>[Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)]);
 const round=n=>Math.round(n*1e6)/1e6;
 
-function terrain(boards) {
+function terrain(boards,fitMountains) {
   const list=Object.values(boards), rivers=list.flatMap(b=>b.meta.water??[]);
   const waterByRadius=new Map();
   const at=(x,z)=>list.find(b=>b.inside(x,z));
-  const hills=list.flatMap(({meta})=>['range-a','range-b','massif','ridge'].flatMap(kind=>{
+  // In fitting mode these decorative meshes yield to the town, not vice versa.
+  const hills=fitMountains ? [] : list.flatMap(({meta})=>['range-a','range-b','massif','ridge'].flatMap(kind=>{
     const pieces=meta.pieces?.[kind]??[];
     return Array.from({length:pieces.length/6},(_,i)=>[pieces[i*6],pieces[i*6+2],meta.size[kind]*0.4]);
   }));
@@ -34,7 +35,7 @@ function terrain(boards) {
 // Preserve viable seats before moving any conflicting ones. Priority breaks ties
 // only between competing seats, never changes the numbered roster.
 export function placeCities(manifest,sites,{cities,maxShift=1.2,placement='auto'}) {
-  const boards=boardsFor(manifest.boards??[]), ground=terrain(boards);
+  const boards=boardsFor(manifest.boards??[]), ground=terrain(boards,manifest.fitMountains);
   const data={geography:manifest}, view=mapView(data), inLand=territoryMask(data);
   const rows=sites.cities.map(site=>{
     const scale=cityScale(data,site);

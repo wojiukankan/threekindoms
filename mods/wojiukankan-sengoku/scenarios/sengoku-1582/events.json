@@ -1,0 +1,365 @@
+{
+  "search_table": {
+    "saika": [
+      "sg_suzuki_sadayu",
+      "sg_suzuki_shigetomo"
+    ],
+    "tonokori": [
+      "sg_ito_yoshisuke",
+      "sg_ito_suketaka"
+    ],
+    "gifu": [
+      "sg_inaba_ittetsu",
+      "sg_takenaka_shigekado"
+    ],
+    "odani": [
+      "sg_rokkaku_yoshikata",
+      "sg_maeda_geni",
+      "sg_mashita_nagamori",
+      "sg_rokkaku_yoshiharu",
+      "sg_todo_takatora",
+      "sg_natsuka_masaie",
+      "sg_ono_harunaga"
+    ],
+    "nara": [
+      "sg_yagyu_muneyoshi",
+      "sg_yagyu_munenori"
+    ],
+    "toda": [
+      "sg_tachihara_hisatsuna",
+      "sg_amago_yoshihisa"
+    ],
+    "okayama": [
+      "sg_ukita_tadaie",
+      "sg_ukita_akiie",
+      "sg_ukita_hideie"
+    ],
+    "tanba": [
+      "sg_hosokawa_fujitaka",
+      "sg_hosokawa_tadaoki"
+    ],
+    "sunpu": [
+      "sg_ii_naotora",
+      "sg_asahina_yasutomo",
+      "sg_imagawa_ujizane"
+    ],
+    "himeji": [
+      "sg_kato_mitsuyasu",
+      "sg_nakagawa_kiyohide",
+      "sg_yamauchi_kazutoyo",
+      "sg_asano_nagamasa",
+      "sg_wakizaka_yasuharu",
+      "sg_katagiri_katsumoto",
+      "sg_fukushima_masanori",
+      "sg_kato_yoshiaki",
+      "sg_kyogoku_takatsugu",
+      "sg_kuroda_nagamasa",
+      "sg_nakagawa_hidenari",
+      "sg_kyogoku_takatomo",
+      "sg_asano_yoshinaga"
+    ],
+    "kyoto": [
+      "sg_ashikaga_yoshiaki"
+    ],
+    "okazaki": [
+      "sg_honda_masanobu",
+      "sg_watanabe_moritsuna",
+      "sg_honda_masazumi",
+      "sg_honda_tadamasa"
+    ],
+    "hiyama": [
+      "sg_ando_chikasue",
+      "sg_tozawa_moriyasu",
+      "sg_akita_sanesue",
+      "sg_tozawa_masazumi"
+    ],
+    "kiyosu": [
+      "sg_maeda_keiji",
+      "sg_niwa_nagashige",
+      "sg_kuki_moritaka",
+      "sg_gamo_hideyuki"
+    ],
+    "nakamura": [
+      "sg_ichijo_kanesada"
+    ],
+    "shozui": [
+      "sg_sogo_masayasu",
+      "sg_hachisuka_iemasa"
+    ],
+    "yokote": [
+      "sg_onodera_yoshimichi"
+    ],
+    "yonezawa": [
+      "sg_date_shigezane"
+    ],
+    "utsunomiya": [
+      "sg_utsunomiya_kunitsuna"
+    ],
+    "funai": [
+      "sg_tachibana_ginchiyo",
+      "sg_takahashi_naotsugu"
+    ],
+    "omura": [
+      "sg_omura_yoshiaki"
+    ],
+    "kagoshima": [
+      "sg_shimazu_toyohisa"
+    ],
+    "kururi": [
+      "sg_satomi_yoshiyasu"
+    ],
+    "hitoyoshi": [
+      "sg_sagara_yorifusa"
+    ],
+    "hirosaki": [
+      "sg_tsugaru_nobutake"
+    ],
+    "kurokawa": [
+      "sg_ashina_yoshihiro"
+    ],
+    "kasugayama": [
+      "sg_hori_hideharu",
+      "sg_horio_tadauji"
+    ],
+    "odawara": [
+      "sg_hojo_ujimori"
+    ],
+    "saga": [
+      "sg_nabeshima_katsushige"
+    ],
+    "ota": [
+      "sg_umezu_masakage"
+    ],
+    "oko": [
+      "sg_kurushima_nagayasu"
+    ],
+    "koriyama": [
+      "sg_kobayakawa_hideaki"
+    ]
+  },
+  "join_table": {
+    "sg_satake": [
+      "sg_satake_yoshinobu"
+    ],
+    "sg_matsumae": [
+      "sg_matsumae_morihiro"
+    ],
+    "sg_tokugawa": [
+      "sg_yuki_hideyasu",
+      "sg_tokugawa_hidetada",
+      "sg_matsudaira_tadayoshi"
+    ],
+    "sg_mogami": [
+      "sg_mogami_yoshiyasu"
+    ],
+    "sg_chosokabe": [
+      "sg_chosokabe_morichika"
+    ],
+    "sg_nanbu": [
+      "sg_nanbu_toshinao"
+    ],
+    "sg_shimazu": [
+      "sg_shimazu_tadatsune"
+    ],
+    "sg_honganji": [
+      "sg_honganji_junnyo"
+    ],
+    "sg_mori": [
+      "sg_mori_hidemoto"
+    ],
+    "sg_oda": [
+      "sg_oda_hidenobu"
+    ],
+    "sg_toyotomi": [
+      "sg_toyotomi_hideyori"
+    ]
+  },
+  "succession": {
+    "sg_toyotomi": [
+      "sg_toyotomi_hideyori",
+      "sg_toyotomi_hidenaga",
+      "sg_otani_yoshitsugu",
+      "sg_shima_sakon",
+      "sg_hori_hidemasa",
+      "sg_kato_kiyomasa",
+      "sg_goto_matabei",
+      "sg_kuroda_kanbei",
+      "sg_hachisuka_masakatsu",
+      "sg_akashi_teruzumi",
+      "sg_hori_naomasa",
+      "sg_horio_yoshiharu",
+      "sg_konishi_yukinaga",
+      "sg_ishida_mitsunari"
+    ],
+    "sg_akechi": [
+      "sg_saito_toshimitsu",
+      "sg_akechi_mitsutada",
+      "sg_fujita_toshimitsu",
+      "sg_mizoo_shigemochi",
+      "sg_akechi_hidemitsu",
+      "sg_namikawa_yasuhisa"
+    ],
+    "sg_shibata": [
+      "sg_maeda_toshiie",
+      "sg_maeda_toshinaga",
+      "sg_okumura_nagatomi",
+      "sg_murai_nagayori",
+      "sg_sassa_narimasa",
+      "sg_sakuma_morimasa",
+      "sg_shibata_katsutoyo"
+    ],
+    "sg_tokugawa": [
+      "sg_tokugawa_hidetada",
+      "sg_matsudaira_tadayoshi",
+      "sg_yuki_hideyasu",
+      "sg_honda_tadakatsu",
+      "sg_sakakibara_yasumasa",
+      "sg_ii_naomasa",
+      "sg_hattori_hanzo",
+      "sg_sakai_tadatsugu",
+      "sg_okubo_tadachika",
+      "sg_okubo_tadayo",
+      "sg_torii_mototada",
+      "sg_ishikawa_kazumasa",
+      "sg_mizuno_katsunari",
+      "sg_hiraiwa_chikayoshi"
+    ],
+    "sg_hojo": [
+      "sg_hojo_ujinao",
+      "sg_hojo_ujiteru",
+      "sg_hojo_tsunanari",
+      "sg_ota_sukemasa",
+      "sg_hojo_ujikuni",
+      "sg_hojo_ujinori",
+      "sg_hojo_genan",
+      "sg_matsuda_norihide"
+    ],
+    "sg_uesugi": [
+      "sg_naoe_kanetsugu",
+      "sg_saito_tomonobu",
+      "sg_honjo_shigenaga",
+      "sg_suibara_chikanori",
+      "sg_amakasu_kagemochi",
+      "sg_shibata_shigeie"
+    ],
+    "sg_mori": [
+      "sg_mori_hidemoto",
+      "sg_kobayakawa_takakage",
+      "sg_kikkawa_motoharu",
+      "sg_murakami_takeyoshi",
+      "sg_fukuhara_sadahiro",
+      "sg_kikkawa_hiroie",
+      "sg_kuchiba_michiyoshi",
+      "sg_fukuhara_hirotoshi",
+      "sg_murakami_kagechika",
+      "sg_naito_motomori",
+      "sg_murakami_motoyoshi",
+      "sg_shishido_takaie",
+      "sg_ankokuji_ekei"
+    ],
+    "sg_oda": [
+      "sg_oda_nobutaka",
+      "sg_oda_hidenobu",
+      "sg_gamo_ujisato",
+      "sg_kuki_yoshitaka",
+      "sg_niwa_nagahide",
+      "sg_takigawa_kazumasu",
+      "sg_oda_nobukane",
+      "sg_ikeda_terumasa",
+      "sg_kanamori_nagachika",
+      "sg_ikeda_tsuneoki",
+      "sg_tsutsui_junkei",
+      "sg_furuta_oribe",
+      "sg_tsutsui_sadatsugu",
+      "sg_mori_nagayoshi"
+    ],
+    "sg_nanbu": [
+      "sg_nanbu_toshinao",
+      "sg_kita_nobuchika",
+      "sg_hachinohe_masayoshi",
+      "sg_kunohe_masazane"
+    ],
+    "sg_date": [
+      "sg_date_masamune",
+      "sg_katakura_kojuro",
+      "sg_moniwa_tsunamoto",
+      "sg_soma_yoshitane",
+      "sg_oniniwa_yoshinao",
+      "sg_soma_morutane",
+      "sg_rusu_masakage",
+      "sg_kasai_harunobu",
+      "sg_date_sanemoto",
+      "sg_osaki_yoshitaka"
+    ],
+    "sg_satake": [
+      "sg_satake_yoshinobu",
+      "sg_yuki_harumoto",
+      "sg_wada_akitame"
+    ],
+    "sg_sanada": [
+      "sg_sanada_nobuyuki",
+      "sg_sanada_yukimura",
+      "sg_yazawa_yoritsuna",
+      "sg_yazawa_yoriyasu"
+    ],
+    "sg_honganji": [
+      "sg_honganji_kyonyo",
+      "sg_honganji_junnyo",
+      "sg_saika_magoichi",
+      "sg_shimotsuma_rairen",
+      "sg_shimotsuma_nakataka"
+    ],
+    "sg_otomo": [
+      "sg_otomo_yoshimune",
+      "sg_tachibana_muneshige",
+      "sg_tachibana_dosetsu",
+      "sg_takahashi_joun",
+      "sg_yoshihiro_muneyuki",
+      "sg_tawara_chikakata"
+    ],
+    "sg_shimazu": [
+      "sg_shimazu_yoshihiro",
+      "sg_shimazu_tadatsune",
+      "sg_shimazu_iehisa",
+      "sg_shimazu_toshihisa",
+      "sg_niiro_tadamoto",
+      "sg_yamada_arinobu",
+      "sg_kabayama_hisataka",
+      "sg_fukami_nagayasu"
+    ],
+    "sg_ryuzoji": [
+      "sg_ryuzoji_masaie",
+      "sg_nabeshima_naoshige",
+      "sg_matsura_takanobu",
+      "sg_omura_sumitada",
+      "sg_nabeshima_kiyofusa",
+      "sg_matsura_shigenobu",
+      "sg_ryuzoji_nobuchika",
+      "sg_narimatsu_nobukatsu",
+      "sg_arima_harunobu"
+    ],
+    "sg_chosokabe": [
+      "sg_chosokabe_nobuchika",
+      "sg_chosokabe_morichika",
+      "sg_kosokabe_chikayasu",
+      "sg_kuwana_yoshinari",
+      "sg_kurushima_michifusa",
+      "sg_hisatake_chikanao"
+    ],
+    "sg_matsumae": [
+      "sg_matsumae_yoshihiro",
+      "sg_matsumae_morihiro"
+    ],
+    "sg_mogami": [
+      "sg_mogami_yoshiyasu",
+      "sg_shimura_akiyasu",
+      "sg_tateoka_mitsushige",
+      "sg_sakenobe_hidetsuna",
+      "sg_nobesawa_mitsunobu",
+      "sg_mogami_yoshimori"
+    ],
+    "sg_tsugaru": [
+      "sg_kanehira_tsunamori"
+    ]
+  }
+}

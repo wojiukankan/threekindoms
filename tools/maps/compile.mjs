@@ -32,7 +32,7 @@ export function compileMap(spec) {
   const files=pick(base.files,['battles','fields']);
   for (const key of ['cities','sites','roads','bindings','locales']) files[key]='maps/'+id+'/'+key+'.json';
   const manifest={id,version,files,resources:{...base.resources,terrain:'assets/maps/sandtable/flat/terrain'},
-    ...pick(spec,['boards','viewport','territory','cityScale'])};
+    ...pick(spec,['boards','viewport','territory','cityScale','fitMountains'])};
   const cities=[],sites={cities:[]},bindings={},locales={};
   for (const [index,c] of rows.entries()) {
     const {key,lon,lat,tier='county',style=spec.style}=c;

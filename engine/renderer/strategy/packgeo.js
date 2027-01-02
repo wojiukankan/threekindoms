@@ -4,8 +4,15 @@
 import * as THREE from 'three';
 import { toX, toZ } from './worldmap.js';
 
-import { TIER_KIND } from './map-layout.js';
+import { cityScale, TIER_KIND } from './map-layout.js';
 export { TIER_KIND };
+
+// Both views use the same road widths and dash lengths in board units.
+// Keep sea dashes longer than the line width on compact maps.
+export function roadStyle(data) {
+  const scale = cityScale(data, {});
+  return { scale, edge: 0.15 * scale, width: 0.072 * scale, dash: 0.12 * Math.sqrt(scale) };
+}
 
 // A quadratic curve from p to q bowed `bow` off the straight line, a point every 0.05.
 function curve(p, q, bow, groundY) {
@@ -21,7 +28,7 @@ function curve(p, q, bow, groundY) {
 // The road from city i to city j (i < j) by their seats `pos`, bowing round any other city on the straight line. With `wetCost`
 // (a pack on the sand table) the bow is the one of a fan with the least fresh water to bridge, a little for each unit of bow so a
 // dry road stays straight.
-export function courseOf(i, j, pos, groundY, wetCost = null) {
+export function courseOf(i, j, pos, groundY, wetCost = null, scale = 1) {
   const p = pos[i], q = pos[j];
   const dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz), nx = -dz / len, nz = dx / len;
   // A quadratic curve's offset at t is 2t(1−t)·bow: bow away from the city that needs it most.
@@ -29,16 +36,18 @@ export function courseOf(i, j, pos, groundY, wetCost = null) {
   pos.forEach((c, k) => {
     if (k === i || k === j) return;
     const t = ((c.x - p.x) * dx + (c.z - p.z) * dz) / (len * len), s = (c.x - p.x) * nx + (c.z - p.z) * nz;
-    if (t < 0.08 || t > 0.92 || Math.abs(s) > 0.6) return;
-    const need = (0.62 - Math.abs(s)) / (2 * t * (1 - t));
+    if (t < 0.08 || t > 0.92 || Math.abs(s) > 0.6 * scale) return;
+    const need = (0.62 * scale - Math.abs(s)) / (2 * t * (1 - t));
     if (need > Math.abs(bow)) bow = need * (s > 0 ? -1 : 1);
   });
   bow = Math.max(-len * 0.45, Math.min(len * 0.45, bow));
   let pts = curve(p, q, bow, groundY);
   if (wetCost) {
-    let best = wetCost(pts) + Math.abs(bow) * 0.02;
+    // On a scaled board prefer the city-clearing path when two routes are equally dry.
+    const preferred = scale === 1 ? 0 : bow;
+    let best = wetCost(pts) + Math.abs(bow - preferred) * 0.02;
     for (let k = -8; k <= 8; k++) {
-      const b2 = len * 0.45 * k / 8, c = curve(p, q, b2, groundY), cost = wetCost(c) + Math.abs(b2) * 0.02;
+      const b2 = len * 0.45 * k / 8, c = curve(p, q, b2, groundY), cost = wetCost(c) + Math.abs(b2 - preferred) * 0.02;
       if (cost < best - 1e-6) { best = cost; pts = c; }
     }
   }

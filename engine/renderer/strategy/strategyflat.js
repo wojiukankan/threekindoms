@@ -6,7 +6,7 @@ import { PHONE, FLAT_DPR } from '../../ui/layout/phone.js';
 import * as THREE from 'three';
 import { createSeasons, SEASON_TABLE, U } from '../environment/seasons.js';
 import { colorOf } from './strategy.js';
-import { heightField, townSeat, courseOf, waterIndex, wetCostOf } from './packgeo.js';
+import { heightField, townSeat, courseOf, roadStyle, waterIndex, wetCostOf } from './packgeo.js';
 import { cityScale, mapView, territoryMask } from './map-layout.js';
 import { SEA_Y } from './worldmap.js';
 import { regionHeights } from './regionseam.js';
@@ -31,7 +31,7 @@ const FOCUS = new THREE.Vector3();
 // The bake's view of the board: a world unit across (PAN_UNIT), foreshortened down the picture, and how far up the picture a world unit of height goes.
 const DOWN = 0.85, UP = 0.5;
 // As the 3D map's rings (RINGS, in cityReach, which is the board's rx and ry) and its 道路 overview's ribbons and dashes, in world units.
-const RINGS = { hover: [0.76, 0.94], sel: [0.9, 1.1], cand: [0.82, 1.08] }, ROAD = 0.072 * PAN_UNIT, ROAD_EDGE = 0.15 * PAN_UNIT, DASH = 0.12 * PAN_UNIT;
+const RINGS = { hover: [0.76, 0.94], sel: [0.9, 1.1], cand: [0.82, 1.08] };
 const CLEAR = 0.62; // the roads end at the walls: in 3D the town stands in front of them, here they would lie across its roofs
 // The cloth's world width (a little over the 3D plane's up close: this view never gets as near), the least it shows in screen px, and how far its pole goes down the picture.
 // It hangs taller than the 3D plane looks from above, where a flat view would leave a sliver.
@@ -70,7 +70,7 @@ function pictureView(box, project, seats, cities) {
 // pack's game fetches the sand table's board, heights and the town pictures' metadata.
 // With extension regions (data.pack.boards, design §5.5) each region's board answers its own heights and water, and its pictures
 // (tools/assets/maps/bake_strategy_flat.mjs --region) lie beside the original's where flat.json says; a region that fails to load is left out.
-async function packBoard(board, data) {
+async function packBoard(board, data, roadScale) {
   const DIR = flatDir(data);
   const SAND = data.geography?.resources.board?.replace(/\/board\.json$/, '') ?? 'assets/maps/sandtable/board', json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
   const region = (name) => {
@@ -138,7 +138,7 @@ async function packBoard(board, data) {
   const waterAt = waterIndex(regions.length ? [...meta.water, ...regions.flatMap((r) => r.meta.water)] : meta.water, { cell: 0.5, margin: 0.09 }), wetCost = wetCostOf(waterAt);
   const baked = new Set(board.roads.map((r) => `${Math.min(r.a, r.b)}-${Math.max(r.a, r.b)}`));
   for (const c of data.cities) for (const m of neighbours(data,c.id)) if (c.id < m && !baked.has(`${c.id}-${m}`)) {
-    const pts = courseOf(c.id, m, pos, groundY, wetCost), sea = pts.map((q) => heightAt(q.x, q.z) < SEA_Y + 0.01 && !waterAt(q.x, q.z));
+    const pts = courseOf(c.id, m, pos, groundY, wetCost, roadScale), sea = pts.map((q) => heightAt(q.x, q.z) < SEA_Y + 0.01 && !waterAt(q.x, q.z));
     board.roads.push({ a: c.id, b: m, sea, pack: true, p: pts.flatMap((q, i) => project(q.x, Math.max(q.y, sea[i] ? SEA_Y : heightAt(q.x, q.z)), q.z)).map(n) });
   }
   const viewport = pictureView(mapView(data), project, seats, board.cities);
@@ -151,7 +151,8 @@ export async function createStrategyFlat(ctx) {
   const { data, month: start = 2 } = ctx;
   const DIR = flatDir(data);
   const board = await (await fetch(`${DIR}/board.json`)).json();
-  const pack = data.pack || data.geography ? await packBoard(board, data) : null; // a pack that changes no city or road leaves them as they are
+  const road = roadStyle(data), ROAD = road.width * PAN_UNIT, ROAD_EDGE = road.edge * PAN_UNIT, DASH = road.dash * PAN_UNIT;
+  const pack = data.pack || data.geography ? await packBoard(board, data, road.scale) : null; // a pack that changes no city or road leaves them as they are
   const [W, H] = board.size, R = pack?.regions ?? [], cities = [];
   // The view's bounds: the original pictures' board, and each region's window beside it.
   const B = pack?.viewport ?? R.reduce((b, { flat: { rect: [x, y, w, h] } }) => ({ x0: Math.min(b.x0, x), y0: Math.min(b.y0, y), x1: Math.max(b.x1, x + w), y1: Math.max(b.y1, y + h) }), board.bounds);

@@ -1,0 +1,574 @@
+{
+  "matsumae": {
+    "terrain": 23,
+    "entries": {
+      "hirosaki": 18
+    }
+  },
+  "hirosaki": {
+    "terrain": 20,
+    "entries": {
+      "sannohe": 18,
+      "hiyama": 21,
+      "matsumae": 14
+    }
+  },
+  "sannohe": {
+    "terrain": 25,
+    "entries": {
+      "shizukuishi": 26,
+      "hirosaki": 9
+    }
+  },
+  "shizukuishi": {
+    "terrain": 25,
+    "entries": {
+      "hiyama": 9,
+      "teraike": 27,
+      "sannohe": 7
+    }
+  },
+  "hiyama": {
+    "terrain": 13,
+    "entries": {
+      "yokote": 21,
+      "hirosaki": 12,
+      "shizukuishi": 21
+    }
+  },
+  "yokote": {
+    "terrain": 10,
+    "entries": {
+      "yamagata": 15,
+      "teraike": 15,
+      "hiyama": 3
+    }
+  },
+  "teraike": {
+    "terrain": 20,
+    "entries": {
+      "iwadeyama": 21,
+      "odaka": 21,
+      "shizukuishi": 14,
+      "yokote": 14
+    }
+  },
+  "iwadeyama": {
+    "terrain": 28,
+    "entries": {
+      "yamagata": 26,
+      "yonezawa": 26,
+      "teraike": 19
+    }
+  },
+  "yamagata": {
+    "terrain": 10,
+    "entries": {
+      "yonezawa": 15,
+      "shibata": 11,
+      "yokote": 3,
+      "iwadeyama": 3
+    }
+  },
+  "yonezawa": {
+    "terrain": 9,
+    "entries": {
+      "kurokawa": 26,
+      "odaka": 7,
+      "iwadeyama": 6,
+      "yamagata": 6
+    }
+  },
+  "kurokawa": {
+    "terrain": 25,
+    "entries": {
+      "shibata": 9,
+      "shirakawa": 27,
+      "yonezawa": 7
+    }
+  },
+  "odaka": {
+    "terrain": 13,
+    "entries": {
+      "shirakawa": 22,
+      "ota": 22,
+      "teraike": 12,
+      "yonezawa": 8
+    }
+  },
+  "shirakawa": {
+    "terrain": 25,
+    "entries": {
+      "utsunomiya": 26,
+      "ota": 27,
+      "kurokawa": 9,
+      "odaka": 7
+    }
+  },
+  "ota": {
+    "terrain": 23,
+    "entries": {
+      "utsunomiya": 21,
+      "koga": 24,
+      "odaka": 20,
+      "shirakawa": 21,
+      "kururi": 18
+    }
+  },
+  "utsunomiya": {
+    "terrain": 13,
+    "entries": {
+      "minowa": 22,
+      "koga": 22,
+      "shirakawa": 12,
+      "ota": 21
+    }
+  },
+  "koga": {
+    "terrain": 10,
+    "entries": {
+      "edo": 15,
+      "kawagoe": 11,
+      "ota": 15,
+      "utsunomiya": 3
+    }
+  },
+  "edo": {
+    "terrain": 10,
+    "entries": {
+      "kururi": 15,
+      "kawagoe": 3,
+      "odawara": 11,
+      "koga": 3
+    }
+  },
+  "kururi": {
+    "terrain": 12,
+    "entries": {
+      "ota": 4,
+      "edo": 8
+    }
+  },
+  "kawagoe": {
+    "terrain": 10,
+    "entries": {
+      "minowa": 3,
+      "odawara": 15,
+      "koga": 15,
+      "edo": 15
+    }
+  },
+  "odawara": {
+    "terrain": 25,
+    "entries": {
+      "kofu": 9,
+      "sunpu": 26,
+      "edo": 7,
+      "kawagoe": 7
+    }
+  },
+  "minowa": {
+    "terrain": 25,
+    "entries": {
+      "usui": 9,
+      "kasugayama": 9,
+      "utsunomiya": 7,
+      "kawagoe": 27
+    }
+  },
+  "usui": {
+    "terrain": 25,
+    "entries": {
+      "ueda": 26,
+      "minowa": 27
+    }
+  },
+  "shibata": {
+    "terrain": 10,
+    "entries": {
+      "kasugayama": 11,
+      "yamagata": 15,
+      "kurokawa": 15
+    }
+  },
+  "kasugayama": {
+    "terrain": 25,
+    "entries": {
+      "kaizu": 26,
+      "toyama": 26,
+      "minowa": 27,
+      "shibata": 7
+    }
+  },
+  "kaizu": {
+    "terrain": 10,
+    "entries": {
+      "ueda": 15,
+      "fukashi": 11,
+      "kasugayama": 3
+    }
+  },
+  "ueda": {
+    "terrain": 25,
+    "entries": {
+      "kofu": 27,
+      "fukashi": 26,
+      "usui": 7,
+      "kaizu": 9
+    }
+  },
+  "kofu": {
+    "terrain": 25,
+    "entries": {
+      "sunpu": 26,
+      "takato": 9,
+      "odawara": 27,
+      "ueda": 9
+    }
+  },
+  "fukashi": {
+    "terrain": 21,
+    "entries": {
+      "takato": 20,
+      "toyama": 13,
+      "kaizu": 12,
+      "ueda": 12
+    }
+  },
+  "takato": {
+    "terrain": 25,
+    "entries": {
+      "gifu": 26,
+      "okazaki": 26,
+      "kofu": 27,
+      "fukashi": 9
+    }
+  },
+  "sunpu": {
+    "terrain": 10,
+    "entries": {
+      "hikuma": 11,
+      "odawara": 15,
+      "kofu": 3
+    }
+  },
+  "hikuma": {
+    "terrain": 13,
+    "entries": {
+      "okazaki": 8,
+      "sunpu": 12
+    }
+  },
+  "okazaki": {
+    "terrain": 10,
+    "entries": {
+      "kiyosu": 3,
+      "takato": 3,
+      "hikuma": 15
+    }
+  },
+  "kiyosu": {
+    "terrain": 20,
+    "entries": {
+      "gifu": 14,
+      "ise": 21,
+      "okazaki": 18
+    }
+  },
+  "gifu": {
+    "terrain": 25,
+    "entries": {
+      "gujo": 7,
+      "sekigahara": 26,
+      "takato": 7,
+      "kiyosu": 27
+    }
+  },
+  "gujo": {
+    "terrain": 25,
+    "entries": {
+      "toyama": 7,
+      "ichijodani": 9,
+      "gifu": 26
+    }
+  },
+  "toyama": {
+    "terrain": 25,
+    "entries": {
+      "kanazawa": 26,
+      "kasugayama": 7,
+      "fukashi": 27,
+      "gujo": 26
+    }
+  },
+  "kanazawa": {
+    "terrain": 10,
+    "entries": {
+      "ichijodani": 11,
+      "toyama": 15
+    }
+  },
+  "ichijodani": {
+    "terrain": 9,
+    "entries": {
+      "odani": 26,
+      "wakasa": 26,
+      "gujo": 7,
+      "kanazawa": 6
+    }
+  },
+  "odani": {
+    "terrain": 9,
+    "entries": {
+      "sekigahara": 7,
+      "kyoto": 26,
+      "ichijodani": 6
+    }
+  },
+  "sekigahara": {
+    "terrain": 25,
+    "entries": {
+      "kyoto": 26,
+      "ise": 27,
+      "gifu": 7,
+      "odani": 9
+    }
+  },
+  "ise": {
+    "terrain": 21,
+    "entries": {
+      "nara": 22,
+      "kiyosu": 12,
+      "sekigahara": 13
+    }
+  },
+  "kyoto": {
+    "terrain": 21,
+    "entries": {
+      "nara": 20,
+      "osaka": 22,
+      "tanba": 22,
+      "wakasa": 13,
+      "odani": 12,
+      "sekigahara": 12
+    }
+  },
+  "wakasa": {
+    "terrain": 23,
+    "entries": {
+      "tanba": 24,
+      "ichijodani": 20,
+      "kyoto": 18
+    }
+  },
+  "tanba": {
+    "terrain": 25,
+    "entries": {
+      "himeji": 26,
+      "tottori": 9,
+      "kyoto": 27,
+      "wakasa": 7
+    }
+  },
+  "nara": {
+    "terrain": 12,
+    "entries": {
+      "osaka": 8,
+      "saika": 13,
+      "ise": 4,
+      "kyoto": 8
+    }
+  },
+  "osaka": {
+    "terrain": 10,
+    "entries": {
+      "saika": 15,
+      "himeji": 11,
+      "kyoto": 3,
+      "nara": 15
+    }
+  },
+  "saika": {
+    "terrain": 12,
+    "entries": {
+      "shozui": 13,
+      "nara": 4,
+      "osaka": 4
+    }
+  },
+  "himeji": {
+    "terrain": 20,
+    "entries": {
+      "tottori": 14,
+      "okayama": 21,
+      "shozui": 21,
+      "tanba": 16,
+      "osaka": 18
+    }
+  },
+  "tottori": {
+    "terrain": 25,
+    "entries": {
+      "toda": 26,
+      "okayama": 26,
+      "tanba": 27,
+      "himeji": 27
+    }
+  },
+  "okayama": {
+    "terrain": 10,
+    "entries": {
+      "koriyama": 11,
+      "sanuki": 15,
+      "himeji": 15,
+      "tottori": 3
+    }
+  },
+  "toda": {
+    "terrain": 28,
+    "entries": {
+      "koriyama": 26,
+      "yamaguchi": 26,
+      "tottori": 19
+    }
+  },
+  "koriyama": {
+    "terrain": 9,
+    "entries": {
+      "yamaguchi": 26,
+      "yuzuki": 7,
+      "okayama": 7,
+      "toda": 6
+    }
+  },
+  "yamaguchi": {
+    "terrain": 21,
+    "entries": {
+      "shimonoseki": 22,
+      "toda": 12,
+      "koriyama": 12
+    }
+  },
+  "shimonoseki": {
+    "terrain": 10,
+    "entries": {
+      "kokura": 11,
+      "yamaguchi": 15
+    }
+  },
+  "shozui": {
+    "terrain": 10,
+    "entries": {
+      "sanuki": 11,
+      "oko": 11,
+      "saika": 15,
+      "himeji": 3
+    }
+  },
+  "sanuki": {
+    "terrain": 20,
+    "entries": {
+      "yuzuki": 21,
+      "okayama": 14,
+      "shozui": 18
+    }
+  },
+  "yuzuki": {
+    "terrain": 9,
+    "entries": {
+      "oko": 7,
+      "funai": 26,
+      "koriyama": 6,
+      "sanuki": 6,
+      "nakamura": 7
+    }
+  },
+  "oko": {
+    "terrain": 13,
+    "entries": {
+      "nakamura": 22,
+      "shozui": 12,
+      "yuzuki": 8
+    }
+  },
+  "nakamura": {
+    "terrain": 15,
+    "entries": {
+      "yuzuki": 10,
+      "oko": 10
+    }
+  },
+  "kokura": {
+    "terrain": 13,
+    "entries": {
+      "dazaifu": 22,
+      "funai": 21,
+      "shimonoseki": 12
+    }
+  },
+  "dazaifu": {
+    "terrain": 13,
+    "entries": {
+      "saga": 22,
+      "kumamoto": 21,
+      "kokura": 12
+    }
+  },
+  "saga": {
+    "terrain": 13,
+    "entries": {
+      "omura": 22,
+      "kumamoto": 21,
+      "dazaifu": 12
+    }
+  },
+  "omura": {
+    "terrain": 10,
+    "entries": {
+      "kumamoto": 15,
+      "saga": 3
+    }
+  },
+  "funai": {
+    "terrain": 10,
+    "entries": {
+      "kumamoto": 11,
+      "tonokori": 15,
+      "yuzuki": 15,
+      "kokura": 3
+    }
+  },
+  "kumamoto": {
+    "terrain": 21,
+    "entries": {
+      "hitoyoshi": 20,
+      "dazaifu": 13,
+      "saga": 13,
+      "omura": 22,
+      "funai": 12
+    }
+  },
+  "hitoyoshi": {
+    "terrain": 9,
+    "entries": {
+      "tonokori": 7,
+      "kagoshima": 26,
+      "kumamoto": 6
+    }
+  },
+  "tonokori": {
+    "terrain": 13,
+    "entries": {
+      "kagoshima": 22,
+      "funai": 12,
+      "hitoyoshi": 8
+    }
+  },
+  "kagoshima": {
+    "terrain": 26,
+    "entries": {
+      "hitoyoshi": 9,
+      "tonokori": 25
+    }
+  }
+}

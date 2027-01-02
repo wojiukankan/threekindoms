@@ -1650,6 +1650,11 @@ body:not(.phone) .setup .rulers.many-houses {
   overflow-y:auto; min-height:160px; grid-auto-rows:minmax(212px,auto);
   grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); align-content:start;
 }
+/* Keep four to six full-width characters on one line in compact ruler cards. */
+.setup .many-houses .ruler b:is(:lang(zh),:lang(ja)) {
+  font-size:clamp(15px, calc(90px / var(--glyphs)), 22px); letter-spacing:0;
+}
+body:not(.phone) .many-houses .ruler .rstat { font-size:13px; gap:4px; }
 .legend.many-houses { max-height:40vh; overflow-y:auto; }
 
 /* Independent campaign preview. Each pane scrolls separately on short screens. */
