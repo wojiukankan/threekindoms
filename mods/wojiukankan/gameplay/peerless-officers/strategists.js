@@ -19,7 +19,14 @@ export function registerStrategists(mod) {
         if (id===0 && result.hit) field.addWarEffect(burning,{target,caster:unit});
       },
     }},
-    lastPlan:{modifiers:{'war.strategyRetryChance':()=>100}},
+    lastPlan:{modifiers:{
+      'war.strategyRetryChance':()=>100,
+      'war.strategyRepeatChance':(chance,{target,result})=>{
+        // Rockfall can hit both HP and troops. Count targets, not damage entries.
+        const hits=result.hits;
+        return hits.some(h=>h.soldiers!=null || h.hp!=null) && hits.every(h=>h.u===target) ? 100 : chance;
+      },
+    }},
     venom:{on:{
       'war.strategyUsed':({field,unit,result})=>{
         // 倒戈 has already changed the target's side by this point.

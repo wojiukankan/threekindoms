@@ -32,7 +32,11 @@ function extendFire({id,field,target,previous,officerId,traits}) {
   const extra = id === 14 ? field.component(target,true) :
     field.side(target.side).filter(v=>id === 0 ? field.adjacent(v,target) : field.dist(v,target) === 1);
   const seen = new Set(previous.map(row=>row.unit ?? row));
-  return previous.concat(extra.filter(unit=>!seen.has(unit)).map(unit=>({unit,scale:id === 0 ? 0.5 : 1})));
+  const area = previous.concat(extra.filter(unit=>!seen.has(unit)).map(unit=>({unit,scale:1})));
+  if (id !== 7) return area;
+  // Wildfire boosts the primary, original cross and new diagonals alike.
+  if (!seen.has(target)) area.unshift({unit:target,scale:1});
+  return area.map(row=>({unit:row.unit ?? row,scale:(row.scale ?? 1)*1.5}));
 }
 
 export function register(mod) {

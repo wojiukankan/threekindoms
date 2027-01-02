@@ -289,21 +289,37 @@ function war(g) {
   field.r=()=>0;
   return {field,u,t,others};
 }
-test('peerless: Zhou Yu reaches eight, projects a cross, a square or a diagonal chain, and Sima Yi halves odds',async()=>{
+test('peerless: Zhou Yu keeps eight range and stacks his fire damage with Sima Yi’s splash protection',async()=>{
   const g=await start(), {field:f,u,t,others:[near,diag,far]}=war(g);
-  assert.equal(f.strategyRange(u,0),8);
-  assert.equal(f.strategyRange(u,5),8);
+  for (const id of [0,5,7,14]) assert.equal(f.strategyRange(u,id),8);
   assert.equal(f.strategyRange(u,3),5);
   assert.equal(f.canCast(u,0,t),true);
   Object.assign(diag,{x:12,y:7});
   Object.assign(far,{x:13,y:8});
-  assert.deepEqual(f.strategyTargets(u,0,t),[{unit:t,scale:1},{unit:near,scale:0.25}]);
-  assert.deepEqual(f.strategyTargets(u,7,t).map(r=>r.unit),[t,near,diag]);
+  assert.deepEqual(f.strategyTargets(u,0,t),[{unit:t,scale:1},{unit:near,scale:0.5}]);
+  assert.deepEqual(f.strategyTargets(u,7,t),[{unit:t,scale:1.5},{unit:near,scale:0.75},{unit:diag,scale:0.75}]);
   assert.deepEqual(f.strategyTargets(u,14,t).map(r=>r.unit),[t,near,diag,far]);
-  const r=f.cast(u,0,t);
-  assert.equal(r.hits.length,2);
-  assert.equal(r.hits[1].soldiers,-Math.floor(-r.hits[0].soldiers/4));
+  assert.deepEqual(f.cast(u,0,t).hits.map(h=>h.soldiers),[-175,-87]);
   assert.equal(f.pool.att,44);
+  assert.deepEqual(f.cast(u,7,t).hits.map(h=>h.soldiers),[-262,-131,-131]);
+  assert.deepEqual(f.cast(u,14,t).hits.map(h=>h.soldiers),[-285,-142,-142,-142]);
+  f.chest('def').rice=1000;
+  assert.deepEqual(f.cast(u,5,t).hits,[{u:t,rice:-119}]);
+});
+
+test('peerless: Zhou Yu deals full Fire damage on the cross and 150% Wildfire damage on all nine cells',async()=>{
+  const g=await start(), {field:f,u,t}=war(g);
+  const foes=g.officers.filter(o=>o.id!==u.id && o.id!==who('sima_yi')).slice(0,9).map((o,i)=>{
+    o.soldiers=1000;
+    return {...t,id:o.id,x:t.x+i%3-1,y:t.y+Math.floor(i/3)-1,commander:i===4};
+  });
+  f.units=[u,...foes];
+  const center=foes[4];
+  assert.deepEqual(f.strategyTargets(u,0,center).map(r=>r.scale),Array(5).fill(1));
+  assert.deepEqual(f.cast(u,0,center).hits.map(h=>h.soldiers),Array(5).fill(-175));
+  assert.deepEqual(f.strategyTargets(u,7,center).map(r=>r.scale),Array(9).fill(1.5));
+  assert.deepEqual(f.cast(u,7,center).hits.map(h=>h.soldiers),Array(9).fill(-262));
+  assert.equal(f.pool.att,36);
 });
 
 test('peerless: Sima Yi shields an allied primary at diagonal distance two, never across sides or after departure',async()=>{

@@ -39,6 +39,8 @@ test('both installed bundles expose actual traits, title progress, troop editor 
   const detail=name=>traits.find(row=>row[0]===name)?.[3];
   assert.match(detail('许褚'),/120%.*60%.*不影响.*单挑/);
   assert.match(detail('陆逊'),/仅火计.*主目标.*10%.*不蔓延/);
+  assert.match(detail('周瑜'),/火计.*100%.*共杀.*九宫格.*\+50%.*劫火.*伤害不变/);
+  assert.match(detail('郭嘉'),/未命中.*重试.*单体伤害计策.*免费追加.*不再触发/);
   assert.match(detail('刘备'),/1 本命令书.*诱纳判定 \+12.*80/);
   assert.match(detail('曹操'),/15%.*30%/);
   assert.equal(detail('孙坚'),undefined);
