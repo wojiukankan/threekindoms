@@ -306,6 +306,7 @@ export const Field = ruleClass('Field', class Field {
     for (const [u, info] of [[a, res.a], [d, res.d]]) {
       const o = this.O(u.id);
       const before = o.hp;
+      if (this.war.losses) this.war.losses[u.side] += Math.max(0,o.soldiers-info.soldiers);
       o.soldiers = info.soldiers; o.hp = info.hp;
       if (o.hp < before) mods.emit('officer.injured',this.g,{officer:o,before,loss:before-o.hp,source:'battle',war:this.war});
       // A general slain in the 白兵 or its 单挑 pays the one who faced him floor((武力 + 智力) / 2), whatever experience he had
@@ -623,6 +624,7 @@ export const Field = ruleClass('Field', class Field {
     const loss = (v, n) => {
       const o = this.O(v.id), d = Math.min(o.soldiers, effect(v,'soldiers',n));
       o.soldiers -= d;
+      if (this.war.losses && d>0) this.war.losses[v.side] += d;
       // Level up between targets, paying only for this target's actual loss.
       if (d) { effective = true; addExp(this.g, u.id, Math.floor(d / 2)); }
       hits.push({ u: v, soldiers: -d });
@@ -764,6 +766,7 @@ export const Field = ruleClass('Field', class Field {
       ? this.adjust('war.strategyTickDamage',amount,unit,{id,target,key:'soldiers'}) : amount;
     const damage = Number.isFinite(loss) ? Math.min(o.soldiers,Math.max(0,Math.floor(loss))) : 0;
     o.soldiers -= damage;
+    if (this.war.losses) this.war.losses[target.side] += damage;
     return damage;
   }
   legacyQimen(u) { return u.qimenCaster==null || u.qimenCaster===entityId('officers',legacyCaster); }

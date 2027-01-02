@@ -119,6 +119,7 @@
 | `officer.expGain` | `officer` | 调整 `addExp` 入账前的经验。内部值 50 对应界面 1 点，修改后再判断是否升级。 |
 | `unit.actionCount` | `battle, unit` | 白兵单位行动次数，返回结果向下取整。 |
 | `battle.damage` | `battle, attacker, target, ranged` | 白兵攻击在攻防、兵种修正后、扣血前的伤害。最后向下取整且不低于 0。 |
+| `war.reserveReward` | `side, city, faction, enemyLosses, ownLosses, losses, war, settlement` | [战争实际兵损和预备兵奖励](war-losses.md)。在胜方战城入库一次，战后可读 `result.reserveReward.gain`。 |
 | `battle.morale` | `battle, side` | 白兵使用士气效果时增加的数值，传入的是增量。 |
 
 <a id="rules"></a>
