@@ -66,7 +66,7 @@
  "rules.ally_willing": "{house}愿意结盟",
  "rules.ally_no_gold": "金不足，同盟未成",
  "rules.ally_no_rice": "米不足，同盟未成",
- "rules.ally_made": "与{house}结成同盟（12个月）",
+ "rules.ally_made": "与{house}结成同盟（{months}个月）",
  "rules.ally_broken": "与{house}的同盟已经废除",
  "rules.city_full": "本城武将已满",
  "rules.lure_ruler": "无法诱纳君主",

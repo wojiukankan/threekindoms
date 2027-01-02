@@ -68,7 +68,7 @@
  "rules.ally_willing": "{house} is willing to ally",
  "rules.ally_no_gold": "Not enough gold; no alliance",
  "rules.ally_no_rice": "Not enough rice; no alliance",
- "rules.ally_made": "Allied with {house} (12 months)",
+ "rules.ally_made": "Allied with {house} ({months} months)",
  "rules.ally_broken": "The alliance with {house} has ended",
  "rules.city_full": "This city already has 10 officers",
  "rules.lure_ruler": "Cannot entice a ruler",

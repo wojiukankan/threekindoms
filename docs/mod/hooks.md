@@ -237,7 +237,7 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `command.before` | 事件。在进入指令函数前通知，返回值不影响执行。 |
 | `command.failed` | 事件。不可执行、判定失败、招募被拒、搜索落空等情况，传入 `result`。 |
 | `command.after` | 事件。执行结束时传入 `result, success`，失败也会通知。实际开发收益仍看 `city.developed.gain`。 |
-| `command.cost` | 数值。按 `resource` 分金、米，修改开发、防灾、施舍、赏金、读书、治疗、购买装备、雇用的实付消耗。开发的原投入仍用于计算效果。搜索到付费录用时，报价和扣费都会查询 `hire` 费用。回调应保持无副作用，调用 `G.hire` 仍传搜索结果的原价 `price`，避免重复打折。 |
+| `command.cost` | 数值。按 `resource` 分金、米，修改开发、防灾、施舍、赏金、读书、治疗、购买装备、雇用和结盟的实付消耗。开发的原投入仍用于计算效果。搜索到付费录用时，报价和扣费都会查询 `hire` 费用。回调应保持无副作用，调用 `G.hire` 仍传搜索结果的原价 `price`，避免重复打折。 |
 | `command.bookCost` | 数值。玩家指令栏每次的书本消耗，非负整数，0 为免费。批量按次数累计，军团和电脑自行管理行动预算。 |
 | `command.successRate` | 数值。修改同盟报价、诱纳、离间和招募的判定阈值。招募用 `action: "hire"`，`target` 是候选人编号。玩家和军团只在搜索遇到有心向的武将时判定，原值为 87.5 或 18.75。未改动时保留原版抽签。电脑按每名候选人的原判定值查询，执行人是太守。直接加入、自动投奔和付费雇用没有这次判定。 |
 | `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。玩家、军团和电脑读书都传 `school`。连续读书的费用预估也会用每次的最低收益查询，回调中请勿改动存档或抽签。 |
@@ -305,10 +305,12 @@ mod.modify('city.transportLoss', (loss, { resource, amount }) =>
 | `faction.relationship` | 数值 | 按 `faction, target` 查询当前有效同盟月数。大于 0 时视为友军，用于出征判断、电脑目标、军团和势力栏。按方向查询，想让两边都停战需覆盖两个方向。外交菜单仍以实际条约为准。 |
 | `diplomacy.before` | 事件或规则 | 外交尝试前先发事件，再查同名规则。用 `mod.on` 观察，用 `mod.rules.register` 返回 false 或原因文字可让该次尝试不执行。默认允许。 |
 | `diplomacy.after` | 事件 | 每次尝试结束后提供 `result, success`，成功与否都可以记录。 |
-| `alliance.duration` | 数值 | 签约时修改期限，单位为月。玩家原值 12，电脑主动签约原值 10。双方写入同一个值。 |
-| `alliance.created` | 事件 | 双方条约写入后收到 `faction, target, duration, source`。只在期限大于 0 时通知。 |
+| `alliance.duration` | 数值 | 修改期限，单位为月。玩家付款时查询，电脑提出同盟时查询一次，实际签约沿用该期限。对方可能拒绝，请勿在此发放结盟奖励。玩家原值 12，电脑主动签约原值 10。回调收到 `faction, target, source, executor`。玩家的执行人是付款时传入的使者，电脑是君主。双方写入同一个值。 |
+| `alliance.created` | 事件 | 双方条约写入后收到 `faction, target, duration, source, executor`。由模组直接设立的同盟可以没有执行人。只在期限大于 0 时通知。 |
 | `alliance.broken` | 事件 | 主动解除已有条约后收到 `faction, target, remaining`。remaining 是解除前还剩几个月。 |
 | `alliance.expired` | 事件 | 换月扣减期限后，每对到期势力只通知一次，`faction` 为较小编号，`target` 为较大编号。 |
+
+结盟报价走 `command.cost` 的 `alliance` 动作。`resource` 为 `gold` 或 `rice`。玩家用 `G.allianceOffer` 获得已修正的 `quote`，调用 `G.payAlliance` 时直接传这个数和同一名使者，不会重复打折。电脑按原版实际转移的低字节金额询价。报价不变时保留原版的全额库存检查，报价变化后按新金额检查库存、显示和支付。
 
 外交的 `action` 包括 `alliance`（提议）、`payAlliance`（玩家付款）、`breakAlliance`（解约）、`lure`（诱纳）、`sow`（离间）。前 3 种的 `target` 是势力编号，后 2 种是武将编号。提议成功只代表对方报了价。统计正式结盟次数时只订阅 `alliance.created`，避免把提议和付款算两次。
 

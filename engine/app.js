@@ -4497,8 +4497,8 @@ const io = {
     if (!budget?.announced) await message(t('io.invaded_title'), `${tn('io.invaded', w.att.ids.length, { house: factionName(w.attacker), lead: name(w.att.ids[0]), troops, from: cityName(w.from), city: cityName(w.city) })}${gov != null ? t('io.invaded_gov', { who: name(gov) }) : ''}`, gov, 'angry');
     await fieldWar(w, 'def', { after: { kind: 'def', faction: budget?.faction ?? w.attacker, pts: budget?.pts ?? 0 } });
   },
-  async allianceOffer(f, kind, amount) {
-    const yes = await confirmBox(t('io.ally_envoy_title'), t(kind === 'gold' ? 'io.ally_offer_gold' : 'io.ally_offer_rice', { house: factionName(f), n: amount }));
+  async allianceOffer(f, kind, amount, months = 10) {
+    const yes = await confirmBox(t('io.ally_envoy_title'), t(kind === 'gold' ? 'io.ally_offer_gold' : 'io.ally_offer_rice', { house: factionName(f), n: amount, months }));
     if (yes) await message(actName('alliance'), t('io.ally_done', { house: factionName(f) }), g.factions[g.player].ruler, 'joy'); // 喜 (bank 28 $D2BA)
     return yes;
   },

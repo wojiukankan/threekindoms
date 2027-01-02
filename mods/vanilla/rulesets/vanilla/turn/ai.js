@@ -1,7 +1,7 @@
 import { bindRule, rule } from '../../../../../engine/core/ruleset.js';
 import { canInvade, debutYear } from '../balance.js';
-import { aiAttempt, endDiplomacy, relationship, treaty } from '../relations.js';
-import { effect, successRate } from '../command-hooks.js';
+import { aiAttempt, endDiplomacy, relationship, proposeTreaty } from '../relations.js';
+import { commandCost, effect, successRate } from '../command-hooks.js';
 import { draftRate, cityCap, resourceGain, delivered, civilGain } from '../city-hooks.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
@@ -751,14 +751,19 @@ async function ally(g, f, r, io) {
   if (tc <= mine.length + 2) return;
   const gold = r(100) < 50, amount = (3 * tc + 7) * (gold ? 4 : 6), kind = gold ? 'gold' : 'rice';
   const home = officerCity(g, fac.ruler);
-  if (!home || home[kind] < amount) return;
-  const detail = {action:'alliance',faction:f,executor:fac.ruler,target,city:home,kind,cost:amount & 255};
+  if (!home) return;
+  // Vanilla tests the whole amount but offers and pays only the low byte.
+  // If a modifier changes the quote, use its actual cost for all three.
+  const quote = amount & 255;
+  const paid = commandCost(g,quote,'alliance',home,fac.ruler,'ai',kind);
+  if (home[kind] < (paid === quote ? amount : paid)) return;
+  const detail = {action:'alliance',faction:f,executor:fac.ruler,target,city:home,kind,cost:paid};
   if (!aiAttempt(g,detail)) return;
-  const accepted = g.factions[target].ai ? true : await io.allianceOffer(f, kind, amount & 255);
+  const proposal = proposeTreaty(g,f,target,10,'ai',fac.ruler);
+  const accepted = g.factions[target].ai ? true : await io.allianceOffer(f, kind, paid, proposal.duration);
   if (!accepted) return endDiplomacy(g,detail,{ok:true,failed:true},false);
-  const paid = amount & 255; // only the low byte is transferred (原版缺陷)
   home[kind] -= paid; const dst = officerCity(g, g.factions[target].ruler); if (dst) dst[kind] = Math.min(9999, dst[kind] + paid);
-  treaty(g,f,target,10,'ai');
+  proposal.sign();
   endDiplomacy(g,detail,{ok:true},true);
   mods.emit('mission.success', g, { executor:fac.ruler, action:'ally', source:'ai' });
   await io.event({ type: 'aiAlliance', faction: f, target });
