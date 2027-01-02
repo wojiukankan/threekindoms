@@ -1,7 +1,7 @@
 import { bindRule, rule } from '../../../../../engine/core/ruleset.js';
 import { canInvade, debutYear } from '../balance.js';
 import { aiAttempt, endDiplomacy, relationship, treaty } from '../relations.js';
-import { successRate } from '../command-hooks.js';
+import { effect, successRate } from '../command-hooks.js';
 import { draftRate, cityCap, resourceGain, delivered, civilGain } from '../city-hooks.js';
 import { mods } from '../../../../../engine/mod/runtime.js';
 // Strategic AI (6.5). Budget = command books × 10 points; the main dispatch draws 0–15 against the
@@ -193,13 +193,13 @@ export const housekeeping = rule('housekeeping', function housekeeping(g, f, r, 
         const o = g.officers[id];
         if (debutYear(g,id) > g.year) break;
         if (o.status !== UNAPPEARED) continue;
-        if (r(100) < (aff.includes(id) ? 90 : odds.miss) && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
+        if (r(100) < successRate(g,aff.includes(id) ? 90 : odds.miss,'hire',c,c.officers[0],id,'ai') && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; c.officers.push(id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); break; }
       }
     }
     if (r(100) < odds.ronin && c.officers.length < 10) {
       // C6CC (好战 odds.ronin/roninMiss): every ronin spends its affinity draw (C66F 10/90) before the here-or-adjacent check.
       const near = [c.id, ...roads(c.id)];
-      const o = g.officers.find((x) => x.status === RONIN && r(100) < (aff.includes(x.id) ? 90 : odds.roninMiss) && near.includes(x.loc));
+      const o = g.officers.find((x) => x.status === RONIN && r(100) < successRate(g,aff.includes(x.id) ? 90 : odds.roninMiss,'hire',c,c.officers[0],x.id,'ai') && near.includes(x.loc));
       if (o && allowRecruit(g,c,o)) { mods.emit('officer.beforeRecruit',g,{officer:o,city:c,source:'ai'}); o.status = SERVING; o.loyalty = policy(g, f).recruitLoyalty(g, recruitLoyalty(stat(g,g.officers[ruler],'virtue'), o.loyalty)); c.officers.push(o.id); mods.emit('officer.recruited', g, { officer:o, city:c }); mods.emit('mission.success', g, { executor:c.officers[0], action:'hire', source:'ai' }); }
     }
   }
@@ -613,7 +613,7 @@ export const DO = {
     const id = !studyAllowed(g) ? null : [...c.officers].sort((a, b) => g.officers[a].int - g.officers[b].int).find((x) => g.officers[x].int >= 50 && g.officers[x].int < 80);
     if (id == null) return false;
     const cost = 20 + r(10); if (c.gold < cost) return false;
-    const gain = data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5);
+    const gain = effect(g,data().rules.ai_domestic.study_reward_base_gain[g.level] + r(5),'school',c,id,'ai');
     c.gold -= cost; g.officers[id].int += gain;
     mods.emit('officer.studySuccess', g, { officer:g.officers[id], city:c, source:'ai', result:{ ok:true, gain, cost } });
     return true;

@@ -1,0 +1,11 @@
+{
+  "id": "zhanguo-troops",
+  "name": "name",
+  "description": "description",
+  "author": "author",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "enabledByDefault": false,
+  "labels": "locales/strings.json"
+}

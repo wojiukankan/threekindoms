@@ -1,6 +1,6 @@
 import { rule } from '../../../../engine/core/ruleset.js';
 import { cityCap, civilGain, resourceGain, draftRate, delivered } from './city-hooks.js';
-import { command, commandCost, effect } from './command-hooks.js';
+import { command, commandCost, effect, successRate } from './command-hooks.js';
 import { mods } from '../../../../engine/mod/runtime.js';
 import { t, tn } from '../../../../engine/i18n/i18n.js';
 import { stat, NONE, D, maxHp, rng, roads, name, cityName, equipName, SERVING, UNAPPEARED, RONIN } from '../../../../engine/core/game/context.js';
@@ -311,7 +311,12 @@ function searchOnce(g, cid, executor, source) {
     return { ok: true, offer: cand, price, msg: t('rules.asks_price', { who: name(cand), n: fee }) };
   }
   const pf = preferOf(g, cand);
-  const accept = c.faction === pf ? r(16) >= 2 : r(16) >= 13;
+  // Preserve the original draw when unmodified. A custom percentage may
+  // fall between the original sixteenths, so roll it in hundredths.
+  const threshold = c.faction === pf ? 2 : 13;
+  const base = 100 * (16 - threshold) / 16;
+  const rate = successRate(g,base,'hire',c,executor,cand,source);
+  const accept = rate === base ? r(16) >= threshold : r(10000) >= 10000 - Math.round(rate*100);
   if (accept) { join(g, cid, cand,source); return { ok: true, msg: t('rules.virtue_join', { who: name(cand) }), joined: cand }; }
   return { ok: true, msg: t('rules.refused', { who: name(cand) }), refused: cand };
 }

@@ -239,8 +239,8 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 | `command.after` | 事件。执行结束时传入 `result, success`，失败也会通知。实际开发收益仍看 `city.developed.gain`。 |
 | `command.cost` | 数值。按 `resource` 分金、米，修改开发、防灾、施舍、赏金、读书、治疗、购买装备、雇用的实付消耗。开发的原投入仍用于计算效果。搜索到付费录用时，报价和扣费都会查询 `hire` 费用。回调应保持无副作用，调用 `G.hire` 仍传搜索结果的原价 `price`，避免重复打折。 |
 | `command.bookCost` | 数值。玩家指令栏每次的书本消耗，非负整数，0 为免费。批量按次数累计，军团和电脑自行管理行动预算。 |
-| `command.successRate` | 数值。修改同盟报价、诱纳、离间的随机判定阈值。原版仍按原有随机表抽取。 |
-| `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。 |
+| `command.successRate` | 数值。修改同盟报价、诱纳、离间和招募的判定阈值。招募用 `action: "hire"`，`target` 是候选人编号。玩家和军团只在搜索遇到有心向的武将时判定，原值为 87.5 或 18.75。未改动时保留原版抽签。电脑按每名候选人的原判定值查询，执行人是太守。直接加入、自动投奔和付费雇用没有这次判定。 |
+| `command.effect` | 数值。修改开发、防灾、施舍、赏赐、读书、治疗、离间的增量。开发类之后还会经过 `city.developmentGain`。玩家、军团和电脑读书都传 `school`。连续读书的费用预估也会用每次的最低收益查询，回调中请勿改动存档或抽签。 |
 
 指令事件覆盖 [commands.js](../../mods/vanilla/rulesets/vanilla/commands.js) 的开发、防灾、赏赐、施舍、读书、治疗、征兵、调动、运输、任命、买卖、买装备、搜索和雇用，以及 [diplomacy.js](../../mods/vanilla/rulesets/vanilla/diplomacy.js) 的外交指令。搜索后付费是 `hire`，同盟付款是 `payAlliance`，均不会重复扣书。出征、侦察、记录等界面流程不经过这些指令函数。原版电脑独立行动也不模拟点击指令。查询类回调在预览和结算时可能多次执行，请保持无副作用。
 

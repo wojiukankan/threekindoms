@@ -5,7 +5,7 @@
 // where the next one could not be given (the gold, the books, a cap), and says where and why. Rules only: no rendering.
 import { rule } from '../../../../engine/core/ruleset.js';
 import { name, maxHp } from '../../../../engine/core/game/context.js';
-import { commandCost } from './command-hooks.js';
+import { commandCost, effect } from './command-hooks.js';
 import { studyFee, heal, study, reward, charity, search } from './commands.js';
 import { sow, lure } from './diplomacy.js';
 import { strategy } from './battle/field.js';
@@ -166,7 +166,15 @@ export function castRun(field, u, id, t, n) {
 export const healNeed = rule('healNeed', function healNeed(g, id, until) { const o = g.officers[id]; return until ? Math.ceil((maxHp(o) - o.hp) / 35) : 1; });
 export const studyNeed = rule('studyNeed', function studyNeed(g, id, until, city) {
   let int = g.officers[id].int, n = 0, gold = 0;
-  while (int < 80) { const [cost, base] = studyFee(int); n++; gold += city ? commandCost(g,cost,'school',city,id) : cost; int += base; if (!until) break; }
+  while (int < 80) {
+    const [cost, base] = studyFee(int);
+    n++; gold += city ? commandCost(g,cost,'school',city,id) : cost;
+    if (!until) break;
+    const gain = city ? effect(g,base,'school',city,id) : base;
+    // studyRun stops after a zero-gain lesson.
+    if (!gain) break;
+    int += gain;
+  }
   return { n, gold };
 });
 // Infinity: the least a gift can raise 忠诚 is 0 (a ruler of little 人德 giving little), so only the books bound it.
