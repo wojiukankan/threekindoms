@@ -87,7 +87,7 @@ node tools/validation/run_all_tests.mjs --lanes 3
 
 ```sh
 before=$(mktemp -d)
-git archive HEAD engine mods tools/legacy/game-data.json | tar -x -C "$before"
+git archive HEAD engine mods database tools | tar -x -C "$before"
 node tools/simulation/pack_parity.mjs --before "$before" --seeds 24 --months 120
 node tools/mods/check_saves.mjs "$before"
 ```

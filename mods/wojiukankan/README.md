@@ -2,7 +2,9 @@
 
 在标题页打开「模组管理」，分别勾选需要的玩法，点「应用并重新加载」。内置版默认只开启地图，玩法和剧本可按需开启。导入合集 ZIP 后可以单独开关玩法、地图和剧本。
 
-| 组件 | 使用方式 |
+## 通用玩法
+
+| 玩法 | 使用方式 |
 | --- | --- |
 | [我就看看 · 成长强化](gameplay/growth-stats/readme.md) | 加载即生效。升级增加体力上限，成功读书增加人德。 |
 | [我就看看 · 手动白兵](gameplay/manual-tactical/readme.md) | 进入白兵战后选择「手动」。 |
@@ -13,27 +15,22 @@
 | [我就看看 · 精锐兵种](gameplay/elite-troops/readme.md) | 每种原兵种可自动晋升一队。可在武将资料中逐队手选重步兵、弩兵或骑射兵。 |
 | [我就看看 · 武将封号](gameplay/officer-titles/readme.md) | 查看八类战绩的封号进度，达标自动获封，最多三级。 |
 | [我就看看 · 自建势力](gameplay/founding/readme.md) | 在「新的征程」选择空城，从当年在野武将和自定义武将库中选人。武将库可保存、编辑、删除，下次开局继续使用。 |
-| [我就看看 · 战国名将](gameplay/japan-sengoku-heroes/readme.md) | 日本战国剧本专用，包含六位名将特性、铁炮兵和武将立绘。 |
-
-项目目录为 `wojiukankan`，[整合包 ID](bundle.json) 沿用 `gameplay`。各组件使用各自的 ID、设置和存档字段。已安装的同 ID 组件共用开关，更新、卸载以整合包为单位。
-
-从仓库根目录执行 `node tools/mods/bundle.mjs pack wojiukankan`，生成 `dist/mods/wojiukankan.zip`。单独发布讨伐联盟用 `node tools/mods/bundle.mjs pack coalition`。
 
 ## 日本战国 · 天下布武
 
 从源码打包前，下载[日本战国立绘包](https://github.com/wojiukankan/threekindoms/releases/tag/japan-sengoku-art-v1.0.0)，在仓库根目录执行 `python3 tools/assets/import_pack.py ~/Downloads/japan-sengoku-art-1.0.0.zip`。模组 ZIP 和游戏安装包会带上已导入的图片。使用完整安装包的玩家无需另行下载。
 
-在「模组管理」开启日本列岛地图、战国名将和想玩的年代，应用并重新加载，再点「新的征程」。五个剧本分别存档，进入任一剧本都会加载「战国名将」。
+在「模组管理」开启日本列岛地图、[战国名将](gameplay/japan-sengoku-heroes/readme.md)和想玩的年代，应用并重新加载，再点「新的征程」。五个剧本分别存档，进入任一剧本都会加载「战国名将」。
 
 ### 五个开局
 
 | 剧本 | 可选势力 | 开局在任 | 含后续登场 | 空城 |
 | --- | --- | --- | --- | --- |
-| 1551 · 尾张之虎 | 22 | 117 | 350 | 24 |
-| 1560 · 桶狭间 | 22 | 150 | 335 | 15 |
-| 1570 · 信长包围网 | 20 | 160 | 308 | 7 |
-| 1582 · 本能寺之变 | 20 | 153 | 238 | 9 |
-| 1600 · 关原之战 | 22 | 127 | 155 | 5 |
+| [1551 · 尾张之虎](scenarios/japan-sengoku-1551/README.md) | 22 | 117 | 350 | 24 |
+| [1560 · 桶狭间](scenarios/japan-sengoku-1560/README.md) | 22 | 150 | 335 | 15 |
+| [1570 · 信长包围网](scenarios/japan-sengoku-1570/README.md) | 20 | 160 | 308 | 7 |
+| [1582 · 本能寺之变](scenarios/japan-sengoku-1582/README.md) | 20 | 153 | 238 | 9 |
+| [1600 · 关原之战](scenarios/japan-sengoku-1600/README.md) | 22 | 127 | 155 | 5 |
 
 - **尾张之虎**　信长从那古野一城起家，和北面的斋藤家有一年盟约，西边的伊势尚无主人。
 - **桶狭间**　今川义元、德川家康同驻冈崎。清洲近在眼前，守城的信长有秀吉和柴田胜家相助。
@@ -66,6 +63,12 @@
 
 ## 中国战国 · 七雄争霸
 
-[七雄争霸玩法与剧本说明](zhanguo.md)涵盖 72 城、369 位人物和六个开局。开启中国战国地图、七国军制、七雄名将、合纵连横和想玩的剧本。推荐先玩长平之战。
+[七雄争霸玩法与剧本说明](zhanguo.md)涵盖 72 城、369 位人物和六个开局。开启中国战国地图、[七国军制](gameplay/zhanguo-troops/readme.md)、[七雄名将](gameplay/zhanguo-heroes/readme.md)、[合纵连横](gameplay/zhanguo-leagues/readme.md)和想玩的剧本。推荐先玩长平之战。
 
 从源码打包前，下载[中国战国立绘包](https://github.com/wojiukankan/threekindoms/releases/tag/zhanguo-art-v1.0.0)，在仓库根目录执行 `python3 tools/assets/import_pack.py ~/Downloads/zhanguo-art-1.0.0.zip`。使用已含立绘的游戏或模组 ZIP 时无需再导入。
+
+## 打包与更新
+
+项目目录为 `wojiukankan`，[整合包 ID](bundle.json) 沿用 `gameplay`。各组件使用各自的 ID、设置和存档字段。已安装的同 ID 组件共用开关，更新、卸载以整合包为单位。
+
+从仓库根目录执行 `node tools/mods/bundle.mjs pack wojiukankan`，生成 `dist/mods/wojiukankan.zip`。单独发布讨伐联盟用 `node tools/mods/bundle.mjs pack coalition`。

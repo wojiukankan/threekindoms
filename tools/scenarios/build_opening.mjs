@@ -90,7 +90,7 @@ export function buildOpening(id,out) {
   save(join(dir,'locales/summary.json'),{name:recipe.name,description:recipe.description});
   for(const [lang,strings] of Object.entries(labels)) save(join(dir,'locales',lang+'.json'),strings);
   const doc='# '+recipe.name['zh-Hans']+'\n\n'+recipe.description['zh-Hans']+'\n\n'+recipe.notes+
-    '\n\n在「模组管理」导入 `ctxpilot.zip` 或单独的 `'+id+'.zip`，点「应用并重新加载」，在「新的征程」选择本剧本。复用原版 30 城地图和规则，存档独立。可搭配军团自治、内政经验、成长强化。\n\n'+
+    '\n\n在「模组管理」中开启本剧本，点「应用并重新加载」，在「新的征程」选择本剧本。复用原版 30 城地图和规则，存档独立。可搭配军团自治、内政经验、成长强化。\n\n'+
     '## 来源\n\nCtxPilot · ['+info.project.split('/').pop()+']('+info.project+'/tree/'+info.commit+'/'+info.directory+') · MIT。参考 scenarios.json 第 '+row.id+' 号开局的人物与据点，按 officers.json 和 cities.json 编号对照。兵力、经济、继承与在野人才按本项目重配。没有移植其脚本、素材和事件链。许可原文见随剧本发布的 LICENSE。\n';
   // An explicit standalone export owns its manifest. Refreshing a component never replaces the collection.
   if (out && !existsSync(join(out,'bundle.json'))) {

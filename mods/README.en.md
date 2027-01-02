@@ -1,10 +1,25 @@
-# Writing a data pack (mod)
+# Mods and data packs
 
-Each project under `mods/` declares components in `bundle.json`. Put scripts in `gameplay/<id>/`, maps in `maps/<id>/`, campaigns in `scenarios/<id>/` and data packs in `packs/<id>/`. Build a ZIP with `node tools/mods/bundle.mjs pack <project>`. Output goes to `dist/mods/`.
+[简体中文](README.md) · [Project home](../README.md) · [Data pack format](#data-packs)
 
-[简体中文](README.md)
+## Built-in bundles
 
-[我就看看 · Gameplay and campaigns](wojiukankan/README.md) contains five Japanese campaigns, a map and nine separately switchable mods, including peerless officers, elite troops and officer titles. [jicki · Chronicles of the Rulers](jicki/README.md) adds optional AI combat, city overview and target selection. With [我就看看 · Coalition](wojiukankan/gameplay/coalition/readme.md) enabled, two or more neighboring AI factions can unite for 36 months against a faction that controls at least a third of the cities. [Examples](examples/README.md) includes one skill, two maps, three campaigns, a ruleset and a data pack. Build them with `node tools/mods/bundle.mjs pack wojiukankan` and `node tools/mods/bundle.mjs pack examples`.
+Open the mod manager on the title screen, enable the components you want, then apply and reload. Built-in bundles need no ZIP import. Start a new game to choose a campaign.
+
+| Bundle | Contents |
+| --- | --- |
+| [Vanilla](vanilla/readme.md) | The original 30-city map, the 189 campaign, base rules and seven gameplay options. |
+| [CtxPilot](ctxpilot/README.md) | Seven historical campaigns from 184 to 234 and a gathering of heroes from different eras. |
+| [我就看看](wojiukankan/README.md) | Nine general gameplay mods, six campaigns in [Warring States China](wojiukankan/zhanguo.md) and five in [Sengoku Japan](wojiukankan/README.md#日本战国--天下布武), with their own maps and gameplay. |
+| [jicki](jicki/README.md) | City overview, AI target selection and AI combat improvements. |
+
+## Creating a bundle
+
+Declare components in each project's `bundle.json`. Put scripts in `gameplay/<id>/`, maps in `maps/<id>/`, campaigns in `scenarios/<id>/`, rulesets in `rulesets/<id>/` and data packs in `packs/<id>/`. See the [quick start](../docs/mod/quickstart.md) and [packaging guide](../docs/mod/author-tools.md) in Chinese.
+
+Release builds omit the [examples](examples/README.md). From the repository root, run `node tools/mods/bundle.mjs pack examples` to create `dist/mods/examples.zip` for import. To package another project or a single component, replace `examples` with its directory name or component ID.
+
+## Data packs
 
 A data pack is JSON only. It adds cities, roads, houses (factions) and officers, or changes the opening state of the original cities and officers. It cannot run scripts or change the rules' formulas, and it needs no art pipeline.
 
@@ -36,7 +51,7 @@ node tools/mods/check_pack.mjs --all --index
 
 When a pack fails its checks the game starts without it, and the title screen's notice lists only the first 12 problems. Run `check_pack.mjs` above to see them all.
 
-Data packs are still experimental: since 0.3.7 the title screen shows the data pack button only with `?packs` in the address, or while a pack is installed (so you can switch back to the base game).
+Enable a pack in the mod manager and reload to show the data pack button on the title screen. It also appears when a pack is active. In the browser, add `?packs` to show it directly. Choose the base game to switch back.
 
 The desktop build reads packs from "Documents/Three Kingdoms HD-2D/mods/", but cannot select them while the button is hidden. Android also loads installed ZIP bundles.
 

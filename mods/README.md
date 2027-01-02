@@ -1,66 +1,33 @@
-# MOD 项目与数据包
+# 模组与数据包
 
-[English](README.en.md)
+[English](README.en.md) · [返回项目首页](../README.md) · [安装与更新](../README.md#安装模组) · [制作第一个模组](../docs/mod/quickstart.md) · [数据包格式](#地图数据包)
 
-每个项目使用独立目录，在根目录放 `bundle.json`。玩法放 `gameplay/<id>/`，地图放 `maps/<id>/`，剧本放 `scenarios/<id>/`，数据包放 `packs/<id>/`。原版规则由 [vanilla](vanilla/bundle.json) 的 rulesets 提供。公共模板和美术继续使用仓库根目录的 database 和 assets。
+## 内置合集
 
-- [玩法制作](../docs/mod/development.md) · [关羽火攻示例](examples/gameplay/skill-demo/readme.md)
-- [地图与剧本制作](../docs/mod/map-scenario-tools.md) · [十城试局](examples/scenarios/sample-10/README.md) · [32 城示例](examples/scenarios/sample-32/README.md)
-- [单包与合集打包](../docs/mod/author-tools.md) · [游戏内安装](../docs/mod/zip.md)
+在标题画面打开「模组管理」，选择合集，开启想玩的内容，点「应用并重新加载」。内置内容无需导入 ZIP。重载后到「新的征程」选剧本。
 
-[示例合集](examples/README.md)把关羽火攻、三个测试剧本、两张地图、速战规则、加城数据包放在同一项目。运行 `node tools/mods/bundle.mjs pack examples` 可打成一个 ZIP。
+| 合集 | 内容 |
+| --- | --- |
+| [原版](vanilla/readme.md) | 30 城地图、189 年「群雄并起」、基础规则和七项原版玩法。 |
+| [CtxPilot · 八剧本合集](ctxpilot/README.md) | 从黄巾之乱到五丈原的七个历史开局，以及跨年代的英雄集结。 |
+| [我就看看 · 玩法与剧本合集](wojiukankan/README.md) | 九项通用玩法、[中国战国](wojiukankan/zhanguo.md)六个开局、[日本战国](wojiukankan/README.md#日本战国--天下布武)五个开局和配套玩法。 |
+| [jicki · 君主列传](jicki/README.md) | 城池总览、电脑择城优化、电脑战斗强化，可分别开启。 |
 
-## 可选剧本
+[开发示例](examples/README.md)包含关羽火攻、两张地图、三个剧本、速战规则和加城数据包。正式发布版不含示例，可自行打包导入。
 
-[CtxPilot · 八剧本合集](ctxpilot/README.md)使用原版 30 城地图。打开「模组管理 → 导入整合包 ZIP」，选择 `ctxpilot.zip`，点「应用并重新加载」，再到「新的征程」选择剧本。八个剧本各自存档，从单包换成合集后仍可继续原来的记录。原版 189 年开局始终可用。运行源码时加 `?scenarios` 可以预览全部剧本。
+## 制作与发布
 
-| 剧本 | 势力 | 开局局势 |
-| --- | ---: | --- |
-| [CtxPilot · 英雄集结](ctxpilot/scenarios/heroes-gathering/README.md) | 4 | 跨年代名将同场，关闭自然死亡 |
-| [CtxPilot · 184 黄巾之乱](ctxpilot/scenarios/yellow-turbans-184/README.md) | 3 | 皇甫嵩两线用兵，张角兄弟南下，韩遂从西侧进攻 |
-| [CtxPilot · 190 关东义兵](ctxpilot/scenarios/coalition-190/README.md) | 4 | 三家结盟一年，合攻董卓 |
-| [CtxPilot · 194 群雄逐鹿](ctxpilot/scenarios/rivals-194/README.md) | 7 | 吕布与曹操隔路对峙，刘备在徐州辅佐陶谦 |
-| [CtxPilot · 200 官渡对峙](ctxpilot/scenarios/guandu-200/README.md) | 7 | 刘备、张飞投袁绍，关羽随曹操守许都 |
-| [CtxPilot · 208 赤壁前夜](ctxpilot/scenarios/chibi-208/README.md) | 6 | 刘备仅有江夏，孙刘结盟一年，刘表仍守荆州 |
-| [CtxPilot · 219 汉中与襄樊](ctxpilot/scenarios/hanzhong-219/README.md) | 3 | 魏延守汉中，关羽与曹仁对峙，孙权可西进荆州 |
-| [CtxPilot · 234 五丈原对峙](ctxpilot/scenarios/wuzhang-234/README.md) | 3 | 诸葛亮与司马懿隔关相望，蜀吴合力牵制魏军 |
+每个项目在 `mods/` 下占一个目录。[index.json](index.json) 登记内置项目，各项目的 `bundle.json` 列出组件。公共模板和美术放在仓库根目录的 [database/](../database/) 和 [assets/](../assets/)。
 
-在仓库根目录运行第一条命令生成 `dist/mods/ctxpilot.zip`。只想发布某个剧本时，用它的 ID 单独打包，例如第二条命令会生成 `dist/mods/rivals-194.zip`。
+| 项目内的目录 | 用途 | 参考 |
+| --- | --- | --- |
+| `gameplay/<id>/` | 添加玩法、按钮和事件 | [玩法开发](../docs/mod/development.md) · [关羽火攻](examples/gameplay/skill-demo/readme.md) |
+| `maps/<id>/` | 定义城址、道路和战场 | [地图制作](../docs/mod/maps.md) |
+| `scenarios/<id>/` | 指定开局年代、势力和驻军 | [剧本制作](../docs/mod/scenarios.md) · [十城试局](examples/scenarios/sample-10/README.md) |
+| `rulesets/<id>/` | 定义回合、结算和胜利条件 | [规则集](../docs/mod/rulesets.md) |
+| `packs/<id>/` | 用 JSON 修改原版开局 | [加城样例](examples/packs/sample-cities/readme.md) |
 
-```sh
-node tools/mods/bundle.mjs pack ctxpilot
-node tools/mods/bundle.mjs pack rivals-194
-```
-
-## 玩法模组
-
-标题画面打开「模组管理」，选择模组后应用并重新加载。原版秘策和新增玩法可以配合一个地图数据包使用。
-
-七项原版玩法默认加载，在「模组管理」中显示作者前缀，例如「tianlin · 武将不老」。开局或在游戏内「系统」菜单切换秘策时，仍会看到原名「武将不老」。君主城秘技只在开局时使用。
-
-[武将不老](vanilla/gameplay/ageless/readme.md)、[武将不战死](vanilla/gameplay/no-war-death/readme.md)、[三顾模式](vanilla/gameplay/three-visits/readme.md)、[电脑好战](vanilla/gameplay/warlike-ai/readme.md)、[敌我武将不能读书](vanilla/gameplay/no-study/readme.md)、[记录免耗命令书](vanilla/gameplay/free-save/readme.md)、[君主城金米9999](vanilla/gameplay/max-ruler-city/readme.md)。
-
-[我就看看 · 玩法与剧本合集](wojiukankan/README.md)的内置版默认只开启地图，九项通用玩法、中国战国和日本战国的两张地图、十一个剧本及配套玩法可以分别启用。点击名称查看开启方法和具体规则。
-
-- [我就看看 · 自建势力](wojiukankan/gameplay/founding/readme.md) · 选择空城，从当年在野武将和自定义武将中选择君主与部下。
-- [我就看看 · 成长强化](wojiukankan/gameplay/growth-stats/readme.md) · 加载即生效，升级增加体力，读书增加人德。
-- [我就看看 · 手动白兵](wojiukankan/gameplay/manual-tactical/readme.md) · 在白兵战中点格移动、攻击或待机。
-- [我就看看 · 内政经验](wojiukankan/gameplay/domestic-exp/readme.md) · 通过内政、搜索和外交获得经验。
-- [我就看看 · 军团自治](wojiukankan/gameplay/corps/readme.md) · 划分辖区，委任军团长处理内政、运输和出征。
-- [我就看看 · 讨伐联盟](wojiukankan/gameplay/coalition/readme.md) · 一方占城达到三分之一时，与它接壤且没有盟约的电脑势力至少有两家，就会结盟讨伐 36 个月。
-- [我就看看 · 无双名将](wojiukankan/gameplay/peerless-officers/readme.md) · 十五位名将各有特性，玩家和电脑均可使用。
-- [我就看看 · 精锐兵种](wojiukankan/gameplay/elite-troops/readme.md) · 自动编入重步兵、弩兵和骑射兵，也可逐队设置。
-- [我就看看 · 武将封号](wojiukankan/gameplay/officer-titles/readme.md) · 八种可升级的封号，在武将资料中查看战绩进度。
-
-[jicki · 君主列传](jicki/README.md)包含三个独立开关。感谢 jicki 的玩法设计。
-
-- [jicki · 电脑战斗强化](jicki/gameplay/ai-combat/readme.md) · 提升电脑选敌能力，按需设置战斗加成。
-- [jicki · 城池总览](jicki/gameplay/city-overview/readme.md) · 在战略地图筛选城市、比较军政数据、查看异常和定位。
-- [jicki · 电脑择城优化](jicki/gameplay/ai-targeting/readme.md) · 综合守军、地理和补给判断进攻方向。
-
-另见[玩法 MOD 开发指南](../docs/mod/development.md)、[原版基础规则](vanilla/readme.md)、[加城样例](examples/packs/sample-cities/readme.md)、[ZIP 安装与制作](../docs/mod/zip.md)。
-
-内置项目在 [index.json](index.json) 登记，项目的 bundle.json 列出玩法、地图、剧本和增量数据包。参见[打包工具](../docs/mod/author-tools.md)和[地图与剧本](../docs/mod/map-scenario-tools.md)。每个目录的 mod.json 指定入口和文字表，入口导出 register(mod)。脚本与游戏在同一页面运行，只加载信任的代码。关闭模组会保留已有存档数据。
+在仓库根目录执行 `node tools/mods/bundle.mjs pack examples` 可生成 `dist/mods/examples.zip`。把 `examples` 换成项目目录名或组件 ID 即可打包其他内容。详见[制作工具](../docs/mod/author-tools.md)和[整合包格式](../docs/mod/bundle.md)。
 
 ## 地图数据包
 
@@ -94,7 +61,7 @@ node tools/mods/check_pack.mjs --all --index
 
 包校验不过时，游戏按本体开始，标题画面的「数据包未能载入」只列前 12 处问题。全部问题用上面的 `check_pack.mjs` 查看。
 
-标题画面默认隐藏「数据包」按钮。网页版可在地址后加 `?packs` 显示它。导入本地数据包并重载后，或当前已有数据包生效时，也能看到这个按钮。选择「本体」可以切回原版地图。
+在「模组管理」开启数据包并重载后，标题画面会显示「数据包」按钮。已有数据包生效时也会显示。网页版可在地址后加 `?packs` 显示它。选择「本体」可以切回原版地图。
 
 桌面版会读「文稿/Three Kingdoms HD-2D/mods/」里的包，但按钮隐藏期间桌面版选不到它们。网页、安卓和桌面版也可导入含 packs 的整合包。
 

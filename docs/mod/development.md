@@ -8,7 +8,7 @@
 
 引擎开发和剧本作者可查阅[实体查询、开局配置与存档来源](engine.md)。
 
-第一次写 MOD，先跑通下面的按钮示例。想改某条玩法，可以从[钩子速查表](hooks.md)查到事件名、参数、返回值和调用位置。
+第一次写 MOD，可以先跟着[入门教程](quickstart.md)做一个每月多发命令书的玩法，或试试下面的按钮示例。想改某条玩法，可以从[钩子速查表](hooks.md)查到事件名、参数、返回值和调用位置。
 
 | 想做什么 | 从哪里开始 |
 | --- | --- |
@@ -250,7 +250,7 @@ mod.modify('city.income', (amount, { kind }) =>
 
 ```sh
 base=$(mktemp -d)
-git archive HEAD engine mods tools/legacy/game-data.json | tar -x -C "$base"
+git archive HEAD engine mods database tools | tar -x -C "$base"
 node tools/mods/bench_hooks.mjs official "$base"
 node tools/mods/bench_hooks.mjs compare
 node tools/mods/bench_hooks.mjs compare-stats
@@ -267,13 +267,13 @@ node tools/mods/bench_hooks.mjs compare-keys
 
 ### 对比五种负载
 
+沿用上面导出的对照目录 `$base`。
+
 ```sh
-base=$(mktemp -d)
-git archive 473962e engine mods tools/legacy/game-data.json | tar -x -C "$base"
 node tools/mods/bench_hooks.mjs matrix "$base"
 ```
 
-`matrix` 用相同负载对比优化前的 `473962e` 和当前代码。每组预热 12 轮，计时 11 轮，取中位数。加 `--quick` 可以快速核对结果，样本不足以评估性能。计时前单独核对局面摘要、总回合数和实际武力调用次数。
+`matrix` 用相同负载对比对照版本 和当前代码。每组预热 12 轮，计时 11 轮，取中位数。加 `--quick` 可以快速核对结果，样本不足以评估性能。计时前单独核对局面摘要、总回合数和实际武力调用次数。
 
 | 组名 | 测量内容 |
 | --- | --- |
@@ -317,7 +317,7 @@ export function register(mod) {
 
 ```sh
 before=$(mktemp -d)
-git archive HEAD engine mods tools/legacy/game-data.json | tar -x -C "$before"
+git archive HEAD engine mods database tools | tar -x -C "$before"
 node tools/simulation/pack_parity.mjs --before "$before"
 node tools/mods/check_saves.mjs "$before"
 node --test tests/mods/extensions.test.mjs

@@ -70,16 +70,6 @@ node tools/simulation/check_opening.mjs --bundle /tmp/with-scenario.zip --months
 
 报告的 `map` 和 `cities` 用于核对地图来源和城数。每位君主在三个难度分别做一次存读档，电脑对局按难度和种子运行。检查 `roundTripErrors`、`totals`、每局的 `monthsCompleted`、`end`、`winner` 和 `holdings`。孤城统计只看本势力相邻城。若 `battles` 为零，只能说明回合可以推进，不能据此判断开战和撤退正常。
 
-安装了本地 Codex 技能 `threekindoms-maps` 的开发机还可以在没有正式剧本时直接验收源配置。这个技能独立安装，不随仓库或游戏分发。在仓库根目录运行，截图所需的 Playwright、Chrome、Python 3 和桌面依赖与浏览器测试相同。
-
-```sh
-out=$(mktemp -d)
-export NODE_PATH="${NODE_PATH:-$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules}"
-node "${CODEX_HOME:-$HOME/.codex}/skills/threekindoms-maps/scripts/review.mjs" source.json "$out" --months 24 --seeds 2
-```
-
-可用 `--focus 城市key` 选择特写、`--houses 4` 设试局势力数、`--no-shots` 跳过浏览器。输出含纯地图 `map.zip`、试玩专用 `trial.zip`、综合报告 `report.json`，以及平面、立体两种视图的全景和局部截图。试局用原版武将，关闭自然老死和人才不足结局，强弱驻军交错安排以便电脑出征。仅用于验证地图，正式发布时换成自己的开局。
-
 ## 剧本引用
 
 在 `scenario.json` 中填写 `"map": "vanilla-30"` 或带 `id`、`version` 的对象。游戏先读地图索引，再按城市 ID 合并开局资料。若未登记的旧剧本仅用 `map` 作存档标识，仍使用原版地理。旧工具仍可通过 `loadData` 读取 `game-data.json` 和 `base-map.json` 这对文件。
