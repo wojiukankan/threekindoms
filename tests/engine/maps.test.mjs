@@ -142,6 +142,18 @@ test('author diagnostics name broken routes, duplicate keys, invalid sites and b
     assert.ok(log.includes(reason),reason);
 });
 
+test('map checks catch missing rows before a scenario dereferences them',async()=>{
+  const d=await readMap(read,'sample-10');
+  delete d.bindings.bing_zhou;
+  delete d.roads.cheng_du;
+  d.manifest.viewport={west:118,east:112,north:40,south:20};
+  d.manifest.territory=[[106,30],[112,35]];
+  d.sites.cities[1].scale=0;
+  const errors=inspect(d);
+  for (const issue of ['bing_zhou missing battle binding','cheng_du missing roads',
+    'map.json viewport','map.json territory','ji_zhou scale']) assert.ok(errors.includes(issue),issue);
+});
+
 test('fork and package only map files, outside the working tree',async t=>{
   const out=mkdtempSync(join(tmpdir(),'map-'));
   t.after(()=>rmSync(out,{recursive:true,force:true}));

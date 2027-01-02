@@ -6,6 +6,36 @@
 
 地图只描述地理和固定设施。君主、势力、钱粮和兵力归剧本，武将模板和白兵战模板共用。默认剧本继续使用原有存档位置。
 
+## 用一份配置生成地图
+
+[生成工具](../../tools/maps/compile.mjs)读取一个 JSON 源文件，写出独立地图的清单、城市、城址、道路、战场绑定和地名表。输入可以由人或 AI 整理。以下两座城只演示字段。
+
+```json
+{
+  "id": "trial",
+  "version": "1.0.0",
+  "cityScale": 0.8,
+  "cities": [
+    {"key":"a","name":"甲城","lon":112.55,"lat":37.75,"tier":"county","like":2,"roads":["b"]},
+    {"key":"b","name":{"zh-Hans":"乙城","en":"B"},"lon":114.35,"lat":36.3,"tier":"major","like":4}
+  ]
+}
+```
+
+在仓库根目录运行。第二个参数是项目根目录，同一个项目能放多张地图。下列命令在临时目录验证。
+
+```sh
+node tools/maps/compile.mjs source.json /tmp/trial-project
+node tools/mods/bundle.mjs pack /tmp/trial-project /tmp/trial.zip
+node tools/mods/bundle.mjs check /tmp/trial.zip
+```
+
+- 城市用稳定的 `key` 相互引用。数字编号按输入顺序从 0 分配。发布后尽量只在末尾追加，换序或删城前检查剧本引用和存档兼容性。
+- `name` 和治所名 `seat` 可写中文字符串或语言表。层级 `tier` 默认 `county`。支持全图或单城 `style`，也可使用下文的视野和比例设置。
+- `like` 选原版城市编号，复用设施、米价和货品。省略时借用同层级首座城。可单独改 `facilities` 的部分开关、`rice_rate`、`shop`、`field_shop`、`ai_shop` 和灾害 `calamity`。单城 `binding` 可以覆盖战场设置。
+- `roads` 填邻城 key。自动补回程，显式邻居排在前面，同距离寻路顺序保持不变。地形与美术使用游戏的共享文件。
+- 每次生成会重写目标项目 `maps/<id>/` 下的六份地图数据，并把地图加入 `bundle.json`。保留项目其他组件，不改源文件、剧本或内置索引。源文件建议放在地图输出目录外。内置发布见[地图和剧本联合制作](map-scenario-tools.md)。
+
 ## 剧本引用
 
 在 `scenario.json` 中填写 `"map": "vanilla-30"` 或带 `id`、`version` 的对象。游戏先读地图索引，再按城市 ID 合并开局资料。若未登记的旧剧本仅用 `map` 作存档标识，仍使用原版地理。旧工具仍可通过 `loadData` 读取 `game-data.json` 和 `base-map.json` 这对文件。
