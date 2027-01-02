@@ -240,7 +240,9 @@ export function makePlay(wv) {
     const rows = [];
     steps.forEach((s, i) => {
       const prev = rows.at(-1);
-      if (!s.hit && prev?.fail && prev.to === i) prev.to = i + 1; else rows.push(s.hit ? { text: s.lines.join(t('war.clause_sep')), from: i + 1, to: i + 1 } : { fail: true, from: i + 1, to: i + 1 });
+      if (s.hit || s.retry) rows.push({ text: s.lines.join(t('war.clause_sep')), from: i + 1, to: i + 1 });
+      else if (prev?.fail && prev.to === i) prev.to = i + 1;
+      else rows.push({ fail: true, from: i + 1, to: i + 1 });
     });
     const lines = rows.map((r) => `<span>${t('war.run_row', { n: r.from === r.to ? r.from : `${r.from}–${r.to}`, text: r.fail ? t('war.run_failed') : r.text })}</span>`);
     const tail = run.stop && steps.length < run.n ? `<em class="runstop">${t('war.run_stop', { why: run.stop.msg, n: run.n - steps.length })}</em>` : '';
@@ -279,7 +281,7 @@ export function makePlay(wv) {
     // The face the original's window wears (bank 12 $AACD / $AAE5, bank 13 $C0B6 / $C0C0): the player's caster, 喜 when
     // it works and 忧 when it fails; an enemy's 计略 is told by the one it was aimed at, the other way round.
     const mine = u.side === human, who = mine ? u.id : tg?.id ?? res.hits?.[0]?.u.id ?? null;
-    const told = ui.stratResult?.(name0, res.hit ? res.lines.join('<br>') : mine ? t('war.strat_failed_mine') : t('war.strat_failed', { strat: name0 }), who, res.hit === mine ? 'joy' : 'grief');
+    const told = ui.stratResult?.(name0, res.hit || res.retry ? res.lines.join('<br>') : mine ? t('war.strat_failed_mine') : t('war.strat_failed', { strat: name0 }), who, res.hit === mine ? 'joy' : 'grief');
     const v = tg && views.get(tg);
     if (v && res.hit) {
       const at = v.g.position.clone(); at.y += 0.8;

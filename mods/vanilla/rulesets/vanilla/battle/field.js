@@ -496,7 +496,26 @@ export const Field = ruleClass('Field', class Field {
     });
     return Math.max(0, Math.min(100,percent));
   }
-  odds(u, id, t) { return Math.round(this.strategyProbability(u,id,t)); }
+  // The retry is a second roll of the original paid command. Its chance is
+  // quoted before payment, including any changes to the per-roll probability.
+  strategyRetryChance(unit,id,target,ai,threshold,probability) {
+    if (!target || id === 11 || !mods.has('war.strategyRetryChance')) return 0;
+    const chance = mods.modify('war.strategyRetryChance',this.g,0,{
+      field:this,war:this.war,unit,id,target,ai,threshold,probability,
+    });
+    return Math.min(10000,Math.max(0,Math.round(chance*100))) / 100;
+  }
+  odds(u, id, t, ai = u.side !== this.human) {
+    if (!mods.has('war.strategyRetryChance')) return Math.round(this.strategyProbability(u,id,t));
+    const threshold = this.strategyChance(u,id,t);
+    const percent = this.strategyProbability(u,id,t,threshold);
+    const retry = this.strategyRetryChance(u,id,t,ai,threshold,percent);
+    if (!retry) return Math.round(percent);
+    // Table outcomes are multiples of 1/256. Modified probabilities use
+    // 1/65536 steps, so this conversion is exact for both kinds of roll.
+    const p = Math.round(percent*65536/100)/65536;
+    return Math.round(100*p + (1-p)*retry*p);
+  }
   // Connected enemy component from t (right,left,down,up), castles excluded (`$B8A1`).
   component(t, diagonal = false) {
     const dirs = diagonal ? CHAIN_DIAGONALS : CHAIN_DIRS;
@@ -547,11 +566,22 @@ export const Field = ruleClass('Field', class Field {
       && this.strategies(u,false).some((s) => s.id === id) && (id === 11 ? this.legal(u, 11) : this.legal(u, id, t));
   }
   cast(u, id, t, ai = false, quoted) {
-    const result=this.resolveStrategy(u,id,t,ai,quoted);
+    const plan = t && id !== 11 && mods.has('war.strategyRetryChance') ? {} : null;
+    const result=this.resolveStrategy(u,id,t,ai,quoted,false,plan);
     if (!result.ok) return result;
-    const ctx = {field:this,war:this.war,unit:u,id,target:t,ai,result,repeat:false};
+    const ctx = {field:this,war:this.war,unit:u,id,target:t,ai,result,repeat:false,retry:false};
     mods.emit('war.strategyUsed',this.g,ctx);
-    if (!mods.has('war.strategyRepeatChance') || !result.hit || !t || this.over || u.gone || t.gone) return result;
+    if (!t || this.over || u.gone || t.gone) return result;
+    if (!result.hit) {
+      if (!plan?.chance || t.side === u.side ||
+          (plan.chance < 100 && this.r(10000) >= Math.round(plan.chance*100))) return result;
+      // Keep both events separate. The UI and batch runner see the final
+      // outcome, so a successful retry ends an until-hit run immediately.
+      const retry = this.resolveStrategy(u,id,t,ai,0,false,{...plan,retry:true});
+      mods.emit('war.strategyUsed',this.g,{...ctx,result:retry,retry:true});
+      return {...retry,first:result,retry,lines:[...result.lines,tr('warui.recast'),...retry.lines]};
+    }
+    if (!mods.has('war.strategyRepeatChance')) return result;
     const chance = mods.modify('war.strategyRepeatChance',this.g,0,ctx);
     if (chance <= 0 || !this.canCast(u,id,t,0) || (chance < 100 && this.r(10000) >= Math.round(chance*100))) return result;
     // The second attempt is part of this one command. Roll and notify
@@ -561,21 +591,28 @@ export const Field = ruleClass('Field', class Field {
     mods.emit('war.strategyUsed',this.g,{...ctx,result:repeat,repeat:true});
     return {...result, repeat, hits:result.hits.concat(repeat.hits), lines:result.lines.concat(repeat.lines)};
   }
-  resolveStrategy(u,id,t,ai,quoted,repeat=false) {
+  resolveStrategy(u,id,t,ai,quoted,repeat=false,plan=null) {
     const S = strategy(id), r = this.r, a = this.O(u.id), U = (n) => r(n), lines = [], hits = [];
     if (!S) return {ok:false,hit:false,name:id,lines,hits};
     // As before, AI plugin tactics are checked at the player rate, then charged at the AI rate.
     const cost = quoted ?? this.strategyCost(u,id,ai && typeof id !== 'string');
-    if ((!ai || typeof id==='string') && !this.canCast(u, id, t, cost)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < cost ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
+    const retry = plan?.retry === true;
+    if (!retry && (!ai || typeof id==='string') && !this.canCast(u, id, t, cost)) return { ok: false, hit: false, name: S.name, lines: [this.pool[u.side] < cost ? tr('field.no_mobility') : tr('field.cannot_cast', { name: S.name })], hits };
     // Project before spending, just as the target preview sees the board.
-    const area = mods.has('war.strategyTargets') && DIRECT_DAMAGE.has(id) ? this.strategyTargets(u,id,t) : null;
-    const p = id === 11 ? 100 : this.strategyChance(u,id,t);
-    const percent = id !== 11 && mods.has('war.strategyProbability') ? this.strategyProbability(u,id,t,p) : null;
-    if (!repeat) this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
+    const area = retry ? plan.area :
+      mods.has('war.strategyTargets') && DIRECT_DAMAGE.has(id) ? this.strategyTargets(u,id,t) : null;
+    const p = retry ? plan.threshold : id === 11 ? 100 : this.strategyChance(u,id,t);
+    const percent = retry ? plan.percent :
+      id !== 11 && mods.has('war.strategyProbability') ? this.strategyProbability(u,id,t,p) : null;
+    if (plan && !retry) {
+      const chance = this.strategyRetryChance(u,id,t,ai,p,percent ?? realChance(p));
+      if (chance) Object.assign(plan,{chance,area,threshold:p,percent});
+    }
+    if (!repeat && !retry) this.pool[u.side] = Math.max(0, this.pool[u.side] - (ai && typeof id==='string' ? this.strategyCost(u,id,true) : cost));
     // Keep the hit roll separate from whether this cast changed the battle.
     let effective = false;
     const L = () => a.level - 1;
-    const effect = (target,key,n) => this.adjust('war.strategyEffect',n,u,{id,target,primaryTarget:t,key,repeat});
+    const effect = (target,key,n) => this.adjust('war.strategyEffect',n,u,{id,target,primaryTarget:t,key,repeat,retry});
     const loss = (v, n) => {
       const o = this.O(v.id), d = Math.min(o.soldiers, effect(v,'soldiers',n));
       o.soldiers -= d;
@@ -617,7 +654,7 @@ export const Field = ruleClass('Field', class Field {
         if (days >= 1) effective = true;
         (t.effects??=[]).push({id,caster:u.id,days:Math.floor(days),data});
       };
-      invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,repeat,loss,hp,effect,lines,hits,sustain},null);
+      invoke(mods.definition('strategies',id),'cast',this,u,t,{ai,repeat,retry,loss,hp,effect,lines,hits,sustain},null);
     } else if (DIRECT_DAMAGE.has(id)) {
       const strike = (v,scale=1) => {
         if (id === 1 || id === 9) {

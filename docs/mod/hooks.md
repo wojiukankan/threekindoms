@@ -320,7 +320,7 @@ mod.modify('alliance.duration', (months, { source }) =>
 ## 战争地图与单挑
 
 - `war.beforeStart` 规则在玩家、军团或电脑准备出征时收到 from、to、ids、commander、gold、rice 和 source，返回 false 可放弃本次出征。AI 之前的调兵筹粮仍保留。
-- [实际命中与追加施计](skills.md#实际命中率)用 `war.strategyProbability`、`war.strategyRepeatChance` 和 `war.strategyTickDamage` 分别改实际命中百分比、追加施计概率和延迟损兵。
+- [实际命中与追加施计](skills.md#实际命中率)用 `war.strategyProbability` 调整单次命中百分比、`war.strategyRetryChance` 调整未命中时免费重试的概率、`war.strategyRepeatChance` 调整命中时免费追加的概率。`war.strategyTickDamage` 调整延迟损兵。
 - [计策作用目标](strategy-area.md)用规则 `war.strategyTargets` 返回受影响的敌军及各自伤害倍率。
 - [计策射程](strategy-range.md)用 `war.strategyRange` 调整，选敌、电脑、命中预览和结算共用。
 - `war.dayStart` 和 `war.dayEnd` 事件提供 field、war、day。第一天部署完触发开始，守方结束行动换日时触发结束。读战场中断档不会重复发。

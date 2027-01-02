@@ -80,9 +80,25 @@ node tools/mods/check_mod.mjs --all
 原版随机表的门槛和实际百分比不同。`war.strategyChance` 仍调整抽签门槛。其后数值钩子 `war.strategyProbability` 收到由随机表换算的百分比（0 到 100，保留小数）和上下文 `field, war, unit, target, id, threshold`。要按比例改变成功率，在这里调。显示和结算使用同一个函数。
 
 - `field.strategyChance(unit,id,target)` 返回门槛。例如 50 对应约 55.08%。
-- `field.strategyProbability(unit,id,target)` 返回修正后的百分比。`field.odds(unit,id,target)` 将其四舍五入给界面显示。目标是否合法仍用 `field.legal`。
+- `field.strategyProbability(unit,id,target)` 返回单次判定的实际命中百分比。`field.odds(unit,id,target)` 返回本次指令含重试在内至少命中一次的概率，四舍五入给界面显示。目标是否合法仍用 `field.legal`。
 - 射程、作用目标和命中率都按本次扣费前的行动力计算。命中后追加或下一次批量施计时，按当时的剩余行动力重新计算。
 - 概率不变时仍抽原版随机表，变化后以 65536 档判定，仍只抽一次。十面埋伏在原地设置，不做命中抽签。上述查询不消耗行动力或随机数，请勿在回调中改变状态。
+
+## 首次未命中后免费重试
+
+数值钩子 `war.strategyRetryChance` 决定首次未命中后免费再试一次的概率。初值为 0，返回 0 到 100 的百分数，保留两位小数。回调可读 `field, war, unit, target, id, ai, threshold, probability`。其中 `threshold` 是抽签门槛，`probability` 是单次实际命中百分比。预览和正式施计都在扣费前查询，不要在回调里抽签或修改状态。
+
+```js
+// 火计未命中时有一半机会重试，保留前面模组的加成。
+mod.modify('war.strategyRetryChance', (n, {id}) => id === 0 ? n + 50 : n);
+```
+
+- 单次实际命中率为 40%、重试机会为 50% 时，面板显示 52%，即 40% + 60% × 50% × 40%。`field.odds` 的第四个参数可指定是否由电脑施计，省略时按战场控制方判断。
+- 首次未命中且双方仍在场、仍为敌对、战斗未结束时，按重试概率抽签。0 和 100 不抽这一次签。重试使用这条指令扣费前的命中率和作用范围，独立抽一次命中，不再扣行动力。玩家、电脑和自定义计策使用同一规则。未能出手、十面埋伏布置、判定命中但没有实际收益均不重试。
+- 两次出手分别通知 `war.strategyUsed`。仅第二次的事件、`war.strategyEffect` 和自定义计策的 `cast` 带 `retry:true`。两次出手的 `repeat` 都为 false。重试和下方的命中后追加不会互相触发，也不会连续触发自己。
+- 发生重试时，`field.cast` 的返回值包含 `first`（首次未命中）与 `retry`（重试结果）。整体的 `hit`、`effective` 和 `hits` 取重试结果，`lines` 合并两次战报。连续施计只占一条付费指令，虚兵等计策重试命中就停止连放。[战绩](statistics.md)记录两次出手，至多一次有效命中，伤害只计实扣。
+
+[重试回归测试](../../tests/mods/n02-retry.test.mjs)
 
 ## 免费追加施计
 
