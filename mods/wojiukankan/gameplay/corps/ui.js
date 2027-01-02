@@ -1,6 +1,33 @@
 import { capital, colors, create, owner, policies, reconcile, staff } from './manager.js';
 import { enemy } from './policy.js';
 
+function reportBody({ G, t, ui:{h} }, report) {
+  if (!report) return h('b',{},t('empty'));
+  return h('div',{class:'corps-report',tabindex:0},
+    h('style',{},`
+      .corps-report {text-align:left;overflow-wrap:anywhere;line-height:1.55}
+      .corps-report summary {cursor:pointer;margin:.65em 0 .25em;font-weight:bold}
+      .corps-report p {margin:.25em 0;padding-left:1em}
+    `),
+    h('b',{},report.count == null ? report.date : t('summary',report)),
+    report.rows.map(({id,leader,notes}) =>
+      h('details',{open:true},h('summary',{style:{color:colors[id]}},t('group',{n:id})+' · '+G.name(leader)),
+        (notes.length ? notes : [t('idle')]).map(text => h('p',{},text)))));
+}
+
+export function showReport(ctx, report) {
+  const { t, ui:{h,panel} } = ctx;
+  return panel(t('report'),close => [
+    h('style',{},`
+      .modal[data-modal="corps-report"] {display:flex;flex-direction:column;width:min(640px,94vw)}
+      [data-modal="corps-report"] .corps-report {overflow:auto;overscroll-behavior:contain}
+      [data-modal="corps-report"] .foot {flex:none}
+    `),
+    reportBody(ctx,report),
+    h('div',{class:'foot'},h('button',{class:'btn primary',onclick:() => close(true)},t('acknowledge'))),
+  ],{id:'corps-report',forced:true,focus:box => box.querySelector('.primary')});
+}
+
 export async function manage(ctx) {
   const { game:g, G, ui, state, t, selectDistrict } = ctx, {h} = ui;
   const mine = G.citiesOf(g,g.player), own = mine.map(c => c.id);
@@ -33,10 +60,7 @@ export async function manage(ctx) {
       function draw() {
         const a = selected;
         if (report) {
-          const r = state.get('report');
-          view.replaceChildren(h('b',{},r?.date ?? t('empty')),...(r?.rows ?? []).map(item =>
-            h('details',{open:true},h('summary',{style:{color:colors[item.id]}},title(item.id)+' · '+G.name(item.leader)),
-              item.notes.map(text => h('p',{},text)))));
+          view.replaceChildren(reportBody(ctx,state.get('report')));
           return;
         }
         const tabs = [0,...groups.map(x => x.id)].map(id => btn(title(id),() => {
@@ -98,7 +122,6 @@ export async function manage(ctx) {
         .corps-view select,.corps-view input{font:inherit;color:#ffdfa1;background:#261a13;padding:.35em;border:1px solid #b89257;max-width:100%}
         .corps-view input{width:5em}
         .corps-view .btn[aria-pressed=true]{border-color:currentColor}
-        .corps-view summary{cursor:pointer;margin:.7em 0}
         .corps-view p{margin:.4em 0}
       `),view,h('div',{class:'foot'},btn(t(report?'menu':'report'),() => {report=!report; close('again');}),
         btn(t('close'),() => close(null)))];

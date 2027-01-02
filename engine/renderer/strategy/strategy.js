@@ -13,7 +13,8 @@ import { buildSandtable, territoryHex } from './sandtable.js';
 import { buildBoards } from './sandregions.js';
 import { placeCities } from './china.js';
 import { NONE, factionColor, cityName, factionName } from '../../core/game/game.js';
-import { tagHtml, tagInk } from './citytags.js';
+import { cityDistricts, setCityTag, tagInk } from './citytags.js';
+import { districtLines } from './districtlines.js';
 import { createStrategyRoads } from './strategyroads.js';
 import { createStrategyCities, townShadow } from './strategycities.js';
 import { TIER_KIND } from './packgeo.js';
@@ -62,6 +63,8 @@ export function createStrategy(ctx) {
   const ownerColors = new Map();
   const ownerColor = (f) => { if (!ownerColors.has(f)) ownerColors.set(f, new THREE.Color(sand ? territoryHex(f, data.factions) : colorOf(f))); return ownerColors.get(f); };
   const tintOwners = new Int16Array(data.cities.length).fill(-1);
+  const districtBorders = districtLines(world);
+  let districts = new Map();
   let tintPlayer = -1;
   // territoryOnly: one house's land alone (the legend's ruler, app.js), the others' left as if unowned; null for all of them.
   let territoryOnly = null;
@@ -69,13 +72,16 @@ export function createStrategy(ctx) {
   function tint(g) {
     let changed = tintPlayer !== g.player;
     for (const c of g.cities) if (tintOwners[c.id] !== shownOwner(c)) changed = true;
-    if (!changed) return;
-    world.tint((cid) => { const f = shownOwner(g.cities[cid]); return f === NONE ? null : ownerColor(f); }, (cid) => shownOwner(g.cities[cid]), g.player);
-    tintPlayer = g.player; for (const c of g.cities) tintOwners[c.id] = shownOwner(c);
+    if (changed) {
+      world.tint((cid) => { const f = shownOwner(g.cities[cid]); return f === NONE ? null : ownerColor(f); }, (cid) => shownOwner(g.cities[cid]), g.player);
+      tintPlayer = g.player; for (const c of g.cities) tintOwners[c.id] = shownOwner(c);
+    }
+    districtBorders.update(g, districts, territoryOnly);
   }
   // Recolour from the game state: owner colour, officer count, ruler crown. A war passes its own count (Field.headcount).
   function refresh(g, officerCount = (c) => c.officers.length) {
     setSeason(g.month);
+    districts = cityDistricts(g);
     territoryGame = g;
     if (territoryOn) { tint(g); world.setTerritory?.(true); }
     for (const c of g.cities) {
@@ -83,7 +89,7 @@ export function createStrategy(ctx) {
       m.flag.material.color.set(col); m.flag.material.emissive.set(col); m.el.style.setProperty('--c', col); m.el.style.setProperty('--ink', tagInk(col));
       m.glaze = c.faction === NONE ? null : new THREE.Color(col); // unowned cities keep plain grey tile
       m.el.classList.toggle('mine', c.faction === g.player);
-      m.el.innerHTML = tagHtml(cityName(c.id), factionName(g, c.faction), { mine: c.faction === g.player, none: c.faction === NONE, count: officerCount(c) });
+      setCityTag(m.el, cityName(c.id), factionName(g, c.faction), { mine: c.faction === g.player, none: c.faction === NONE, count: officerCount(c), district: districts.get(c.id) });
       m.ruled = g.factions.some((f) => f.ruler != null && f.city === c.id && c.officers.includes(f.ruler));
       m.crown.visible = m.ruled && !scenicOn;
     }
@@ -285,6 +291,7 @@ export function createStrategy(ctx) {
     territory(on) {
       on = !!on; if (territoryOn === on) return; territoryOn = on;
       if (on && territoryGame) tint(territoryGame);
+      districtBorders.show(on);
       if (!on && world.clearTint) { world.clearTint(); tintPlayer = -1; } // the procedural board has vertex colours instead of the sand shader
       world.setTerritory?.(on && !!territoryGame);
     },

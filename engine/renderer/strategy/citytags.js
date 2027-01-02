@@ -2,6 +2,18 @@
 // A mark is { el, dy, w, h }; an entry is { m: mark, s: scale, d: nearness (smaller goes first), keep: wanted right now, x, y0: the tag's middle on screen, foot: how far below that its city's anchor is (0 if there), px }.
 
 import { tn } from '../../i18n/i18n.js';
+import { mods } from '../../mod/runtime.js';
+
+// A single snapshot drives both the labels and the optional territory overlay.
+export function cityDistricts(game) {
+  const districts = new Map();
+  for (const group of mods.provide('strategy.districts', game, {}).flat()) {
+    for (const id of group.ids) {
+      if (game.cities[id]?.faction === game.player) districts.set(id, group);
+    }
+  }
+  return districts;
+}
 
 // Tag sizes, read once after their text or form changes; false while they have no size yet (their layer hidden, say).
 export function measureTags(marks) {
@@ -34,8 +46,20 @@ export function layoutTags(entries, { dt }) {
 // pointed at (ui.css), the owner's name; the legend on the right already pairs each colour with its ruler. A rival's officer count
 // is no longer on the map, as his city panel keeps it for 侦察; one's own cities and the 退却 map (a war's headcount) still give it.
 // An unowned city keeps 无主 in sight, so it is never told from a house by its colour alone (1(3) of the same feedback: colour-weak players).
-export function tagHtml(name, owner, { mine = false, none = false, count = 0 } = {}) {
-  return `${name}<small${none ? ' class="open"' : ''}>${owner}${mine && count ? tn('map.tag_officers', count) : ''}</small>`;
+export function setCityTag(el, name, owner, { mine = false, none = false, count = 0, district } = {}) {
+  const info = document.createElement('small');
+  if (none) info.className = 'open';
+  info.textContent = owner + (mine && count ? tn('map.tag_officers', count) : '');
+  el.replaceChildren(name, info);
+  if (mine && district) {
+    const badge = document.createElement('b');
+    badge.className = 'district-badge';
+    badge.style.backgroundColor = district.color;
+    badge.title = district.name;
+    badge.setAttribute('aria-label', district.name);
+    badge.textContent = district.id;
+    info.before(badge);
+  }
 }
 // The name's ink: the owner's colour, lifted toward white until it reads on the tag's dark ground (董卓's slate would not).
 export function tagInk(hex) {

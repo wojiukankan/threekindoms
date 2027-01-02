@@ -49,7 +49,8 @@ const playTurn = rule('aiTurn', async function playTurn(g,f,io) {
   const spend = (n) => (pts -= n) > 0;
   // A war on the player hands over the points left at that moment: a war suspended on the field (战场中断, engine/core/save/suspend.js)
   // resumes the rest of this turn through aiDomestic with them, as the turn itself goes on below once the war is settled.
-  const base = io; io = { ...base, war: (war) => base.war(war, { faction: f, pts }) };
+  const base = io;
+  io = { ...base, war: (war, announced) => base.war(war, announced ? { faction:f, pts, announced:true } : { faction:f, pts }) };
   // A00F is entered twice per turn and runs the whole prelude each time: phase 0 then reads the weights (A043),
   // phase 1 draws from them (A19C), so the second pass does not change them.
   housekeeping(g, f, r, spend);
@@ -426,11 +427,16 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
   for (const [k, amt] of [['gold', gold], ['rice', rice]]) { const t = cover(g, f, src, k, amt, spend); if (t !== true) return t === null; }
   if (!early) { ids ??= marchers(g, src, n); if (!ids.length || ids.length >= src.officers.length) return false; }
   if (!canMarch(g,{from:source,to:target,ids,commander:ids[0],gold,rice},'ai')) return false;
+  // Ask while the governor and garrison still belong to the city. setupWar moves them into the battle.
+  const city = g.cities[target], control = {};
+  if (!g.factions[city.faction].ai && mods.has('war.defenseControl')) {
+    await mods.sequence('war.defenseControl',g,{city,from:source,attacker:f,ids,commander:ids[0],control});
+  }
   const war = setupWar(g, { from: source, to: target, ids, commander: ids[0], gold, rice });
-  if (!g.factions[war.defender].ai) { await io.war(war); return 'war'; }
+  if (!g.factions[war.defender].ai && !control.automatic) { await io.war(war, control.announced); return 'war'; }
   const res = autoBattle(g, war);
   await io.event({ type: 'autobattle', war, res });
-  await io.afterWar(war);
+  await io.afterWar(war,res);
   return 'war'; // one expedition per turn
 });
 

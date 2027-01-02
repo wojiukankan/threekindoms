@@ -521,6 +521,7 @@ export function buildSandtable(scene, S, opts = {}) {
   let near = null; const gapSea = new Map(); const cityOwner = new Int16Array(cities.length), cityHue = new Array(cities.length);
   return {
     heightAt, surfaceAt, ground, table, cities, roadPath, cityModel, size: meta.size, sea: SEA_Y,
+    territoryCells: () => near,
     // For tools/assets/maps/bake_strategy_flat.mjs --towns --style only: every model of a style, as a pack using all its tiers would fetch.
     async loadCityStyle(style) {
       const loader = new GLTFLoader();

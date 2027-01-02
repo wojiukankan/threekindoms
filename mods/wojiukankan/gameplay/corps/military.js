@@ -1,5 +1,24 @@
-import { cities } from './manager.js';
+import { cities, corpsSnapshot, owner } from './manager.js';
 import { enemy } from './policy.js';
+
+async function manualControl({state,G,ui,t},city,describe) {
+  const mode = state.get('war') ?? 'auto';
+  if (mode !== 'ask') return mode === 'manual';
+  return await ui.choice(G.cityName(city.id),[t('manual'),t('auto')],describe?.()) === 0;
+}
+
+export async function defend(ctx) {
+  const {city,control,game,G,t,attacker,commander,ids,from} = ctx;
+  const group = owner(corpsSnapshot(ctx),city.id);
+  if (!group) return;
+  control.automatic = !await manualControl(ctx,city,() => {
+    control.announced = true;
+    return t('invasion',{
+      group:t('group',{n:group}), city:G.cityName(city.id), house:G.factionName(game,attacker),
+      from:G.cityName(from), lead:G.name(commander), troops:ids.reduce((sum,id) => sum+game.officers[id].soldiers,0),
+    });
+  });
+}
 
 function targets(ctx,a) {
   const {game:g,G} = ctx;
@@ -15,7 +34,7 @@ export function complete(ctx,a,goal) {
 
 export async function campaign(ctx,a,goal) {
   if (a.paused) return;
-  const { game:g, G, battle, state, t, ui, io } = ctx;
+  const { game:g, G, battle, t, io } = ctx;
   const leader = g.officers[a.leader];
   const ratio = (goal ? [1.65,1.25,.9][a.stance] : 1.8) + (leader.int-leader.war)/500;
   const candidates = targets(ctx,a).filter(({to}) => !goal || (goal.kind === 'siege' ? goal.to === to.id :
@@ -33,9 +52,7 @@ export async function campaign(ctx,a,goal) {
     if (strength < ratio * G.troopsOf(g,to) || from.rice < rice+50) continue;
     const args = {from:from.id,to:to.id,ids,commander:ids[0],gold:Math.min(50,Math.floor(from.gold/3)),rice};
     if (battle.canMarch?.(g,args,'corps') === false) continue;
-    const mode = state.get('war');
-    const manual = !empty && (mode === 'manual' || mode === 'ask' &&
-      await ui.choice(G.cityName(to.id),[t('manual'),t('auto')]) === 0);
+    const manual = !empty && await manualControl(ctx,to);
     // Charge before entering a suspendable battle. A resume continues with the remaining books.
     a.books--;
     if (empty) battle.occupyEmpty(g,args);

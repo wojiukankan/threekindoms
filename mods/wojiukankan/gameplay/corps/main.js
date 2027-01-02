@@ -1,8 +1,8 @@
-import { allocate, corpsSnapshot, efficiency, month, reconcile } from './manager.js';
+import { allocate, colors, corpsSnapshot, efficiency, month, reconcile } from './manager.js';
 import { deliver } from './logistics.js';
-import { campaign, complete } from './military.js';
+import { campaign, complete, defend } from './military.js';
 import { emergency, govern } from './policy.js';
-import { manage } from './ui.js';
+import { manage, showReport } from './ui.js';
 
 function finishGoals(ctx,a) {
   a.orders = a.orders.filter(o => !o.done && !(o.kind === 'siege' && complete(ctx,a,o)));
@@ -30,23 +30,46 @@ async function step(ctx,a) {
 
 export function register(mod) {
   const t = mod.t;
-  mod.secrets.register({id:'autonomy',default:false,name:t('shortName'),description:t('description'),refresh:'hud'});
+  mod.secrets.register({id:'autonomy',default:false,name:t('shortName'),description:t('description'),refresh:'strategy'});
   mod.ui.menu('faction',{id:'manage',label:t('menu'),visible:ctx => ctx.secrets.autonomy,
-    onClick:ctx => manage({...ctx,t})});
+    onClick:async ctx => {
+      await manage({...ctx,t});
+      ctx.refreshStrategy?.();
+    }});
   mod.modify('city.developmentGain',efficiency);
   mod.modify('faction.directCities',(count,ctx) => {
     if (ctx.secrets.autonomy && ctx.faction === ctx.game.player)
       return count - reconcile(ctx).reduce((n,a) => n+a.ids.length,0);
   });
   mod.providers.register('office.corps',corpsSnapshot);
+  mod.providers.register('strategy.districts',ctx => corpsSnapshot(ctx).map(({id,ids}) =>
+    ({id,ids,color:colors[id],name:t('group',{n:id})})));
+  mod.ui.city.fields(ctx => {
+    const {city,game,G,ui} = ctx;
+    if (city.faction !== game.player) return;
+    const group = corpsSnapshot(ctx).find(a => a.ids.includes(city.id));
+    if (!group) return;
+    return ui.h('div',{class:'city-district'},
+      ui.h('b',{style:{color:colors[group.id]}},t('group',{n:group.id})),
+      ui.h('span',{},t('leader')+' '+G.name(group.leader)),
+      ui.h('span',{},t(group.policy)));
+  });
   mod.providers.register('office.corpsLeaders',({secrets,state,game})=>secrets.autonomy
     ? (state.get('groups')??[]).filter(a=>a.ids.some(id=>{
         const c=game.cities[id];
         return c?.faction===game.player && c.officers.includes(a.leader);
       })).map(a=>a.leader) : []);
   mod.on('faction.turnStart',allocate);
-  mod.on('war.end',({ game:g, state, war, result, secrets }) => {
-    if (!secrets.autonomy || result.winner !== g.player || war.attacker !== g.player) return;
+  mod.on('war.defenseControl',ctx => defend({...ctx,t}));
+  mod.on('war.end',ctx => {
+    const { game:g, state, war, result, secrets } = ctx;
+    if (!secrets.autonomy) return;
+    if (war.defender === g.player && state.get('groups')?.some(a => a.ids.includes(war.city))) {
+      // A commander can be lost even when the garrison holds the city.
+      reconcile(ctx);
+      return;
+    }
+    if (result.winner !== g.player || war.attacker !== g.player) return;
     const a = state.get('groups')?.find(a => a.id === war.corpsId);
     if (a && !a.ids.includes(war.city)) a.ids.push(war.city);
   });
@@ -79,9 +102,13 @@ export function register(mod) {
         }
       }
     } finally { notes = null; }
+    if (!count) return;
+    report.count = count;
     state.set('report',report);
-    const summary = t('summary',{date:report.date,count});
-    log?.(summary);
-    ui?.toast(summary,3500);
+    log?.(t('summary',report));
+    if (ui?.panel) {
+      ctx.refreshStrategy?.();
+      await showReport(env,report);
+    }
   });
 }

@@ -12,7 +12,7 @@ import { SEA_Y } from './worldmap.js';
 import { regionHeights } from './regionseam.js';
 import { territoryHex, nearestSeat, TERRITORY_PALETTE, TERRITORY_FILL, TERRITORY_MID_BOOST, TERRITORY_BAND_WORLD, TERRITORY_BORDER_HALF_PX, TERRITORY_NEUTRAL_BORDER, TERRITORY_FOCUS_SCALE } from './sandtable.js';
 import { createSky2d } from '../environment/skyfx2d.js';
-import { layoutTags, measureTags, tagHtml, tagInk } from './citytags.js';
+import { cityDistricts, layoutTags, measureTags, setCityTag, tagInk } from './citytags.js';
 import { labelK } from '../../ui/layout/labelsize.js';
 import { NONE, cityName, factionName } from '../../core/game/game.js';
 import { zh } from '../../i18n/lang.js'; // 繁體: text shown through CSS attr() is not reached by lang.js's patches
@@ -337,6 +337,12 @@ export async function createStrategyFlat(ctx) {
           for (let q = 0; q < FLAT_GLOW_WIDTH.length; q++) { ug.lineWidth = FLAT_GLOW_PX * 2 * FLAT_GLOW_WIDTH[q] / k; ug.globalAlpha = FLAT_GLOW_ALPHA[q] * weight; ug.stroke(borderPaths[i]); }
           ug.lineWidth = TERRITORY_BORDER_HALF_PX * 2 / k; ug.globalAlpha = Math.min(1, FLAT_BORDER_ALPHA * (f === tintPlayer ? FLAT_BORDER_MINE : 1) * weight); ug.stroke(borderPaths[i]);
         }
+        // Draw inside the player's land clip. Keep a narrow dark backing for bright terrain and snow.
+        if (f === tintPlayer) for (const { color, path } of districtPaths.values()) {
+          ug.globalCompositeOperation = 'source-over';
+          ug.lineWidth = 3 / k; ug.globalAlpha = 0.5 * attention; ug.strokeStyle = '#20180e'; ug.stroke(path);
+          ug.lineWidth = 1.5 / k; ug.globalAlpha = 0.95 * attention; ug.strokeStyle = color; ug.stroke(path);
+        }
         ug.restore();
       }
       if (clipUsed[NONE]) {
@@ -480,6 +486,8 @@ export async function createStrategyFlat(ctx) {
     tintCv = Object.assign(document.createElement('canvas'), { width: TW, height: TH }); tintG = tintCv.getContext('2d'); tintPx = tintG.createImageData(TW, TH); tintCells = cells;
   }
   const tintOwners = new Int16Array(data.cities.length).fill(-1);
+  const tintDistricts = new Int16Array(data.cities.length).fill(-1), districtPaths = new Map();
+  let districts = new Map();
   // Every house's wash and line colour: the original seven's, then a pack's (its land colour). F: owner slots, the unowned 7 among them.
   const HUES = data.factions.map((_, f) => territoryHex(f, data.factions)), FC = Math.max(HUES.length, TERRITORY_PALETTE.length), F = Math.max(FC, NONE + 1);
   const FLAT_BORDER_COLORS = HUES.map((c) => new THREE.Color(c).multiplyScalar(FLAT_BORDER_GAIN).getStyle());
@@ -494,9 +502,14 @@ export async function createStrategyFlat(ctx) {
   function paintTint(gs) {
     initTint();
     let changed = tintPlayer !== gs.player;
-    for (const c of gs.cities) if (tintOwners[c.id] !== shownOwner(c)) changed = true;
+    for (const c of gs.cities) {
+      const owner = shownOwner(c), district = owner === gs.player ? districts.get(c.id)?.id ?? 0 : -1;
+      if (tintOwners[c.id] !== owner || tintDistricts[c.id] !== district) changed = true;
+      tintOwners[c.id] = owner;
+      tintDistricts[c.id] = district;
+    }
     if (!changed) return;
-    tintPlayer = gs.player; for (const c of gs.cities) tintOwners[c.id] = shownOwner(c);
+    tintPlayer = gs.player;
     const hues = gs.cities.map((c) => (tintOwners[c.id] === NONE ? null : new THREE.Color(HUES[c.faction]).convertLinearToSRGB())), d = tintPx.data;
     for (let i = 0; i < tintCells.length; i++) {
       const hue = tintCells[i] < 0 ? null : hues[tintCells[i]], p = i * 4;
@@ -535,26 +548,41 @@ export async function createStrategyFlat(ctx) {
       }
       i++;
     }
-    const cross = (a, b, x, y, n) => {
-      if (tintCells[a] < 0 || tintCells[b] < 0) return n;
-      const fa = tintOwners[tintCells[a]], fb = tintOwners[tintCells[b]];
-      if (fa === fb || fa == null || fb == null || fa < 0 || fb < 0) return n;
-      xs[n] = x; ys[n] = y; kinds[n] = Math.min(fa, fb) * F + Math.max(fa, fb);
-      return n + 1;
-    };
-    const segment = (kind, x0, y0, x1, y1) => {
+    // Trace the two partitions independently so a district ending at a national border
+    // cannot bend it or change the colour of the land on either side.
+    function trace(byCity, segment) {
+      const cross = (a, b, x, y, n) => {
+        if (tintCells[a] < 0 || tintCells[b] < 0) return n;
+        const fa = byCity[tintCells[a]], fb = byCity[tintCells[b]];
+        if (fa === fb || fa == null || fb == null || fa < 0 || fb < 0) return n;
+        xs[n] = x; ys[n] = y; kinds[n] = Math.min(fa, fb) * F + Math.max(fa, fb);
+        return n + 1;
+      };
+      for (let j = 0; j < TH - 1; j++) for (let i = 0; i < TW - 1; i++) {
+        const a = j * TW + i, b = a + 1, c = a + TW, e = c + 1, x = (i + 0.5) * gx, y = (j + 0.5) * gy;
+        let n = 0; n = cross(a, b, x + gx / 2, y, n); n = cross(b, e, x + gx, y + gy / 2, n);
+        n = cross(c, e, x + gx / 2, y + gy, n); n = cross(a, c, x, y + gy / 2, n);
+        if (n === 2 && kinds[0] === kinds[1]) {
+          segment(kinds[0], xs[0], ys[0], xs[1], ys[1]);
+        } else if (n > 1) for (let q = 0; q < n; q++) {
+          segment(kinds[q], xs[q], ys[q], x + gx / 2, y + gy / 2);
+        }
+      }
+    }
+    trace(tintOwners, (kind, x0, y0, x1, y1) => {
       const a = Math.floor(kind / F), b = kind % F, neutral = a === NONE || b === NONE ? 1 : 0;
       for (const f of [a, b]) if (f !== NONE) { const i = f * 2 + neutral, p = borderPaths[i]; borderUsed[i] = true; p.moveTo(x0, y0); p.lineTo(x1, y1); }
-    };
-    for (let j = 0; j < TH - 1; j++) for (let i = 0; i < TW - 1; i++) {
-      const a = j * TW + i, b = a + 1, c = a + TW, e = c + 1, x = (i + 0.5) * gx, y = (j + 0.5) * gy;
-      let n = 0; n = cross(a, b, x + gx / 2, y, n); n = cross(b, e, x + gx, y + gy / 2, n);
-      n = cross(c, e, x + gx / 2, y + gy, n); n = cross(a, c, x, y + gy / 2, n);
-      if (n === 2 && kinds[0] === kinds[1]) {
-        segment(kinds[0], xs[0], ys[0], xs[1], ys[1]);
-      } else if (n > 1) for (let q = 0; q < n; q++) {
-        segment(kinds[q], xs[q], ys[q], x + gx / 2, y + gy / 2);
+    });
+    districtPaths.clear();
+    if (districts.size && clipUsed[gs.player]) {
+      for (const { id, color } of districts.values()) {
+        if (!districtPaths.has(id)) districtPaths.set(id, { color, path: new Path2D() });
       }
+      trace(tintDistricts, (kind, x0, y0, x1, y1) => {
+        // District zero is direct rule. Use the lower nonzero district's colour on a shared edge.
+        const { path } = districtPaths.get(Math.floor(kind / F) || kind % F);
+        path.moveTo(x0, y0); path.lineTo(x1, y1);
+      });
     }
     tintG.putImageData(tintPx, 0, 0); tintDraws++;
   }
@@ -790,6 +818,7 @@ export async function createStrategyFlat(ctx) {
   });
   function refresh(gs, officerCount = (c) => c.officers.length) {
     setSeason(gs.month);
+    districts = cityDistricts(gs);
     territoryGame = gs; if (territoryOn) paintTint(gs);
     crowned = gs.cities.filter((c) => gs.factions.some((f) => f.ruler != null && f.city === c.id && c.officers.includes(f.ruler))).map((c) => c.id);
     for (const c of gs.cities) {
@@ -797,7 +826,7 @@ export async function createStrategyFlat(ctx) {
       flagColors[c.id] = colorOf(c.faction);
       m.el.style.setProperty('--c', flagColors[c.id]); m.el.style.setProperty('--ink', tagInk(flagColors[c.id]));
       m.el.classList.toggle('mine', c.faction === gs.player);
-      m.el.innerHTML = tagHtml(cityName(c.id), factionName(gs, c.faction), { mine: c.faction === gs.player, none: c.faction === NONE, count: officerCount(c) });
+      setCityTag(m.el, cityName(c.id), factionName(gs, c.faction), { mine: c.faction === gs.player, none: c.faction === NONE, count: officerCount(c), district: districts.get(c.id) });
     }
     measured = false;
   }

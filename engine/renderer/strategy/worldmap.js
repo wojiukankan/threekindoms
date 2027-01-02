@@ -297,7 +297,7 @@ export function buildWorld(scene, cities, seed = 5, region = null) {
 
   let near = null;
   return {
-    heightAt, ground,
+    heightAt, ground, sea: SEA_Y, territoryCells: () => near?.out,
     // AO and territory: each land vertex is shaded by its cavity and tinted toward its nearest city's owner.
     tint(colorOfCity) {
       if (!near) {

@@ -325,9 +325,11 @@ body.h-vigdim .cmd-preview { display: none; } /* a show is up (from the book's b
 .endturn { position: fixed; bottom: 12px; right: 12px; }
 body.handoff .dock, body.handoff .endturn { pointer-events: none; opacity: .45; filter: saturate(.4); transition: opacity .3s, filter .3s; }
 .ctag { position: relative; pointer-events: auto; cursor: pointer; transform: translateY(var(--dy, 0px)) scale(var(--s, 1)); opacity: var(--o, 1); transition: box-shadow .15s, background .15s, opacity .3s; font: 600 13px/1.2 var(--serif); color: var(--ink, #fff4dc); text-align: center; text-shadow: 0 1px 2px #000; padding: 1px 5px 1px; border-radius: 3px; background: var(--tag-bg); box-shadow: inset 0 -2px 0 var(--c), 0 2px 6px #0006; }
-/* The name alone, in its owner's ink (citytags.js tagHtml, 阿拉神丁@qq 2026-11-19); the owner's name under it only while pointed
+/* The city name uses its owner's ink (citytags.js setCityTag, 阿拉神丁@qq 2026-11-19); the owner's name under it only while pointed
    at or offered in a map pick, and 无主 always (.open), so an empty city never rests on its colour alone. */
 .ctag small { display: none; }
+.ctag .district-badge { display: inline-grid; place-items: center; vertical-align: .07em; width: 1.15em; height: 1.15em; margin-left: .28em; border-radius: 50%; font: 800 .91em/1 system-ui, sans-serif; color: #191511; text-shadow: none; box-shadow: 0 0 0 1px #130e09b0; pointer-events: none; }
+.citypanel .city-district { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 10px; padding: 5px 12px; font-size: 13px; line-height: 1.35; background: #08060330; }
 .ctag small.open, .ctag.hov small, .ctag.cand small { display: block; }
 .ctag.far:not(.hov, .cand) small { display: none; }
 /* A tag stepped up out of a neighbour's way hangs on a thin leader down to its city (strategy.js update, T14). */

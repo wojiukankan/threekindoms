@@ -10,7 +10,7 @@
 
 | 注册方式 | 什么时候用 | 返回值 |
 | --- | --- | --- |
-| `mod.on(name, ctx => …)` | 某件事发生时执行操作，例如累计功劳 | 事件不使用返回值。只有下面列出的 4 个回合事件会等待 Promise。 |
+| `mod.on(name, ctx => …)` | 某件事发生时执行操作，例如累计功劳 | 事件不使用返回值。下面列出的 4 个回合事件和 `war.defenseControl` 会等待 Promise。 |
 | `mod.modify(name, (value, ctx) => …)` | 在原公式中调整数值 | 同步返回有限数字，包括 0。其他返回值保留原数值。 |
 | `mod.rules.register(name, ctx => …)` | 决定是否允许、选择对象或提供策略 | 同步返回该规则要求的值。返回 `undefined` 保留 `ctx.previous`，返回 `null` 会替换它。 |
 | `mod.rules.toggle(name, fn)` | 写开关类规则时更直观 | 与 `rules.register` 共用同一套处理逻辑。 |
@@ -32,6 +32,7 @@
 | `random(n)` | 使用本局随机序列。菜单绘制或查询条件可能重复运行，避免在这些位置抽随机数。 |
 | `ui`、`log` | 按钮、对话框、提示、选人选城等[界面工具](../../engine/mod/ui/components.js)，以及写入战略日志的函数。 |
 | `cityKnown`、`focusCity` | [按城市编号检查侦察状态和定位战略地图](civil-queries.md#城市位置侦察和军团归属)。 |
+| `refreshStrategy()` | 在战略地图上刷新城名标签、势力范围和界面。秘策注册时可设 `refresh:'strategy'`，让系统菜单切换开关时自动刷新。 |
 | `battle`、`selectDistrict` | 页面提供的战争操作和地图划区工具。白兵事件和控制器里的同名 `battle` 字段会覆盖页面服务，指向当前白兵战。 |
 
 `city`、`officer` 一般是对象，`executor`、`faction`、`id` 一般是编号，编号 0 有效。标题和选君主页面还没有本局，不能依赖 `game`、`actions` 或持久化状态。单独用 Node 创建 Runtime 时，页面提供的服务需要测试代码自己设置。
@@ -91,6 +92,7 @@
 
 | 事件名 | 额外字段 | 触发时机和用途 |
 | --- | --- | --- |
+| `war.defenseControl` | `city, from, attacker, ids, commander, control` | 电脑进攻玩家时，出征检查通过、守将尚在城内。可等待玩家选择。`city` 是守城对象，`from`、`attacker`、`commander` 分别是出发城、进攻势力、主将的编号，`ids` 是出征武将编号。设 `control.automatic = true` 自动结算。询问时已说明敌情，可设 `control.announced = true` 避免手动接战前重复提示。 |
 | `war.start` | `war` | 正式开战，出征队伍和双方军资已划入战斗。可记录参战名单。 |
 | `war.skirmishStart` | `field, war, day, attacker, defender, battle` | [交战双方、势力和布阵规则](combat.md#战争地图与白兵布阵)，布阵预览不重复触发。 |
 | `war.casualties` | `war, dead, captured` | 自动战斗计算出伤亡、俘虏之后，最终安置之前。可调整阵亡名单和 `captured.byAtt / byDef`。 |
@@ -218,6 +220,8 @@ mod.providers.register('example.badges', ({ city }) => city.gov >= 90 ? 'stable'
 ```
 
 在局内回调里用 `mod.providers.get('example.badges', game, { city })` 同步收集各提供者的结果，得到按优先级排序的数组，跳过 `undefined`。提供者用于合并多份数据，规则用于决定一个结果。需要有调用方读取提供者，才会运行。
+
+战略地图刷新时读取 `strategy.districts`。参见[军团自治](../../mods/wojiukankan/gameplay/corps/main.js)，返回由 `{ id, ids, color, name }` 组成的数组，分别给出军团编号（1 到 4）、城市编号列表、固定颜色和军团名称。只标记玩家的城市，未列出的己方城市按直辖处理。城名旁显示编号，开启「势力」时再画辖区分界线。
 
 事件、规则、数值和提供者传入城市对象时，上下文补充 `cityId`、`governor`（太守编号）、`faction`。传入武将对象时补充 `officerId`。已有字段优先。没有监听的钩子不会创建模组上下文，回调列表只在加载模组时排序。
 

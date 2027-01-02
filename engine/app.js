@@ -116,6 +116,12 @@ const {effective:pluginPrefs,required:campaignMods}=campaignPlan(activeCampaign,
 const pluginsById=new Map(catalog.map(p=>[p.id,p]));
 const openModManager=()=>manage(bundled,bundles,campaignMods);
 mods.services.G = G;
+mods.services.refreshStrategy = () => {
+  if (g && mode === strategy && document.body.dataset.screen === 'strategy') {
+    strategy.refresh(g);
+    hud();
+  }
+};
 mods.services.cityKnown = id => !!g?.cities[id] && cityKnown(id);
 mods.services.focusCity = id => {
   if (mode !== strategy || !g?.cities[id] || g.cities[id].placeholder || mapPick) return false;
@@ -134,7 +140,7 @@ mods.services.selectDistrict = async (title, ids, end, describe, color, toggle) 
   };
   try {
     const picking = pickOnMap(title, ids, describe, { note:'', session:{ end,
-      pick(id) { toggle(id); paint(); },
+      pick(id) { toggle(id); strategy.refresh(g); paint(); },
     } });
     paint();
     await picking;
@@ -1590,7 +1596,7 @@ function sysButtons() {
     group('rules',
     g ? item(() => t('title.talent_row', { mode: TALENT_MODES[talentMode] }), (b) => { const ks = Object.keys(TALENT_MODES); setTalentMode(ks[(ks.indexOf(talentMode) + 1) % ks.length]); b.textContent = t('title.talent_row', { mode: TALENT_MODES[talentMode] }); },
       t('title.talent_title')) : '',
-    ...(g ? secretRows(g, item, { talent:refreshTalentNote, school:markNoStudy, save:markFreeSave, hud:() => hud() }) : []),
+    ...(g ? secretRows(g, item, { talent:refreshTalentNote, school:markNoStudy, save:markFreeSave, hud:() => hud(), strategy:mods.services.refreshStrategy }) : []),
     ), group('records',
     g ? recordItem('save',
       t('title.save_title', { save: actName('save') })) : '',
@@ -2586,7 +2592,7 @@ function cityPanel(cid) {
   const showDetail = cityKnown(cid);
   const ruler = c.faction !== NONE ? g.factions[c.faction].ruler : null;
   const details = [
-    // A rival's numbers wait for 侦察, on the phone too: the map no longer gives his officer count (citytags.js tagHtml).
+    // A rival's numbers wait for 侦察, on the phone too: the map no longer gives his officer count (citytags.js setCityTag).
     ...(showDetail ? [...slot('city.fields',g,{city:c}), ...slot('city.tabs',g,{city:c})] : []),
     showDetail ? cityStats(c) : h('p', { class: 'hint', style: { padding: '8px 14px' } }, t('game.need_scout')),
     // 市集 is the original's 商店 (rice and treasure are traded there); its prices are in the 买米 / 卖米 window, and on the tag's
@@ -4486,7 +4492,7 @@ const io = {
     // The struck city's governor brings the news, as the 旱灾 / 洪水 and 暴乱 windows have it (已试玩中@devblog #592:
     // the attacker's commander used to speak, though the player is the one attacked). He holds the city (w.def.ids[0]) and looks angry, about to meet them.
     const gov = w.def.ids[0] ?? null, troops = w.att.ids.reduce((a, id) => a + (g.officers[id].soldiers || 0), 0);
-    await message(t('io.invaded_title'), `${tn('io.invaded', w.att.ids.length, { house: factionName(w.attacker), lead: name(w.att.ids[0]), troops, from: cityName(w.from), city: cityName(w.city) })}${gov != null ? t('io.invaded_gov', { who: name(gov) }) : ''}`, gov, 'angry');
+    if (!budget?.announced) await message(t('io.invaded_title'), `${tn('io.invaded', w.att.ids.length, { house: factionName(w.attacker), lead: name(w.att.ids[0]), troops, from: cityName(w.from), city: cityName(w.city) })}${gov != null ? t('io.invaded_gov', { who: name(gov) }) : ''}`, gov, 'angry');
     await fieldWar(w, 'def', { after: { kind: 'def', faction: budget?.faction ?? w.attacker, pts: budget?.pts ?? 0 } });
   },
   async allianceOffer(f, kind, amount) {
@@ -4494,7 +4500,7 @@ const io = {
     if (yes) await message(actName('alliance'), t('io.ally_done', { house: factionName(f) }), g.factions[g.player].ruler, 'joy'); // 喜 (bank 28 $D2BA)
     return yes;
   },
-  async afterWar() { await G.checkFactions(g, io); strategy.refresh(g); },
+  async afterWar(war, result) { await G.checkFactions(g, io, result?.adrift); strategy.refresh(g); },
   async chooseHeir(f, cands, why) {
     if (why === 'captured') await message(t('io.ruler_captured_title'), t('io.ruler_captured'));
     else await message(t('io.ruler_died_title'), t('io.ruler_died'));
