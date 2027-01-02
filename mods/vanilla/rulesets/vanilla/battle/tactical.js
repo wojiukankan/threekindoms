@@ -94,7 +94,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
       for (let i = 0; i < k; i++) {
         const troop = slots[i], kind = troopInfo(troop).base;
         const [x, y] = place(i + 1, kind);
-        this.units.push({ side: s, kind, troop, idx: i + 1, x, y, hp: q + (i < rem ? 1 : 0), face: [...face] });
+        const hp = q + (i < rem ? 1 : 0);
+        this.units.push({ side: s, kind, troop, idx: i + 1, x, y, hp, startHp:hp, face: [...face] });
       }
     }
     // Resolve requests in deployment order once the complete board is known.
@@ -395,6 +396,20 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     }
     return null;
   }
+  // A squad's share at deployment includes any remainder and troops above 1000.
+  // Only the survivors in result() are written back to the campaign.
+  recoverTroops(unit, amount, source) {
+    if (!unit || unit.kind === 'gen' || unit.dead || unit.out || unit.hp <= 0 ||
+        !this.units.includes(unit) || !Number.isFinite(amount) || this.preview || this.reportedEnd ||
+        (this.over && this.finishingSide !== unit.side)) return 0;
+    const before = unit.hp, gain = Math.min(Math.floor(amount), unit.startHp - before);
+    if (!(gain > 0)) return 0;
+    unit.hp += gain;
+    const side = this.side[unit.side];
+    if (this.recoveryEvent) (this.recoveryEvent.recoveries ??= []).push({unit,gain});
+    mods.emit('unit.troopsRecovered',this.g,{battle:this,round:this.round,side,unit,officer:side.o,before,gain,source});
+    return gain;
+  }
   recoverHp(s, amount, source) {
     const side = this.side[s], unit = this.gen(s);
     if (!side || !unit || this.preview || this.reportedEnd || (this.over && this.finishingSide !== s) ||
@@ -449,6 +464,8 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     if (!hit) ev.miss=true;
     if (critical) ev.critical=true;
     Object.assign(detail,{event:ev,damage:dealt,hit,critical,source:fire?'fire':ranged?'ranged':'melee'});
+    const previousEvent = this.recoveryEvent;
+    this.recoveryEvent = ev;
     mods.emit('unit.attack',this.g,detail);
     // A final hit already set the loser's fate. Its attacker still resolves
     // on-hit healing before the first read of the battle result.
@@ -456,6 +473,7 @@ export const Tactical = ruleClass('Tactical', class Tactical {
     mods.emit('unit.afterAttack',this.g,detail);
     if (this.over) this.finishingSide = null;
     if (ev.kill) mods.emit('unit.killed',this.g,detail);
+    this.recoveryEvent = previousEvent;
     // A response is a combat event, not a queued turn. Even a lethal one
     // must accompany the original event because the UI stops at battle.over.
     if (!counter && !ranged && mods.has('unit.counterAttack') && !this.over &&

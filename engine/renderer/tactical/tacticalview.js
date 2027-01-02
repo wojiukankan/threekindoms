@@ -506,6 +506,10 @@ export function createTacticalView(T, sprites) {
           popup(ev.dmg ? `-${ev.dmg}` : '0', b.clone().setY(b.y + 1.0), tv.look);
           reel(ev.t); tag(ev.t);
           if (ev.u.kind === 'gen' && !ev.u.dead) tag(ev.u);
+          if (ev.recoveries) for (const {unit,gain} of ev.recoveries) {
+            tag(unit);
+            popup('+' + gain, posOf(unit).clone().setY(1.2), 'recovery');
+          }
           hooks.update?.();
         };
         if (ev.ranged) {

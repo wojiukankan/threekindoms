@@ -84,7 +84,7 @@
 
 按小队调整移动、近战和远射次数用 [`unit.actionLimits`](action-limits.md)。同一页介绍 `ai.battleAction`、`battle.actionState` 与 `battle.grantAction`。
 
-调整开局站位用 [`battle.deployPosition`](combat.md#调整开局位置)。[反击与体力恢复](combat.md#反击与白兵体力恢复)介绍 `unit.basePower`、`unit.counterAttack`、`battle.recoverHp` 和 `battle.hpRecovered`。
+调整开局站位用 [`battle.deployPosition`](combat.md#调整开局位置)。[反击与体力恢复](combat.md#反击与白兵体力恢复)介绍 `unit.basePower`、`unit.counterAttack`、`battle.recoverHp` 和 `battle.hpRecovered`。士兵小队用 [`battle.recoverTroops` 和 `unit.troopsRecovered`](combat.md#恢复小队兵力)。
 
 [战争结算](../../mods/vanilla/rulesets/vanilla/battle/warcore.js)处理出征和城池归属，[白兵规则](../../mods/vanilla/rulesets/vanilla/battle/tactical.js)处理单位行动和单挑。自动结算战争不会逐步模拟白兵动作。
 

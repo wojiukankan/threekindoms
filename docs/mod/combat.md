@@ -53,3 +53,16 @@
 - `mod.rules.register('unit.counterAttack', fn)` 在普通近战结束、双方仍在场且相邻时查询。返回 true 立即由受击者还击，默认 false。此时 `unit` 和 `officerId` 是准备还击的一方，`target` 是原出手者，`event`、`hit`、`critical` 和实扣的 `damage` 描述原攻击。未命中也会查询，可按 hit 决定。远射、爆炎、单挑与反击本身不触发此规则。
 - 反击按反击方当前兵力走普通攻击流程，照常计算命中、暴击、经验、击灭或被俘。它不占用任何行动或攻击次数。反击的命中、伤害、攻击事件及普攻击灭事件带 `counter:true`，需要区分来源时读这个值。原动作的 `event.counter` 保存返回的攻击事件，界面先后播放两击。击灭后要追加动作可用 [grantAction](action-limits.md)。
 - 白兵中用 `battle.recoverHp('a' 或 'd', amount, source)` 恢复主将体力。返回实际增加量，同步更新棋盘和战斗状态，战后统一写回。恢复量向下取整，不超过本局有效体力上限，预览、退场和战斗结束后不生效。击败敌方主将的最后一击仍允许攻击方在 `unit.afterAttack` 中恢复体力，此时战果还未写回。实际增加后触发 `battle.hpRecovered`，提供 `battle, round, side, unit, officer, before, gain, source`，side 为一方对象。按造成的伤害计算恢复量时，读取 `unit.afterAttack` 的 damage 即可，无需再监听 unit.attack。
+
+## 恢复小队兵力
+
+`battle.recoverTroops(unit, amount, source)` 恢复本场仍在场的士兵小队，返回实际恢复人数。数量向下取整，以该队布阵时的 `unit.startHp` 为上限。各队人数可能不同，也可能超过 100。预览、已被消灭或撤退的小队、主将以及结算后的调用均返回 0。击败主将的最后一击仍可在攻击方的 `unit.afterAttack` 中恢复。
+
+实际恢复后触发 `unit.troopsRecovered`，提供 `battle, round, side, unit, officer, officerId, before, gain, source`。攻击结算期间的恢复记在攻击事件 `event.recoveries` 中，每项为 `{unit,gain}`，命中演出同步更新兵力。战后按剩余人数统一写回武将，战损按净损失计算。
+
+```js
+mod.on('unit.afterAttack', ({battle, attacker, damage}) => {
+  if (attacker.kind !== 'gen' && damage > 0)
+    battle.recoverTroops(attacker, damage / 10, mod.id);
+});
+```
