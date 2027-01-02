@@ -24,10 +24,11 @@ test('built-in bundles preserve manifest order, gameplay metadata and same-ID en
   const requests = fixtures(ctx, 'zh-Hans');
   const plugins = await gameplay();
   const bundles = await builtinBundles(plugins);
-  assert.deepEqual(bundles.map(b => b.id), ['vanilla', 'gameplay', 'jicki', 'examples', 'ctxpilot-scenarios', 'wojiukankan-sengoku']);
+  assert.deepEqual(bundles.map(b => b.id), ['vanilla', 'gameplay', 'jicki', 'examples', 'ctxpilot-scenarios', 'wojiukankan-sengoku', 'wojiukankan-zhanguo']);
   const [base, collection, jicki, examples, campaigns, sengoku] = bundles;
   assert.deepEqual(sengoku.items.map(p=>p.id), ['sengoku-heroes', 'sengoku-1551', 'sengoku-1560', 'sengoku-1570', 'sengoku-1582', 'sengoku-1600', 'japan-sengoku']);
   assert.equal(sengoku.items[0].enabledByDefault,false);
+  assert.ok(bundles.at(-1).items.some(p=>p.kind==='map' && p.id==='china-zhanguo'));
   assert.deepEqual(base.items.slice(-3).map(p => p.id), ['vanilla-189', 'vanilla-30', 'vanilla']);
   assert.equal(base.items.at(-3).name, '群雄并起');
   assert.equal(base.items.at(-2).name, t('plugins.map.vanilla-30'));

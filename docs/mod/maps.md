@@ -183,3 +183,7 @@ for i in $(seq 1 60); do
   sleep 1
 done
 ```
+
+## 多关隘地图实例
+
+[七雄争霸](../../mods/wojiukankan-zhanguo/maps/china-zhanguo/map.json)把关隘当作城池，用 `tier: "pass"` 标记。以武关为例，从商邑到宛要先占武关。手写道路后，检查 [roads.json](../../mods/wojiukankan-zhanguo/maps/china-zhanguo/roads.json) 中两端没有直接相连，再核对 [bindings.json](../../mods/wojiukankan-zhanguo/maps/china-zhanguo/bindings.json) 的双向布阵入口与撤退顺序。城名、归属与开局驻军可在各剧本中调整。

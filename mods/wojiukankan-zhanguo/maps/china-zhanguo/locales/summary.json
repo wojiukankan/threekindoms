@@ -1,0 +1,12 @@
+{
+  "name": {
+    "zh-Hans": "我就看看 · 战国九州",
+    "en": "我就看看 · Warring States China",
+    "ja": "我就看看 · 戦国の中国"
+  },
+  "description": {
+    "zh-Hans": "西起陇西，东至辽东、吴越。72 座城关，128 条双向陆路。秦军出函谷可争洛阳，越武关可攻宛。",
+    "en": "72 towns and passes linked by 128 two-way land routes. March east through Hangu Pass to contest Luoyang or south through Wu Pass to strike Wan.",
+    "ja": "隴西から遼東・呉越まで、72の拠点と128本の陸路。函谷関を出て洛陽を争うか、武関を越えて宛を攻めるか。"
+  }
+}

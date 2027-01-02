@@ -1,0 +1,19 @@
+{
+  "id": "wojiukankan-zhanguo",
+  "version": "1.0.0",
+  "author": "我就看看",
+  "name": {
+    "zh-Hans": "我就看看 · 中国战国 · 七雄争霸",
+    "en": "我就看看 · Warring States of China",
+    "ja": "我就看看 · 中国戦国 · 七雄争覇"
+  },
+  "description": {
+    "zh-Hans": "七十二座城关，沿河东、上党、武关三线展开争夺。",
+    "en": "Control the approaches to the Central Plains on a 72-city map of ancient China.",
+    "ja": "河東・上党・武関をめぐり、七十二の城と関を争う中国戦国地図。"
+  },
+  "maps": ["china-zhanguo"],
+  "gameplay": [],
+  "scenarios": [],
+  "i18n": {"zh-Hant":"locales/zh-Hant.json"}
+}
