@@ -10,8 +10,9 @@ import { contentReader } from '../../engine/mod/library.js';
 import { checkScenario } from '../../tools/scenarios/check_scenario.mjs';
 import { setupWar } from '../../engine/core/battle/warcore.js';
 import { Field } from '../../engine/core/battle/field.js';
+import { portraits } from '../../mods/wojiukankan/gameplay/zhanguo-heroes/art/roster.js';
 
-const root='mods/wojiukankan-zhanguo';
+const root='mods/wojiukankan';
 const meta=JSON.parse(readFileSync(root+'/bundle.json'));
 const {items}=unpack(buildBundle(meta,root));
 const get=contentReader(items,path=>{
@@ -32,8 +33,9 @@ const officer=key=>G.entityId('officers','zg_'+key);
 const sizes=g=>G.playableFactions(g).map(f=>G.citiesOf(g,f.id).length);
 
 test('the shipping archive starts all six campaigns with isolated saves and ordered queues',async()=>{
-  assert.deepEqual(meta.scenarios,periods.map(p=>'zhanguo-'+p));
+  assert.deepEqual(meta.scenarios.filter(id=>id.startsWith('zhanguo-')),periods.map(p=>'zhanguo-'+p));
   const slots=new Set();
+  const people=new Set();
   for(const year of periods) {
     assert.deepEqual(await checkScenario('zhanguo-'+year),[]);
     const g=await open(year),data=G.data();
@@ -53,6 +55,7 @@ test('the shipping archive starts all six campaigns with isolated saves and orde
     }
     for(const o of data.officers.filter(o=>o.appear!=='absent')) {
       assert.match(o.key,/^zg_/);
+      people.add(o.key);
       assert.equal(pending.has(o.id),o.appear!=='initial');
       assert.ok(o.death>=Math.max(g.year+10,o.year));
       assert.ok(o.soldiers<=G.troopCap(g,o.id));
@@ -60,6 +63,15 @@ test('the shipping archive starts all six campaigns with isolated saves and orde
     }
   }
   assert.equal(slots.size,6);
+  assert.equal(portraits.length,369);
+  assert.deepEqual(new Set(portraits),people);
+  const heroes=items.find(item=>item.kind==='mod' && item.id==='zhanguo-heroes');
+  try {
+    for(const key of people) for(const folder of ['portraits','halfbody','faces']) {
+      const path='art/'+folder+'/'+key+'.webp';
+      assert.match(heroes.asset(path),/^blob:/,path);
+    }
+  } finally { heroes.release(); }
 });
 
 test('minor states have officers to spare after garrisoning their cities',async()=>{

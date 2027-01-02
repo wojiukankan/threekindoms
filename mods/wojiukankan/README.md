@@ -62,3 +62,9 @@
 350 位武将各有专属立绘、半身像和头像，同一人在各年代沿用同一造型。立绘由 AI 生成，服饰和年龄按游戏形象设计。地形、日式城池、战场和音乐沿用项目资源，铁炮兵戴阵笠、背旗、持火绳枪，开火时可见枪口闪光和烟雾。筑城以修筑防灾设施表现。
 
 历史背景参考[岐阜市历代城主资料](https://www.city.gifu.lg.jp/kankoubunka/kankou/1013051/1005097/1034742/1034737.html)、[爱知县尾张史迹资料](https://www.aichinow.pref.aichi.jp/upload/guidebook_languages/069cd6f9dc36a8b45e7933397d006a7e.pdf)、[岐阜县关原古战场资料](https://www.pref.gifu.lg.jp/page/366371.html)和[大分市府内史料](https://www.city.oita.oita.jp/o204/bunkasports/rekishi/documents/sorinfunainomachi2026.pdf)。
+
+## 中国战国 · 七雄争霸
+
+[七雄争霸玩法与剧本说明](zhanguo.md)涵盖 72 城、369 位人物和六个开局。开启中国战国地图、七国军制、七雄名将、合纵连横和想玩的剧本。推荐先玩长平之战。
+
+从源码打包前，下载[中国战国立绘包](https://github.com/wojiukankan/threekindoms/releases/tag/zhanguo-art-v1.0.0)，在仓库根目录执行 `python3 tools/assets/import_pack.py ~/Downloads/zhanguo-art-1.0.0.zip`。使用已含立绘的游戏或模组 ZIP 时无需再导入。

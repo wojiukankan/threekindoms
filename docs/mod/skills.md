@@ -119,4 +119,4 @@ mod.modify('war.strategyRetryChance', (n, {id}) => id === 0 ? n + 50 : n);
 
 ## 独立剧本中的谋士
 
-`addOfficers` 的 `like` 提供人物模板和美术。高级计策表按武将 key 分配，换了 key 要另行授予。[七雄名将的做法](../../mods/wojiukankan-zhanguo/gameplay/zhanguo-heroes/strategists.js)是给孙膑分配 `vanilla/master`，给吴起、范雎等人分配 `vanilla/expert`。同一个人在不同年代使用相同的 key，就能复用这份配置。
+`addOfficers` 的 `like` 提供人物模板和美术。高级计策表按武将 key 分配，换了 key 要另行授予。[七雄名将的做法](../../mods/wojiukankan/gameplay/zhanguo-heroes/strategists.js)是给孙膑分配 `vanilla/master`，给吴起、范雎等人分配 `vanilla/expert`。同一个人在不同年代使用相同的 key，就能复用这份配置。

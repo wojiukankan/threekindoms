@@ -24,5 +24,6 @@ platforms/desktop/build/*.ico
 platforms/desktop/.webp-cache/
 platforms/desktop/.mobile-cache/
 /dist/mods/
-# Japan's officer artwork is distributed as a separate Release asset.
+# Campaign portraits are distributed as separate Release assets.
 mods/wojiukankan/gameplay/japan-sengoku-heroes/art/**/*.webp
+mods/wojiukankan/gameplay/zhanguo-heroes/art/**/*.webp

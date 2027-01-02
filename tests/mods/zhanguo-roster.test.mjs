@@ -4,7 +4,7 @@ import {readContent} from '../../tools/database/read_base.mjs';
 import * as G from '../../engine/core/game/game.js';
 import {mods} from '../../engine/mod/runtime.js';
 import {specialCount} from '../../mods/vanilla/rulesets/vanilla/skills.js';
-import {strategists} from '../../mods/wojiukankan-zhanguo/gameplay/zhanguo-heroes/strategists.js';
+import {strategists} from '../../mods/wojiukankan/gameplay/zhanguo-heroes/strategists.js';
 
 const {data,source}=await readContent({scenario:'zhanguo-heroes'});
 G.setData(data,source);

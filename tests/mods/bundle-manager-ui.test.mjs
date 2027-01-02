@@ -28,16 +28,16 @@ test('bundle controls, individual campaigns and growth settings survive apply bu
   await skipIntro(page);
   await open();
   assert.deepEqual(await manager.locator('[data-mod-group]').evaluateAll(groups =>
-    groups.map(g => g.dataset.modGroup).sort()), ['ctxpilot-scenarios', 'examples', 'gameplay', 'jicki', 'vanilla', 'wojiukankan-zhanguo']);
+    groups.map(g => g.dataset.modGroup).sort()), ['ctxpilot-scenarios', 'examples', 'gameplay', 'jicki', 'vanilla']);
   assert.equal(await group('vanilla').locator('[data-mod="warlike-ai"]').count(), 1);
   assert.equal(await group('examples').locator('[data-mod="skill-demo"]').count(), 1);
-  assert.equal(await gameplay.locator('[data-mod]').count(), 15);
+  assert.equal(await gameplay.locator('[data-mod]').count(), 25);
   assert.equal(await campaigns.locator('[data-kind="scenario"]').count(), 8);
-  // Maps are available by default. The nine plugins and five scenarios start off.
-  await checkGroup('gameplay', 'mixed', 1);
+  // Maps are available by default. The twelve plugins and eleven scenarios start off.
+  await checkGroup('gameplay', 'mixed', 2);
   assert.equal(await gameplay.locator('[data-mod="japan-sengoku"]').getAttribute('aria-pressed'), 'true');
   await toggle('gameplay').click();
-  await checkGroup('gameplay', 'true', 15);
+  await checkGroup('gameplay', 'true', 25);
   await toggle('gameplay').click();
   await checkGroup('gameplay', 'false', 0);
   await checkGroup('jicki', 'false', 0);

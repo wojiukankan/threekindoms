@@ -11,12 +11,12 @@ import {setupWar} from '../../engine/core/battle/warcore.js';
 import {autoStrengths} from '../../engine/core/battle/armies.js';
 import {mods} from '../../engine/mod/runtime.js';
 import {successRate} from '../../mods/vanilla/rulesets/vanilla/command-hooks.js';
-import * as troops from '../../mods/wojiukankan-zhanguo/gameplay/zhanguo-troops/main.js';
+import * as troops from '../../mods/wojiukankan/gameplay/zhanguo-troops/main.js';
 import * as elite from '../../mods/wojiukankan/gameplay/elite-troops/main.js';
 import * as titles from '../../mods/wojiukankan/gameplay/officer-titles/main.js';
 
 const id='zhanguo-troops', campaign={scenario:'zhanguo-260',map:{id:'china-zhanguo'}};
-const labels=JSON.parse(readFileSync(new URL('../../mods/wojiukankan-zhanguo/gameplay/zhanguo-troops/locales/strings.json',import.meta.url)));
+const labels=JSON.parse(readFileSync(new URL('../../mods/wojiukankan/gameplay/zhanguo-troops/locales/strings.json',import.meta.url)));
 // Assign national keys independently of the real roster, keeping deployment,
 // matching types, city sizes and random state fixed for comparison.
 const base=(await readOpening()).data;

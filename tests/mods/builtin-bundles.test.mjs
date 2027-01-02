@@ -24,11 +24,11 @@ test('built-in bundles preserve manifest order, gameplay metadata and same-ID en
   const requests = fixtures(ctx, 'zh-Hans');
   const plugins = await gameplay();
   const bundles = await builtinBundles(plugins);
-  assert.deepEqual(bundles.map(b => b.id), ['vanilla', 'gameplay', 'jicki', 'examples', 'ctxpilot-scenarios', 'wojiukankan-zhanguo']);
+  assert.deepEqual(bundles.map(b => b.id), ['vanilla', 'gameplay', 'jicki', 'examples', 'ctxpilot-scenarios']);
   const [base, collection, jicki, examples, campaigns] = bundles;
-  assert.deepEqual(collection.items.slice(8).map(p=>p.id), ['japan-sengoku-heroes', 'japan-sengoku-1551', 'japan-sengoku-1560', 'japan-sengoku-1570', 'japan-sengoku-1582', 'japan-sengoku-1600', 'japan-sengoku']);
+  assert.deepEqual(collection.items.slice(8).map(p=>p.id), ['japan-sengoku-heroes', 'zhanguo-troops', 'zhanguo-heroes', 'zhanguo-leagues', 'japan-sengoku-1551', 'japan-sengoku-1560', 'japan-sengoku-1570', 'japan-sengoku-1582', 'japan-sengoku-1600', 'zhanguo-260', 'zhanguo-356', 'zhanguo-318', 'zhanguo-284', 'zhanguo-230', 'zhanguo-heroes', 'japan-sengoku', 'china-zhanguo']);
   assert.equal(collection.items[8].enabledByDefault,false);
-  assert.ok(bundles.at(-1).items.some(p=>p.kind==='map' && p.id==='china-zhanguo'));
+  assert.ok(collection.items.some(p=>p.kind==='map' && p.id==='china-zhanguo'));
   assert.deepEqual(base.items.slice(-3).map(p => p.id), ['vanilla-189', 'vanilla-30', 'vanilla']);
   assert.equal(base.items.at(-3).name, '群雄并起');
   assert.equal(base.items.at(-2).name, t('plugins.map.vanilla-30'));

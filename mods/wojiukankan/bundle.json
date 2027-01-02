@@ -1,14 +1,14 @@
 {
   "id": "gameplay",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "name": {
     "zh-Hans": "我就看看 · 玩法与剧本合集",
     "en": "我就看看 · Gameplay and campaigns"
   },
   "author": "我就看看",
   "description": {
-    "zh-Hans": "八项通用玩法、日本战国名将、68 城日本列岛地图和五个日本战国剧本，可分别开启。",
-    "en": "Eight general gameplay mods, Sengoku heroes and five campaigns on a 68-castle map of Japan."
+    "zh-Hans": "八项通用玩法、中国战国七雄争霸和日本战国天下布武。两张地图、十一个剧本和各自的名将玩法可分别开启。",
+    "en": "Eight general gameplay mods, two maps and eleven campaigns across the Warring States of China and Sengoku Japan."
   },
   "gameplay": [
     "growth-stats",
@@ -19,19 +19,29 @@
     "peerless-officers",
     "elite-troops",
     "officer-titles",
-    "japan-sengoku-heroes"
+    "japan-sengoku-heroes",
+    "zhanguo-troops",
+    "zhanguo-heroes",
+    "zhanguo-leagues"
   ],
   "i18n": {
     "zh-Hant": "locales/zh-Hant.json"
   },
   "maps": [
-    "japan-sengoku"
+    "japan-sengoku",
+    "china-zhanguo"
   ],
   "scenarios": [
     "japan-sengoku-1551",
     "japan-sengoku-1560",
     "japan-sengoku-1570",
     "japan-sengoku-1582",
-    "japan-sengoku-1600"
+    "japan-sengoku-1600",
+    "zhanguo-260",
+    "zhanguo-356",
+    "zhanguo-318",
+    "zhanguo-284",
+    "zhanguo-230",
+    "zhanguo-heroes"
   ]
 }

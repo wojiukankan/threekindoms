@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {dirname} from 'node:path';
+import {dirname,join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {buildBundle,singleBundle} from '../../tools/mods/bundle.mjs';
 import {catalog} from '../../tools/mods/catalog.mjs';
 import {skipIntro} from './game.mjs';
@@ -27,8 +29,20 @@ export async function installBundles(page,ids) {
   await skipIntro(page);
   await page.locator('[data-mod-manager]').click();
   const manager=page.locator('[data-modal="mod-manager"]');
-  await manager.locator('input[type=file]').setInputFiles(ids.map(release));
-  await manager.locator('[data-bundle="'+ids.at(-1)+'"]').waitFor({timeout:10000});
+  // Playwright requires paths for uploads larger than 50 MiB.
+  const dir=mkdtempSync(join(tmpdir(),'mod-upload-'));
+  try {
+    const files=ids.map(id=>{
+      const {name,buffer}=release(id);
+      const file=join(dir,name);
+      writeFileSync(file,buffer);
+      return file;
+    });
+    await manager.locator('input[type=file]').setInputFiles(files);
+    await manager.locator('[data-bundle="'+ids.at(-1)+'"]').waitFor({timeout:30000});
+  } finally {
+    rmSync(dir,{recursive:true,force:true});
+  }
   await Promise.all([page.waitForEvent('load'),page.getByText('应用并重新加载').click()]);
   await page.waitForFunction(()=>window.__game?.debug);
   const expected=ids.flatMap(id=>id.startsWith('mod-')?[id.slice(4)]:bundles.get(id).meta.gameplay??[]);

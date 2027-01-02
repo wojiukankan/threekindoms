@@ -37,7 +37,7 @@ node tools/mods/bundle.mjs combine sample-10 wojiukankan --id ten-cities --name 
 node tools/mods/bundle.mjs check dist/mods/ten-cities.zip
 ```
 
-- `pack` 接受项目名、目录或清单路径。运行 `pack wojiukankan` 生成包含九个玩法、一张地图和五个剧本的 `dist/mods/wojiukankan.zip`。
+- `pack` 接受项目名、目录或清单路径。运行 `pack wojiukankan` 生成包含十二个玩法、两张地图和十一个剧本的 `dist/mods/wojiukankan.zip`。
 - 项目目录改名后也可按整合包 ID 打包。`wojiukankan` 和 `ctxpilot` 的原 ID 分别为 `gameplay` 和 `ctxpilot-scenarios`。两种名称打出的 ZIP 文件名不同，清单中的 ID 相同，安装时会更新同一个整合包。
 - `pack` 和 `combine` 也保留原来的组件名用法。比如 `pack corps` 只打包「我就看看 · 军团自治」，生成 `dist/mods/corps.zip`。同名时优先使用项目。
 - `pack examples` 包含「五城决胜」和[速战规则集](rulesets.md)，一次发布[所有示例](../../mods/examples/README.md)。只需要十城地图和剧本时用 `pack sample-10`。上面的 `combine sample-10 wojiukankan` 将十城和「我就看看」整包合并，不带其他示例。

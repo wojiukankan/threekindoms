@@ -10,7 +10,7 @@ test('Built-in Changping on a landscape phone shows Bai Qi, Qin troops and the B
   await skipIntro(page);
   await page.locator('[data-mod-manager]').tap();
   const manager=page.locator('[data-modal="mod-manager"]');
-  const group=manager.locator('[data-mod-group="wojiukankan-zhanguo"]');
+  const group=manager.locator('[data-mod-group="gameplay"]');
   await group.locator('[data-toggle-bundle]').tap();
   for (const [kind,id] of [['scenario','zhanguo-260'],['mod','zhanguo-heroes'],['mod','zhanguo-troops']]) {
     const toggle=group.locator('[data-kind="'+kind+'"][data-mod="'+id+'"]');

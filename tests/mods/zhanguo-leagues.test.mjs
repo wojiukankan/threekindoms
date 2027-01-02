@@ -4,7 +4,7 @@ import * as G from '../../engine/core/game/game.js';
 import {mods} from '../../engine/mod/runtime.js';
 import {readContent} from '../../tools/database/read_base.mjs';
 import {ageTreaties} from '../../mods/vanilla/rulesets/vanilla/relations.js';
-import * as leagues from '../../mods/wojiukankan-zhanguo/gameplay/zhanguo-leagues/main.js';
+import * as leagues from '../../mods/wojiukankan/gameplay/zhanguo-leagues/main.js';
 import * as coalition from '../../mods/wojiukankan/gameplay/coalition/main.js';
 import * as warlike from '../../mods/vanilla/gameplay/warlike-ai/main.js';
 

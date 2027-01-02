@@ -9,7 +9,7 @@ import {inspect} from '../../tools/maps/map.mjs';
 import {placeCities} from '../../tools/maps/placement.mjs';
 
 // Read the new map from this bundle even when the developer has a different mod index.
-const root='mods/wojiukankan-zhanguo/';
+const root='mods/wojiukankan/';
 const local=path=>JSON.parse(readFileSync(root+path,'utf8'));
 const layout=await readMap(path=>path.startsWith('maps/china-zhanguo/')?local(path):read(path),'china-zhanguo');
 const {manifest,sites,cities,bindings,battles,fields,roads,locales}=layout;

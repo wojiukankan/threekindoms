@@ -2,10 +2,16 @@ import { strategists } from './strategists.js';
 import { generals } from './generals.js';
 import { ministers } from './ministers.js';
 import { registerRulers } from './rulers.js';
+import { portraits } from './art/roster.js';
 
+const illustrated=new Set(portraits);
+const folders={portrait:'portraits',halfbody:'halfbody',face:'faces'};
 const campaigns=new Set(['356','318','284','260','230','heroes'].map(s=>'zhanguo-'+s));
 function zhanguo({game}) {
-  const {scenario,map}=game.content ?? {};
+  return isZhanguo(game.content);
+}
+function isZhanguo(source) {
+  const {scenario,map}=source ?? {};
   return campaigns.has(scenario) && (map?.id ?? map)==='china-zhanguo';
 }
 
@@ -20,6 +26,11 @@ const owners={
 const plus=new Set(['pillar','mafu','general','frontier','breaker','nearAttack','empire','jade','law']);
 
 export function register(mod) {
+  mod.ui.officer.art?.(({source,key,kind})=>{
+    if (!isZhanguo(source) || !illustrated.has(key) || !folders[kind]) return;
+    const file=`art/${folders[kind]}/${key}.webp`;
+    return mod.asset ? mod.asset(file) : new URL(file,import.meta.url).href;
+  });
   strategists(mod);
   const abilities={...generals(mod,zhanguo),...ministers(mod,zhanguo)};
   for (const [id,owner] of Object.entries(owners)) {

@@ -172,8 +172,8 @@ node tools/mods/bundle.mjs check dist/mods/rivals-194.zip
 
 ## 同一地图的多个时代
 
-[七雄争霸](../../mods/wojiukankan-zhanguo/README.md)的六个开局都引用 `china-zhanguo`。每期独立填写驻军、投奔、搜索和继承表。对照[商鞅变法](../../mods/wojiukankan-zhanguo/scenarios/zhanguo-356/)与[长平之战](../../mods/wojiukankan-zhanguo/scenarios/zhanguo-260/)，同一城市可以在剧本语言表里覆盖 `city.<key>` 的名字，道路和战场引用不变。战国群英荟萃用 `balance.aging: false` 关闭自然老死。
+[七雄争霸](../../mods/wojiukankan/zhanguo.md)的六个开局都引用 `china-zhanguo`。每期独立填写驻军、投奔、搜索和继承表。对照[商鞅变法](../../mods/wojiukankan/scenarios/zhanguo-356/)与[长平之战](../../mods/wojiukankan/scenarios/zhanguo-260/)，同一城市可以在剧本语言表里覆盖 `city.<key>` 的名字，道路和战场引用不变。战国群英荟萃用 `balance.aging: false` 关闭自然老死。
 
 ## 开局同盟与出兵
 
-[五国攻秦](../../mods/wojiukankan-zhanguo/scenarios/zhanguo-318/scenario.json)把开局盟期直接写在各势力的 `alliance` 表里，键为对方的本地数字编号，值为月数。引擎在开局时写入双边关系，读档继续倒计时。用 `G.relationship` 检查当前盟约，避免每月刷新期限。[合纵连横](../../mods/wojiukankan-zhanguo/gameplay/zhanguo-leagues/main.js)通过 `ai.policy` 调整选城和集兵，保留先前模组给出的预算和强度判断。
+[五国攻秦](../../mods/wojiukankan/scenarios/zhanguo-318/scenario.json)把开局盟期直接写在各势力的 `alliance` 表里，键为对方的本地数字编号，值为月数。引擎在开局时写入双边关系，读档继续倒计时。用 `G.relationship` 检查当前盟约，避免每月刷新期限。[合纵连横](../../mods/wojiukankan/gameplay/zhanguo-leagues/main.js)通过 `ai.policy` 调整选城和集兵，保留先前模组给出的预算和强度判断。

@@ -11,13 +11,13 @@ import {aiTurn} from '../../engine/core/turn/ai.js';
 import {mods} from '../../engine/mod/runtime.js';
 import {civilGain} from '../../mods/vanilla/rulesets/vanilla/city-hooks.js';
 import {successRate} from '../../mods/vanilla/rulesets/vanilla/command-hooks.js';
-import * as heroes from '../../mods/wojiukankan-zhanguo/gameplay/zhanguo-heroes/main.js';
-import * as troops from '../../mods/wojiukankan-zhanguo/gameplay/zhanguo-troops/main.js';
+import * as heroes from '../../mods/wojiukankan/gameplay/zhanguo-heroes/main.js';
+import * as troops from '../../mods/wojiukankan/gameplay/zhanguo-troops/main.js';
 import * as elite from '../../mods/wojiukankan/gameplay/elite-troops/main.js';
 import * as titles from '../../mods/wojiukankan/gameplay/officer-titles/main.js';
 
 const id='zhanguo-heroes', campaign={scenario:'zhanguo-260',map:{id:'china-zhanguo'}};
-const labels=JSON.parse(readFileSync(new URL('../../mods/wojiukankan-zhanguo/gameplay/zhanguo-heroes/locales/strings.json',import.meta.url)));
+const labels=JSON.parse(readFileSync(new URL('../../mods/wojiukankan/gameplay/zhanguo-heroes/locales/strings.json',import.meta.url)));
 // Keep terrain, city IDs and original deployment fixed when comparing perks.
 // Do not apply the national bonuses to tests of an individual multiplier.
 const base=(await readOpening()).data;

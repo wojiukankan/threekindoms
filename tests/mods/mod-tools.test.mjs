@@ -82,7 +82,7 @@ test('pack and combine from real source directories into a separate output tree'
   const game=load('wojiukankan');
   assert.equal(game.id,'gameplay');
   assert.equal(game.name['zh-Hans'],'我就看看 · 玩法与剧本合集');
-  assert.deepEqual(game.items.filter(p=>p.kind==='mod').map(p=>p.id),['growth-stats','manual-tactical','domestic-exp','corps','coalition','peerless-officers','elite-troops','officer-titles','japan-sengoku-heroes']);
+  assert.deepEqual(game.items.filter(p=>p.kind==='mod').map(p=>p.id),['growth-stats','manual-tactical','domestic-exp','corps','coalition','peerless-officers','elite-troops','officer-titles','japan-sengoku-heroes','zhanguo-troops','zhanguo-heroes','zhanguo-leagues']);
   for (const item of game.items.filter(p=>p.kind==='mod')) assert.match(item.name,/^我就看看 · .+/);
   run('pack','ctxpilot');
   assert.equal(load('ctxpilot').id,'ctxpilot-scenarios');
