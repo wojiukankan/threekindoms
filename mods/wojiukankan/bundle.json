@@ -1,14 +1,14 @@
 {
   "id": "gameplay",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "name": {
-    "zh-Hans": "我就看看 · 八项玩法合集",
-    "en": "我就看看 · Gameplay collection"
+    "zh-Hans": "我就看看 · 玩法与剧本合集",
+    "en": "我就看看 · Gameplay and campaigns"
   },
   "author": "我就看看",
   "description": {
-    "zh-Hans": "成长强化、手动白兵、内政经验、军团自治、讨伐联盟、无双名将、精锐兵种和武将封号，可分别开启。",
-    "en": "Toggle growth, manual control, civil experience, corps autonomy, coalitions, peerless officers, elite troops and officer titles independently."
+    "zh-Hans": "八项通用玩法、日本战国名将、68 城日本列岛地图和五个日本战国剧本，可分别开启。",
+    "en": "Eight general gameplay mods, Sengoku heroes and five campaigns on a 68-castle map of Japan."
   },
   "gameplay": [
     "growth-stats",
@@ -18,9 +18,20 @@
     "coalition",
     "peerless-officers",
     "elite-troops",
-    "officer-titles"
+    "officer-titles",
+    "japan-sengoku-heroes"
   ],
   "i18n": {
     "zh-Hant": "locales/zh-Hant.json"
-  }
+  },
+  "maps": [
+    "japan-sengoku"
+  ],
+  "scenarios": [
+    "japan-sengoku-1551",
+    "japan-sengoku-1560",
+    "japan-sengoku-1570",
+    "japan-sengoku-1582",
+    "japan-sengoku-1600"
+  ]
 }

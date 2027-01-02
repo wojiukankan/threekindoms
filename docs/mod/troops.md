@@ -75,12 +75,14 @@ const scout = mod.troops.register({
 | `terrain` | 可走的白兵战地形编号数组，例如 `[0,2]`。指定后替代原武将军种的通行表。省略时沿用原表，平军 `[0]`、山军 `[0,2]`、水军 `[0,3,4]`。 |
 | `attack`、`defense` | 攻击和防御倍率，默认 1。防御倍率小于等于 0 时按 1 计算。 |
 | `counter` | 对目标的伤害倍率。先查完整键，再查基底，例如 `{'other-mod/guard':0.8, inf:1.2, gen:1.1}`。也可以用一个数字作用于所有目标，默认 1。 |
+| `spriteSheet` | 玩法目录内的 PNG 动作图目录，优先于 `appearance`，详见下文。 |
+| `projectile` | 可选。填 `bullet` 使用枪口闪光、烟雾和直线弹道。默认使用弓箭，不改变射程和伤害。 |
 | `appearance` | 复用 `soldier`、`archer`、`cavalry`，也接受 `inf`、`arc`、`cav`。本地有额外素材时可用 `hillman`、`ashigaru`、`elephant`、`steppe`。资源缺失时沿用武将、势力或基底的外观。 |
 | `upkeep`、`abilities` | 补给倍率和能力列表，可从兵种资料读取，默认分别为 1 和空数组。 |
 
 `G.troopTypes()` 列出三种原版兵和已加载的扩展兵种。`G.troopInfo(key)` 根据原版短键或扩展完整键返回资料，未知键返回 `undefined`。缺少定义或基底无效时，编成中对应的槽沿用原兵种，存档里的键仍保留。换兵辅助函数按双方基底判断。
 
-战场上 `unit.kind` 仍是原版类别，`unit.troop` 是实际兵种键。主将两者都是 `gen`，不占小队位置。阵型预览按实际兵种显示数量，用基底形状标记位置。自定义队伍的兵力条显示兵种名称首字，暂停或按住 Alt 可看全名和人数。下达将令时，相同基底的小队仍一起执行命令。
+战场上 `unit.kind` 仍是原版类别，`unit.troop` 是实际兵种键。主将两者都是 `gen`，不占小队位置。阵型预览按实际兵种显示数量，用基底形状标记位置。自定义队伍的兵力条显示兵种名称首字，暂停或按住 Alt 时，兵力条右侧只显示人数。下达将令时，相同基底的小队仍一起执行命令。
 
 ## 白兵数值和移动
 
@@ -156,3 +158,14 @@ const key = mod.troops.register({
 ```
 
 在 `ai.battleTactic` 规则回调中读取 battle、side、round、officer、units 和 enemies。返回能支付费用的战术键让电脑优先使用，返回 null 表示本次不主动施计，返回 undefined 沿用之前的选择。额外强弩会改变电脑估算火矢时的射程。
+
+## 随玩法发布兵种动作图
+
+在兵种注册参数中写 `spriteSheet:'sprites/heavy'`。路径从该玩法的 `mod.json` 所在目录起算。整包和单独打包玩法都会带上这个目录。可参考[重步兵](../../mods/wojiukankan/gameplay/elite-troops/sprites/heavy/index.json)和[骑射兵](../../mods/wojiukankan/gameplay/elite-troops/sprites/horsebow/index.json)。
+
+- `attacker.png` 和 `defender.png` 分别是青、红两套侧面动作图，朝右绘制，游戏按移动方向翻转。
+- `attacker-turn.png` 和 `defender-turn.png` 收录正面和背面动作，帧名分别以 `front_` 和 `back_` 开头。可以省略这两张图和清单的 `turn` 字段。
+- `index.json` 的 `side` 和 `turn` 分别说明两类序列图。每张图为透明背景、等宽单行，按 `frames` 顺序从左到右排列。`cell` 是单帧宽高，`anchor` 是脚底中心距单帧左边的像素数，`figH` 是用于缩放的人物参考高度。
+- `clips` 里的动作由多段 [帧名, 毫秒数, 可选事件] 组成。近战 `attack` 标记一次 `hit`，远射 `volley` 标记一次 `loose`。正背面动作名加 `front:` 或 `back:` 前缀。
+
+白兵战按编成和阵形预览加载、缓存对应配色。没有可用侧面图时，沿用已有外观或基础兵种造型。

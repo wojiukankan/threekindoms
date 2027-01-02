@@ -11,9 +11,10 @@ import {checkScenario} from '../../tools/scenarios/check_scenario.mjs';
 import {setupWar} from '../../engine/core/battle/warcore.js';
 import {Field} from '../../engine/core/battle/field.js';
 import {placeCities} from '../../tools/maps/placement.mjs';
+import {portraits} from '../../mods/wojiukankan/gameplay/japan-sengoku-heroes/art/roster.js';
 import {readMap} from '../../engine/resources/maps.js';
 
-const dir='mods/wojiukankan-sengoku';
+const dir='mods/wojiukankan';
 const meta=JSON.parse(readFileSync(dir+'/bundle.json'));
 const {items}=unpack(buildBundle(meta,dir));
 // Read Japan exclusively from the distributable archive, using only the base
@@ -25,7 +26,7 @@ const get=contentReader(items,path=>{
   return read(path);
 });
 async function open(year) {
-  const {data,source,errors}=await assemble(get,{scenario:'sengoku-'+year});
+  const {data,source,errors}=await assemble(get,{scenario:'japan-sengoku-'+year});
   assert.deepEqual(errors,[]);
   G.setData(data,source);
   return G.newGame(0,1,37);
@@ -61,11 +62,11 @@ test('Sengoku ZIP includes a connected island map and deployments in both direct
 
 test('Five campaigns have separate saves, localized casts, and ordered debut queues',async()=>{
   const saves=new Set(),people=new Set();
-  assert.equal(items.find(x=>x.kind==='mod').id,'sengoku-heroes');
+  assert.ok(items.some(x=>x.kind==='mod' && x.id==='japan-sengoku-heroes'));
   for(const year of [1551,1560,1570,1582,1600]) {
-    const id='sengoku-'+year;
+    const id='japan-sengoku-'+year;
     assert.deepEqual(await checkScenario(id),[]);
-    assert.deepEqual(items.find(p=>p.id===id).meta.dependencies,['sengoku-heroes']);
+    assert.deepEqual(items.find(p=>p.id===id).meta.dependencies,['japan-sengoku-heroes']);
     const g=await open(year),data=G.data();
     saves.add(G.storageKeys(g).root);
     assert.equal(g.year,year);
@@ -90,6 +91,14 @@ test('Five campaigns have separate saves, localized casts, and ordered debut que
     }
   }
   assert.equal(people.size,350);
+  assert.deepEqual(new Set(portraits),people);
+  const heroes=items.find(item=>item.id==='japan-sengoku-heroes');
+  try {
+    for(const key of people) for(const folder of ['portraits','halfbody','faces']) {
+      const path='art/'+folder+'/'+key+'.webp';
+      assert.match(heroes.asset(path),/^blob:/,path);
+    }
+  } finally { heroes.release(); }
   assert.equal(saves.size,5);
 });
 

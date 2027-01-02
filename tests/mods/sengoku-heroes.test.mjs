@@ -10,14 +10,14 @@ import {autoBattle,resolveWar,setupWar} from '../../engine/core/battle/warcore.j
 import {mods} from '../../engine/mod/runtime.js';
 import {civilGain} from '../../mods/vanilla/rulesets/vanilla/city-hooks.js';
 import {successRate} from '../../mods/vanilla/rulesets/vanilla/command-hooks.js';
-import * as heroes from '../../mods/wojiukankan-sengoku/gameplay/sengoku-heroes/main.js';
+import * as heroes from '../../mods/wojiukankan/gameplay/japan-sengoku-heroes/main.js';
 import * as elite from '../../mods/wojiukankan/gameplay/elite-troops/main.js';
 import * as peerless from '../../mods/wojiukankan/gameplay/peerless-officers/main.js';
 import * as titles from '../../mods/wojiukankan/gameplay/officer-titles/main.js';
 
-const labels=JSON.parse(readFileSync(new URL('../../mods/wojiukankan-sengoku/gameplay/sengoku-heroes/locales/strings.json',import.meta.url)));
-const id='sengoku-heroes', gun=id+'/teppo', crossbow='elite-troops/crossbow';
-const campaign={scenario:'sengoku-test',map:{id:'japan-sengoku',version:'1.0.0'}};
+const labels=JSON.parse(readFileSync(new URL('../../mods/wojiukankan/gameplay/japan-sengoku-heroes/locales/strings.json',import.meta.url)));
+const id='japan-sengoku-heroes', gun=id+'/teppo', crossbow='elite-troops/crossbow';
+const campaign={scenario:'japan-sengoku-test',map:{id:'japan-sengoku',version:'1.0.0'}};
 const original=(await readOpening()).data;
 const base=structuredClone(original);
 // Swap only the keys. Hold deployment, RNG and equipment constant and use

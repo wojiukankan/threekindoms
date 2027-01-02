@@ -169,7 +169,7 @@ export class Runtime {
       ui: {
         menu:bind('menu'), slot:bind('provider'),
         officer:{
-          ...slots('officer',['fields','tabs','badges']),
+          ...slots('officer',['fields','tabs','badges','art']),
           composition:(fn,opts) => register('provider:officer.composition', ctx => {
             const { G, game, officer, live } = ctx;
             const options = { soldiers:live?.soldiers, side:live?.side };

@@ -36,7 +36,7 @@ test('a single gameplay ZIP retains separate component switches on reload',async
   t.after(()=>server.close());
   const page=await server.open('&flat',{setup:officialOnly});
   await installBundles(page,['gameplay']);
-  const ids=['growth-stats','manual-tactical','domestic-exp','corps','coalition','peerless-officers','elite-troops','officer-titles'];
+  const ids=['growth-stats','manual-tactical','domestic-exp','corps','coalition','peerless-officers','elite-troops','officer-titles','japan-sengoku-heroes'];
   for (const selected of [ids.slice(0,2),ids.slice(2)]) {
     await skipIntro(page);
     await page.locator('[data-mod-manager]').click();

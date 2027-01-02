@@ -126,16 +126,20 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
   // pointed at. The picker opens on the formation he (else the army) deployed last, 长蛇 the first time.
   let selected = choosing ? lastForm.get(S.id) ?? armyForm ?? 0 : 0;
   S.formation = selected;
-  redeploy({ ownOnly:choosing });
+  // Load only uniforms used by this battle, including the other formation cards.
+  battle.deploy({ preview:true });
+  const previews = choosing ? FORMATIONS.map((_,formation) =>
+    troopComposition(battle.g, S.o, { battle, side:hs, formation })) : [];
+  const variants = [...new Set(previews.flat())].map(troop => ({ side:hs, troop }));
+  await view.prepareTroops?.([...battle.units, ...variants], looks);
+  if (choosing) battle.units = battle.units.filter(u => u.side === hs);
+  view.build(battle, looks, troopLooks);
   await warm?.();
   if (choosing) {
     // The shape is the order group. The legend identifies each actual troop,
     // including multiple variants in a group and formation-dependent choices.
     const deployed = () => battle.units.filter(u => u.side === hs && u.kind !== 'gen');
-    const kinds = formation => {
-      const slots = troopComposition(battle.g, S.o, { battle, side:hs, formation });
-      return [null, ...slots.map(key => troopInfo(key).base)];
-    };
+    const kinds = formation => [null, ...previews[formation].map(key => troopInfo(key).base)];
     let framePick = () => {}; // fits the field between the picker's two bands
     let shown = selected, note = () => {}; // note: what is picked and what is only looked at, set once the picker is made
     const look = (i) => { if (i === shown) return; shown = i; S.formation = i; redeploy({ ownOnly:true }); note(); };

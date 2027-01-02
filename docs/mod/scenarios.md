@@ -86,7 +86,7 @@ node tools/scenarios/build_scenario_zip.mjs my-189 /tmp/my-189.zip
 
 dependencies 列出剧本必需的玩法 MOD。按已有依赖顺序加载，临时启用范围限当前剧本页，缺失或循环项在预览中列出。recommended 仅作推荐。作者用 author，局部文字用 `"locales":{"zh-Hans":"locales/zh-Hans.json","en":"locales/en.json"}`。文件为扁平键值表，例如 `{"officer.guest":"客将"}`。同一个键优先使用剧本文字，再查地图及基础语言表。
 
-在[我就看看 · 八项玩法合集](../../mods/wojiukankan/README.md)中，成长强化（`growth-stats`）和讨伐联盟（`coalition`）启用后对新局和旧档都生效。军团自治（`corps`）和内政经验（`domestic-exp`）加载后仍按本局秘策选择。推荐列表不会自动勾选。
+在[我就看看 · 玩法与剧本合集](../../mods/wojiukankan/README.md)中，成长强化（`growth-stats`）和讨伐联盟（`coalition`）启用后对新局和旧档都生效。军团自治（`corps`）和内政经验（`domestic-exp`）加载后仍按本局秘策选择。推荐列表不会自动勾选。
 
 ## 安装
 

@@ -24,10 +24,10 @@ test('built-in bundles preserve manifest order, gameplay metadata and same-ID en
   const requests = fixtures(ctx, 'zh-Hans');
   const plugins = await gameplay();
   const bundles = await builtinBundles(plugins);
-  assert.deepEqual(bundles.map(b => b.id), ['vanilla', 'gameplay', 'jicki', 'examples', 'ctxpilot-scenarios', 'wojiukankan-sengoku', 'wojiukankan-zhanguo']);
-  const [base, collection, jicki, examples, campaigns, sengoku] = bundles;
-  assert.deepEqual(sengoku.items.map(p=>p.id), ['sengoku-heroes', 'sengoku-1551', 'sengoku-1560', 'sengoku-1570', 'sengoku-1582', 'sengoku-1600', 'japan-sengoku']);
-  assert.equal(sengoku.items[0].enabledByDefault,false);
+  assert.deepEqual(bundles.map(b => b.id), ['vanilla', 'gameplay', 'jicki', 'examples', 'ctxpilot-scenarios', 'wojiukankan-zhanguo']);
+  const [base, collection, jicki, examples, campaigns] = bundles;
+  assert.deepEqual(collection.items.slice(8).map(p=>p.id), ['japan-sengoku-heroes', 'japan-sengoku-1551', 'japan-sengoku-1560', 'japan-sengoku-1570', 'japan-sengoku-1582', 'japan-sengoku-1600', 'japan-sengoku']);
+  assert.equal(collection.items[8].enabledByDefault,false);
   assert.ok(bundles.at(-1).items.some(p=>p.kind==='map' && p.id==='china-zhanguo'));
   assert.deepEqual(base.items.slice(-3).map(p => p.id), ['vanilla-189', 'vanilla-30', 'vanilla']);
   assert.equal(base.items.at(-3).name, '群雄并起');
@@ -42,11 +42,11 @@ test('built-in bundles preserve manifest order, gameplay metadata and same-ID en
   assert.equal(campaigns.items.length, 8);
   assert.equal(campaigns.items[0].meta.id, 'heroes-gathering');
   assert.equal(campaigns.items[0].version, '1.0.1');
-  assert.equal(collection.name['zh-Hans'], '我就看看 · 八项玩法合集');
-  assert.deepEqual(collection.items.slice(-4).map(p=>p.name),['我就看看 · 讨伐联盟','我就看看 · 无双名将','我就看看 · 精锐兵种','我就看看 · 武将封号']);
+  assert.equal(collection.name['zh-Hans'], '我就看看 · 玩法与剧本合集');
+  assert.deepEqual(collection.items.slice(4,8).map(p=>p.name),['我就看看 · 讨伐联盟','我就看看 · 无双名将','我就看看 · 精锐兵种','我就看看 · 武将封号']);
   assert.equal(jicki.name['zh-Hans'],'jicki · 君主列传');
   assert.deepEqual(jicki.items.map(p=>p.name),['jicki · 电脑战斗强化','jicki · 城池总览','jicki · 电脑择城优化']);
-  for (const p of [...collection.items.slice(-3),...jicki.items]) assert.equal(p.enabledByDefault,false);
+  for (const p of [...collection.items.slice(5,9),...jicki.items]) assert.equal(p.enabledByDefault,false);
   assert.match(base.items[0].name, /^tianlin · /);
   const all = bundles.flatMap(b => b.items);
   for (const plugin of plugins) {

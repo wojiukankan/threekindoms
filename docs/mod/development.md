@@ -61,7 +61,7 @@ node tools/mods/check_mod.mjs --all --index
 
 [示例合集](../../mods/examples/README.md)演示如何把[规则集](rulesets.md)、技能、地图、剧本和增量数据包放进同一项目。查看[清单](../../mods/examples/bundle.json)和各组件目录，使用 `node tools/mods/bundle.mjs pack examples` 打包。
 
-[我就看看 · 八项玩法合集](../../mods/wojiukankan/README.md)是多玩法项目示例。`mods/wojiukankan/bundle.json` 的 gameplay 数组列出八个组件。目录名为 `wojiukankan`，下面的 `gameplay/` 存放玩法组件。项目 ID 仍为 `gameplay`，旧整合包可以直接更新。每个组件保留自己的 mod.json、入口和语言表。添加新玩法只需追加组件目录和清单项，不必在总入口手动注册。运行 `node tools/mods/bundle.mjs pack wojiukankan` 即可发布。
+[我就看看 · 玩法与剧本合集](../../mods/wojiukankan/README.md)是多玩法项目示例。`mods/wojiukankan/bundle.json` 的 gameplay 数组列出九个玩法组件。目录名为 `wojiukankan`，下面的 `gameplay/` 存放玩法组件。项目 ID 仍为 `gameplay`，旧整合包可以直接更新。每个组件保留自己的 mod.json、入口和语言表。添加新玩法只需追加组件目录和清单项，不必在总入口手动注册。运行 `node tools/mods/bundle.mjs pack wojiukankan` 即可发布。
 
 [创建、检查和发布命令](author-tools.md) · [地图与剧本](map-scenario-tools.md)
 
@@ -212,7 +212,7 @@ mod.modify('city.income', (amount, { kind }) =>
 
 | 值 | 管理页标记 | 适用情况 |
 | --- | --- | --- |
-| `optional` 或省略 | 可中途开关 | 关掉后可以读档，已有数据继续保留。「我就看看 · 八项玩法合集」和关羽火攻都属于这一类。 |
+| `optional` 或省略 | 可中途开关 | 关掉后可以读档，已有数据继续保留。「我就看看 · 玩法与剧本合集」和关羽火攻都属于这一类。 |
 | `setup` | 仅开局生效 | 只改变开局条件，如君主城金米。作者需在开局回调中实现，读档时不重发奖励。 |
 | `required` | 存档必需 | 玩法写入后续回合必须解释的数据。若缺少该玩法或它依赖的玩法，玩家要先恢复模组再继续。 |
 

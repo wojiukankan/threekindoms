@@ -1,6 +1,7 @@
 // Small DOM toolkit for the game HUD: element builder, modal dialogs that resolve to a value,
 // click-through message boxes, toasts, banners and officer/city pickers.
-import { data, name, cityName, maxHp, artOf, armyName, officerStat, troopCap, PER_OFFICER } from '../../core/game/game.js';
+import { data, name, cityName, maxHp, artOf, entityKey, contentSource, armyName, officerStat, troopCap, PER_OFFICER } from '../../core/game/game.js';
+import { mods } from '../../mod/runtime.js';
 import { PHONE } from '../layout/phone.js';
 import { t } from '../../i18n/i18n.js';
 
@@ -47,14 +48,22 @@ export const setPortraits = (p) => (portraitFiles = p);
 // Which set they come from (the shipped 铁线工笔 one or the player's 旧版立绘包) is engine/assets/artset.js's to say.
 const art = artOf; // a pack's officer, or an 阿会喃 copy, shows the officer whose pictures he borrows
 const FALLBACK = 'assets/characters/portraits/0.webp';
-export const portrait = (id) => portraitFiles[art(id)] || portraitFiles[0] || FALLBACK;
+// Rulers appear before a game exists. Resolve by the selected scenario's key,
+// leaving the numeric artOf mapping for borrowed pictures and battle sprites.
+function modArt(id, kind, mood = null) {
+  if (!mods.has('officer.art')) return;
+  const key = entityKey('officers', id);
+  if (key) return mods.provide('officer.art', null, { officerId:id, key, source:contentSource(), kind, mood })
+    .find(src => typeof src === 'string' && src);
+}
+export const portrait = (id) => modArt(id, 'portrait') || portraitFiles[art(id)] || portraitFiles[0] || FALLBACK;
 // Expressions. The original's selector $00A4 takes 0–4, but 0 and 1 share pixels for every face, so there
 // are four: 0 calm, 2 angry (going to war, enemy attacks, taunted in a duel), 3 joy (good news, the victor),
 // 4 grief (bad news, the loser). Painted busts load from assets/characters/faces/<id>-<mood>.webp.
 export const MOODS = { calm: 0, angry: 2, joy: 3, grief: 4 };
 let faceFiles = {};
 export const setFaces = (f) => (faceFiles = f);
-// Waist-up figures: only the 旧版立绘包 has them (its halfbody/, the set the game showed up to 0.4.4). The 铁线工笔 set
+// Waist-up figures: supplied by mods or the 旧版立绘包. The 铁线工笔 set
 // has none (user's decision, 2026-11-28), so with it this stays empty and the large slots show the calm bust.
 let halfbodyFiles = {};
 export const setHalfbody = (f) => (halfbodyFiles = f);
@@ -69,24 +78,35 @@ export const setHalfbody = (f) => (halfbodyFiles = f);
 // A picture of the 旧版立绘包 that will not load (its store cleared under the page) shows the shipped one in its place, once.
 let shipped = null;
 export const setShipped = (set) => (shipped = set);
-function srcOf(what, id, { portraits, faces, halfbody }) {
-  const a = art(id), hb = halfbody[a], f = faces[a], p = portraits[a] || portraits[0] || FALLBACK;
-  const mood = (m) => f?.[m] || f?.calm || p;
-  return what === 'portrait' ? p : what === 'frame' ? hb || p : what === 'figure' ? hb || mood('calm') : what.startsWith('mood-') ? mood(what.slice(5)) : null;
+const halfbodySrc = id => modArt(id, 'halfbody') || halfbodyFiles[art(id)];
+const moodSrc = (id, mood) => {
+  const f = faceFiles[art(id)];
+  return modArt(id, 'face', mood) || f?.[mood] || f?.calm || portrait(id);
+};
+function srcOf(what, id) {
+  if (what === 'frame') return halfbodySrc(id) || portrait(id);
+  if (what === 'figure') return halfbodySrc(id) || moodSrc(id, 'calm');
+  return what.startsWith('mood-') ? moodSrc(id, what.slice(5)) : portrait(id);
 }
 function shippedInstead(e) {
   const i = e.currentTarget, [what, raw] = i.dataset.art.split(':');
-  const src = shipped && srcOf(what, Number(raw), { ...shipped, halfbody: {} });
+  if (!shipped) return;
+  const a = art(Number(raw)), f = shipped.faces[a];
+  const mood = what === 'figure' ? 'calm' : what.startsWith('mood-') ? what.slice(5) : null;
+  const src = (mood && (f?.[mood] || f?.calm)) || shipped.portraits[a] || shipped.portraits[0] || FALLBACK;
   if (src && i.getAttribute('src') !== src) i.src = src;
 }
 const img = (src, cls, id, what) => h('img', { src, class: `${cls} ai`, alt: name(id), 'data-art': `${what}:${id}`, onerror: shippedInstead });
 export const avatar = (id, mood = 'calm', cls = '') => face(id, `${cls} avatar`, mood);
 export function figure(id, cls = '') {
-  if (halfbodyFiles[art(id)]) return img(halfbodyFiles[art(id)], `${cls} figure`, id, 'figure');
+  const hb = halfbodySrc(id);
+  if (hb) return img(hb, `${cls} figure`, id, 'figure');
   return avatar(id, 'calm', `${cls} figure`);
 }
-export const frame = (id, cls = '') => (halfbodyFiles[art(id)] ? img(halfbodyFiles[art(id)], `${cls} figure`, id, 'frame') : face(id, cls, null, 'frame'));
-const moodSrc = (id, mood) => { const f = faceFiles[art(id)]; return f?.[mood] || f?.calm || portrait(id); };
+export function frame(id, cls = '') {
+  const hb = halfbodySrc(id);
+  return hb ? img(hb, `${cls} figure`, id, 'frame') : face(id, cls, null, 'frame');
+}
 // face(id) is the officer's portrait; face(id, cls, mood) is the dialog bust with that expression.
 export function face(id, cls = '', mood = null, what = null) {
   return mood == null ? img(portrait(id), cls, id, what ?? 'portrait') : img(moodSrc(id, mood), cls, id, `mood-${mood}`);
@@ -94,9 +114,8 @@ export function face(id, cls = '', mood = null, what = null) {
 // After the set changed: every picture on the page shows the new set's (a large slot of the 旧版 set has a waist-up figure
 // where the 铁线工笔 one has the calm bust, so its src is worked out again from what it shows, not swapped by file name).
 export function restyleArt(el = document) {
-  const now = { portraits: portraitFiles, faces: faceFiles, halfbody: halfbodyFiles };
   for (const i of el.querySelectorAll('img[data-art]')) {
-    const [what, raw] = i.dataset.art.split(':'), src = srcOf(what, Number(raw), now);
+    const [what, raw] = i.dataset.art.split(':'), src = srcOf(what, Number(raw));
     if (src && i.getAttribute('src') !== src) i.src = src;
   }
 }

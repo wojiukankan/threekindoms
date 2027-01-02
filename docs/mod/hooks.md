@@ -380,6 +380,27 @@ export function register(mod) {
 
 在 register 中调用 `mod.ui.officer.fields(fn)`、`mod.ui.city.fields(fn)`，返回 {label,value} 或 DOM 节点。`mod.ui.officer.tabs`、`mod.ui.city.tabs`、`mod.ui.faction.tabs` 返回 {label,render(close)}，点击后在独立面板展示 render 返回的节点。城市详情沿用侦察限制。也可用 `mod.ui.slot('city.fields', fn, {priority:10})`。
 
+`mod.ui.officer.art(fn)` 可以按武将的 `key` 覆盖立绘。选君主页也会调用，`game` 为 `null`，请用 `source.scenario` 和 `source.map` 判断剧本与地图。回调还收到 `officerId`、`kind` 和 `mood`。按优先级从小到大取第一个非空 URL 字符串，未覆盖的图片沿用当前立绘包。图片不写入存档，战斗造型仍由 `artOf` 决定。
+
+| kind | 用途 | mood |
+| --- | --- | --- |
+| `portrait` | 武将资料的主立绘 | `null` |
+| `halfbody` | 选君主、战斗大图和结局的半身像 | `null` |
+| `face` | 名册、对白等处的头像 | `calm`、`angry`、`joy`、`grief` |
+
+下面的例子共用一张头像。若准备了四张表情图，可在 `kind === 'face'` 时用 `mood` 拼接文件名。ZIP 动态路径用 `mod.asset` 从当前玩法目录取图，内置版相对脚本地址解析。
+
+```js
+export function register(mod) {
+  const folders = {portrait:'portraits', halfbody:'halfbody', face:'faces'};
+  mod.ui.officer.art(({source, key, kind}) => {
+    if (source.scenario !== 'japan-sengoku-1560' || key !== 'sg_oda_nobunaga') return;
+    const path = `art/${folders[kind]}/${key}.webp`;
+    return mod.asset ? mod.asset(path) : new URL(path, import.meta.url).href;
+  });
+}
+```
+
 `mod.ui.map.markers` 返回 [{cityId,label}]，`mod.ui.map.overlays` 返回不拦截点击的地图覆盖节点。`mod.ui.hud.widgets` 在顶栏显示节点。`mod.ui.settings` 给管理页增加节点，收到 draft 设置草稿。`mod.ui.scenarioSelect` 给开局页增加节点。界面重绘时会再次调用，避免在里面发奖励。标题页的 game 可以为空。
 
 `mod.ui.notifications(({text})=>…)` 订阅 `ui.notifications` 日志事件，避免在此回调里再次写日志。

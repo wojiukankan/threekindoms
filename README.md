@@ -12,7 +12,9 @@
 
 我们把基础规则、地图、剧本和玩法拆开，让玩家可以自由搭配不同作者的模组。原版 30 城地图、189 年「群雄并起」和[基础规则](mods/vanilla/readme.md)随游戏加载。「武将不老」「三顾模式」「电脑好战」等[原版秘策](docs/mod/official.md)仍可选用。下面两组玩法和八个扩展剧本都已内置，默认关闭，可以[按需开启](#安装模组)。
 
-### 我就看看 · 八项玩法
+### 我就看看 · 玩法与剧本合集
+
+[日本战国 · 天下布武](mods/wojiukankan/README.md)包含 68 城地图、五个开局和战国名将。可单独开启想玩的年代，搭配以下八项通用玩法。
 
 | 玩法 | 开启后怎么玩 |
 | --- | --- |
@@ -58,7 +60,7 @@
 
 ### 开启游戏自带的模组
 
-「我就看看 · 八项玩法合集」「jicki · 君主列传」「CtxPilot · 八剧本合集」都可以直接开启，**不用下载 ZIP**。
+「我就看看 · 玩法与剧本合集」「jicki · 君主列传」「CtxPilot · 八剧本合集」都可以直接开启，**不用下载 ZIP**。
 
 1. 在标题画面点「模组管理」，从左侧选一个合集。
 2. 打开想玩的单项，或用「整包开关」全部开启。点「说明」看用法，有参数的玩法可以在这里调整。
@@ -164,19 +166,21 @@ node tools/mods/bundle.mjs check dist/mods/my-mod.zip
 
 把生成的 ZIP 按[安装模组](#安装模组)里的步骤导入，确认能用后就可以分享这个文件。发布更新时保留整合包和组件的 ID，调高对应的版本号。
 
-已有项目可以直接打包。例如 `node tools/mods/bundle.mjs pack wojiukankan` 会生成八项玩法合集，`node tools/mods/bundle.mjs pack corps` 只打包军团自治。
+已有项目可以直接打包。例如 `node tools/mods/bundle.mjs pack wojiukankan` 会生成包含日本战国的玩法与剧本合集，`node tools/mods/bundle.mjs pack corps` 只打包军团自治。
 
 更多示例见[玩法开发指南](docs/mod/development.md)、[钩子速查](docs/mod/hooks.md)、[武将特性](docs/mod/traits.md)、[规则集](docs/mod/rulesets.md)、[整合包格式](docs/mod/bundle.md)和[制作工具](docs/mod/author-tools.md)。
 
 ## 从源码运行
 
-准备好 Git、Node.js 22 或更高版本和 Python 3。先从 [tianlin 的 v0.5.0 发布页](https://github.com/tianlin/threekindoms/releases/tag/v0.5.0) 下载素材包 `threekindoms-assets-0.5.0.zip`。下面假设文件保存在 `~/Downloads/`。
+准备好 Git、Node.js 22 或更高版本和 Python 3。先从 [tianlin 的 v0.5.0 发布页](https://github.com/tianlin/threekindoms/releases/tag/v0.5.0) 下载素材包 `threekindoms-assets-0.5.0.zip`。日本战国另需下载 [武将立绘包 1.0.0](https://github.com/wojiukankan/threekindoms/releases/download/japan-sengoku-art-v1.0.0/japan-sengoku-art-1.0.0.zip)。下面假设文件保存在 `~/Downloads/`。
 
 ```bash
 git clone --branch mod https://github.com/wojiukankan/threekindoms.git
 cd threekindoms
 npm --prefix platforms/desktop install
 python3 tools/assets/import_pack.py ~/Downloads/threekindoms-assets-0.5.0.zip
+# 只开发原版时可以跳过日本战国立绘
+python3 tools/assets/import_pack.py ~/Downloads/japan-sengoku-art-1.0.0.zip
 python3 tools/dev/serve.py 8677
 ```
 
@@ -189,6 +193,7 @@ python3 tools/dev/serve.py 8677
 
 ```bash
 shasum -a 256 -c ASSETS.sha256 | grep -v ': OK$'
+shasum -a 256 -c JAPAN-SENGOKU.sha256 | grep -v ': OK$'
 ```
 
 v0.5.0 素材包缺少 `assets/maps/sandtable/flat/terrain/` 下的四张无城底图。只缺这四张时，原版地图和八个额外剧本都能玩。测试十城平面地图时，在仓库根目录解压 `map-terrain.zip`，或按[地图制作说明](docs/mod/maps.md)本地渲染。

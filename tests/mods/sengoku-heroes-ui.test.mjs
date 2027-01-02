@@ -11,15 +11,15 @@ async function chooseOkehazama(t,phone=false) {
   await skipIntro(page);
   await press(page.locator('[data-mod-manager]'));
   const manager=page.locator('[data-modal="mod-manager"]');
-  const group=manager.locator('[data-mod-group="wojiukankan-sengoku"]');
+  const group=manager.locator('[data-mod-group="gameplay"]');
   await press(group.locator('[data-toggle-bundle]'));
-  for (const id of ['sengoku-1560','sengoku-heroes'])
+  for (const id of ['japan-sengoku-1560','japan-sengoku-heroes'])
     assert.equal(await group.locator('[data-mod="'+id+'"]').getAttribute('aria-pressed'),'true');
   await Promise.all([page.waitForEvent('load'),press(manager.getByText('应用并重新加载'))]);
   await page.waitForFunction(()=>window.__game?.debug);
   await skipIntro(page);
   await press(page.getByText('新的征程'));
-  await press(page.locator('[data-campaign="sengoku-1560"]'));
+  await press(page.locator('[data-campaign="japan-sengoku-1560"]'));
   await press(page.locator('[data-campaign-go]'));
   await page.locator('.ruler').first().waitFor();
   assert.match(await page.locator('.level').first().textContent(),/6个月后可进攻/);
@@ -57,10 +57,10 @@ test('Built-in Okehazama campaign shows Nobunaga’s trait and preserves the mat
     const {g,G}=window.__game,{mods}=await import('./engine/mod/runtime.js');
     const id=g.factions[g.player].ruler;
     return [g.content.scenario,g.year,G.entityKey('officers',id),
-      G.troopComposition(g,id).filter(key=>key==='sengoku-heroes/teppo').length,mods.errors];
+      G.troopComposition(g,id).filter(key=>key==='japan-sengoku-heroes/teppo').length,mods.errors];
   });
   const before=await state();
-  assert.deepEqual(before,['sengoku-1560',1560,'sg_oda_nobunaga',1,[]]);
+  assert.deepEqual(before,['japan-sengoku-1560',1560,'sg_oda_nobunaga',1,[]]);
   assert.ok(await page.evaluate(()=>window.__game.G.save(window.__game.g,1)));
   await page.reload();
   await page.waitForFunction(()=>window.__game?.debug);
@@ -70,9 +70,14 @@ test('Built-in Okehazama campaign shows Nobunaga’s trait and preserves the mat
     const {G,g,debug}=window.__game;
     debug.quickTactical(g.factions[g.player].ruler,G.entityId('officers','sg_imagawa_yoshimoto'),2);
   });
-  const matchlocks=page.locator('.tq-kinds [data-troop="sengoku-heroes/teppo"]');
+  const matchlocks=page.locator('.tq-kinds [data-troop="japan-sengoku-heroes/teppo"]');
   await matchlocks.waitFor();
   assert.equal(await matchlocks.innerText(),'铁炮兵 ×1');
+  const bar=page.locator('.tk .sb[data-troop="铁"]').first();
+  await bar.waitFor({state:'attached'});
+  const count=await bar.getAttribute('data-n');
+  assert.match(count,/^\d+$/);
+  assert.equal(await bar.getAttribute('aria-label'),'铁炮兵 '+count);
   assert.deepEqual(page.errors,[]);
 });
 

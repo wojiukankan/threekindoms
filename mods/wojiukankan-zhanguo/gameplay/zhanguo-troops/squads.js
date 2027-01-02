@@ -32,7 +32,7 @@ function attackingBonus(key,kind,ranged) {
 export function registerSquads(mod) {
   const types=new Map();
   for (const [key,id,base,spec] of specs)
-    types.set(key,mod.troops.register({id,name:mod.t(key),base,...spec}));
+    types.set(key,mod.troops.register({id,spriteSheet:`sprites/${id}`,name:mod.t(key),base,...spec}));
   const raider=types.get('zg_qin'), longbow=types.get('zg_chu'), lancer=types.get('zg_yan');
 
   // Keep manual slots (even regular troops). National troops go before

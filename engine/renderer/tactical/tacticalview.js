@@ -15,7 +15,8 @@ import { seasonEnv } from '../environment/seasonenv.js';
 import { buildTerrain, dressBoard, azureWaterTex, vnoise } from '../diorama.js';
 import { loadTacticalGround, tacticalGround, fieldOf, bakeGround, groundMesh, waterMesh, towerMeshes, towersOf, woodsOf, plantWoods, bannerMesh, WATER_Y } from './tacticalground.js';
 import { GW, GH } from '../../core/battle/tactical.js';
-import { squadLook } from './troop-looks.js';
+import { loadPixelTexture } from '../../assets/assets.js';
+import { loadTroopSheets, squadLook } from './troop-looks.js';
 import { troopInfo } from '../../core/battle/troop-types.js';
 import { zh } from '../../i18n/lang.js';
 import { genericArt } from '../../core/entity/pack.js';
@@ -400,8 +401,7 @@ export function createTacticalView(T, sprites) {
       const name = zh(troopInfo(u.troop)?.name ?? u.troop);
       const bar = v.el.firstElementChild;
       bar.dataset.troop = Array.from(name)[0];
-      bar.dataset.n = name + ' ' + strength;
-      bar.setAttribute('aria-label',bar.dataset.n);
+      bar.setAttribute('aria-label',name + ' ' + strength);
     }
     if (u.hp <= 0) for (const M of [...v.alive]) fall(v, M, 60 + Math.random() * 120);
   }
@@ -438,6 +438,26 @@ export function createTacticalView(T, sprites) {
   };
   const worldOf = (M) => M.holder.getWorldPosition(new THREE.Vector3());
   const arrowGeo = new THREE.BoxGeometry(0.016, 0.016, 0.28), arrowMat = new THREE.MeshBasicMaterial({ color: '#e8dcbc' });
+  const bulletGeo = new THREE.BoxGeometry(0.032, 0.032, 0.17);
+  function bullet(from, to, fire, through = false) {
+    const start = from.clone();
+    if (!through) {
+      const direction = to.clone().sub(start);
+      start.addScaledVector(direction.normalize(), Math.min(0.74, from.distanceTo(to) * 0.65));
+      const flash = new THREE.Sprite(fireHeadMat);
+      flash.position.copy(start);
+      set.add(flash);
+      const parent = set;
+      tween(d(125), k => flash.scale.setScalar((fire ? 1.1 : 0.8) * (1-k)), () => parent.remove(flash));
+      dustPuff(scene, start, 0.48, tween);
+    }
+    const tracer = new THREE.Mesh(bulletGeo, fire ? fireArrowMat : arrowMat);
+    tracer.position.copy(start);
+    tracer.lookAt(to);
+    const parent = set;
+    parent.add(tracer);
+    return (held ? animate : tween)(d(through ? 75 : 125), k => tracer.position.lerpVectors(start, to, k), () => parent.remove(tracer));
+  }
   const fireArrowMat = new THREE.MeshBasicMaterial({ color: '#ffb050' }), fireHeadMat = new THREE.SpriteMaterial({ map: glowTex, color: '#ffa040', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   // fire: a 火矢 arrow, its head a flickering flame (the shaft points along +z, toward the target).
   function arrow(from, to, fire = false, through = false) {
@@ -512,11 +532,12 @@ export function createTacticalView(T, sprites) {
           }
           hooks.update?.();
         };
+        const firearm = ev.ranged && troopInfo(ev.u.troop)?.projectile === 'bullet';
         if (ev.secondary) {
           // Continue the same projectile or swing, without another wind-up.
           if (ev.ranged) {
             const from = posOf(previousTarget ?? ev.primaryTarget);
-            await arrow(from.clone().setY(from.y + 0.45), b.clone().setY(b.y + 0.45), ev.fire, true);
+            await (firearm ? bullet : arrow)(from.clone().setY(from.y + 0.45), b.clone().setY(b.y + 0.45), ev.fire, true);
           } else slash(scene, b.clone().setY(b.y + 0.55), ev.u.side === 'd', 0.9, tween);
           land();
         } else if (ev.ranged) {
@@ -526,7 +547,8 @@ export function createTacticalView(T, sprites) {
           const targets = tv.alive.length ? tv.alive : [{ holder: tv.g }];
           await volley(v, v.men[0]?.meta?.clips.volley ? 'volley' : 'attack', (M) => {
             const T2 = targets[Math.floor(Math.random() * targets.length)], to = T2?.holder ? worldOf(T2).add(new THREE.Vector3(0, 0.3, 0)) : b;
-            const fly = arrow(worldOf(M).add(new THREE.Vector3(0.1 * M.face, 0.42, 0)), to, ev.fire);
+            const fly = firearm ? bullet(worldOf(M).add(new THREE.Vector3(0, 0.6, 0)), to, ev.fire)
+              : arrow(worldOf(M).add(new THREE.Vector3(0.1 * M.face, 0.42, 0)), to, ev.fire);
             landed ??= fly;
           });
           await landed; land(); hooks.sfx?.('sfx-volley-land', { pan: Math.max(-0.5, Math.min(0.5, (ev.t.x / (GW - 1) - 0.5) * 0.9)) }); // the original's 93 as the arrows reach them (bank14 $A744, D44)
@@ -698,6 +720,7 @@ export function createTacticalView(T, sprites) {
   const tmp = new THREE.Vector3();
   return {
     scene, camera,
+    prepareTroops: (units, looks) => loadTroopSheets(units, looks, sprites, loadPixelTexture),
     build, play, tag, settle, aim, setActionChoices, clearActionChoices: () => setActionChoices(null), hover: pickActionCell, click(ndc) { choiceClickCell(ndc); },
     busy: () => marching.size > 0, // a step or a fall back from a blow is still running (settle() waits for them)
     // The war this 白兵 belongs to: { month, city } (the battlefield's seat sets the latitude).

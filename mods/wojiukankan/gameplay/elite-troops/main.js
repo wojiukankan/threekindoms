@@ -62,10 +62,10 @@ function editor({ G, game, officer, live, ui, setComposition }, { id, t }, elite
 
 export function register(mod) {
   const elite = {
-    inf:mod.troops.register({ id:'heavy', name:mod.t('heavy'), base:'inf', attack:0.85, defense:1.25 }),
-    arc:mod.troops.register({ id:'crossbow', name:mod.t('crossbow'), base:'arc', range:3, attack:0.65,
+    inf:mod.troops.register({ id:'heavy', spriteSheet:'sprites/heavy', name:mod.t('heavy'), base:'inf', attack:0.85, defense:1.25 }),
+    arc:mod.troops.register({ id:'crossbow', spriteSheet:'sprites/crossbow', name:mod.t('crossbow'), base:'arc', range:3, attack:0.65,
       actions:1, maxMoves:1, maxAttacks:2, volley:true }),
-    cav:mod.troops.register({ id:'horsebow', name:mod.t('horsebow'), base:'cav', range:3,
+    cav:mod.troops.register({ id:'horsebow', spriteSheet:'sprites/horsebow', name:mod.t('horsebow'), base:'cav', range:3,
       actions:2, maxRangedAttacks:1 }),
   };
   const variants = Object.entries(elite);

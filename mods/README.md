@@ -40,7 +40,7 @@ node tools/mods/bundle.mjs pack rivals-194
 
 [武将不老](vanilla/gameplay/ageless/readme.md)、[武将不战死](vanilla/gameplay/no-war-death/readme.md)、[三顾模式](vanilla/gameplay/three-visits/readme.md)、[电脑好战](vanilla/gameplay/warlike-ai/readme.md)、[敌我武将不能读书](vanilla/gameplay/no-study/readme.md)、[记录免耗命令书](vanilla/gameplay/free-save/readme.md)、[君主城金米9999](vanilla/gameplay/max-ruler-city/readme.md)。
 
-[我就看看 · 八项玩法合集](wojiukankan/README.md)的内置版默认关闭，八项玩法可以分别启用。点击名称查看开启方法和具体规则。
+[我就看看 · 玩法与剧本合集](wojiukankan/README.md)的内置版默认只开启地图，八项通用玩法和日本战国的名将、地图及五个剧本可以分别启用。点击名称查看开启方法和具体规则。
 
 - [我就看看 · 成长强化](wojiukankan/gameplay/growth-stats/readme.md) · 加载即生效，升级增加体力，读书增加人德。
 - [我就看看 · 手动白兵](wojiukankan/gameplay/manual-tactical/readme.md) · 在白兵战中点格移动、攻击或待机。

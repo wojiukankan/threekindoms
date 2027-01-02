@@ -72,6 +72,10 @@ SKIP.push(new RegExp(`^assets/sprites/(officers|duel|march|source/officers|sourc
 
 rmSync(out, { recursive: true, force: true });
 const listed = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: game, encoding: 'utf8' }).split('\0');
+// Imported mod art is ignored by Git. Include it in desktop and mobile builds when present.
+for (const line of readFileSync(join(game, 'JAPAN-SENGOKU.sha256'), 'utf8').trimEnd().split('\n')) {
+  listed.push(line.slice(66));
+}
 let files = 0, bytes = 0;
 for (const f of listed) {
   if (!f || !KEEP.some((r) => r.test(f)) || SKIP.some((r) => r.test(f))) continue;

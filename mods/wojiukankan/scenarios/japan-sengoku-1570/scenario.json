@@ -1,0 +1,587 @@
+{
+  "id": "japan-sengoku-1570",
+  "version": "1.0.0",
+  "name": "name",
+  "description": "description",
+  "author": "wojiukankan",
+  "labels": "locales/summary.json",
+  "sample": true,
+  "start": {
+    "year": 1570,
+    "month": 8
+  },
+  "map": "japan-sengoku",
+  "ruleset": "vanilla",
+  "cityCount": 68,
+  "dependencies": [
+    "japan-sengoku-heroes"
+  ],
+  "recommended": [
+    "manual-tactical",
+    "corps",
+    "officer-titles"
+  ],
+  "houseOrder": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "balance": {
+    "aging": true,
+    "attackDelay": [
+      6,
+      3,
+      0
+    ]
+  },
+  "locales": {
+    "zh-Hans": "locales/zh-Hans.json",
+    "ja": "locales/ja.json",
+    "en": "locales/en.json"
+  },
+  "factions": [
+    {
+      "id": 0,
+      "key": "sg_oda",
+      "ruler": "sg_oda_nobunaga",
+      "like": 2,
+      "troops": {
+        "soldier": "ashigaru"
+      },
+      "alliance": {
+        "1": 30
+      }
+    },
+    {
+      "id": 1,
+      "key": "sg_tokugawa",
+      "ruler": "sg_tokugawa_ieyasu",
+      "like": 1,
+      "troops": {
+        "soldier": "ashigaru"
+      },
+      "alliance": {
+        "0": 30
+      }
+    },
+    {
+      "id": 2,
+      "key": "sg_takeda",
+      "ruler": "sg_takeda_shingen",
+      "like": 6,
+      "troops": {
+        "soldier": "ashigaru"
+      },
+      "alliance": {
+        "13": 12
+      }
+    },
+    {
+      "id": 3,
+      "key": "sg_uesugi",
+      "ruler": "sg_uesugi_kenshin",
+      "like": 3,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 4,
+      "key": "sg_hojo",
+      "ruler": "sg_hojo_ujiyasu",
+      "like": 1,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 5,
+      "key": "sg_miyoshi",
+      "ruler": "sg_miyoshi_yoshitsugu",
+      "like": 5,
+      "troops": {
+        "soldier": "ashigaru"
+      },
+      "alliance": {
+        "11": 24,
+        "12": 24,
+        "13": 24
+      }
+    },
+    {
+      "id": 6,
+      "key": "sg_mori",
+      "ruler": "sg_mori_motonari",
+      "like": 2,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 7,
+      "key": null,
+      "ruler": null,
+      "placeholder": true
+    },
+    {
+      "id": 8,
+      "key": "sg_nanbu",
+      "ruler": "sg_nanbu_harumasa",
+      "like": 1,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 9,
+      "key": "sg_date",
+      "ruler": "sg_date_terumune",
+      "like": 2,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 10,
+      "key": "sg_satake",
+      "ruler": "sg_satake_yoshishige",
+      "like": 3,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 11,
+      "key": "sg_asai",
+      "ruler": "sg_asai_nagamasa",
+      "like": 3,
+      "troops": {
+        "soldier": "ashigaru"
+      },
+      "alliance": {
+        "5": 24,
+        "12": 24,
+        "13": 24
+      }
+    },
+    {
+      "id": 12,
+      "key": "sg_asakura",
+      "ruler": "sg_asakura_yoshikage",
+      "like": 3,
+      "troops": {
+        "soldier": "ashigaru"
+      },
+      "alliance": {
+        "5": 24,
+        "11": 24,
+        "13": 24
+      }
+    },
+    {
+      "id": 13,
+      "key": "sg_honganji",
+      "ruler": "sg_honganji_kennyo",
+      "like": 6,
+      "troops": {
+        "soldier": "ashigaru"
+      },
+      "alliance": {
+        "2": 12,
+        "5": 24,
+        "11": 24,
+        "12": 24
+      }
+    },
+    {
+      "id": 14,
+      "key": "sg_ukita",
+      "ruler": "sg_ukita_naoie",
+      "like": 0,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 15,
+      "key": "sg_otomo",
+      "ruler": "sg_otomo_yoshishige",
+      "like": 1,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 16,
+      "key": "sg_shimazu",
+      "ruler": "sg_shimazu_yoshihisa",
+      "like": 6,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 17,
+      "key": "sg_ryuzoji",
+      "ruler": "sg_ryuzoji_takanobu",
+      "like": 3,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 18,
+      "key": "sg_chosokabe",
+      "ruler": "sg_chosokabe_motochika",
+      "like": 4,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 19,
+      "key": "sg_matsumae",
+      "ruler": "sg_kakizaki_suehiro",
+      "like": 5,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    },
+    {
+      "id": 20,
+      "key": "sg_mogami",
+      "ruler": "sg_mogami_yoshiaki",
+      "like": 6,
+      "troops": {
+        "soldier": "ashigaru"
+      }
+    }
+  ],
+  "addOfficers": [
+    {"key":"sg_oda_nobunaga","like":"cao_cao","war":88,"int":96,"virtue":82,"hp":93,"army":"plain","birth":1534,"death":1582},
+    {"key":"sg_oda_nobukane","like":"liang_xing","war":70,"int":78,"virtue":77,"hp":85,"army":"plain","birth":1543,"death":1614},
+    {"key":"sg_oda_nobutada","like":"ma_xiu","war":81,"int":74,"virtue":86,"hp":87,"army":"plain","birth":1557,"death":1582},
+    {"key":"sg_oda_nobukatsu","like":"guan_yu","war":57,"int":46,"virtue":54,"hp":78,"army":"plain","birth":1558,"death":1630},
+    {"key":"sg_oda_nobutaka","like":"li_yan","war":78,"int":63,"virtue":63,"hp":87,"army":"plain","birth":1558,"death":1583},
+    {"key":"sg_oda_hidenobu","like":"zhong_hui","war":69,"int":51,"virtue":66,"hp":81,"army":"plain","birth":1580,"death":1605},
+    {"key":"sg_hayashi_hidesada","like":"zhuge_liang","war":53,"int":77,"virtue":73,"hp":74,"army":"plain","birth":1513,"death":1580},
+    {"key":"sg_sakuma_nobumori","like":"liao_hua","war":67,"int":74,"virtue":71,"hp":81,"army":"plain","birth":1528,"death":1582},
+    {"key":"sg_niwa_nagahide","like":"zhuge_liang","war":74,"int":86,"virtue":85,"hp":86,"army":"plain","birth":1535,"death":1585},
+    {"key":"sg_niwa_nagashige","like":"tan_xiong","war":71,"int":66,"virtue":79,"hp":84,"army":"plain","birth":1571,"death":1637},
+    {"key":"sg_takigawa_kazumasu","like":"sun_li","war":88,"int":74,"virtue":78,"hp":90,"army":"mountain","birth":1525,"death":1586},
+    {"key":"sg_mori_yoshinari","like":"chunyu_qiong","war":88,"int":56,"virtue":78,"hp":91,"army":"mountain","birth":1523,"death":1580},
+    {"key":"sg_mori_nagayoshi","like":"ju_shou","war":92,"int":41,"virtue":35,"hp":94,"army":"plain","birth":1558,"death":1584},
+    {"key":"sg_mori_ranmaru","like":"gui_lan","war":70,"int":68,"virtue":84,"hp":81,"army":"plain","birth":1565,"death":1585},
+    {"key":"sg_ikeda_tsuneoki","like":"lei_bao","war":79,"int":59,"virtue":74,"hp":84,"army":"plain","birth":1536,"death":1584},
+    {"key":"sg_ikeda_terumasa","like":"cui_liang","war":72,"int":73,"virtue":83,"hp":79,"army":"plain","birth":1565,"death":1613},
+    {"key":"sg_sassa_narimasa","like":"ma_teng","war":82,"int":61,"virtue":55,"hp":87,"army":"mountain","birth":1536,"death":1588},
+    {"key":"sg_kuki_yoshitaka","like":"shen_pei","war":86,"int":80,"virtue":73,"hp":90,"army":"water","birth":1542,"death":1600},
+    {"key":"sg_kuki_moritaka","like":"wang_zhong","war":75,"int":69,"virtue":72,"hp":80,"army":"water","birth":1573,"death":1632},
+    {"key":"sg_furuta_oribe","like":"fan_chou","war":54,"int":79,"virtue":73,"hp":74,"army":"plain","birth":1544,"death":1615},
+    {"key":"sg_kanamori_nagachika","like":"guo_si","war":73,"int":78,"virtue":61,"hp":82,"army":"mountain","birth":1524,"death":1608},
+    {"key":"sg_gamo_ujisato","like":"xin_pi","war":88,"int":86,"virtue":93,"hp":91,"army":"plain","birth":1556,"death":1595},
+    {"key":"sg_gamo_hideyuki","like":"e_huan","war":65,"int":59,"virtue":71,"hp":80,"army":"plain","birth":1583,"death":1612},
+    {"key":"sg_shibata_katsuie","like":"xu_chu","war":92,"int":67,"virtue":73,"hp":90,"army":"plain","birth":1522,"death":1583},
+    {"key":"sg_sakuma_morimasa","like":"gongsun_yuan","war":90,"int":47,"virtue":55,"hp":90,"army":"mountain","birth":1554,"death":1583},
+    {"key":"sg_shibata_katsutoyo","like":"sun_qian","war":59,"int":59,"virtue":50,"hp":80,"army":"plain","birth":1556,"death":1583},
+    {"key":"sg_akechi_mitsuhide","like":"zhou_yu","war":79,"int":96,"virtue":63,"hp":83,"army":"mountain","birth":1528,"death":1582},
+    {"key":"sg_akechi_hidemitsu","like":"han_meng","war":83,"int":58,"virtue":82,"hp":89,"army":"mountain","birth":1536,"death":1582},
+    {"key":"sg_saito_toshimitsu","like":"hou_cheng","war":83,"int":71,"virtue":74,"hp":89,"army":"mountain","birth":1534,"death":1582},
+    {"key":"sg_maeda_toshiie","like":"ma_dai","war":90,"int":73,"virtue":86,"hp":88,"army":"plain","birth":1538,"death":1599},
+    {"key":"sg_maeda_toshinaga","like":"jinhuanjie","war":70,"int":81,"virtue":81,"hp":80,"army":"plain","birth":1562,"death":1614},
+    {"key":"sg_maeda_keiji","like":"ma_chao","war":96,"int":67,"virtue":76,"hp":92,"army":"mountain","birth":1543,"death":1612},
+    {"key":"sg_murai_nagayori","like":"ma_zun","war":67,"int":75,"virtue":74,"hp":78,"army":"plain","birth":1543,"death":1605},
+    {"key":"sg_okumura_nagatomi","like":"li_jue","war":83,"int":61,"virtue":84,"hp":90,"army":"mountain","birth":1541,"death":1624},
+    {"key":"sg_hosokawa_fujitaka","like":"zhuge_ke","war":71,"int":91,"virtue":85,"hp":80,"army":"mountain","birth":1534,"death":1610},
+    {"key":"sg_hosokawa_tadaoki","like":"li_fu","war":85,"int":76,"virtue":63,"hp":87,"army":"plain","birth":1563,"death":1646},
+    {"key":"sg_tokugawa_ieyasu","like":"sun_quan","war":81,"int":95,"virtue":91,"hp":84,"army":"plain","birth":1543,"death":1616},
+    {"key":"sg_tokugawa_hidetada","like":"xu_sheng","war":54,"int":72,"virtue":76,"hp":77,"army":"plain","birth":1579,"death":1632},
+    {"key":"sg_matsudaira_nobuyasu","like":"li_fu","war":84,"int":59,"virtue":50,"hp":85,"army":"plain","birth":1559,"death":1580},
+    {"key":"sg_matsudaira_tadayoshi","like":"huang_quan","war":76,"int":60,"virtue":82,"hp":82,"army":"plain","birth":1580,"death":1607},
+    {"key":"sg_yuki_hideyasu","like":"yuan_tan","war":88,"int":58,"virtue":77,"hp":92,"army":"plain","birth":1574,"death":1607},
+    {"key":"sg_sakai_tadatsugu","like":"huang_gai","war":82,"int":77,"virtue":86,"hp":89,"army":"plain","birth":1527,"death":1596},
+    {"key":"sg_honda_tadakatsu","like":"zhang_liao","war":99,"int":71,"virtue":83,"hp":92,"army":"plain","birth":1548,"death":1610},
+    {"key":"sg_honda_tadamasa","like":"yin_kai","war":80,"int":69,"virtue":76,"hp":85,"army":"plain","birth":1575,"death":1631},
+    {"key":"sg_honda_masanobu","like":"mi_zhu","war":32,"int":96,"virtue":68,"hp":64,"army":"plain","birth":1538,"death":1616},
+    {"key":"sg_honda_masazumi","like":"li_fu","war":41,"int":84,"virtue":50,"hp":71,"army":"plain","birth":1565,"death":1637},
+    {"key":"sg_ii_naomasa","like":"e_huan","war":92,"int":75,"virtue":74,"hp":90,"army":"plain","birth":1561,"death":1602},
+    {"key":"sg_sakakibara_yasumasa","like":"yan_yan","war":86,"int":82,"virtue":80,"hp":85,"army":"plain","birth":1548,"death":1606},
+    {"key":"sg_ishikawa_kazumasa","like":"dong_yun","war":66,"int":85,"virtue":58,"hp":80,"army":"plain","birth":1533,"death":1593},
+    {"key":"sg_torii_mototada","like":"gao_xiang","war":82,"int":58,"virtue":93,"hp":86,"army":"mountain","birth":1539,"death":1600},
+    {"key":"sg_hattori_hanzo","like":"xiahou_ba","war":92,"int":80,"virtue":57,"hp":93,"army":"mountain","birth":1542,"death":1596},
+    {"key":"sg_okubo_tadayo","like":"hu_cheer","war":80,"int":73,"virtue":75,"hp":87,"army":"plain","birth":1532,"death":1594},
+    {"key":"sg_okubo_tadachika","like":"yang_yi","war":72,"int":81,"virtue":85,"hp":83,"army":"plain","birth":1553,"death":1628},
+    {"key":"sg_mizuno_nobumoto","like":"shen_dan","war":68,"int":74,"virtue":56,"hp":82,"army":"water","birth":1511,"death":1580},
+    {"key":"sg_mizuno_katsunari","like":"xiahou_ba","war":91,"int":55,"virtue":56,"hp":94,"army":"plain","birth":1564,"death":1651},
+    {"key":"sg_watanabe_moritsuna","like":"guan_xing","war":88,"int":47,"virtue":72,"hp":87,"army":"plain","birth":1542,"death":1620},
+    {"key":"sg_hiraiwa_chikayoshi","like":"han_qi","war":61,"int":73,"virtue":91,"hp":77,"army":"plain","birth":1542,"death":1612},
+    {"key":"sg_imagawa_ujizane","like":"guan_ping","war":45,"int":50,"virtue":69,"hp":67,"army":"plain","birth":1538,"death":1615},
+    {"key":"sg_asahina_yasutomo","like":"han_xuan","war":80,"int":60,"virtue":79,"hp":89,"army":"mountain","birth":1538,"death":1608},
+    {"key":"sg_okabe_motonobu","like":"wu_anguo","war":85,"int":66,"virtue":86,"hp":88,"army":"mountain","birth":1529,"death":1581},
+    {"key":"sg_ii_naotora","like":"zhang_song","war":58,"int":86,"virtue":87,"hp":74,"army":"mountain","birth":1536,"death":1582,"look":"f-sword"},
+    {"key":"sg_takeda_shingen","like":"guan_yu","war":89,"int":97,"virtue":92,"hp":93,"army":"mountain","birth":1521,"death":1580},
+    {"key":"sg_takeda_nobutora","like":"xu_rong","war":86,"int":64,"virtue":26,"hp":91,"army":"mountain","birth":1494,"death":1580},
+    {"key":"sg_takeda_katsuyori","like":"wei_yan","war":89,"int":64,"virtue":62,"hp":92,"army":"mountain","birth":1546,"death":1582},
+    {"key":"sg_takeda_nobukado","like":"jia_fan","war":51,"int":63,"virtue":74,"hp":74,"army":"mountain","birth":1532,"death":1582},
+    {"key":"sg_baba_nobuharu","like":"guan_xing","war":90,"int":79,"virtue":86,"hp":93,"army":"mountain","birth":1515,"death":1580},
+    {"key":"sg_yamagata_masakage","like":"pang_de","war":94,"int":76,"virtue":68,"hp":96,"army":"mountain","birth":1524,"death":1580},
+    {"key":"sg_kosaka_masanobu","like":"sima_zhao","war":83,"int":88,"virtue":86,"hp":86,"army":"mountain","birth":1527,"death":1580},
+    {"key":"sg_naito_masatoyo","like":"meng_da","war":80,"int":84,"virtue":86,"hp":87,"army":"mountain","birth":1522,"death":1580},
+    {"key":"sg_oyamada_nobushige","like":"cui_yan","war":80,"int":76,"virtue":38,"hp":87,"army":"mountain","birth":1539,"death":1582},
+    {"key":"sg_akiyama_nobutomo","like":"pan_zhang","war":83,"int":76,"virtue":75,"hp":84,"army":"mountain","birth":1527,"death":1580},
+    {"key":"sg_anayama_nobukimi","like":"wang_fu","war":66,"int":79,"virtue":40,"hp":76,"army":"mountain","birth":1541,"death":1582},
+    {"key":"sg_sanada_yukitaka","like":"xu_shu","war":76,"int":95,"virtue":74,"hp":84,"army":"mountain","birth":1513,"death":1580},
+    {"key":"sg_sanada_nobutsuna","like":"xiahou_yuan","war":86,"int":59,"virtue":77,"hp":92,"army":"mountain","birth":1537,"death":1580},
+    {"key":"sg_sanada_masateru","like":"wu_lan","war":83,"int":59,"virtue":74,"hp":88,"army":"mountain","birth":1543,"death":1580},
+    {"key":"sg_sanada_masayuki","like":"pang_tong","war":83,"int":98,"virtue":65,"hp":86,"army":"mountain","birth":1547,"death":1611},
+    {"key":"sg_sanada_nobuyuki","like":"tian_feng","war":78,"int":88,"virtue":87,"hp":86,"army":"mountain","birth":1566,"death":1658},
+    {"key":"sg_sanada_yukimura","like":"zhao_yun","war":98,"int":87,"virtue":91,"hp":98,"army":"mountain","birth":1567,"death":1615},
+    {"key":"sg_yazawa_yoritsuna","like":"yan_liang","war":87,"int":65,"virtue":66,"hp":87,"army":"mountain","birth":1518,"death":1597},
+    {"key":"sg_yazawa_yoriyasu","like":"ren_shuang","war":79,"int":67,"virtue":72,"hp":84,"army":"mountain","birth":1553,"death":1620},
+    {"key":"sg_kakizaki_suehiro","like":"jiang_wan","war":63,"int":86,"virtue":76,"hp":81,"army":"water","birth":1507,"death":1595},
+    {"key":"sg_matsumae_yoshihiro","like":"li_dian","war":71,"int":79,"virtue":82,"hp":85,"army":"water","birth":1548,"death":1616},
+    {"key":"sg_matsumae_morihiro","like":"liang_xing","war":71,"int":63,"virtue":72,"hp":82,"army":"water","birth":1571,"death":1608},
+    {"key":"sg_nanbu_harumasa","like":"zhou_tai","war":86,"int":59,"virtue":66,"hp":87,"army":"mountain","birth":1517,"death":1582},
+    {"key":"sg_nanbu_nobunao","like":"cheng_pu","war":73,"int":82,"virtue":82,"hp":83,"army":"mountain","birth":1546,"death":1599},
+    {"key":"sg_nanbu_toshinao","like":"wei_kang","war":82,"int":64,"virtue":70,"hp":91,"army":"mountain","birth":1576,"death":1632},
+    {"key":"sg_kunohe_masazane","like":"sun_yi","war":88,"int":58,"virtue":55,"hp":90,"army":"mountain","birth":1536,"death":1591},
+    {"key":"sg_kita_nobuchika","like":"yang_xiu","war":67,"int":89,"virtue":86,"hp":81,"army":"mountain","birth":1523,"death":1613},
+    {"key":"sg_ishikawa_takanobu","like":"cao_xiu","war":78,"int":65,"virtue":76,"hp":82,"army":"mountain","birth":1495,"death":1580},
+    {"key":"sg_hachinohe_masayoshi","like":"sun_qian","war":74,"int":75,"virtue":70,"hp":83,"army":"mountain","birth":1543,"death":1610},
+    {"key":"sg_tsugaru_tamenobu","like":"xun_yu","war":80,"int":88,"virtue":46,"hp":83,"army":"mountain","birth":1550,"death":1608},
+    {"key":"sg_tsugaru_nobutake","like":"cheng_yin","war":71,"int":72,"virtue":55,"hp":80,"army":"mountain","birth":1574,"death":1607},
+    {"key":"sg_ando_chikasue","like":"xun_chen","war":81,"int":80,"virtue":70,"hp":88,"army":"water","birth":1539,"death":1587},
+    {"key":"sg_akita_sanesue","like":"chen_lan","war":72,"int":70,"virtue":63,"hp":79,"army":"water","birth":1576,"death":1660},
+    {"key":"sg_onodera_yoshimichi","like":"xiahou_mao","war":79,"int":64,"virtue":62,"hp":86,"army":"mountain","birth":1566,"death":1646},
+    {"key":"sg_tozawa_moriyasu","like":"wang_shuang","war":90,"int":67,"virtue":71,"hp":90,"army":"mountain","birth":1566,"death":1590},
+    {"key":"sg_tozawa_masazumi","like":"han_meng","war":70,"int":63,"virtue":78,"hp":79,"army":"mountain","birth":1585,"death":1648},
+    {"key":"sg_mogami_yoshimori","like":"zhu_ling","war":66,"int":62,"virtue":66,"hp":79,"army":"mountain","birth":1521,"death":1590},
+    {"key":"sg_mogami_yoshiaki","like":"ma_su","war":87,"int":91,"virtue":69,"hp":91,"army":"mountain","birth":1546,"death":1614},
+    {"key":"sg_mogami_yoshiyasu","like":"xiahou_lan","war":77,"int":68,"virtue":87,"hp":85,"army":"mountain","birth":1575,"death":1603},
+    {"key":"sg_sakenobe_hidetsuna","like":"gongsun_yuan","war":83,"int":67,"virtue":76,"hp":91,"army":"mountain","birth":1563,"death":1646},
+    {"key":"sg_shimura_akiyasu","like":"ma_teng","war":81,"int":78,"virtue":79,"hp":85,"army":"mountain","birth":1550,"death":1611},
+    {"key":"sg_tateoka_mitsushige","like":"liao_hua","war":77,"int":79,"virtue":72,"hp":84,"army":"mountain","birth":1547,"death":1639},
+    {"key":"sg_date_harumune","like":"han_ying","war":76,"int":66,"virtue":71,"hp":82,"army":"mountain","birth":1519,"death":1580},
+    {"key":"sg_date_terumune","like":"gu_yong","war":68,"int":82,"virtue":89,"hp":78,"army":"mountain","birth":1544,"death":1585},
+    {"key":"sg_date_masamune","like":"xiahou_dun","war":91,"int":92,"virtue":80,"hp":95,"army":"plain","birth":1567,"death":1636},
+    {"key":"sg_date_shigezane","like":"gao_gan","war":93,"int":59,"virtue":76,"hp":91,"army":"mountain","birth":1568,"death":1646},
+    {"key":"sg_date_sanemoto","like":"yong_kai","war":75,"int":49,"virtue":72,"hp":80,"army":"mountain","birth":1527,"death":1587},
+    {"key":"sg_katakura_kojuro","like":"xu_you","war":85,"int":91,"virtue":86,"hp":89,"army":"mountain","birth":1557,"death":1615},
+    {"key":"sg_oniniwa_yoshinao","like":"tan_xiong","war":81,"int":64,"virtue":84,"hp":84,"army":"mountain","birth":1513,"death":1586},
+    {"key":"sg_moniwa_tsunamoto","like":"deng_zhi","war":67,"int":86,"virtue":80,"hp":77,"army":"mountain","birth":1549,"death":1640},
+    {"key":"sg_rusu_masakage","like":"su_fei","war":77,"int":67,"virtue":78,"hp":86,"army":"mountain","birth":1549,"death":1607},
+    {"key":"sg_soma_morutane","like":"zhu_ran","war":82,"int":65,"virtue":72,"hp":89,"army":"plain","birth":1529,"death":1601},
+    {"key":"sg_soma_yoshitane","like":"jia_hua","war":80,"int":73,"virtue":73,"hp":89,"army":"plain","birth":1548,"death":1635},
+    {"key":"sg_ashina_moriuji","like":"hao_zhao","war":79,"int":87,"virtue":84,"hp":87,"army":"mountain","birth":1521,"death":1580},
+    {"key":"sg_ashina_yoshihiro","like":"deng_zhi","war":59,"int":44,"virtue":62,"hp":79,"army":"mountain","birth":1575,"death":1631},
+    {"key":"sg_kasai_harunobu","like":"tian_chou","war":65,"int":64,"virtue":63,"hp":81,"army":"plain","birth":1534,"death":1597},
+    {"key":"sg_osaki_yoshitaka","like":"liu_ping","war":56,"int":55,"virtue":63,"hp":73,"army":"plain","birth":1548,"death":1603},
+    {"key":"sg_satake_yoshishige","like":"cao_pi","war":92,"int":79,"virtue":76,"hp":91,"army":"plain","birth":1547,"death":1612},
+    {"key":"sg_satake_yoshinobu","like":"lv_fan","war":77,"int":81,"virtue":82,"hp":84,"army":"plain","birth":1570,"death":1633},
+    {"key":"sg_wada_akitame","like":"lv_qian","war":67,"int":79,"virtue":79,"hp":83,"army":"plain","birth":1532,"death":1618},
+    {"key":"sg_umezu_masakage","like":"yuan_shao","war":53,"int":78,"virtue":72,"hp":70,"army":"plain","birth":1581,"death":1633},
+    {"key":"sg_utsunomiya_hirotsuna","like":"ma_tie","war":69,"int":62,"virtue":62,"hp":82,"army":"plain","birth":1545,"death":1580},
+    {"key":"sg_utsunomiya_kunitsuna","like":"yan_liang","war":73,"int":61,"virtue":63,"hp":85,"army":"plain","birth":1568,"death":1608},
+    {"key":"sg_yuki_harumoto","like":"huang_quan","war":67,"int":81,"virtue":76,"hp":79,"army":"plain","birth":1534,"death":1614},
+    {"key":"sg_hojo_ujiyasu","like":"cao_ren","war":84,"int":94,"virtue":94,"hp":90,"army":"plain","birth":1515,"death":1580},
+    {"key":"sg_hojo_ujimasa","like":"li_ru","war":63,"int":84,"virtue":70,"hp":81,"army":"plain","birth":1538,"death":1590},
+    {"key":"sg_hojo_ujiteru","like":"gongsun_kang","war":84,"int":73,"virtue":74,"hp":84,"army":"mountain","birth":1540,"death":1590},
+    {"key":"sg_hojo_ujikuni","like":"han_de","war":83,"int":70,"virtue":67,"hp":85,"army":"mountain","birth":1541,"death":1597},
+    {"key":"sg_hojo_ujinori","like":"han_sui","war":65,"int":82,"virtue":80,"hp":80,"army":"plain","birth":1545,"death":1600},
+    {"key":"sg_hojo_ujinao","like":"cao_cao","war":64,"int":58,"virtue":78,"hp":75,"army":"plain","birth":1562,"death":1591},
+    {"key":"sg_hojo_genan","like":"bu_zhi","war":56,"int":83,"virtue":85,"hp":76,"army":"plain","birth":1493,"death":1589},
+    {"key":"sg_hojo_tsunanari","like":"gan_ning","war":93,"int":73,"virtue":82,"hp":92,"army":"plain","birth":1515,"death":1587},
+    {"key":"sg_hojo_ujishige","like":"cheng_yin","war":80,"int":56,"virtue":67,"hp":89,"army":"plain","birth":1536,"death":1580},
+    {"key":"sg_hojo_ujimori","like":"guo_huai","war":58,"int":67,"virtue":73,"hp":77,"army":"plain","birth":1577,"death":1608},
+    {"key":"sg_matsuda_norihide","like":"mi_zhu","war":58,"int":80,"virtue":44,"hp":77,"army":"plain","birth":1522,"death":1590},
+    {"key":"sg_ota_sukemasa","like":"guan_suo","war":81,"int":83,"virtue":71,"hp":87,"army":"plain","birth":1522,"death":1591},
+    {"key":"sg_satomi_yoshitaka","like":"hua_xin","war":83,"int":83,"virtue":70,"hp":86,"army":"water","birth":1507,"death":1580},
+    {"key":"sg_satomi_yoshihiro","like":"lv_xiang","war":79,"int":69,"virtue":67,"hp":87,"army":"water","birth":1530,"death":1580},
+    {"key":"sg_satomi_yoshiyasu","like":"gongsun_kang","war":75,"int":63,"virtue":69,"hp":81,"army":"water","birth":1573,"death":1603},
+    {"key":"sg_uesugi_kenshin","like":"lv_bu","war":99,"int":86,"virtue":91,"hp":98,"army":"mountain","birth":1530,"death":1580},
+    {"key":"sg_uesugi_kagekatsu","like":"cao_zhen","war":84,"int":77,"virtue":88,"hp":88,"army":"mountain","birth":1556,"death":1623},
+    {"key":"sg_uesugi_kagetora","like":"song_xian","war":72,"int":62,"virtue":76,"hp":85,"army":"mountain","birth":1554,"death":1580},
+    {"key":"sg_uesugi_norimasa","like":"wang_lei","war":53,"int":47,"virtue":65,"hp":72,"army":"plain","birth":1523,"death":1580},
+    {"key":"sg_kamiizumi_nobutsuna","like":"yueji","war":97,"int":65,"virtue":81,"hp":92,"army":"mountain","birth":1508,"death":1580},
+    {"key":"sg_murakami_yoshikiyo","like":"cao_zhang","war":90,"int":63,"virtue":77,"hp":94,"army":"mountain","birth":1501,"death":1580},
+    {"key":"sg_kakizaki_kageie","like":"wen_chou","war":93,"int":57,"virtue":60,"hp":92,"army":"mountain","birth":1513,"death":1580},
+    {"key":"sg_naoe_kagetsuna","like":"wan_yu","war":73,"int":82,"virtue":83,"hp":81,"army":"mountain","birth":1509,"death":1580},
+    {"key":"sg_naoe_kanetsugu","like":"lu_su","war":83,"int":93,"virtue":92,"hp":88,"army":"mountain","birth":1560,"death":1620},
+    {"key":"sg_amakasu_kagemochi","like":"lei_tong","war":86,"int":58,"virtue":75,"hp":86,"army":"mountain","birth":1537,"death":1604},
+    {"key":"sg_saito_tomonobu","like":"guan_ping","war":88,"int":74,"virtue":78,"hp":91,"army":"mountain","birth":1527,"death":1592},
+    {"key":"sg_honjo_shigenaga","like":"taishi_ci","war":90,"int":73,"virtue":49,"hp":88,"army":"mountain","birth":1540,"death":1614},
+    {"key":"sg_shibata_shigeie","like":"cai_yang","war":86,"int":60,"virtue":55,"hp":89,"army":"mountain","birth":1547,"death":1587},
+    {"key":"sg_yoshie_kagesuke","like":"zhu_zhi","war":79,"int":67,"virtue":73,"hp":87,"army":"mountain","birth":1527,"death":1582},
+    {"key":"sg_suibara_chikanori","like":"wang_ping","war":85,"int":64,"virtue":70,"hp":90,"army":"mountain","birth":1546,"death":1616},
+    {"key":"sg_saito_tatsuoki","like":"wang_can","war":53,"int":59,"virtue":58,"hp":70,"army":"plain","birth":1548,"death":1580},
+    {"key":"sg_inaba_ittetsu","like":"ling_tong","war":85,"int":75,"virtue":77,"hp":88,"army":"mountain","birth":1515,"death":1588},
+    {"key":"sg_ando_morinari","like":"ma_yan","war":73,"int":79,"virtue":61,"hp":86,"army":"plain","birth":1503,"death":1582},
+    {"key":"sg_ujiie_naomoto","like":"cao_hong","war":82,"int":72,"virtue":75,"hp":91,"army":"plain","birth":1512,"death":1580},
+    {"key":"sg_takenaka_hanbei","like":"guo_jia","war":60,"int":99,"virtue":85,"hp":78,"army":"mountain","birth":1544,"death":1580},
+    {"key":"sg_takenaka_shigekado","like":"cheng_yu","war":64,"int":74,"virtue":75,"hp":82,"army":"mountain","birth":1573,"death":1631},
+    {"key":"sg_asai_hisamasa","like":"xue_zong","war":53,"int":63,"virtue":77,"hp":73,"army":"plain","birth":1526,"death":1580},
+    {"key":"sg_asai_nagamasa","like":"zhou_cang","war":87,"int":75,"virtue":86,"hp":87,"army":"plain","birth":1545,"death":1580},
+    {"key":"sg_akao_kiyotsuna","like":"gao_lan","war":76,"int":69,"virtue":82,"hp":82,"army":"mountain","birth":1514,"death":1580},
+    {"key":"sg_kaiho_tsunachika","like":"xu_huang","war":85,"int":73,"virtue":78,"hp":86,"army":"mountain","birth":1510,"death":1580},
+    {"key":"sg_amenomori_kiyosada","like":"dongtunu","war":78,"int":62,"virtue":78,"hp":88,"army":"mountain","birth":1514,"death":1580},
+    {"key":"sg_todo_takatora","like":"fa_zheng","war":83,"int":88,"virtue":62,"hp":87,"army":"plain","birth":1556,"death":1630},
+    {"key":"sg_asakura_yoshikage","like":"mi_fang","war":55,"int":62,"virtue":72,"hp":71,"army":"plain","birth":1533,"death":1580},
+    {"key":"sg_asakura_kageakira","like":"yue_jin","war":72,"int":69,"virtue":38,"hp":79,"army":"mountain","birth":1525,"death":1580},
+    {"key":"sg_asakura_kagenori","like":"quan_cong","war":75,"int":74,"virtue":69,"hp":86,"army":"mountain","birth":1505,"death":1580},
+    {"key":"sg_honganji_kennyo","like":"cao_zhi","war":50,"int":88,"virtue":90,"hp":69,"army":"plain","birth":1543,"death":1592},
+    {"key":"sg_honganji_kyonyo","like":"han_sui","war":64,"int":78,"virtue":70,"hp":78,"army":"plain","birth":1558,"death":1614},
+    {"key":"sg_honganji_junnyo","like":"song_xian","war":38,"int":67,"virtue":83,"hp":64,"army":"plain","birth":1577,"death":1631},
+    {"key":"sg_shimotsuma_rairen","like":"yadan","war":83,"int":80,"virtue":81,"hp":85,"army":"plain","birth":1537,"death":1626},
+    {"key":"sg_shimotsuma_nakataka","like":"feng_ji","war":77,"int":79,"virtue":78,"hp":85,"army":"plain","birth":1551,"death":1616},
+    {"key":"sg_suzuki_sadayu","like":"lei_bao","war":82,"int":73,"virtue":65,"hp":84,"army":"water","birth":1511,"death":1585},
+    {"key":"sg_saika_magoichi","like":"sun_ce","war":95,"int":80,"virtue":61,"hp":90,"army":"water","birth":1546,"death":1586},
+    {"key":"sg_suzuki_shigetomo","like":"zhang_ji","war":84,"int":59,"virtue":71,"hp":90,"army":"water","birth":1561,"death":1623},
+    {"key":"sg_ashikaga_yoshiaki","like":"li_gui","war":32,"int":80,"virtue":57,"hp":62,"army":"plain","birth":1537,"death":1597},
+    {"key":"sg_wada_koremasa","like":"zhang_yi","war":79,"int":78,"virtue":82,"hp":88,"army":"mountain","birth":1530,"death":1580},
+    {"key":"sg_rokkaku_yoshikata","like":"yan_jun","war":74,"int":77,"virtue":70,"hp":85,"army":"mountain","birth":1521,"death":1598},
+    {"key":"sg_rokkaku_yoshiharu","like":"li_zhan","war":68,"int":50,"virtue":50,"hp":83,"army":"mountain","birth":1545,"death":1612},
+    {"key":"sg_tsutsui_junkei","like":"yang_fu","war":58,"int":81,"virtue":58,"hp":77,"army":"mountain","birth":1549,"death":1584},
+    {"key":"sg_tsutsui_sadatsugu","like":"ma_zun","war":76,"int":57,"virtue":63,"hp":81,"army":"mountain","birth":1562,"death":1615},
+    {"key":"sg_yagyu_muneyoshi","like":"shi_huan","war":96,"int":66,"virtue":85,"hp":90,"army":"mountain","birth":1527,"death":1606},
+    {"key":"sg_yagyu_munenori","like":"yi_ji","war":90,"int":84,"virtue":75,"hp":93,"army":"mountain","birth":1571,"death":1646},
+    {"key":"sg_miyoshi_yoshitsugu","like":"yan_gang","war":71,"int":62,"virtue":62,"hp":84,"army":"plain","birth":1549,"death":1580},
+    {"key":"sg_miyoshi_nagayasu","like":"yu_fan","war":67,"int":81,"virtue":61,"hp":83,"army":"plain","birth":1510,"death":1580},
+    {"key":"sg_iwanari_tomomichi","like":"ma_wan","war":78,"int":56,"virtue":65,"hp":88,"army":"plain","birth":1521,"death":1580},
+    {"key":"sg_matsunaga_hisahide","like":"ma_liang","war":74,"int":93,"virtue":26,"hp":84,"army":"mountain","birth":1508,"death":1580},
+    {"key":"sg_sogo_masayasu","like":"wutugu","war":80,"int":59,"virtue":41,"hp":87,"army":"plain","birth":1554,"death":1587},
+    {"key":"sg_namikawa_yasuhisa","like":"xiahou_mao","war":76,"int":67,"virtue":69,"hp":87,"army":"mountain","birth":1541,"death":1582},
+    {"key":"sg_amago_yoshihisa","like":"sima_shi","war":60,"int":70,"virtue":78,"hp":73,"army":"mountain","birth":1540,"death":1610},
+    {"key":"sg_yamanaka_shikanosuke","like":"zhang_fei","war":94,"int":71,"virtue":95,"hp":89,"army":"mountain","birth":1545,"death":1580},
+    {"key":"sg_tachihara_hisatsuna","like":"fei_yi","war":65,"int":83,"virtue":84,"hp":83,"army":"mountain","birth":1531,"death":1613},
+    {"key":"sg_ukita_naoie","like":"zhuge_jin","war":76,"int":94,"virtue":33,"hp":87,"army":"plain","birth":1529,"death":1582},
+    {"key":"sg_ukita_hideie","like":"song_xian","war":80,"int":60,"virtue":74,"hp":83,"army":"plain","birth":1572,"death":1655},
+    {"key":"sg_ukita_tadaie","like":"han_dang","war":78,"int":66,"virtue":86,"hp":82,"army":"plain","birth":1533,"death":1609},
+    {"key":"sg_ukita_akiie","like":"cui_liang","war":79,"int":56,"virtue":60,"hp":83,"army":"plain","birth":1563,"death":1616},
+    {"key":"sg_akashi_teruzumi","like":"xu_sheng","war":84,"int":74,"virtue":77,"hp":86,"army":"mountain","birth":1552,"death":1615},
+    {"key":"sg_mori_motonari","like":"sima_yi","war":75,"int":99,"virtue":82,"hp":82,"army":"mountain","birth":1497,"death":1580},
+    {"key":"sg_mori_terumoto","like":"pang_rou","war":68,"int":70,"virtue":82,"hp":81,"army":"mountain","birth":1553,"death":1625},
+    {"key":"sg_mori_hidemoto","like":"liu_zhang","war":83,"int":62,"virtue":72,"hp":86,"army":"mountain","birth":1579,"death":1650},
+    {"key":"sg_kikkawa_motoharu","like":"zhang_ren","war":94,"int":78,"virtue":83,"hp":95,"army":"mountain","birth":1530,"death":1586},
+    {"key":"sg_kikkawa_hiroie","like":"wang_jian","war":82,"int":75,"virtue":60,"hp":91,"army":"mountain","birth":1561,"death":1625},
+    {"key":"sg_kobayakawa_takakage","like":"lu_xun","war":82,"int":95,"virtue":88,"hp":84,"army":"water","birth":1533,"death":1597},
+    {"key":"sg_kobayakawa_hideaki","like":"zhu_huan","war":62,"int":49,"virtue":35,"hp":78,"army":"plain","birth":1582,"death":1602},
+    {"key":"sg_kuchiba_michiyoshi","like":"kuai_yue","war":65,"int":85,"virtue":78,"hp":83,"army":"plain","birth":1513,"death":1582},
+    {"key":"sg_fukuhara_sadahiro","like":"xiang_chong","war":80,"int":72,"virtue":83,"hp":87,"army":"mountain","birth":1512,"death":1593},
+    {"key":"sg_shishido_takaie","like":"gao_ding","war":75,"int":59,"virtue":76,"hp":80,"army":"mountain","birth":1518,"death":1592},
+    {"key":"sg_ankokuji_ekei","like":"kuai_liang","war":48,"int":88,"virtue":63,"hp":72,"army":"plain","birth":1539,"death":1600},
+    {"key":"sg_murakami_takeyoshi","like":"dong_zhuo","war":87,"int":76,"virtue":66,"hp":90,"army":"water","birth":1533,"death":1604},
+    {"key":"sg_murakami_motoyoshi","like":"meng_you","war":80,"int":57,"virtue":73,"hp":89,"army":"water","birth":1553,"death":1600},
+    {"key":"sg_murakami_kagechika","like":"yuan_xi","war":74,"int":71,"virtue":68,"hp":83,"army":"water","birth":1558,"death":1610},
+    {"key":"sg_shimizu_muneharu","like":"wen_pin","war":82,"int":70,"virtue":98,"hp":86,"army":"water","birth":1537,"death":1582},
+    {"key":"sg_naito_motomori","like":"zhuge_jin","war":79,"int":58,"virtue":77,"hp":89,"army":"mountain","birth":1567,"death":1615},
+    {"key":"sg_fukuhara_hirotoshi","like":"liu_du","war":69,"int":76,"virtue":80,"hp":77,"army":"mountain","birth":1567,"death":1623},
+    {"key":"sg_chosokabe_motochika","like":"deng_ai","war":90,"int":91,"virtue":82,"hp":89,"army":"mountain","birth":1539,"death":1599},
+    {"key":"sg_chosokabe_nobuchika","like":"guo_tu","war":86,"int":77,"virtue":86,"hp":88,"army":"mountain","birth":1565,"death":1587},
+    {"key":"sg_chosokabe_morichika","like":"dian_wei","war":84,"int":57,"virtue":63,"hp":90,"army":"mountain","birth":1575,"death":1615},
+    {"key":"sg_kira_chikasada","like":"meng_huo","war":87,"int":57,"virtue":74,"hp":92,"army":"mountain","birth":1541,"death":1580},
+    {"key":"sg_kosokabe_chikayasu","like":"zhou_fang","war":77,"int":85,"virtue":75,"hp":82,"army":"mountain","birth":1543,"death":1594},
+    {"key":"sg_fukudome_chikayasu","like":"zhang_nan","war":88,"int":47,"virtue":77,"hp":90,"army":"mountain","birth":1513,"death":1580},
+    {"key":"sg_kuwana_yoshinari","like":"xin_ping","war":80,"int":64,"virtue":74,"hp":86,"army":"mountain","birth":1551,"death":1615},
+    {"key":"sg_hisatake_chikanao","like":"yan_pu","war":53,"int":78,"virtue":40,"hp":70,"army":"mountain","birth":1545,"death":1615},
+    {"key":"sg_ichijo_kanesada","like":"wei_yan","war":47,"int":58,"virtue":49,"hp":71,"army":"plain","birth":1543,"death":1585},
+    {"key":"sg_kono_michinobu","like":"lu_ji","war":64,"int":63,"virtue":70,"hp":80,"army":"water","birth":1535,"death":1581},
+    {"key":"sg_kurushima_michifusa","like":"zhang_heng","war":82,"int":56,"virtue":65,"hp":90,"army":"water","birth":1561,"death":1597},
+    {"key":"sg_kurushima_nagayasu","like":"xiahou_ba","war":71,"int":65,"virtue":71,"hp":84,"army":"water","birth":1582,"death":1612},
+    {"key":"sg_otomo_yoshishige","like":"wu_yi","war":73,"int":88,"virtue":83,"hp":81,"army":"plain","birth":1530,"death":1587},
+    {"key":"sg_otomo_yoshimune","like":"han_dang","war":55,"int":47,"virtue":42,"hp":78,"army":"plain","birth":1558,"death":1610},
+    {"key":"sg_tachibana_dosetsu","like":"zhuge_zhan","war":93,"int":85,"virtue":89,"hp":89,"army":"mountain","birth":1513,"death":1585},
+    {"key":"sg_tachibana_muneshige","like":"dian_wei","war":97,"int":82,"virtue":94,"hp":93,"army":"plain","birth":1567,"death":1643},
+    {"key":"sg_tachibana_ginchiyo","like":"chen_wu","war":86,"int":69,"virtue":75,"hp":92,"army":"mountain","birth":1569,"death":1602,"look":"f-sword"},
+    {"key":"sg_takahashi_joun","like":"zhu_huan","war":92,"int":74,"virtue":92,"hp":88,"army":"mountain","birth":1548,"death":1586},
+    {"key":"sg_takahashi_naotsugu","like":"e_huan","war":80,"int":58,"virtue":81,"hp":85,"army":"mountain","birth":1572,"death":1617},
+    {"key":"sg_usuki_akisumi","like":"wang_lei","war":64,"int":83,"virtue":76,"hp":75,"army":"plain","birth":1520,"death":1580},
+    {"key":"sg_yoshioka_nagamasu","like":"ju_shou","war":67,"int":85,"virtue":72,"hp":76,"army":"plain","birth":1505,"death":1580},
+    {"key":"sg_yoshihiro_akimasa","like":"dong_xi","war":77,"int":69,"virtue":76,"hp":84,"army":"plain","birth":1519,"death":1580},
+    {"key":"sg_yoshihiro_muneyuki","like":"xing_daorong","war":86,"int":60,"virtue":82,"hp":92,"army":"mountain","birth":1564,"death":1600},
+    {"key":"sg_tawara_chikakata","like":"jian_yong","war":57,"int":76,"virtue":54,"hp":79,"army":"plain","birth":1528,"death":1600},
+    {"key":"sg_ito_yoshisuke","like":"guan_ping","war":68,"int":63,"virtue":69,"hp":81,"army":"mountain","birth":1512,"death":1585},
+    {"key":"sg_ito_suketaka","like":"cao_xiong","war":74,"int":67,"virtue":77,"hp":85,"army":"mountain","birth":1559,"death":1600},
+    {"key":"sg_ryuzoji_takanobu","like":"zhang_he","war":89,"int":72,"virtue":53,"hp":94,"army":"plain","birth":1529,"death":1584},
+    {"key":"sg_ryuzoji_masaie","like":"zhuge_zhan","war":52,"int":60,"virtue":71,"hp":75,"army":"plain","birth":1556,"death":1607},
+    {"key":"sg_ryuzoji_nobuchika","like":"zhang_wei","war":78,"int":64,"virtue":71,"hp":88,"army":"plain","birth":1532,"death":1608},
+    {"key":"sg_nabeshima_kiyofusa","like":"zhou_shan","war":72,"int":69,"virtue":76,"hp":80,"army":"plain","birth":1513,"death":1585},
+    {"key":"sg_nabeshima_naoshige","like":"lv_meng","war":85,"int":93,"virtue":86,"hp":91,"army":"plain","birth":1538,"death":1618},
+    {"key":"sg_nabeshima_katsushige","like":"zhao_yue","war":74,"int":75,"virtue":81,"hp":82,"army":"plain","birth":1580,"death":1657},
+    {"key":"sg_narimatsu_nobukatsu","like":"fu_ying","war":88,"int":53,"virtue":69,"hp":88,"army":"plain","birth":1540,"death":1584},
+    {"key":"sg_arima_harunobu","like":"chen_wu","war":72,"int":67,"virtue":46,"hp":85,"army":"water","birth":1567,"death":1612},
+    {"key":"sg_omura_sumitada","like":"jiang_gan","war":67,"int":77,"virtue":71,"hp":80,"army":"water","birth":1533,"death":1587},
+    {"key":"sg_omura_yoshiaki","like":"dong_xi","war":71,"int":64,"virtue":63,"hp":83,"army":"water","birth":1569,"death":1616},
+    {"key":"sg_matsura_takanobu","like":"chen_lan","war":79,"int":69,"virtue":69,"hp":82,"army":"water","birth":1529,"death":1599},
+    {"key":"sg_matsura_shigenobu","like":"shen_dan","war":77,"int":67,"virtue":67,"hp":86,"army":"water","birth":1549,"death":1614},
+    {"key":"sg_shimazu_takahisa","like":"zhang_ni","war":78,"int":79,"virtue":85,"hp":83,"army":"mountain","birth":1514,"death":1580},
+    {"key":"sg_shimazu_yoshihisa","like":"cao_rui","war":80,"int":91,"virtue":90,"hp":89,"army":"mountain","birth":1533,"death":1611},
+    {"key":"sg_shimazu_yoshihiro","like":"huang_zhong","war":97,"int":81,"virtue":89,"hp":96,"army":"mountain","birth":1535,"death":1619},
+    {"key":"sg_shimazu_toshihisa","like":"guo_huai","war":79,"int":87,"virtue":78,"hp":83,"army":"mountain","birth":1537,"death":1592},
+    {"key":"sg_shimazu_iehisa","like":"sima_shi","war":94,"int":87,"virtue":76,"hp":91,"army":"mountain","birth":1547,"death":1587},
+    {"key":"sg_shimazu_toyohisa","like":"yin_shang","war":91,"int":59,"virtue":87,"hp":95,"army":"mountain","birth":1570,"death":1600},
+    {"key":"sg_shimazu_tadatsune","like":"ren_jun","war":81,"int":68,"virtue":57,"hp":87,"army":"mountain","birth":1576,"death":1638},
+    {"key":"sg_niiro_tadamoto","like":"zhang_bao","war":90,"int":68,"virtue":83,"hp":93,"army":"mountain","birth":1526,"death":1611},
+    {"key":"sg_kabayama_hisataka","like":"mi_fang","war":81,"int":58,"virtue":74,"hp":88,"army":"water","birth":1558,"death":1634},
+    {"key":"sg_yamada_arinobu","like":"niu_jin","war":82,"int":61,"virtue":81,"hp":85,"army":"mountain","birth":1544,"death":1609},
+    {"key":"sg_sagara_yoshihi","like":"hou_xuan","war":78,"int":68,"virtue":74,"hp":84,"army":"mountain","birth":1544,"death":1581},
+    {"key":"sg_sagara_yorifusa","like":"lu_ji","war":71,"int":80,"virtue":74,"hp":85,"army":"mountain","birth":1574,"death":1636},
+    {"key":"sg_fukami_nagayasu","like":"wang_can","war":51,"int":82,"virtue":76,"hp":71,"army":"mountain","birth":1513,"death":1590},
+    {"key":"sg_tanegashima_tokitaka","like":"jia_fan","war":63,"int":67,"virtue":80,"hp":79,"army":"water","birth":1528,"death":1580},
+    {"key":"sg_toyotomi_hideyoshi","like":"liu_bei","war":78,"int":97,"virtue":99,"hp":82,"army":"plain","birth":1537,"death":1598},
+    {"key":"sg_toyotomi_hidenaga","like":"zhong_hui","war":73,"int":93,"virtue":95,"hp":82,"army":"plain","birth":1540,"death":1591},
+    {"key":"sg_kanehira_tsunamori","like":"ji_ling","war":81,"int":75,"virtue":78,"hp":86,"army":"mountain","birth":1534,"death":1620},
+    {"key":"sg_toyotomi_hideyori","like":"ren_shuang","war":58,"int":60,"virtue":91,"hp":75,"army":"plain","birth":1593,"death":1615},
+    {"key":"sg_hachisuka_masakatsu","like":"yu_jin","war":80,"int":81,"virtue":74,"hp":90,"army":"water","birth":1526,"death":1586},
+    {"key":"sg_hachisuka_iemasa","like":"yiqu","war":72,"int":80,"virtue":71,"hp":84,"army":"water","birth":1558,"death":1639},
+    {"key":"sg_akechi_mitsutada","like":"zhu_bao","war":80,"int":74,"virtue":72,"hp":84,"army":"mountain","birth":1540,"death":1582},
+    {"key":"sg_kuroda_kanbei","like":"jia_xu","war":65,"int":99,"virtue":75,"hp":82,"army":"mountain","birth":1546,"death":1604},
+    {"key":"sg_kuroda_nagamasa","like":"li_yi","war":83,"int":82,"virtue":73,"hp":91,"army":"mountain","birth":1568,"death":1623},
+    {"key":"sg_goto_matabei","like":"lv_kuang","war":93,"int":77,"virtue":65,"hp":93,"army":"mountain","birth":1560,"death":1615},
+    {"key":"sg_kato_kiyomasa","like":"yang_hong","war":95,"int":73,"virtue":77,"hp":91,"army":"mountain","birth":1562,"death":1611},
+    {"key":"sg_kato_yoshiaki","like":"fan_chou","war":83,"int":69,"virtue":78,"hp":88,"army":"water","birth":1563,"death":1631},
+    {"key":"sg_fukushima_masanori","like":"cheng_bing","war":93,"int":58,"virtue":63,"hp":94,"army":"plain","birth":1561,"death":1624},
+    {"key":"sg_katagiri_katsumoto","like":"ahuinan","war":65,"int":80,"virtue":82,"hp":81,"army":"plain","birth":1556,"death":1615},
+    {"key":"sg_wakizaka_yasuharu","like":"cheng_yu","war":81,"int":64,"virtue":58,"hp":88,"army":"water","birth":1554,"death":1626},
+    {"key":"sg_kato_mitsuyasu","like":"han_qi","war":80,"int":68,"virtue":70,"hp":84,"army":"plain","birth":1537,"death":1593},
+    {"key":"sg_yamauchi_kazutoyo","like":"li_gui","war":74,"int":72,"virtue":78,"hp":83,"army":"plain","birth":1545,"death":1605},
+    {"key":"sg_horio_yoshiharu","like":"liu_feng","war":81,"int":75,"virtue":79,"hp":84,"army":"mountain","birth":1543,"death":1611},
+    {"key":"sg_horio_tadauji","like":"guo_tu","war":70,"int":57,"virtue":76,"hp":79,"army":"mountain","birth":1578,"death":1604},
+    {"key":"sg_nobesawa_mitsunobu","like":"hua_xiong","war":88,"int":58,"virtue":73,"hp":92,"army":"mountain","birth":1544,"death":1591},
+    {"key":"sg_asano_nagamasa","like":"cheng_yu","war":63,"int":88,"virtue":75,"hp":76,"army":"plain","birth":1547,"death":1611},
+    {"key":"sg_asano_yoshinaga","like":"cheng_yi","war":83,"int":65,"virtue":74,"hp":85,"army":"plain","birth":1576,"death":1613},
+    {"key":"sg_kyogoku_takatsugu","like":"dongtunu","war":64,"int":67,"virtue":73,"hp":77,"army":"plain","birth":1563,"death":1609},
+    {"key":"sg_kyogoku_takatomo","like":"gongsun_yuan","war":70,"int":63,"virtue":75,"hp":85,"army":"plain","birth":1572,"death":1622},
+    {"key":"sg_hori_hidemasa","like":"li_yan","war":83,"int":87,"virtue":84,"hp":86,"army":"plain","birth":1553,"death":1590},
+    {"key":"sg_hori_hideharu","like":"jiang_wei","war":68,"int":65,"virtue":72,"hp":81,"army":"plain","birth":1576,"death":1606},
+    {"key":"sg_hori_naomasa","like":"chen_zhen","war":74,"int":83,"virtue":80,"hp":80,"army":"plain","birth":1547,"death":1608},
+    {"key":"sg_nakagawa_kiyohide","like":"li_zhan","war":88,"int":56,"virtue":73,"hp":91,"army":"mountain","birth":1542,"death":1583},
+    {"key":"sg_nakagawa_hidenari","like":"cao_zhi","war":71,"int":65,"virtue":70,"hp":81,"army":"mountain","birth":1570,"death":1612},
+    {"key":"sg_ishida_mitsunari","like":"jiang_wei","war":62,"int":92,"virtue":45,"hp":74,"army":"plain","birth":1560,"death":1600},
+    {"key":"sg_fujita_toshimitsu","like":"chen_lin","war":73,"int":81,"virtue":69,"hp":81,"army":"mountain","birth":1515,"death":1582},
+    {"key":"sg_shima_sakon","like":"lv_kai","war":92,"int":87,"virtue":81,"hp":90,"army":"mountain","birth":1540,"death":1600},
+    {"key":"sg_otani_yoshitsugu","like":"liu_ye","war":85,"int":92,"virtue":91,"hp":86,"army":"mountain","birth":1559,"death":1600},
+    {"key":"sg_mizoo_shigemochi","like":"xu_rong","war":71,"int":72,"virtue":78,"hp":82,"army":"mountain","birth":1540,"death":1582},
+    {"key":"sg_konishi_yukinaga","like":"zhang_heng","war":73,"int":84,"virtue":71,"hp":83,"army":"water","birth":1558,"death":1600},
+    {"key":"sg_mashita_nagamori","like":"xiahou_mao","war":53,"int":83,"virtue":54,"hp":73,"army":"plain","birth":1545,"death":1615},
+    {"key":"sg_natsuka_masaie","like":"lv_qian","war":45,"int":87,"virtue":75,"hp":73,"army":"plain","birth":1562,"death":1600},
+    {"key":"sg_maeda_geni","like":"xiahou_ba","war":39,"int":84,"virtue":79,"hp":68,"army":"plain","birth":1539,"death":1602},
+    {"key":"sg_ono_harunaga","like":"kuai_liang","war":65,"int":71,"virtue":55,"hp":79,"army":"plain","birth":1569,"death":1615}
+  ]
+}
