@@ -3,518 +3,505 @@
     {
       "id": 0,
       "key": "xianyang",
-      "lon": 108.756336,
-      "lat": 34.097375,
+      "lon": 107.733118,
+      "lat": 34.057702,
       "tier": "capital"
     },
     {
       "id": 1,
       "key": "yueyang",
-      "lon": 109.393118,
-      "lat": 34.497702,
+      "lon": 108.55,
+      "lat": 35.26,
       "tier": "major"
     },
     {
       "id": 2,
       "key": "yong",
-      "lon": 107.566832,
-      "lat": 34.676312,
+      "lon": 106.48,
+      "lat": 35.02,
       "tier": "major"
     },
     {
       "id": 3,
       "key": "chencang",
-      "lon": 106.983118,
-      "lat": 34.147702,
+      "lon": 105.93,
+      "lat": 33.97,
       "tier": "county"
     },
     {
       "id": 4,
       "key": "didao",
-      "lon": 103.86,
-      "lat": 35.39,
+      "lon": 103.660914,
+      "lat": 35.86459,
       "tier": "county"
     },
     {
       "id": 5,
       "key": "shanggui",
-      "lon": 105.758801,
-      "lat": 34.362997,
+      "lon": 104.79,
+      "lat": 34.63,
       "tier": "county"
     },
     {
       "id": 6,
       "key": "yiqu",
-      "lon": 107.94,
-      "lat": 35.61,
+      "lon": 106.9547,
+      "lat": 36.5077,
       "tier": "county"
     },
     {
       "id": 7,
       "key": "fushi",
-      "lon": 109.83,
-      "lat": 37.93,
+      "lon": 109.28,
+      "lat": 38.43,
       "tier": "county"
     },
     {
       "id": 8,
       "key": "shangyi",
-      "lon": 109.88,
-      "lat": 33.82,
+      "lon": 108.41,
+      "lat": 33.1,
       "tier": "county"
     },
     {
       "id": 9,
       "key": "chengdu",
-      "lon": 103.94,
-      "lat": 30.54,
+      "lon": 103.65,
+      "lat": 29.82,
       "tier": "major"
     },
     {
       "id": 10,
       "key": "jiangzhou",
-      "lon": 106.326097,
-      "lat": 29.809201,
+      "lon": 106.704325,
+      "lat": 29.242133,
       "tier": "major"
     },
     {
       "id": 11,
       "key": "nanzheng",
-      "lon": 106.883664,
-      "lat": 33.222625,
+      "lon": 107.025556,
+      "lat": 32.65,
       "tier": "major"
     },
     {
       "id": 12,
       "key": "jiameng",
-      "lon": 105.8,
-      "lat": 32.43,
+      "lon": 105.986,
+      "lat": 31.832,
       "tier": "county"
     },
     {
       "id": 13,
       "key": "luocheng",
-      "lon": 104.38,
-      "lat": 31.07,
+      "lon": 104.03,
+      "lat": 30.91,
       "tier": "county"
     },
     {
       "id": 14,
       "key": "anyi",
-      "lon": 111.03,
-      "lat": 35.11,
-      "tier": "major",
-      "scale": 0.86
+      "lon": 110.82,
+      "lat": 35.22,
+      "tier": "major"
     },
     {
       "id": 15,
       "key": "daliang",
-      "lon": 114.35,
-      "lat": 34.7,
+      "lon": 114.72,
+      "lat": 34.1,
       "tier": "capital"
     },
     {
       "id": 16,
       "key": "ye",
-      "lon": 114.3,
-      "lat": 36,
-      "tier": "major",
-      "scale": 0.86
+      "lon": 114.08,
+      "lat": 35.78,
+      "tier": "major"
     },
     {
       "id": 17,
       "key": "yewang",
-      "lon": 112.97,
-      "lat": 35.12,
-      "tier": "county",
-      "scale": 0.86
+      "lon": 112.4352,
+      "lat": 35.5579,
+      "tier": "county"
     },
     {
       "id": 18,
       "key": "guiling",
-      "lon": 115.41,
-      "lat": 35.46,
+      "lon": 115.4092,
+      "lat": 35.1987,
       "tier": "county"
     },
     {
       "id": 19,
       "key": "shaoliang",
-      "lon": 110.174235,
-      "lat": 35.652137,
+      "lon": 109.06,
+      "lat": 36.55,
       "tier": "county"
     },
     {
       "id": 20,
       "key": "puyang",
-      "lon": 115.006953,
-      "lat": 36.184264,
+      "lon": 115.092118,
+      "lat": 36.203932,
       "tier": "major"
     },
     {
       "id": 21,
       "key": "fenyin",
-      "lon": 110.83,
-      "lat": 35.82,
+      "lon": 110.129946,
+      "lat": 36.648306,
       "tier": "county"
     },
     {
       "id": 22,
       "key": "xinzheng",
-      "lon": 113.66,
-      "lat": 34.16,
-      "tier": "capital",
-      "scale": 0.86
+      "lon": 113.61,
+      "lat": 33.26,
+      "tier": "capital"
     },
     {
       "id": 23,
       "key": "yiyang",
-      "lon": 111.87,
-      "lat": 34.3,
+      "lon": 110.66,
+      "lat": 33.45,
       "tier": "county"
     },
     {
       "id": 24,
       "key": "yangdi",
-      "lon": 113.19,
-      "lat": 33.84,
-      "tier": "major",
-      "scale": 0.86
+      "lon": 112.17,
+      "lat": 32.95,
+      "tier": "major"
     },
     {
       "id": 25,
       "key": "luoyang",
-      "lon": 112.45,
-      "lat": 34.65,
-      "tier": "capital",
-      "scale": 0.86
+      "lon": 111.78,
+      "lat": 34.12,
+      "tier": "capital"
     },
     {
       "id": 26,
       "key": "chenggao",
-      "lon": 113.49,
-      "lat": 34.91,
+      "lon": 113.54,
+      "lat": 34.57,
       "tier": "county"
     },
     {
       "id": 27,
       "key": "pingyang",
-      "lon": 111.52,
-      "lat": 36.27,
+      "lon": 110.94,
+      "lat": 37.49,
       "tier": "major"
     },
     {
       "id": 28,
       "key": "handan",
-      "lon": 114.62,
-      "lat": 36.61,
-      "tier": "capital",
-      "scale": 0.86
+      "lon": 114.18,
+      "lat": 37.01,
+      "tier": "capital"
     },
     {
       "id": 29,
       "key": "jinyang",
-      "lon": 112.55,
-      "lat": 37.86,
+      "lon": 111.46,
+      "lat": 38.78,
       "tier": "major"
     },
     {
       "id": 30,
       "key": "dai",
-      "lon": 114.56,
-      "lat": 40.05,
+      "lon": 114.24,
+      "lat": 40.39,
       "tier": "major"
     },
     {
       "id": 31,
       "key": "lingshou",
-      "lon": 114.28,
-      "lat": 38.4,
-      "tier": "major",
-      "scale": 0.86
+      "lon": 113.93,
+      "lat": 38.78,
+      "tier": "major"
     },
     {
       "id": 32,
       "key": "changping",
-      "lon": 112.72,
-      "lat": 35.85,
-      "tier": "county",
-      "scale": 0.86
+      "lon": 111.7404,
+      "lat": 36.2484,
+      "tier": "county"
     },
     {
       "id": 33,
       "key": "julu",
-      "lon": 115.17,
-      "lat": 37.24,
+      "lon": 115.19,
+      "lat": 37.65,
       "tier": "county"
     },
     {
       "id": 34,
       "key": "wuan",
-      "lon": 113.92,
-      "lat": 36.59,
+      "lon": 113.14,
+      "lat": 36.82,
       "tier": "county"
     },
     {
       "id": 35,
       "key": "yanmen",
-      "lon": 112.91,
-      "lat": 39.14,
+      "lon": 112.16,
+      "lat": 39.94,
       "tier": "county"
     },
     {
       "id": 36,
       "key": "yunzhong",
-      "lon": 111.36,
-      "lat": 40.48,
+      "lon": 110.451199,
+      "lat": 40.687003,
       "tier": "county"
     },
     {
       "id": 37,
       "key": "ji",
-      "lon": 116.3,
-      "lat": 39.93,
+      "lon": 116.74,
+      "lat": 40.18,
       "tier": "capital"
     },
     {
       "id": 38,
       "key": "wuyang",
-      "lon": 115.55,
-      "lat": 39.15,
+      "lon": 115.43,
+      "lat": 39.13,
       "tier": "major"
     },
     {
       "id": 39,
       "key": "yangle",
-      "lon": 120.57,
-      "lat": 40.87,
+      "lon": 120.34,
+      "lat": 40.8,
       "tier": "county"
     },
     {
       "id": 40,
       "key": "xiangping",
-      "lon": 123.18,
-      "lat": 41.68,
+      "lon": 122.68,
+      "lat": 41.42,
       "tier": "major"
     },
     {
       "id": 41,
       "key": "yuyang",
-      "lon": 116.89,
-      "lat": 41.17,
+      "lon": 117.45,
+      "lat": 41.29,
       "tier": "county"
     },
     {
       "id": 42,
       "key": "wuzhong",
-      "lon": 117.71,
-      "lat": 39.99,
+      "lon": 118.33,
+      "lat": 40.13,
       "tier": "county"
     },
     {
       "id": 43,
       "key": "linzi",
-      "lon": 118.35,
-      "lat": 36.89,
+      "lon": 118.47,
+      "lat": 36.96,
       "tier": "capital"
     },
     {
       "id": 44,
       "key": "jimo",
-      "lon": 120.45,
-      "lat": 36.88,
+      "lon": 120.53,
+      "lat": 36.95,
       "tier": "major"
     },
     {
       "id": 45,
       "key": "ju",
-      "lon": 118.79,
-      "lat": 35.71,
+      "lon": 118.49,
+      "lat": 35.61,
       "tier": "county"
     },
     {
       "id": 46,
       "key": "qufu",
-      "lon": 117,
-      "lat": 35.6,
+      "lon": 117.26,
+      "lat": 35.78,
       "tier": "major"
     },
     {
       "id": 47,
       "key": "suiyang",
-      "lon": 115.66,
-      "lat": 34.25,
+      "lon": 116.1,
+      "lat": 33.42,
       "tier": "major"
     },
     {
       "id": 48,
       "key": "tao",
-      "lon": 115.688384,
-      "lat": 34.993528,
+      "lon": 116.3772,
+      "lat": 34.6956,
       "tier": "major"
     },
     {
       "id": 49,
       "key": "lixia",
-      "lon": 117.05,
-      "lat": 36.68,
+      "lon": 117.35,
+      "lat": 36.99,
       "tier": "county"
     },
     {
       "id": 50,
       "key": "xue",
-      "lon": 117.17,
-      "lat": 34.97,
+      "lon": 117.6686,
+      "lat": 34.4841,
       "tier": "county"
     },
     {
       "id": 51,
       "key": "langya",
-      "lon": 119.45,
-      "lat": 35.69,
+      "lon": 119.57,
+      "lat": 35.8,
       "tier": "county"
     },
     {
       "id": 52,
       "key": "gaotang",
-      "lon": 116.313664,
-      "lat": 37.012625,
+      "lon": 116.172118,
+      "lat": 36.893932,
       "tier": "county"
     },
     {
       "id": 53,
       "key": "ying",
-      "lon": 112.1,
-      "lat": 30.49,
+      "lon": 111.04,
+      "lat": 29.75,
       "tier": "capital"
     },
     {
       "id": 54,
       "key": "shouchun",
-      "lon": 116.976419,
-      "lat": 32.393223,
+      "lon": 116.32,
+      "lat": 31.73,
       "tier": "major"
     },
     {
       "id": 55,
       "key": "chen",
-      "lon": 114.92,
-      "lat": 33.68,
+      "lon": 114.513763,
+      "lat": 32.644597,
       "tier": "major"
     },
     {
       "id": 56,
       "key": "wan",
-      "lon": 112.53,
-      "lat": 32.94,
+      "lon": 110.58,
+      "lat": 32.05,
       "tier": "major"
     },
     {
       "id": 57,
       "key": "changsha",
-      "lon": 113.267778,
-      "lat": 28.22,
+      "lon": 112.58,
+      "lat": 28.07,
       "tier": "major"
     },
     {
       "id": 58,
       "key": "wu",
-      "lon": 120.805556,
-      "lat": 31.26,
+      "lon": 120.747636,
+      "lat": 31.481295,
       "tier": "major"
     },
     {
       "id": 59,
       "key": "kuaiji",
-      "lon": 120.12,
-      "lat": 29.96,
+      "lon": 119.82,
+      "lat": 29.48,
       "tier": "major"
     },
     {
       "id": 60,
       "key": "jinling",
-      "lon": 118.957636,
-      "lat": 32.001295,
+      "lon": 119.2229,
+      "lat": 31.5125,
       "tier": "major"
     },
     {
       "id": 61,
       "key": "pengcheng",
-      "lon": 117.25,
-      "lat": 34.21,
+      "lon": 117.9564,
+      "lat": 33.5571,
       "tier": "major"
     },
     {
       "id": 62,
       "key": "yiling",
-      "lon": 111.274192,
-      "lat": 31.005196,
+      "lon": 108.8,
+      "lat": 30.25,
       "tier": "county"
     },
     {
       "id": 63,
       "key": "yan",
-      "lon": 112.496667,
-      "lat": 31.98,
+      "lon": 111.7249,
+      "lat": 31.3767,
       "tier": "county"
     },
     {
       "id": 64,
       "key": "zhu",
-      "lon": 114.9,
-      "lat": 30.64,
+      "lon": 113.6061,
+      "lat": 30.9608,
       "tier": "county"
     },
     {
       "id": 65,
       "key": "hangu",
-      "lon": 110.793118,
-      "lat": 34.467702,
-      "tier": "pass",
-      "scale": 0.86
+      "lon": 109.71,
+      "lat": 34.28,
+      "tier": "pass"
     },
     {
       "id": 66,
       "key": "wuguan",
-      "lon": 110.7,
-      "lat": 33.48,
-      "tier": "pass",
-      "scale": 0.86
+      "lon": 109.393393,
+      "lat": 32.440729,
+      "tier": "pass"
     },
     {
       "id": 67,
       "key": "linjin",
-      "lon": 110.017778,
-      "lat": 34.99,
+      "lon": 109.51,
+      "lat": 35.67,
       "tier": "pass"
     },
     {
       "id": 68,
       "key": "jingxing",
-      "lon": 113.94,
-      "lat": 38,
-      "tier": "pass",
-      "scale": 0.86
+      "lon": 112.76,
+      "lat": 38.32,
+      "tier": "pass"
     },
     {
       "id": 69,
       "key": "shangdang",
-      "lon": 113.12,
-      "lat": 36.56,
+      "lon": 112.11,
+      "lat": 37.55,
       "tier": "pass"
     },
     {
       "id": 70,
       "key": "fangcheng",
-      "lon": 113.1,
-      "lat": 33.31,
-      "tier": "pass",
-      "scale": 0.86
+      "lon": 112.68,
+      "lat": 31.96,
+      "tier": "pass"
     },
     {
       "id": 71,
       "key": "jianmen",
-      "lon": 105.476237,
-      "lat": 32.010512,
+      "lon": 104.94,
+      "lat": 31.63,
       "tier": "pass"
     }
   ]
