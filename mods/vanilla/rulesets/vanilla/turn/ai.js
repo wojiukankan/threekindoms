@@ -1,3 +1,5 @@
+import { warring } from '../warring.js';
+import { prepareCampaign } from './campaign.js';
 import { bindRule, rule } from '../../../../../engine/core/ruleset.js';
 import { canInvade, debutYear } from '../balance.js';
 import { aiAttempt, endDiplomacy, relationship, proposeTreaty } from '../relations.js';
@@ -59,8 +61,8 @@ const playTurn = rule('aiTurn', async function playTurn(g,f,io) {
     w = w.map((n,i)=>Math.max(0,Math.floor(mods.modify('ai.commandScore',g,n,{faction:f,action:['attack','other','domestic'][i]}))));
   }
   // An empty draw range would never terminate. Keep a custom table immutable.
-  const total=w[0]+w[1]+w[2];
-  if (!Number.isFinite(total) || total<=0) w=[0,0,1];
+  let total=w[0]+w[1]+w[2];
+  if (!Number.isFinite(total) || total<=0) { w=[0,0,1]; total=1; }
   if (pts > 0) housekeeping(g, f, r, spend);
   if (pts > 0) plan.prelude?.(g, f, spend);
   if (pts <= 0 || g.over) return;
@@ -71,16 +73,23 @@ const playTurn = rule('aiTurn', async function playTurn(g,f,io) {
   // (weights 15/5/6, gate 20: 24.6% of turns, not 18.8%), and the remake took fewer empty cities than the
   // original (docs/dev/pitfalls/rules.md, 123@devblog).
   const td = tableDraws(r), x = td(Math.min(16, w[0] + w[1] + w[2]), 15);
-  if (x < w[0]) {
-    await attackBranch(g, f, r, io, spend, td(100));
-  } else if (x < w[0] + w[1]) {
+  const campaign=warring(g);
+  const count=campaign ? g.factions.filter(h=>h.ruler!=null).length : 0;
+  const boost=count<=2 ? 2 : count<=5 ? 1.5 : count<=10 ? 1.2 : 1;
+  if (campaign ? r(100)<Math.min(95,boost*100*w[0]/total) : x < w[0]) {
+    const fronts=campaign ? Math.min(4,1+Math.floor(citiesOf(g,f).length/12)) : 1;
+    for (let i=0;i<fronts && pts>0 && !g.over;i++) {
+      if (i && !spend(10)) break;
+      if (await attackBranch(g,f,r,io,spend,td(100))!=='war' || g.factions[f].ruler==null) break;
+    }
+  } else if (campaign ? r(w[1]+w[2]||1)<w[1] : x < w[0] + w[1]) {
     // B49C/B5FC: 10 of 50 → diplomacy, otherwise B4AC → BD7A; both then enter BEC7.
     const diplomacy = r(50)<10;
     if (mods.has('ai.diplomacyDecision') ? mods.rule('ai.diplomacyDecision',g,diplomacy,{faction:f}) : diplomacy) {
       const y = r(90); await (y < 30 ? incite : y < 60 ? recruit : ally)(g, f, r, io);
     } else if ((!mods.has('ai.defenseDecision') || mods.rule('ai.defenseDecision',g,true,{faction:f})) && redeploy(g, f, spend) && pts > 0) reinforce(g, f, spend);
   }
-  aiDomestic(g, f, pts, r);
+  if (!campaign || (!g.over && g.factions[f].ruler!=null)) aiDomestic(g, f, pts, r);
 });
 
 // BEC7's domestic loop with `pts` points left: the end of every AI turn (aiTurn), and the rest of one whose war on the
@@ -355,6 +364,14 @@ async function attackBranch(g, f, r, io, spend, gate) {
 }
 
 const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) {
+  if (warring(g)) {
+    const march=prepareCampaign(g,f,r,spend,policy(g,f).pickTarget?.(g,f),moveTo,cover);
+    if (!march || !canMarch(g,march,'ai')) return false;
+    const interactive=!g.factions[g.cities[march.to].faction].ai;
+    const result=await dispatch(g,f,io,march);
+    // Resuming a suspended player battle continues directly with domestic orders.
+    return interactive ? 'playerWar' : result;
+  }
   if (gate < (g.level === 2 ? 30 : 20)) return vacant(g, f, r, spend); // A1C5, drawn with the dispatch above
   const open = canInvade(g);
   if (!open) return false;
@@ -427,6 +444,10 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
   for (const [k, amt] of [['gold', gold], ['rice', rice]]) { const t = cover(g, f, src, k, amt, spend); if (t !== true) return t === null; }
   if (!early) { ids ??= marchers(g, src, n); if (!ids.length || ids.length >= src.officers.length) return false; }
   if (!canMarch(g,{from:source,to:target,ids,commander:ids[0],gold,rice},'ai')) return false;
+  return dispatch(g,f,io,{from:source,to:target,ids,gold,rice});
+});
+
+async function dispatch(g,f,io,{from:source,to:target,ids,gold,rice}) {
   // Ask while the governor and garrison still belong to the city. setupWar moves them into the battle.
   const city = g.cities[target], control = {};
   if (!g.factions[city.faction].ai && mods.has('war.defenseControl')) {
@@ -438,7 +459,7 @@ const attack = rule('aiAttack', async function attack(g, f, r, io, spend, gate) 
   await io.event({ type: 'autobattle', war, res });
   await io.afterWar(war,res);
   return 'war'; // one expedition per turn
-});
+}
 
 function vacant(g, f, r, spend) {
   // B10E: average officers over own frontier cities (else all); <2 → abandon a city, 2–3 → domestic,

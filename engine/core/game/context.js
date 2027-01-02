@@ -172,11 +172,11 @@ export const alive = (g, f) => g.factions[f].ruler != null;
 export const isRuler = (g, id) => g.factions.some((f) => f.ruler === id);
 export const roads = cid => neighbours(D,cid);
 export const routeStep = (from,to,allowed = () => true) => firstHop(roads,from,to,allowed);
-export const name = (id) => nameOf('officer', D.officers[id].key);
+export const name = (id) => D.officers[id].localName ?? nameOf('officer', D.officers[id].key);
 // A search box finds an officer by his name in any language (曹操, Cao Cao, the Japanese release's 韋康), case, accents and the
 // apostrophe's form aside ('Lu Bu' finds Lü Bu, "Hu Che'er" finds Hu Che’er).
 const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").toLowerCase();
-export const nameMatches = (id, typed) => { const q = fold(typed).trim(); return !q || namesOf('officer', D.officers[id].key).some((n) => fold(n).includes(q)); };
+export const nameMatches = (id, typed) => { const q = fold(typed).trim(); return !q || fold(D.officers[id].localName).includes(q) || namesOf('officer', D.officers[id].key).some((n) => fold(n).includes(q)); };
 export const cityName = (cid) => nameOf('city', shownKey(D.cities[cid]));
 export const equipName = (eq) => (D.equipment[eq] ? nameOf('equip', D.equipment[eq].key) : '');
 export const armyName = (army) => nameOf('army', army);

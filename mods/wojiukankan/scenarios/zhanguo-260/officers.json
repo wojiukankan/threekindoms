@@ -40,7 +40,7 @@
   {"key":"zg_tang_ju","appear":"initial","year":-259,"city":"pingyang","faction":"zg_wei","loyalty":92,"level":3,"exp":2000,"soldiers":805,"weapon":2,"armor":3},
   {"key":"zg_zhao_xiao_cheng_wang","appear":"initial","year":-259,"city":"handan","faction":"zg_zhao","loyalty":100,"level":3,"exp":2000,"soldiers":950,"weapon":17,"armor":3},
   {"key":"zg_lin_xiang_ru","appear":"initial","year":-259,"city":"handan","faction":"zg_zhao","loyalty":80,"level":4,"exp":3000,"soldiers":950,"weapon":2,"armor":4},
-  {"key":"zg_mao_sui","appear":"initial","year":-259,"city":"handan","faction":"zg_zhao","loyalty":83,"level":3,"exp":2000,"soldiers":685,"weapon":10,"armor":3},
+  {"key":"zg_mao_sui","appear":"initial","year":-259,"city":"wuyang","faction":"zg_zhao","loyalty":83,"level":3,"exp":2000,"soldiers":685,"weapon":10,"armor":3},
   {"key":"zg_guo_kai","appear":"initial","year":-259,"city":"jinyang","faction":"zg_zhao","loyalty":86,"level":3,"exp":2000,"soldiers":725,"weapon":1,"armor":3},
   {"key":"zg_gong_sun_long","appear":"initial","year":-259,"city":"dai","faction":"zg_zhao","loyalty":92,"level":3,"exp":2000,"soldiers":805,"weapon":1,"armor":3},
   {"key":"zg_yu_qing","appear":"initial","year":-259,"city":"lingshou","faction":"zg_zhao","loyalty":92,"level":3,"exp":2000,"soldiers":805,"weapon":1,"armor":3},

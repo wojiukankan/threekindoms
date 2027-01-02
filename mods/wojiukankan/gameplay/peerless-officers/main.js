@@ -45,6 +45,19 @@ export function register(mod) {
   const healing = new WeakMap();
   const struck = new WeakSet();
   registerRulers(mod);
+  mod.providers.register('peerless-officers.choices', () => Object.keys(owners).map(id => ({
+    id, name:mod.t(id), rank:rankS.has(id) ? 'S' : 'A+', effect:mod.t(id+'.effect'),
+  })));
+  // Keep the grant with this plugin so a saved officer still has it when
+  // the setup-only founding plugin is turned off.
+  function applyPersonalTraits({game, traits}) {
+    for (const id of game.clones ?? []) {
+      const key = game.officers[id]?.peerlessTrait;
+      if (key && Object.hasOwn(owners, key) && !traits.has(id, key))
+        traits.add(id, key, {source:'custom-officer'});
+    }
+  }
+  mod.lifecycle({new:applyPersonalTraits, load:applyPersonalTraits});
   const special = {
     ...registerVanguard(mod),
     ...registerStrategists(mod),

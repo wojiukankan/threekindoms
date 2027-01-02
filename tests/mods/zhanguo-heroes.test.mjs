@@ -73,7 +73,7 @@ test('Seven States traits and cards require this map and one of the six scenario
   }
   for (const year of ['356','318','284','260','230','heroes']) {
     const g=start({scenario:'zhanguo-'+year,map:'china-zhanguo'});
-    assert.equal(G.troopCap(g,wang),1500);
+    assert.equal(G.troopCap(g,wang),1400);
   }
 });
 
@@ -118,21 +118,21 @@ test('Wang Jian stacks with Ying Zheng and titles. Lian Po uses only the better 
   await mods.install({id:'officer-titles'},titles);
   await install();
   const g=start();
-  assert.equal(G.troopCap(g,wang),1500);
+  assert.equal(G.troopCap(g,wang),1400);
   assert.equal(G.troopCap(g,bai),1100);
   assert.equal(G.troopCap(g,meng),1300);
-  assert.equal(hit(board(g,plain,wang)).dmg,30);
-  assert.equal(hit(board(g,plain,lian)).dmg,26);
-  assert.equal(hit(board(g,plain,lian,5)).dmg,16);
+  assert.equal(hit(board(g,plain,wang)).dmg,32);
+  assert.equal(hit(board(g,plain,lian)).dmg,30);
+  assert.equal(hit(board(g,plain,lian,5)).dmg,22);
   assert.equal(hit(board(g,lian,plain,5)).dmg,40);
   g.officerStats={[wang]:{'war.victories':10},[lian]:{'war.defended':5}};
   mods.start(g,true);
-  assert.equal(G.troopCap(g,wang),1800);
+  assert.equal(G.troopCap(g,wang),1700);
   const b=board(g,plain,lian,5);
   b.side.a.F=100;
-  assert.equal(hit(b).dmg,30);
+  assert.equal(hit(b).dmg,41);
   g.factions[2].ruler=bai;
-  assert.equal(G.troopCap(g,wang),1700);
+  assert.equal(G.troopCap(g,wang),1600);
 });
 
 test('Li Mu, Wu Qi, Zhao She and Meng Tian respect troop kinds and action limits',async()=>{
@@ -145,10 +145,22 @@ test('Li Mu, Wu Qi, Zhao She and Meng Tian respect troop kinds and action limits
   assert.equal(b.actionState(squad(b,'a','cav')).actionsLeft,3);
   assert.equal(b.actionState(squad(b,'d','inf')).attacksLeft,2);
   assert.equal(b.actionState(squad(b,'d','elite-troops/heavy')).attacksLeft,2);
-  assert.equal(b.attack(squad(b,'d','inf'),squad(b,'a','arc'),false).dmg,36);
+  assert.equal(b.attack(squad(b,'d','inf'),squad(b,'a','arc'),false).dmg,52);
+  const cav=squad(b,'a','cav');
+  assert.equal(b.actionState(cav).attacksLeft,2);
+  b.round=2; b.buildQueue();
+  assert.equal(b.actionState(cav).actionsLeft,2);
+  b.round=3; b.buildQueue();
+  assert.equal(b.actionState(cav).actionsLeft,3);
   const c=board(g,she),inf=c.actionState(squad(c,'a','inf')),gen=c.actionState(c.gen('a'));
-  assert.deepEqual([inf.actionsLeft,inf.attacksLeft,gen.actionsLeft,gen.attacksLeft],[2,1,3,2]);
-  assert.equal(hit(c).dmg,48);
+  assert.deepEqual([inf.actionsLeft,inf.attacksLeft,gen.actionsLeft,gen.attacksLeft],[2,1,2,2]);
+  for (const round of [4,5]) {
+    c.round=round; c.buildQueue();
+    assert.equal(c.actionState(squad(c,'a','inf')).actionsLeft,round===4 ? 2 : 1);
+    assert.equal(c.actionState(squad(c,'a','cav')).actionsLeft,round===4 ? 3 : 2);
+    assert.equal(c.actionState(squad(c,'a','arc')).actionsLeft,1);
+  }
+  assert.equal(hit(c).dmg,40);
   assert.equal(hit(board(g,meng),'cav').dmg,54);
   assert.equal(hit(board(g,meng),'inf').dmg,40);
 });
@@ -186,12 +198,13 @@ test('Tian Dan advances only soldiers. A miss leaves the first-hit bonus for thi
   assert.ok(dx.includes(3) && dx.every(n=>n>=0 && n<=3));
   assert.equal(hit(b).miss,true);
   hitChance=100;
-  assert.equal(hit(b).dmg,100);
+  assert.equal(hit(b).dmg,80);
   const t=squad(b,'d','inf');
   assert.equal(b.attack(squad(b,'a','inf'),t,false).dmg,40);
   assert.equal(b.attack(b.gen('a'),t,false).dmg,40);
   const fresh=b.live.find(v=>v.side==='d' && v.kind==='arc');
-  assert.equal(b.attack(squad(b,'a','cav'),fresh,false).dmg,100);
+  fresh.hp=100;
+  assert.equal(b.attack(squad(b,'a','cav'),fresh,false).dmg,80);
 });
 
 test('Sun Bin strengthens troop damage only. Lin Xiangru halves actual odds within two tiles',async()=>{
@@ -357,7 +370,7 @@ test('The four ruler bonuses follow their living factions, including expeditions
   setupWar(g,{from:11,to:12,ids:[wang],commander:wang,gold:0,rice:100});
   const saved=JSON.parse(JSON.stringify(g));
   mods.start(saved,true);
-  assert.equal(G.troopCap(saved,wang),1500);
+  assert.equal(G.troopCap(saved,wang),1400);
   const gain=who=>{
     const o=saved.officers[who];
     o.exp=0;
@@ -367,7 +380,7 @@ test('The four ruler bonuses follow their living factions, including expeditions
   assert.equal(gain(wang),101);
   assert.equal(gain(lin),151);
   mods.emit('officer.defected',saved,{officer:saved.officers[wang],source:'battle',faction:0});
-  assert.equal(G.troopCap(saved,wang),1400);
+  assert.equal(G.troopCap(saved,wang),1300);
   assert.equal(gain(wang),151);
   mods.emit('war.end',saved,{});
   assert.equal(gain(wang),101);
@@ -379,7 +392,7 @@ test('Automatic strength applies static perks once, without assuming a wall or k
   for (const who of [bai,plain,lian,other]) Object.assign(g.officers[who],{war:90,level:3,exp:0,soldiers:1000});
   const power=(att,def)=>autoStrengths(g,{att:{ids:[att]},def:{ids:[def]}});
   assert.deepEqual(power(plain,other),{att:19,def:19});
-  assert.deepEqual(power(bai,lian),{att:20,def:21});
+  assert.deepEqual(power(bai,lian),{att:20,def:20});
 });
 
 test('King Wuling equips one more mounted squad between national and elite promotions, including during war',async()=>{
@@ -413,5 +426,5 @@ test('King Wuling equips one more mounted squad between national and elite promo
   assert.deepEqual(c.queue,[raider]);
   target.dead=false;
   target.hp=100;
-  assert.equal(c.attack(raider,target,false).dmg,87);
+  assert.equal(c.attack(raider,target,false).dmg,100);
 });

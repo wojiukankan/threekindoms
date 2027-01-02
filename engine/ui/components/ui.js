@@ -52,7 +52,7 @@ const FALLBACK = 'assets/characters/portraits/0.webp';
 // leaving the numeric artOf mapping for borrowed pictures and battle sprites.
 function modArt(id, kind, mood = null) {
   if (!mods.has('officer.art')) return;
-  const key = entityKey('officers', id);
+  const key = data()?.officers[id]?.artKey ?? entityKey('officers', id);
   if (key) return mods.provide('officer.art', null, { officerId:id, key, source:contentSource(), kind, mood })
     .find(src => typeof src === 'string' && src);
 }

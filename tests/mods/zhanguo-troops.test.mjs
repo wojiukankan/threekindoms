@@ -120,16 +120,28 @@ test('Automatic promotions prefer a matching type, fall back to unassigned regul
 
 test('Qin infantry gets a fresh action after each real squad kill and never after a nonlethal attack',async()=>{
   await install();
-  const b=board(start(),qin),{a,d,act}=isolate(b,raider,1);
-  const second={...d,x:3,y:3,hp:60},third={...d,x:3,y:5,hp:100};
+  const b=board(start(),qin),{a,d,act}=isolate(b,raider,2);
+  assert.equal(b.actionState(a).attacksLeft,1);
+  assert.equal(act({type:'move',x:4,y:4}).type,'move');
+  const second={...d,x:4,y:3,hp:60},third={...d,x:4,y:5,hp:100};
   b.units.push(second,third);
   d.hp=60;
   for (const target of [d,second,third]) {
     const event=act({type:'attack',target});
-    assert.equal(event.dmg,60);
+    assert.equal(event.dmg,target===third ? 69 : 60);
     assert.equal(b.queue.length,target===third ? 0 : 1);
     if (target!==third) assert.equal(b.queue[0],a);
   }
+});
+
+test('Qin infantry bonuses include ordinary squads and reduce only ranged hits',async()=>{
+  await install();
+  const b=board(start(),qin),inf=squad(b,'a','inf'),archer=squad(b,'d','arc');
+  assert.equal(b.attack(inf,squad(b,'d','inf'),false).dmg,46);
+  assert.equal(b.attack(archer,inf,true).dmg,22);
+  assert.equal(b.attack(archer,squad(b,'a',raider),true).dmg,17);
+  assert.equal(b.attack(archer,squad(b,'a','arc'),true).dmg,28);
+  assert.equal(b.attack(archer,inf,false).dmg,24);
 });
 
 test('Wei Guards combine personal and army-wide attack and halve incoming normal damage',async()=>{
@@ -168,11 +180,11 @@ test('Han crossbows select once, repeat on the same target and only retarget a k
     assert.equal(b.attackRange(a),5);
     const first=manual ? act({type:'attack',target:d}) : b.step();
     assert.equal(first.t,d);
-    assert.equal(first.dmg,kill ? 1 : 28);
+    assert.equal(first.dmg,kill ? 1 : 25);
     assert.deepEqual(b.getAvailableMoves(a),[]);
     const second=manual && kill ? act({type:'attack',target:behind}) : b.step(manual);
     assert.equal(second.t,kill ? behind : d);
-    assert.equal(second.dmg,28);
+    assert.equal(second.dmg,25);
     assert.equal(b.queue.length,0);
   }
   const b=board(start(),han),{a,act}=isolate(b,bow,5);
@@ -189,7 +201,7 @@ test('Qi infantry attacks twice. Chu longbows only gain extra damage at range',a
   assert.equal(b.attack(u,t,false).dmg,46);
   const a=squad(c,'a',longbow),d=squad(c,'d','inf');
   assert.equal(c.attackRange(a),7);
-  assert.equal(c.attack(a,d,true).dmg,37);
+  assert.equal(c.attack(a,d,true).dmg,35);
   assert.equal(c.attack(a,d,false).dmg,24);
 });
 
@@ -331,7 +343,7 @@ test('Military affiliation survives both removal from cities and a battlefield d
 test('Whole-war estimates include base attack and defense only once, plus conditional and nation-wide perks',async()=>{
   await install();
   const g=start();
-  const factors=[1.3*2*1.1,1.15*2,1.5*1.2,1.35,0.85*2*1.2,1.69*1.2,1.3*1.4];
+  const factors=[1.3*2*1.1,1.15*1.25*2,1.5*1.25*1.2*1.15,1.25,0.75*2*1.2,1.5*1.2,1.3*1.25*1.4];
   for (const [f,who] of people.entries()) {
     Object.assign(g.officers[who],{war:90,soldiers:1000,level:3,exp:0});
     const detail={faction:f,officer:g.officers[who],troop:keys[f],kind:G.troopInfo(keys[f]).base,side:'att'};

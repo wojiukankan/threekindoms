@@ -32,6 +32,14 @@ test('Built-in Changping on a landscape phone shows Bai Qi, Qin troops and the B
   try { await page.locator('.dock').waitFor(); } finally { stop(); }
   const date=page.locator('.topbar .date');
   assert.match(await date.innerText(),/公元前260年\s*4月/);
+  await page.locator('[data-tab="army"]').tap();
+  const recruit=page.locator('.dock [data-act="conscript"]');
+  assert.match(await recruit.innerText(),/每100兵16金/);
+  assert.match(await recruit.getAttribute('title'),/每100兵16金/);
+  await recruit.tap();
+  const draft=page.getByRole('dialog',{name:'征兵'});
+  assert.match(await draft.innerText(),/每100人 16 金/);
+  await draft.getByText('取消').tap();
   const state=()=>page.evaluate(async()=>{
     const {G,g}=window.__game,{mods}=await import('./engine/mod/runtime.js');
     const id=G.entityId('officers','zg_bai_qi');

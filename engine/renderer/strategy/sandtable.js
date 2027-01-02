@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { U, SEASON_GLSL, SAND_REF, seasonalPiece, seasonalWater } from '../environment/seasons.js';
-import { ownerLayout, houseColor } from '../../core/entity/identity.js';
+import { ownerLayout, houseColor, nextFactionId } from '../../core/entity/identity.js';
 import { NONE } from '../../core/game/game.js';
 import { townSeat } from './packgeo.js';
 import { toX, toZ } from './worldmap.js';
@@ -43,7 +43,7 @@ const SEA_SHELF_BIAS = 5.5, SEA_SHELF = [0.05, 0.75], SEA_SHELF_TINT = 0.45, SEA
 // Wash colours keep the flags' identities in snow and ochre fields; the wash changes chroma, not the painted texture.
 export const TERRITORY_PALETTE = ['#5a5a66', '#d12d3e', '#7a4ad0', '#ff7a1a', '#3f8f4f', '#c060a0', '#2f9fb0'];
 // A pack's house (8 and up) washes in its own land colour; a slot with no house stays grey so no seam can read as black.
-export const territoryHex = (f, factions) => TERRITORY_PALETTE[f] ?? factions?.[f]?.colors?.land ?? (f>7 && factions?.[f] ? houseColor(f) : '#8a8a8a');
+export const territoryHex = (f, factions) => TERRITORY_PALETTE[f] ?? factions?.[f]?.colors?.land ?? (f>7 ? houseColor(f) : '#8a8a8a');
 export const TERRITORY_FILL = [0.008, 0.5], TERRITORY_RIM_FILL = 0.2, TERRITORY_BAND_WORLD = [0.35, 4.5];
 export const TERRITORY_MID_BOOST = 0.08; // more chroma between the accepted near and far looks, without changing either end
 export const TERRITORY_BORDER_HALF_PX = 1.35, TERRITORY_NEUTRAL_BORDER = 0.55, TERRITORY_FOCUS_SCALE = 0.7;
@@ -137,7 +137,7 @@ export function buildSandtable(scene, S, opts = {}) {
   let smoothX, smoothY; // the border grid is only needed if the player asks to see territory
   const uDetailFade = { value: 0 }; // bakeView disables the live-only sea and hamlet fade
   const uTerritory = { value: new THREE.Vector4() };
-  const {high:HI,slots:SLOTS} = ownerLayout(opts.factions?.length ?? 0);
+  const {high:HI,slots:SLOTS} = ownerLayout(nextFactionId(opts.factions ?? []) + 1);
   const highType=HI===1 ? 'float' : 'vec'+HI;
   const highTerms=fn=>Array.from({length:HI},(_,bit)=>fn(HI===1?'':'.'+'xyz'[bit],8<<bit)).join(' ');
   const territoryColors = new Float32Array(SLOTS * 3); TERRITORY_PALETTE.forEach((c, i) => new THREE.Color(c).toArray(territoryColors, i * 3));

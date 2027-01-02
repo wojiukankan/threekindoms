@@ -97,8 +97,8 @@ export function register(mod) {
       'war.autoTroopStrength':n=>n*Math.sqrt(1.4),
     },
     patience:{
-      'unit.defensePower':n=>n*4/3,
-      'war.autoTroopStrength':n=>n*Math.sqrt(4/3),
+      'unit.defensePower':n=>n*5/4,
+      'war.autoTroopStrength':n=>n*Math.sqrt(5/4),
     },
     unifier:{
       'city.civilGain':(n,{action})=>action==='disaster' ? n*2 : n*3/2,

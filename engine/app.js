@@ -1589,6 +1589,11 @@ function sysButtons() {
     ), group('show',
     item(() => t('title.pace_row', { pace: paceLabel() }), (b) => { const i = PACES.findIndex(([v]) => v === paceSpeed()); setPace(PACES[(i + 1) % PACES.length][0]); b.textContent = t('title.pace_row', { pace: paceLabel() }); },
       t('title.pace_title')),
+    campaignPace() && item(aiPaceLabel, b=>{
+      aiPace=(aiPace+1)%4;
+      try { localStorage.setItem('hd2d-campaign-pace',String(aiPace)); } catch {}
+      b.textContent=aiPaceLabel();
+    },t('title.ai_pace_tip')),
     item(() => t(vignettesOn() ? 'title.vignettes_on' : 'title.vignettes_off'), (b) => { setVignettes(!vignettesOn()); b.textContent = t(vignettesOn() ? 'title.vignettes_on' : 'title.vignettes_off'); }, t('title.vignettes_title')),
     item(() => t('title.shake_row', { level: shakeText() }), (b) => { const i = SHAKES.findIndex(([v]) => v === shakeLevel()); setShakeLevel(SHAKES[(i + 1) % SHAKES.length][0]); b.textContent = t('title.shake_row', { level: shakeText() }); },
       t('title.shake_title')),
@@ -2053,7 +2058,17 @@ async function setup() {
     }
   }, h('option',{value:''},t('setup.scenario_base')),
     ...scenarios.map(s=>h('option',{value:s.key},modLabel(s.name)||s.key))) : null;
-  const start = h('button', { class: 'btn primary setup-start', disabled: true, style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (start.disabled) return; start.disabled = true; const ng = G.newGame(ruler, level, undefined, scenarioKey); levelExtras.apply(ng); applyOptions(ng, opts); begin(ng, false, null, { modSecrets }); } }, t('setup.start'));
+  const launch = (player = ruler, configure) => {
+    start.disabled = true;
+    for (const button of actions) button.disabled = true;
+    const ng = G.newGame(player, level, undefined, scenarioKey, configure);
+    levelExtras.apply(ng);
+    applyOptions(ng, opts);
+    begin(ng, false, null, { modSecrets });
+  };
+  const actions = modButtons('setup.actions', null, { opening: () => opening, launch });
+  const start = h('button', { class: 'btn primary setup-start', disabled: true,
+    style: { fontSize: '20px', padding: '10px 40px' }, onclick: () => { if (!start.disabled) launch(); } }, t('setup.start'));
   // The original's order, then a pack's houses (7, the unowned, is never one).
   const houses = () => {
     const ids = G.playableFactions(opening).map(f=>f.id);
@@ -2080,7 +2095,7 @@ async function setup() {
   };
   drawRulers();
   root().append(sysButtons(), files.titleArt ? h('div', { class: 'title-art', style: { backgroundImage: `url(${files.titleArt})`, position: 'fixed', filter: 'blur(3px) brightness(.55)' } }) : null, h('div', { class: 'setup' }, h('h2', {}, t('setup.pick_level')), levels, h('div', { class: 'setup-opts' }, PHONE ? levelExtras.buttons : null, ...extraOpts, ...modButtons('setup', null), scenarioPicker, ...slot('scenarioSelect',null,{scenarios,scenarioPicker})), optNote, h('h2', {}, t('setup.pick_ruler')), rulers,
-    h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), start)));
+    h('div', { class: 'setup-foot' }, h('button', { class: 'btn', 'data-role': 'back', onclick: title }, t('setup.back')), ...actions, start)));
 }
 
 // ---------- Game ----------
@@ -2469,6 +2484,7 @@ const debutShown = (id) => talentMode === 'all' || (talentMode === 'seen' && g.o
 function debutText(id) {
   const d = G.debutInfo(id);
   if (d.kind === 'initial') return t('game.debut_start', { city: cityName(d.city) });
+  if (d.kind === 'local') return t('game.debut_local',{city:cityName(d.city)});
   if (d.kind === 'phantom') return t('game.debut_phantom');
   if (d.kind === 'search') return talentMode === 'all' ? t('game.debut_search_nth', { city: cityName(d.city), n: d.order }) : t('game.debut_search', { city: cityName(d.city) });
   return t('game.debut_auto', { house: factionName(d.faction) });
@@ -2748,9 +2764,11 @@ const DESC = {
   buy_rice: 'cmdmenu.desc_buy_rice', sell_rice: 'cmdmenu.desc_sell_rice', sell_treasure: 'cmdmenu.desc_sell_treasure', hospital: 'cmdmenu.desc_clinic', school: 'cmdmenu.desc_school', smithy: 'cmdmenu.desc_smithy',
   alliance: 'cmdmenu.desc_alliance', lure: 'cmdmenu.desc_lure', sow: 'cmdmenu.desc_discord',
 };
-const descOf = (a) => (DESC[a] ? t(DESC[a]) : '');
 // A row's tooltip: the description, and why it cannot be done when it cannot.
-const rowTitle = (a, why) => (why ? t('cmdmenu.title_blocked', { desc: descOf(a), why }) : descOf(a));
+const rowTitle = (a, why, params) => {
+  const desc = DESC[a] ? t(DESC[a], params) : '';
+  return why ? t('cmdmenu.title_blocked', { desc, why }) : desc;
+};
 // The field's village kinds are the ROM's (data/war-maps, field.js); a player reads the 病院 as 医馆, as in the city's menu.
 const VILLAGE_NAME = { get hospital() { return t('cmd.village_hospital'); } };
 // What a command's row says under its name when it can be done (方案: docs/界面说明文字整改清单_2026-11-30.md, 命令栏逐项验收):
@@ -2760,7 +2778,7 @@ const VILLAGE_NAME = { get hospital() { return t('cmd.village_hospital'); } };
 // there, for a player about to march on an ally.
 const NOTE = { march: 'cmdmenu.note_march', move: 'cmdmenu.note_dispatch', conscript: 'cmdmenu.note_conscript', scout: 'cmdmenu.note_scout',
   transport: 'cmdmenu.note_transport', reward: 'cmdmenu.note_reward', sell_treasure: 'cmdmenu.note_sell_treasure', hospital: 'cmdmenu.note_clinic', school: 'cmdmenu.note_school', alliance: 'cmdmenu.note_alliance' };
-const noteOf = (a) => (NOTE[a] ? t(NOTE[a]) : '');
+const noteOf = (a, params) => (NOTE[a] ? t(NOTE[a], params) : '');
 const FREE = new Set(['troops', 'appoint']);
 function bookPrice(cid, act) {
   if (FREE.has(act) || ((act === 'save' || act === 'quick_save') && saveIsFree(g))) return 0;
@@ -2866,9 +2884,10 @@ function commandDock(cid) {
     // <small> stays when empty: markNoStudy writes into it, and it holds the grid's middle column for 免令.
     acts.replaceChildren(...(tabOpen ? TABS[tab] : []).map((a) => {
       const why = blocked(cid, a);
-      return h('button', { class: 'cmd', role: 'menuitem', 'data-act': a, disabled: !!why, title: rowTitle(a, why), onclick: () => runCommand(cid, a),
+      const params = a === 'conscript' ? G.draftRate(g, g.cities[cid]) : undefined;
+      return h('button', { class: 'cmd', role: 'menuitem', 'data-act': a, disabled: !!why, title: rowTitle(a, why, params), onclick: () => runCommand(cid, a),
         onmouseenter: () => show(a), onmouseleave: hide, onfocus: () => show(a), onblur: hide },
-        h('b', {}, actName(a)), h('small', {}, why ?? noteOf(a)), freeAct(a) ? freeMark() : null);
+        h('b', {}, actName(a)), h('small', {}, why ?? noteOf(a, params)), freeAct(a) ? freeMark() : null);
     }), ...(tabOpen ? modButtons(tab, g, { city:g.cities[cid], cityId:cid }, (fn, spec) =>
       runCommand(cid, null, async () => {
         const result = await fn();
@@ -4353,8 +4372,14 @@ function duelStage() {
 function cineFlash() { const f = $('#cine .flash'); if (!f) return; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 
 // What the player sees of each rules event. AI events are timed to the original's windows (engine/ui/pace.js).
+const campaignPace=()=>['china-zhanguo','japan-sengoku'].includes(g?.content?.map?.id ?? g?.content?.map);
+let aiPace=0;
+try { aiPace=[0,1,2,3][Number(localStorage.getItem('hd2d-campaign-pace'))] ?? 0; } catch {}
+const aiPaceLabel=()=>t('title.ai_pace_'+aiPace);
+const instantAI=()=>aiPace===3 && campaignPace();
 let aiShown = 0; // ms the current AI turn spent showing its events (io.aiTurn holds only the rest)
 async function showEvent(e) {
+  const opening=g.realm?.firstOrder && g.turnIdx===0;
   const P = g.player;
   switch (e.type) {
     case 'income': {
@@ -4363,6 +4388,10 @@ async function showEvent(e) {
       // The month's event stops the music for its own cue and card, as the original's 税金/收米 events do.
       if (!mine.length) break;
       const kind = e.kind === 'gold' ? 'tax' : 'harvest';
+      if (opening) {
+        addLog(mine.map(([cid,v])=>t(`io.${kind}_city`,{city:cityName(cid),n:v})).join(t('io.income_sep')));
+        break;
+      }
       const cue = () => { if (!audio.cue('cue-income')) audio.sfx('sfx-income'); };
       if (!(await playVignette({ scene: e.kind === 'gold' ? 'tax' : 'harvest', caption: t(`io.${kind}_caption`), audio, onShow: cue }))) cue();
       await message(t(`io.${kind}_title`),
@@ -4373,7 +4402,7 @@ async function showEvent(e) {
     case 'disaster': {
       const kind = e.kind === 'drought' ? 'drought' : 'flood', mine = e.list.filter(([cid]) => mineCity(cid)), what = t(`io.${kind}`);
       addLog(t('io.disaster_log', { what, cities: e.list.map(([cid]) => cityName(cid)).join(t('io.list_sep')) || t('io.none') }));
-      if (!e.list.length) break;
+      if (!e.list.length || (!mine.length && (opening || instantAI()))) break;
       // The struck cities are framed on the map and flash under 旱灾 / 洪水 while the land itself is shown (its
       // picture, engine/ui/panels/vignette.js), then the window tells who was hit (playtest of 2026-10-31, F09). Presentation
       // only: the rules core decided all of it. The original shows every 旱灾 / 洪水 for 286 frames, whoever it
@@ -4383,7 +4412,7 @@ async function showEvent(e) {
       const tint = e.kind === 'drought' ? '#ffb040' : '#5aa8ff', pic = paced(ORIGINAL.disaster * (mine.length ? 0.6 : 1));
       for (const cid of cids) strategy.announce(cid, what, tint, pic + (mine.length ? paced(ORIGINAL.disaster) : 400)); // and on under the player's own window
       const names = (list) => list.map(([cid]) => cityName(cid)).join(t('io.list_sep'));
-      const shown = await playVignette({ scene: e.kind, caption: t(`io.${kind}_caption`, { cities: names(mine.length ? mine : e.list) }), audio, duration: pic, onShow: () => audio.cue('cue-disaster') });
+      const shown = !opening && await playVignette({ scene: e.kind, caption: t(`io.${kind}_caption`, { cities: names(mine.length ? mine : e.list) }), audio, duration: pic, onShow: () => audio.cue('cue-disaster') });
       if (!shown) audio.cue('cue-disaster');
       // The struck city's governor tells it: 忧 for the damage, 喜 for 「不过请放心」 where 防灾 held (bank 25 $A850 / $A88D).
       const gov = (list) => g.cities[list[0][0]].officers[0] ?? null;
@@ -4393,6 +4422,7 @@ async function showEvent(e) {
       if (!mine.length && !shown) await message(what, t(`io.${kind}_other`, { cities: e.list.map(([cid]) => `<span style="color:${colorOf(g.cities[cid].faction)}">${cityName(cid)}</span>`).join(t('io.list_sep')) }), null, 'calm', { auto: pic });
       break;
     }
+    case 'localTalent': addLog(t('game.local_joins',{who:e.ids.map(name).join(t('io.list_sep'))})); break;
     case 'join': addLog(t('io.join_log', { who: name(e.id), house: factionName(e.faction) })); if (e.faction === P) await message(t('io.join_title'), e.lord != null ? t('io.join_lord', { who: name(e.id), lord: name(e.lord) }) : t('io.join', { who: name(e.id) }), e.id, 'joy'); break;
     case 'death': for (const id of e.list) { addLog(t('io.death_log', { who: name(id) })); if (e.faction === P) await message(t('io.death_title'), t('io.death', { who: name(id) }), id, 'grief'); } break;
     // Another faction's succession and fall close by themselves after the original's 240 frames.
@@ -4401,6 +4431,7 @@ async function showEvent(e) {
     case 'autobattle': {
       const { war: w, res } = e, winner = res.attWins ? w.attacker : w.defender;
       addLog(t(res.attWins ? 'io.aiwar_log_won' : 'io.aiwar_log_lost', { att: factionName(w.attacker), city: cityName(w.city), def: factionName(w.defender) }));
+      if (instantAI()) break;
       // The original plays every war between two AI factions in three beats of 142 frames under its phrase 162
       // (7.09 s in all): a small framed window at one side of the map plays a picture for each
       // (left in one replayed war, right in the other; here the side clear of both cities),
@@ -4465,6 +4496,7 @@ async function showEvent(e) {
 const mineCity = (cid) => g.cities[cid]?.faction === g.player;
 const io = {
   async event(e) {
+    if (instantAI() && e.type==='autobattle') return showEvent(e);
     // the 战略中 plaque steps aside while an event has the screen (it sits where the message box opens)
     const t0 = performance.now(), plaque = $('.aiturn'); plaque?.classList.add('aside');
     try { await showEvent(e); } finally { aiShown += performance.now() - t0; plaque?.classList.remove('aside'); }
@@ -4472,6 +4504,7 @@ const io = {
   },
   async aiTurn(f) {
     if (inWar() || warCtx || document.body.dataset.screen === 'war') return;
+    if (instantAI()) return aiTurn(g,f,io);
     // The original shows the whole map and 「××军　战略中」 for 90 frames; the faction's own domestic orders
     // and moves are not shown. Its events (an AI war, a disaster) play in their own frames on top of those
     // 90, so the plaque holds 1.5 s of its own: the time spent showing events does not count against it.
@@ -4482,7 +4515,8 @@ const io = {
     await aiTurn(g, f, io);
     if (inWar() || warCtx || document.body.dataset.screen === 'war') { plaque.remove(); return; }
     strategy.refresh(g); hud();
-    const left = aiShown === Infinity ? 0 : ORIGINAL.aiTurn - (performance.now() - t0 - aiShown) * paceSpeed();
+    const duration=campaignPace() && aiPace ? [0,500,100,0][aiPace]*paceSpeed() : ORIGINAL.aiTurn;
+    const left = aiShown === Infinity ? 0 : duration - (performance.now() - t0 - aiShown) * paceSpeed();
     if (left > 0 && !g.over) await hold(left, { el: plaque });
     plaque.classList.remove('in'); setTimeout(() => plaque.remove(), 200);
   },
@@ -4502,7 +4536,7 @@ const io = {
     if (yes) await message(actName('alliance'), t('io.ally_done', { house: factionName(f) }), g.factions[g.player].ruler, 'joy'); // 喜 (bank 28 $D2BA)
     return yes;
   },
-  async afterWar(war, result) { await G.checkFactions(g, io, result?.adrift); strategy.refresh(g); },
+  async afterWar(war, result) { await G.checkFactions(g, io, result?.adrift); if (!instantAI()) strategy.refresh(g); },
   async chooseHeir(f, cands, why) {
     if (why === 'captured') await message(t('io.ruler_captured_title'), t('io.ruler_captured'));
     else await message(t('io.ruler_died_title'), t('io.ruler_died'));
@@ -4521,6 +4555,7 @@ const io = {
       // The view as the player left it goes with the turn: the AI turns' events take it to their cities and zoom out.
       endPlayer = () => { playerPose = strategy.pose(); res(); };
       tabOpen = false; cmdFocus = null; // a new month starts with the command list closed
+      if (instantAI()) strategy.refresh(g);
       // Back over the city the player was working in (else the ruler's) at their own zoom and turn of the map, under the
       // turn banner: the AI turn had left the view on its last event (晚风和远方丶@bilibili, 2026-11-08). C still resets it all.
       sel = sel != null && mineCity(sel) ? sel : g.factions[g.player].city; strategy.select(sel); strategy.returnTo(sel, playerPose);

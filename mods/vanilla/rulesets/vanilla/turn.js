@@ -1,3 +1,4 @@
+import { replenish } from './warring.js';
 import { rule } from '../../../../engine/core/ruleset.js';
 import { defaults } from './balance.js';
 import { ageTreaties } from './relations.js';
@@ -71,7 +72,8 @@ const rotate = rule('rotate', async function(g, io) {
     await mods.sequence('faction.turnEnd', g, { faction:g.current, io });
     if (g.over || unified(g)) return;
   }
-  const order=g.realm?.turnOrder ?? D.rules.turn_orders[g.order];
+  const regular=g.realm?.turnOrder ?? D.rules.turn_orders[g.order];
+  let order=g.realm?.firstOrder ?? regular;
   for (;;) {
     g.turnIdx++;
     if (g.turnIdx >= order.length) { // 7 houses, or with a pack's after them (core/entity/pack.js)
@@ -79,6 +81,11 @@ const rotate = rule('rotate', async function(g, io) {
         mods.emit('city.turnEnd',g,{city,year:g.year,month:g.month+1});
       g.turnIdx = 0; g.monthDone = false; g.month++;
       if (g.month >= 12) { g.month = 0; g.year++; }
+      if (g.realm?.firstOrder) { delete g.realm.firstOrder; order=regular; }
+      if (g.month===0) {
+        const ids=replenish(g);
+        if (ids.length) await io.event({type:'localTalent',ids});
+      }
       ageTreaties(g);
     }
     const f = order[g.turnIdx];

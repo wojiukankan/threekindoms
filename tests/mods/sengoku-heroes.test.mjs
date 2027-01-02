@@ -163,8 +163,8 @@ test('Kenshin stacks morale, Ieyasu resists hits, and Yukimura recalculates afte
   const g=start(), b=board(g,kenshin,ieyasu);
   const u=squad(b,'a','cav');
   assert.equal(b.getEffectStrength('morale',u),12);
-  assert.equal(b.attack(u,squad(b,'d','arc'),false).dmg,46);
-  assert.equal(b.attack(b.gen('a'),squad(b,'d',gun),false).dmg,46);
+  assert.equal(b.attack(u,squad(b,'d','arc'),false).dmg,49);
+  assert.equal(b.attack(b.gen('a'),squad(b,'d',gun),false).dmg,49);
   assert.equal(b.attack(b.gen('d'),squad(b,'a','arc'),false).dmg,40);
   b.addEffect('morale',{side:'a',strength:8,source:'extra',duration:2});
   assert.equal(b.getEffectStrength('morale',u),20);

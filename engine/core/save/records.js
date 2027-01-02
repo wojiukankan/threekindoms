@@ -1,5 +1,6 @@
 import { mods } from '../../mod/runtime.js';
 import { t } from '../../i18n/i18n.js';
+import { nextFactionId } from '../entity/identity.js';
 import { NONE, D } from '../game/context.js';
 import { SAVE_VERSION } from './version.js';
 import { books } from '../rules.js';
@@ -113,7 +114,9 @@ function quickUpgrade(g) {
   if (!known(ruler) || !Number.isInteger(city) || !g.cities[city]) return null;
   // The HUD, turn loop and editor iterate every officer/faction and dereference each city's roster.
   if (g.officers.some((o, i) => !o || o.id !== i || !known(i))) return null;
-  if (g.factions.length !== D?.factions?.length || g.factions.some((fac, i) => !fac || fac.id !== i || !Array.isArray(fac.alliance) || fac.alliance.length < g.factions.length
+  const expected = g.realm?.customFaction === nextFactionId(D.factions)
+    ? g.realm.customFaction + 1 : D.factions.length;
+  if (g.factions.length !== expected || g.factions.some((fac, i) => !fac || fac.id !== i || !Array.isArray(fac.alliance) || fac.alliance.length < g.factions.length
     || (fac.ruler != null && (!known(fac.ruler) || !Number.isInteger(fac.city) || !g.cities[fac.city])) || (fac.fallen != null && !known(fac.fallen)))) return null;
   if (g.cities.some((c, i) => c.id !== i || !Number.isInteger(c.faction) || (c.faction !== NONE && !g.factions[c.faction]) || c.officers.some((id) => !known(id)))) return null;
   return g;
@@ -180,7 +183,12 @@ export function loadSnapshot(g, { quick = false, backup = false } = {}) {
 // 阿会喃 copies made by the 原版漏洞 mode (core/turn/ahuinan.js) are officers past the original 237. Each borrows officer
 // 0's static entry (name, portrait, army, appearance) under its own id, so every lookup by id keeps working.
 export function registerClones(g) {
-  if (D) for (const id of g.clones ?? []) D.officers[id] = { ...D.officers[0], id, clone: true, year: g.officers[id]?.debut ?? g.year };
+  if (D) for (const id of g.clones ?? []) {
+    const o=g.officers[id];
+    D.officers[id] = o?.localName
+      ? { ...o, key:'local_'+id, clone:true, year:o.debut, city:o.origin, appear:'local', faction:null }
+      : { ...D.officers[0], id, clone:true, year:o?.debut ?? g.year };
+  }
   return g;
 }
 // Every slot in order, null where empty; latest() is the one saved most recently (a migrated record has no time).

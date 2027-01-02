@@ -28,9 +28,14 @@ export function generals(mod,zhanguo) {
       battle.addEffect('morale',{side,source:mod.id+'/pillar',strength:25,permanent:true});
   });
   mod.rules.register('unit.actionLimits',ctx=>{
-    const {previous,traits,officerId}=ctx;
-    if (zhanguo(ctx) && traits.has(officerId,'mafu'))
-      return {...previous,extraMoves:(previous.extraMoves ?? 0)+1};
+    if (!zhanguo(ctx)) return;
+    const {previous,traits,officerId,unit,round}=ctx;
+    let limits=previous;
+    if (unit.kind==='cav' && traits.has(officerId,'yanmen'))
+      limits={...limits,maxAttacks:Math.min(2,limits.maxAttacks ?? 2)};
+    if (round<=4 && (unit.kind==='inf' || unit.kind==='cav') && traits.has(officerId,'mafu'))
+      limits={...limits,extraMoves:(limits.extraMoves ?? 0)+1};
+    if (limits!==previous) return limits;
   });
 
   // Whole-war auto resolution has no individual hits or wall position.
@@ -48,18 +53,18 @@ export function generals(mod,zhanguo) {
       }},
     },
     patience:{modifiers:{
-      'officer.troopCap':n=>n+400,
-      'unit.defensePower':n=>n*4/3,
-      'war.autoTroopStrength':strength(4/3),
+      'officer.troopCap':n=>n+300,
+      'unit.defensePower':n=>n*5/4,
+      'war.autoTroopStrength':strength(5/4),
     }},
     yanmen:{modifiers:{
-      'unit.actionCount':(n,{unit})=>unit.kind==='cav' ? Math.max(3,n) : n,
-      'unit.defensePower':n=>n*10/7,
-      'war.autoTroopStrength':strength(ctx=>appliesTo('cav',ctx.info.actions<3 ? 1.5 : 1,ctx)/0.7),
+      'unit.actionCount':(n,{unit,battle})=>unit.kind==='cav' && battle.round%2===1 ? Math.max(3,n) : n,
+      'unit.defensePower':(n,{unit})=>unit.kind==='cav' ? n*10/9 : n,
+      'war.autoTroopStrength':strength(ctx=>appliesTo('cav',1.1/0.9,ctx)),
     }},
     fortress:{modifiers:{
-      'unit.defensePower':(n,{unit,battle})=>n*100/(battle.castleDef && unit.side==='d' ? 40 : 65),
-      'war.autoTroopStrength':strength(100/65),
+      'unit.defensePower':(n,{unit,battle})=>n*100/(battle.castleDef && unit.side==='d' ? 55 : 75),
+      'war.autoTroopStrength':strength(100/75),
     }},
     wuSoldiers:{modifiers:{
       'unit.actionCount':(n,{unit})=>unit.kind==='inf' ? Math.max(2,n) : n,
@@ -72,8 +77,8 @@ export function generals(mod,zhanguo) {
     }},
     fireOx:{
       modifiers:{
-        'battle.damage':(n,{attacker})=>attacker.kind!=='gen' && !struck.has(attacker) ? n*5/2 : n,
-        'war.autoTroopStrength':strength(1.5),
+        'battle.damage':(n,{attacker})=>attacker.kind!=='gen' && !struck.has(attacker) ? n*2 : n,
+        'war.autoTroopStrength':strength(1.3),
       },
       on:{'unit.afterAttack':({attacker,hit})=>{ if (hit) struck.add(attacker); }},
     },
@@ -82,8 +87,7 @@ export function generals(mod,zhanguo) {
       'war.autoTroopStrength':strength(1.4/0.9),
     }},
     mafu:{modifiers:{
-      'battle.damage':n=>n*12/10,
-      'war.autoTroopStrength':strength(1.2),
+      'war.autoTroopStrength':strength(1.02),
     }},
     general:{modifiers:{
       'battle.damage':n=>n*125/100,

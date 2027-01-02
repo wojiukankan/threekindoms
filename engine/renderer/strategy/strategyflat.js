@@ -1,3 +1,4 @@
+import { nextFactionId } from '../../core/entity/identity.js';
 import { neighbours } from '../../core/entity/roads.js';
 // 战略地图 at the low picture quality: a pre-rendered board per season (tools/assets/maps/bake_strategy_flat.mjs) on a 2D canvas, the same
 // api as createStrategy, no 3D frame and none of the sand table's downloads. The DOM city tags stay as they are on the 3D map.
@@ -490,7 +491,7 @@ export async function createStrategyFlat(ctx) {
   const tintDistricts = new Int16Array(data.cities.length).fill(-1), districtPaths = new Map();
   let districts = new Map();
   // Every house's wash and line colour: the original seven's, then a pack's (its land colour). F: owner slots, the unowned 7 among them.
-  const HUES = data.factions.map((_, f) => territoryHex(f, data.factions)), FC = Math.max(HUES.length, TERRITORY_PALETTE.length), F = Math.max(FC, NONE + 1);
+  const HUES = Array.from({length: nextFactionId(data.factions)+1}, (_, f) => territoryHex(f, data.factions)), FC = Math.max(HUES.length, TERRITORY_PALETTE.length), F = Math.max(FC, NONE + 1);
   const FLAT_BORDER_COLORS = HUES.map((c) => new THREE.Color(c).multiplyScalar(FLAT_BORDER_GAIN).getStyle());
   let tintDraws = 0, tintPlayer = -1, borderPaths = null, borderUsed = [], ownerClips = null, landClip = null, ownedClip = null, clipUsed = [];
   function focusTerritory() {

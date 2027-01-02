@@ -32,13 +32,14 @@ export function registerRulers(mod) {
       G.changeLoyalty(game,officer.id,80-officer.loyalty);
   });
   mod.on('month.start',({game,G,traits})=>{
-    const id=G.entityId('officers','liu_bei');
-    if (game.officers[id]?.status!==G.SERVING || !traits.has(id,'benevolence')) return;
-    const city=G.officerCity(game,id);
-    // Loyalty 100 has special meaning for AI expeditions and capture rules.
-    for (const who of city?.officers ?? []) {
-      const officer=game.officers[who];
-      if (officer.status===G.SERVING && officer.loyalty<99) G.changeLoyalty(game,who,3,99);
+    for (const city of game.cities) {
+      const present=city.officers.some(id=>game.officers[id].status===G.SERVING && traits.has(id,'benevolence'));
+      if (!present) continue;
+      // Apply once per city, even if several officers have the same trait.
+      for (const who of city.officers) {
+        const officer=game.officers[who];
+        if (officer.status===G.SERVING && officer.loyalty<99) G.changeLoyalty(game,who,3,99);
+      }
     }
   });
 }

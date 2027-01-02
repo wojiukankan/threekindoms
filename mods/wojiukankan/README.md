@@ -12,6 +12,7 @@
 | [我就看看 · 无双名将](gameplay/peerless-officers/readme.md) | 26 位名将各有一项特性，在武将资料里点特性名查看效果。 |
 | [我就看看 · 精锐兵种](gameplay/elite-troops/readme.md) | 每种原兵种可自动晋升一队。可在武将资料中逐队手选重步兵、弩兵或骑射兵。 |
 | [我就看看 · 武将封号](gameplay/officer-titles/readme.md) | 查看八类战绩的封号进度，达标自动获封，最多三级。 |
+| [我就看看 · 自建势力](gameplay/founding/readme.md) | 在「新的征程」选择空城，从当年在野武将和自定义武将库中选人。武将库可保存、编辑、删除，下次开局继续使用。 |
 | [我就看看 · 战国名将](gameplay/japan-sengoku-heroes/readme.md) | 日本战国剧本专用，包含六位名将特性、铁炮兵和武将立绘。 |
 
 项目目录为 `wojiukankan`，[整合包 ID](bundle.json) 沿用 `gameplay`。各组件使用各自的 ID、设置和存档字段。已安装的同 ID 组件共用开关，更新、卸载以整合包为单位。

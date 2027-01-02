@@ -112,6 +112,23 @@ test('capitals and border deployments change with the era',async()=>{
   assert.equal(G.officerCity(g,officer('xiang_yan')).id,id('chen'));
 });
 
+test('Zhao protects Wuyang without stripping the Qin front or creating extra troops',async()=>{
+  for (const [year,names,men,roster,total] of [
+    [260,['ping_yuan_jun','mao_sui'],1330,18,15100],
+    [230,['si_ma_shang'],765,10,7280],
+  ]) {
+    const g=await open(year), town=g.cities[id('wuyang')];
+    const cities=G.citiesOf(g,G.entityId('factions','zg_zhao'));
+    assert.deepEqual(town.officers,names.map(officer));
+    assert.equal(G.troopsOf(g,town),men);
+    assert.equal(cities.flatMap(c=>c.officers).length,roster);
+    assert.equal(cities.reduce((n,c)=>n+G.troopsOf(g,c),0),total);
+    assert.ok(cities.every(c=>c.officers.length>0));
+    if (year===230) assert.deepEqual(g.cities[id('wuan')].officers,['li_mu','hu_zhe'].map(officer));
+    else assert.deepEqual(g.cities[id('handan')].officers,['zhao_xiao_cheng_wang','lin_xiang_ru'].map(officer));
+  }
+});
+
 test('Changping has full armies, a retreat route and a resumable battlefield',async()=>{
   const g=await open(260);
   assert.deepEqual(sizes(g),[21,14,12,8,7,5,3,1,1]);

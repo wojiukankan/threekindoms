@@ -112,6 +112,8 @@ export async function waitForStrategyFrame(page) {
 export async function newCampaign(page, ruler = '刘备') {
   await skipIntro(page);
   await page.getByText('新的征程').click();
+  await page.locator('[data-campaign-go], .level').first().waitFor();
+  if (await page.locator('[data-campaign-go]').isVisible()) await page.locator('[data-campaign-go]').click();
   await page.locator('.level', { hasText: 'LEVEL 1' }).click();
   await page.locator('.ruler', { hasText: ruler }).click(); await page.locator('.ruler', { hasText: ruler }).click();
   await page.waitForFunction(() => document.body.dataset.screen === 'strategy');

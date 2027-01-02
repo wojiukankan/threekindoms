@@ -16,10 +16,11 @@
 
 [中国战国 · 七雄争霸](mods/wojiukankan/zhanguo.md)包含 72 城地图、六个开局、七国军制、七雄名将和合纵连横。
 
-[日本战国 · 天下布武](mods/wojiukankan/README.md)包含 68 城地图、五个开局和战国名将。可单独开启想玩的年代，搭配以下八项通用玩法。
+[日本战国 · 天下布武](mods/wojiukankan/README.md)包含 68 城地图、五个开局和战国名将。可单独开启想玩的年代，搭配以下九项通用玩法。
 
 | 玩法 | 开启后怎么玩 |
 | --- | --- |
+| [自建势力](mods/wojiukankan/gameplay/founding/readme.md) | 在「新的征程」选一座空城，用当年在野武将或自定义武将组建自己的势力。 |
 | [手动白兵](mods/wojiukankan/gameplay/manual-tactical/readme.md) | 进入白兵战后点「手动」。点黄格移动，点红色目标攻击，或选「待机」。随时可以切回「将令」或「自动」。 |
 | [精锐兵种](mods/wojiukankan/gameplay/elite-troops/readme.md) | 重步兵在前排挡伤害，弩兵可以原地连射两次，骑射兵可以射完再走。布阵时自动编入，也能在武将资料的「兵种编成」里逐队调整。 |
 | [无双名将](mods/wojiukankan/gameplay/peerless-officers/readme.md) | 26 位名将各有一项特性，敌我双方都能用。吕布的骑兵每回合能行动三次，郭嘉用计失手后能免费再试一次。点武将资料里的特性名查看详情。 |

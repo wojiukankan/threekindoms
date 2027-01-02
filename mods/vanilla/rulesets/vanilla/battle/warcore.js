@@ -1,3 +1,6 @@
+import { warring } from '../warring.js';
+import { Field } from './field.js';
+import { membership } from '../../../../../engine/mod/traits.js';
 import { rule } from '../../../../../engine/core/ruleset.js';
 import { autoFoodCost, autoStrengths } from '../../../../../engine/core/battle/armies.js';
 import { exits } from '../../../../../engine/core/entity/battles.js';
@@ -207,6 +210,7 @@ export const resolveWar = rule('resolveWar', function resolveWar(g, war, res) {
     res.reserveReward = war.reserveReward;
   }
   if (!res.skipCut) for (const id of res.dead) mods.emit('officer.death', g, { officer:g.officers[id], war });
+  if (warring(g)) city.lastDefeat=g.year*12+g.month;
   if (res.loser === 'def') mods.emit('city.captured', g, { city, previous:war.defender, war, ids:war.att.ids, commander:war.att.ids[0], source:'war' });
   for (const side of ['att','def']) for (const id of held(side)) {
     const officer=g.officers[id], captorFaction=side==='att'?war.attacker:war.defender;
@@ -229,7 +233,8 @@ export const resolveWar = rule('resolveWar', function resolveWar(g, war, res) {
 export const fight = rule('fight', function fight(g, war) {
   const r = rng(g), O = (id) => g.officers[id];
   const { att:sa, def:sd } = autoStrengths(g,war);
-  const q = Math.floor((100 * sa) / Math.max(1, sa + sd));
+  const exponent=warring(g) ? 2 : 1;
+  const q = Math.floor(100 * sa**exponent / Math.max(1, sa**exponent + sd**exponent));
   const days = 30 - Math.abs(Math.floor(q / 2) - 25);
   const proj = (ids, side = war.att.ids.includes(ids[0]) ? 'att' : 'def') => autoFoodCost(g,ids,side,days,war);
   const rolled = !war.def.ids.length || war.def.rice < proj(war.def.ids, 'def') || r(100) < q;
@@ -279,6 +284,20 @@ export const fight = rule('fight', function fight(g, war) {
 });
 
 export const autoBattle = rule('autoBattle', function autoBattle(g, war) {
+  if (warring(g) && war.def.ids.length && !mods.has('war.autoResolve')) {
+    const ids=[...war.att.ids,...war.def.ids];
+    const major=ids.length>=8 || ids.some(id=>isRuler(g,id) || membership(mods,g,id).traits.length);
+    if (major) {
+      const field=new Field(g,war,null);
+      while (!field.over) {
+        for (const action of field.aiActions(field.turn)) if (action.res?.pending) action.res.auto();
+        if (!field.over) field.endTurn();
+      }
+      const result=field.result(), {dead,captured,loser}=result;
+      return {...resolveWar(g,war,result),attWins:loser==='def',days:field.day,dead,
+        captured:[...captured.byAtt,...captured.byDef],field:true};
+    }
+  }
   const { r, attWins, days, proj, surv, dead, captured, loseSide } = fight(g, war);
   // Rice: projected use, then defender rice/gold shrink by the byte-indexed table.
   const shrink = (v) => v - Math.floor((v * (v < 500 ? 50 : v < 1000 ? 0 : v < 3000 ? 60 : v < 5000 ? 0 : 70)) / 100);

@@ -1,3 +1,4 @@
+import { warring } from './warring.js';
 import { initRules, rule } from '../../../../engine/core/ruleset.js';
 import { defaults, setupBalance } from './balance.js';
 import { rotation, setupRealm } from './realm.js';
@@ -9,7 +10,7 @@ import { SAVE_VERSION } from '../../../../engine/core/save/version.js';
 
 // ---------- New game ----------
 export function newGame(...args) { return initRules(openingGame(...args)); }
-const openingGame = rule('newGame', function(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, scenarioKey) {
+const openingGame = rule('newGame', function(playerFaction, level, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, scenarioKey, configure) {
   const scenario = scenarioKey && mods.definition('scenarios',scenarioKey);
   const opening = openingFor(D,scenario);
   const g = { version: SAVE_VERSION, level, player: playerFaction, year: opening.start?.year ?? defaults.year, month: opening.start?.month ?? defaults.month, seed, turnIdx: -1, monthDone: false, current: null, books: 0, turnBooks: null, over: null };
@@ -30,7 +31,12 @@ const openingGame = rule('newGame', function(playerFaction, level, seed = (Date.
   g.factions = opening.factions.map((f) => ({ id: f.id, ruler: f.ruler, city: f.ruler == null ? null : opening.officers[f.ruler].city, ai: f.id !== playerFaction, alliance: new Array(n).fill(0) }));
   setupBalance(g,scenario,opening);
   setupRealm(g,opening,orders,scenario);
-  g.aiCursor = new Array(n).fill(0);
+  if (warring(g) && orders[g.order].includes(playerFaction)) {
+    g.realm ??= {};
+    g.realm.firstOrder=[playerFaction,...orders[g.order].filter(f=>f!==playerFaction)];
+  }
+  configure?.(g, orders[g.order]);
+  g.aiCursor = new Array(g.factions.length).fill(0);
   if (D.pack) g.pack = { id: D.pack.id, version: D.pack.version };
   if (mods.has('faction.created')) for (const house of g.factions) {
     if (house.ruler != null) mods.emit('faction.created',g,{faction:house.id,house,ruler:house.ruler});

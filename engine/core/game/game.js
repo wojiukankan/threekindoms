@@ -1,3 +1,4 @@
+export { nextFactionId } from '../entity/identity.js';
 // Stable game API shared by the UI, data packs, plugins and Node tools.
 export {
   hasSkill, skillsOf, playableFactions, activeCities, servingOfficers, unified, contentSource, entity, entityId, entityKey, NONE, DEAD, FACTION_COLORS, factionColor, factionTroops, officerTroops, data, loadData, setData,

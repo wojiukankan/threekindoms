@@ -1,13 +1,13 @@
 import { faction, nation, small, zhanguo } from './states.js';
 
 const specs=[
-  ['zg_qin','zg_raider','inf',{attack:1.5}],
+  ['zg_qin','zg_raider','inf',{attack:1.5,defense:1.25}],
   ['zg_wei','zg_guard','inf',{attack:1.3,defense:2}],
-  ['zg_zhao','zg_horse_archer','cav',{actions:3,range:3,maxRangedAttacks:1}],
-  ['zg_han','zg_crossbow','arc',{range:5,attack:0.85,actions:1,maxMoves:1,maxAttacks:2,volley:true}],
-  ['zg_qi','zg_striker','inf',{actions:2,attack:1.15}],
+  ['zg_zhao','zg_horse_archer','cav',{actions:3,range:3,maxAttacks:2,maxRangedAttacks:1}],
+  ['zg_han','zg_crossbow','arc',{range:5,attack:0.75,actions:1,maxMoves:1,maxAttacks:2,volley:true}],
+  ['zg_qi','zg_striker','inf',{actions:2,attack:1.15,defense:1.25}],
   ['zg_chu','zg_longbow','arc',{range:7}],
-  ['zg_yan','zg_lancer','cav',{attack:1.3}],
+  ['zg_yan','zg_lancer','cav',{attack:1.3,defense:1.25}],
 ];
 
 function promote({base,previous,saved},type,kind) {
@@ -24,6 +24,7 @@ function owner(ctx,unit) {
 }
 
 function attackingBonus(key,kind,ranged) {
+  if (key==='zg_qin' && kind==='inf') return 115;
   if (key==='zg_wei') return 110;
   if (key==='zg_zhao' && kind==='cav' || key==='zg_han' && kind==='arc' && ranged) return 120;
   return 100;
@@ -41,6 +42,11 @@ export function registerSquads(mod) {
     if (!zhanguo(ctx)) return;
     const type=types.get(nation(ctx));
     if (type) return promote(ctx,type,ctx.G.troopInfo(type).base);
+  });
+
+  mod.rules.register('unit.actionLimits',ctx=>{
+    if (ctx.unit.troop===raider && zhanguo(ctx))
+      return {...ctx.previous,extraMoves:(ctx.previous.extraMoves ?? 0)+1};
   });
 
   mod.on('unit.killed',ctx=>{
@@ -61,7 +67,8 @@ export function registerSquads(mod) {
     const {battle,attacker,target,ranged}=ctx;
     const key=nation(ctx,owner(ctx,attacker));
     n=n*attackingBonus(key,attacker.kind,ranged)/100;
-    if (attacker.troop===longbow && ranged) n=n*135/100;
+    if (ranged && target.kind==='inf' && nation(ctx,owner(ctx,target))==='zg_qin') n=n*80/100;
+    if (attacker.troop===longbow && ranged) n=n*125/100;
     if (attacker.troop===lancer && melee(ctx) && ready.has(attacker)) n=n*18/10;
     // A defensive army can initiate a skirmish on the campaign map.
     if ((battle.side[target.side].fieldUnit?.side ?? (target.side==='d' ? 'def' : 'att'))==='def') {
@@ -74,8 +81,8 @@ export function registerSquads(mod) {
   // Base attack and defense are already in engine strength. Simulate only
   // extra actions, conditional attacks and state-wide bonuses here.
   const extra=new Map([
-    [raider,1.2],[types.get('zg_zhao'),1.69],[types.get('zg_han'),2],
-    [types.get('zg_qi'),2],[longbow,1.35],[lancer,1.4],
+    [raider,1.2],[types.get('zg_zhao'),1.5],[types.get('zg_han'),2],
+    [types.get('zg_qi'),2],[longbow,1.25],[lancer,1.4],
   ]);
   mod.modify('war.autoTroopStrength',(n,ctx)=>{
     if (!zhanguo(ctx)) return;
