@@ -2,16 +2,16 @@
   "zh-Hans": {
     "name": "我就看看 · 合纵连横",
     "author": "我就看看",
-    "description": "历史剧本的电脑优先从能出兵的前线进攻。五国攻秦和五国伐齐开局各有两年盟约，盟军优先攻打共同目标。"
+    "description": "历史剧本的电脑优先从能出兵的前线进攻。长平、横扫六合开局第一年，秦军优先争长平、新郑。五国攻秦和五国伐齐开局各有两年盟约，盟军优先攻打共同目标。"
   },
   "en": {
     "name": "我就看看 · Warring States Diplomacy",
     "author": "我就看看",
-    "description": "In the historical campaigns armies favor viable fronts. The two five-state coalitions focus on their common enemy for the opening 24 months."
+    "description": "In historical campaigns armies favor viable fronts. Qin prioritizes Changping or Xinzheng in the first year of its respective campaign. The two five-state coalitions focus on their common enemy for the opening 24 months."
   },
   "ja": {
     "name": "我就看看 · 合従連衡",
     "author": "我就看看",
-    "description": "史実シナリオの勢力は出兵できる戦線を優先する。対秦と対斉の五国同盟は、開幕から24か月間、共通の敵を狙う。"
+    "description": "史実シナリオの勢力は出兵できる戦線を優先する。長平の戦いと六合統一の初年、秦はそれぞれ長平と新鄭を狙う。対秦と対斉の五国同盟は、開幕から24か月間、共通の敵を狙う。"
   }
 }

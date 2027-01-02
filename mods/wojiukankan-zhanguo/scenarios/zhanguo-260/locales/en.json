@@ -171,5 +171,6 @@
   "city.shaoliang": "Xiayang",
   "game.intro": "{y} · {ruler} commands {city}. Bai Qi and Wang He face Lian Po and Zhao Kuo at Changping. Hold Shangdang to keep the road to Handan open.<br>Take all 72 cities. Your cities determine monthly orders. Save through System ({cost}).",
   "ending.when": "Month {m}, {y} · {who} unites the realm",
-  "ending.dawn_1": "Dawn spreads across the seventy-two cities."
+  "ending.dawn_1": "Dawn spreads across the seventy-two cities.",
+  "setup.level_1_note": "Higher income. AI attacks after 3 months."
 }

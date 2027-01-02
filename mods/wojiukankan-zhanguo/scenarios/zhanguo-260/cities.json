@@ -1,5 +1,5 @@
 [
-  {"key":"xianyang","faction":"zg_qin","officers":["zg_qin_zhao_xiang_wang","zg_fan_ju"],"gold":870,"rice":1331,"reserve":440,"land":55,"industry":56,"gov":76,"disaster":51,"pop":500,"treasure":1},
+  {"key":"xianyang","faction":"zg_qin","officers":["zg_qin_zhao_xiang_wang"],"gold":870,"rice":1331,"reserve":440,"land":55,"industry":56,"gov":76,"disaster":51,"pop":500,"treasure":1},
   {"key":"yueyang","faction":"zg_qin","officers":["zg_qin_xiao_wen_wang"],"gold":420,"rice":643,"reserve":280,"land":43,"industry":43,"gov":65,"disaster":40,"pop":375,"treasure":0},
   {"key":"yong","faction":"zg_qin","officers":["zg_zheng_an_ping"],"gold":470,"rice":719,"reserve":280,"land":48,"industry":48,"gov":70,"disaster":45,"pop":425,"treasure":0},
   {"key":"chencang","faction":"zg_qin","officers":["zg_cai_ze"],"gold":390,"rice":597,"reserve":220,"land":39,"industry":38,"gov":62,"disaster":37,"pop":330,"treasure":0},
@@ -16,7 +16,7 @@
   {"key":"anyi","faction":"zg_qin","officers":["zg_huan_yi"],"gold":450,"rice":689,"reserve":280,"land":46,"industry":46,"gov":68,"disaster":43,"pop":405,"treasure":0},
   {"key":"daliang","faction":"zg_wei","officers":["zg_wei_an_xi_wang","zg_xin_ling_jun","zg_jin_bi","zg_hou_ying"],"gold":1000,"rice":1530,"reserve":640,"land":48,"industry":49,"gov":69,"disaster":44,"pop":430,"treasure":1},
   {"key":"ye","faction":"zg_wei","officers":["zg_wei_jing_min_wang"],"gold":440,"rice":673,"reserve":280,"land":45,"industry":45,"gov":67,"disaster":42,"pop":395,"treasure":0},
-  {"key":"yewang","faction":"zg_qin","officers":["zg_bai_qi","zg_wang_he","zg_meng_ao","zg_wang_jian","zg_wang_ben"],"gold":810,"rice":2450,"reserve":1500,"land":41,"industry":40,"gov":64,"disaster":39,"pop":350,"treasure":0},
+  {"key":"yewang","faction":"zg_qin","officers":["zg_bai_qi","zg_wang_he","zg_meng_ao","zg_wang_jian","zg_wang_ben","zg_fan_ju"],"gold":960,"rice":2900,"reserve":1900,"land":41,"industry":40,"gov":64,"disaster":39,"pop":350,"treasure":0},
   {"key":"guiling","faction":"zg_wei","officers":["zg_xu_jia"],"gold":350,"rice":536,"reserve":220,"land":35,"industry":34,"gov":58,"disaster":33,"pop":290,"treasure":0},
   {"key":"shaoliang","faction":"zg_qin","officers":["zg_jin_tou"],"gold":360,"rice":551,"reserve":220,"land":36,"industry":35,"gov":59,"disaster":34,"pop":300,"treasure":0},
   {"key":"puyang","faction":"zg_wei","officers":["zg_wei_yuan_jun"],"gold":460,"rice":704,"reserve":280,"land":47,"industry":47,"gov":69,"disaster":44,"pop":415,"treasure":0},
@@ -31,7 +31,7 @@
   {"key":"jinyang","faction":"zg_zhao","officers":["zg_guo_kai"],"gold":400,"rice":612,"reserve":280,"land":41,"industry":41,"gov":63,"disaster":38,"pop":355,"treasure":0},
   {"key":"dai","faction":"zg_zhao","officers":["zg_gong_sun_long"],"gold":440,"rice":673,"reserve":280,"land":45,"industry":45,"gov":67,"disaster":42,"pop":395,"treasure":0},
   {"key":"lingshou","faction":"zg_zhao","officers":["zg_yu_qing"],"gold":410,"rice":627,"reserve":280,"land":42,"industry":42,"gov":64,"disaster":39,"pop":365,"treasure":0},
-  {"key":"changping","faction":"zg_zhao","officers":["zg_lian_po","zg_zhao_kuo","zg_pang_nuan","zg_si_ma_shang","zg_yue_cheng"],"gold":810,"rice":2450,"reserve":1500,"land":41,"industry":40,"gov":64,"disaster":39,"pop":350,"treasure":0},
+  {"key":"changping","faction":"zg_zhao","officers":["zg_lian_po","zg_zhao_kuo","zg_pang_nuan","zg_si_ma_shang"],"gold":810,"rice":2450,"reserve":1500,"land":41,"industry":40,"gov":64,"disaster":39,"pop":350,"treasure":0},
   {"key":"julu","faction":"zg_zhao","officers":["zg_zhao_bao"],"gold":380,"rice":581,"reserve":220,"land":38,"industry":37,"gov":61,"disaster":36,"pop":320,"treasure":0},
   {"key":"wuan","faction":"zg_zhao","officers":["zg_hu_zhe"],"gold":370,"rice":566,"reserve":220,"land":37,"industry":36,"gov":60,"disaster":35,"pop":310,"treasure":0},
   {"key":"yanmen","faction":"zg_zhao","officers":["zg_li_mu"],"gold":340,"rice":520,"reserve":220,"land":34,"industry":33,"gov":57,"disaster":32,"pop":280,"treasure":0},
@@ -68,7 +68,7 @@
   {"key":"wuguan","faction":"zg_qin","officers":["zg_nei_shi_teng"],"gold":290,"rice":444,"reserve":160,"land":28,"industry":26,"gov":52,"disaster":27,"pop":215,"treasure":0},
   {"key":"linjin","faction":"zg_qin","officers":["zg_yang_duan_he"],"gold":340,"rice":520,"reserve":160,"land":33,"industry":31,"gov":57,"disaster":32,"pop":265,"treasure":0},
   {"key":"jingxing","faction":"zg_zhao","officers":["zg_xu_li"],"gold":300,"rice":459,"reserve":160,"land":29,"industry":27,"gov":53,"disaster":28,"pop":225,"treasure":0},
-  {"key":"shangdang","faction":"zg_zhao","officers":["zg_feng_ting"],"gold":310,"rice":474,"reserve":160,"land":30,"industry":28,"gov":54,"disaster":29,"pop":235,"treasure":0},
+  {"key":"shangdang","faction":"zg_zhao","officers":["zg_feng_ting","zg_yue_cheng"],"gold":460,"rice":924,"reserve":560,"land":30,"industry":28,"gov":54,"disaster":29,"pop":235,"treasure":0},
   {"key":"fangcheng","faction":"zg_chu","officers":["zg_chun_shen_jun"],"gold":330,"rice":505,"reserve":160,"land":32,"industry":30,"gov":56,"disaster":31,"pop":255,"treasure":0},
   {"key":"jianmen","faction":"zg_qin","officers":["zg_meng_wu"],"gold":300,"rice":459,"reserve":160,"land":29,"industry":27,"gov":53,"disaster":28,"pop":225,"treasure":0}
 ]

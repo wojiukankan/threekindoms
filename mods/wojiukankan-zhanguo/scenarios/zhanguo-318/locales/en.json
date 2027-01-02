@@ -194,5 +194,6 @@
   "city.changping": "Xuanshi",
   "game.intro": "{y} · {ruler} commands {city}. Wei, Han, Zhao, Yan and Chu threaten Qin. Hold Hangu Pass, send Zhang Yi on a mission, or turn west to take Ba and Shu.<br>Take all 72 cities. Your cities determine monthly orders. Save through System ({cost}).",
   "ending.when": "Month {m}, {y} · {who} unites the realm",
-  "ending.dawn_1": "Dawn spreads across the seventy-two cities."
+  "ending.dawn_1": "Dawn spreads across the seventy-two cities.",
+  "setup.level_1_note": "Higher income. AI attacks after 3 months."
 }

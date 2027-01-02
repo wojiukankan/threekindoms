@@ -86,3 +86,16 @@ test('all-era campaign retains normal AI even with the whole bundle enabled',asy
   const initial={sourceExtra:3,giveDrop:0,keepDrop:0};
   assert.equal(policy(g,0,initial),initial);
 });
+
+for(const [year,from,to] of [[260,'yewang','changping'],[230,'yangdi','xinzheng']]) {
+  test(year+' BCE: Qin has enough officers to attack its historical objective and honors new treaties',async()=>{
+    const g=await open(year),qin=house('qin');
+    const ai=policy(g,qin);
+    const source=G.entityId('cities',from),target=G.entityId('cities',to);
+    assert.deepEqual(ai.pickTarget(g,qin),{source,target});
+    assert.ok(g.cities[source].officers.length>=g.cities[target].officers.length+ai.sourceExtra);
+    const other=g.cities[target].faction;
+    g.factions[qin].alliance[other]=g.factions[other].alliance[qin]=12;
+    assert.notEqual(ai.pickTarget(g,qin)?.target,target);
+  });
+}

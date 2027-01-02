@@ -1,5 +1,5 @@
 [
-  {"key":"xianyang","faction":"zg_qin","officers":["zg_ying_zheng","zg_li_si"],"gold":870,"rice":1331,"reserve":440,"land":55,"industry":56,"gov":76,"disaster":51,"pop":500,"treasure":1},
+  {"key":"xianyang","faction":"zg_qin","officers":["zg_ying_zheng"],"gold":870,"rice":1331,"reserve":440,"land":55,"industry":56,"gov":76,"disaster":51,"pop":500,"treasure":1},
   {"key":"yueyang","faction":"zg_qin","officers":["zg_yao_jia"],"gold":420,"rice":643,"reserve":280,"land":43,"industry":43,"gov":65,"disaster":40,"pop":375,"treasure":0},
   {"key":"yong","faction":"zg_qin","officers":["zg_wei_yuan_jun"],"gold":470,"rice":719,"reserve":280,"land":48,"industry":48,"gov":70,"disaster":45,"pop":425,"treasure":0},
   {"key":"chencang","faction":"zg_qin","officers":["zg_dun_ruo"],"gold":390,"rice":597,"reserve":220,"land":39,"industry":38,"gov":62,"disaster":37,"pop":330,"treasure":0},
@@ -23,7 +23,7 @@
   {"key":"fenyin","faction":"zg_qin","officers":["zg_zhao_hai"],"gold":410,"rice":627,"reserve":220,"land":41,"industry":40,"gov":64,"disaster":39,"pop":350,"treasure":0},
   {"key":"xinzheng","faction":"zg_han","officers":["zg_han_wang_an","zg_zhang_liang","zg_han_xi","zg_han_cheng"],"gold":1030,"rice":2450,"reserve":1500,"land":51,"industry":52,"gov":72,"disaster":47,"pop":460,"treasure":1},
   {"key":"yiyang","faction":"zg_qin","officers":["zg_xin_sheng"],"gold":350,"rice":536,"reserve":220,"land":35,"industry":34,"gov":58,"disaster":33,"pop":290,"treasure":0},
-  {"key":"yangdi","faction":"zg_qin","officers":["zg_wang_jian","zg_wang_ben","zg_li_xin","zg_meng_tian","zg_wei_liao"],"gold":860,"rice":2450,"reserve":1500,"land":47,"industry":47,"gov":69,"disaster":44,"pop":415,"treasure":0},
+  {"key":"yangdi","faction":"zg_qin","officers":["zg_wang_jian","zg_wang_ben","zg_li_xin","zg_meng_tian","zg_wei_liao","zg_li_si"],"gold":1010,"rice":2900,"reserve":1900,"land":47,"industry":47,"gov":69,"disaster":44,"pop":415,"treasure":0},
   {"key":"luoyang","faction":"zg_qin","officers":["zg_tu_sui"],"gold":530,"rice":811,"reserve":340,"land":55,"industry":56,"gov":76,"disaster":51,"pop":500,"treasure":0},
   {"key":"chenggao","faction":"zg_wei","officers":["zg_chen_yu"],"gold":380,"rice":581,"reserve":220,"land":38,"industry":37,"gov":61,"disaster":36,"pop":320,"treasure":0},
   {"key":"pingyang","faction":"zg_qin","officers":["zg_feng_wu_ze"],"gold":430,"rice":658,"reserve":280,"land":44,"industry":44,"gov":66,"disaster":41,"pop":385,"treasure":0},

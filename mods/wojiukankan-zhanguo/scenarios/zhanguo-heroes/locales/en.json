@@ -358,5 +358,6 @@
   "officer.zg_wei_jun_jiao": "Lord Jiao of Wey",
   "game.intro": "{y} · {ruler} commands {city}. All eras meet. Each state starts with eight cities. Sixteen cities lie unclaimed. Aging is disabled.<br>Take all 72 cities. Your cities determine monthly orders. Save through System ({cost}).",
   "ending.when": "Month {m}, {y} · {who} unites the realm",
-  "ending.dawn_1": "Dawn spreads across the seventy-two cities."
+  "ending.dawn_1": "Dawn spreads across the seventy-two cities.",
+  "setup.level_1_note": "Higher income. AI attacks after 6 months."
 }

@@ -172,5 +172,6 @@
   "city.shaoliang": "Xiayang",
   "game.intro": "{y} · {ruler} commands {city}. After Qi absorbs Song, Yue Yi has marched through Zhao to Julu. Lead the five allies or rally Qi around Ju and Jimo under Tian Dan.<br>Take all 72 cities. Your cities determine monthly orders. Save through System ({cost}).",
   "ending.when": "Month {m}, {y} · {who} unites the realm",
-  "ending.dawn_1": "Dawn spreads across the seventy-two cities."
+  "ending.dawn_1": "Dawn spreads across the seventy-two cities.",
+  "setup.level_1_note": "Higher income. AI attacks after 3 months."
 }

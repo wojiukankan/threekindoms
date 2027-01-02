@@ -173,5 +173,6 @@
   "city.changping": "Xuanshi",
   "game.intro": "{y} · {ruler} commands {city}. Wei dominates the Yellow River crossings. Reform Qin from Yueyang, or take command of Sun Bin and Tian Ji in Qi.<br>Take all 72 cities. Your cities determine monthly orders. Save through System ({cost}).",
   "ending.when": "Month {m}, {y} · {who} unites the realm",
-  "ending.dawn_1": "Dawn spreads across the seventy-two cities."
+  "ending.dawn_1": "Dawn spreads across the seventy-two cities.",
+  "setup.level_1_note": "Higher income. AI attacks after 3 months."
 }

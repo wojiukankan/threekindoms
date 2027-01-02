@@ -1,6 +1,6 @@
 [
   {"key":"zg_ying_zheng","appear":"initial","year":-229,"city":"xianyang","faction":"zg_qin","loyalty":100,"level":4,"exp":3000,"soldiers":950,"weapon":10,"armor":4},
-  {"key":"zg_li_si","appear":"initial","year":-229,"city":"xianyang","faction":"zg_qin","loyalty":83,"level":4,"exp":3000,"soldiers":950,"weapon":1,"armor":4},
+  {"key":"zg_li_si","appear":"initial","year":-229,"city":"yangdi","faction":"zg_qin","loyalty":83,"level":4,"exp":3000,"soldiers":1000,"weapon":1,"armor":4},
   {"key":"zg_yao_jia","appear":"initial","year":-229,"city":"yueyang","faction":"zg_qin","loyalty":86,"level":3,"exp":2000,"soldiers":725,"weapon":1,"armor":3},
   {"key":"zg_wei_yuan_jun","appear":"initial","year":-229,"city":"yong","faction":"zg_qin","loyalty":89,"level":2,"exp":1000,"soldiers":730,"weapon":2,"armor":2},
   {"key":"zg_dun_ruo","appear":"initial","year":-229,"city":"chencang","faction":"zg_qin","loyalty":95,"level":3,"exp":2000,"soldiers":845,"weapon":1,"armor":3},

@@ -1,6 +1,6 @@
 [
   {"key":"zg_qin_zhao_xiang_wang","appear":"initial","year":-259,"city":"xianyang","faction":"zg_qin","loyalty":100,"level":3,"exp":2000,"soldiers":950,"weapon":10,"armor":3},
-  {"key":"zg_fan_ju","appear":"initial","year":-259,"city":"xianyang","faction":"zg_qin","loyalty":89,"level":4,"exp":3000,"soldiers":950,"weapon":1,"armor":4},
+  {"key":"zg_fan_ju","appear":"initial","year":-259,"city":"yewang","faction":"zg_qin","loyalty":89,"level":4,"exp":3000,"soldiers":1000,"weapon":1,"armor":4},
   {"key":"zg_qin_xiao_wen_wang","appear":"initial","year":-259,"city":"yueyang","faction":"zg_qin","loyalty":92,"level":2,"exp":1000,"soldiers":770,"weapon":1,"armor":2},
   {"key":"zg_zheng_an_ping","appear":"initial","year":-259,"city":"yong","faction":"zg_qin","loyalty":92,"level":2,"exp":1000,"soldiers":770,"weapon":17,"armor":2},
   {"key":"zg_cai_ze","appear":"initial","year":-259,"city":"chencang","faction":"zg_qin","loyalty":92,"level":3,"exp":2000,"soldiers":805,"weapon":1,"armor":3},
@@ -48,7 +48,7 @@
   {"key":"zg_zhao_kuo","appear":"initial","year":-259,"city":"changping","faction":"zg_zhao","loyalty":98,"level":2,"exp":1000,"soldiers":1000,"weapon":10,"armor":2},
   {"key":"zg_pang_nuan","appear":"initial","year":-259,"city":"changping","faction":"zg_zhao","loyalty":80,"level":3,"exp":2000,"soldiers":1000,"weapon":19,"armor":3},
   {"key":"zg_si_ma_shang","appear":"initial","year":-259,"city":"changping","faction":"zg_zhao","loyalty":89,"level":3,"exp":2000,"soldiers":1000,"weapon":19,"armor":3},
-  {"key":"zg_yue_cheng","appear":"initial","year":-259,"city":"changping","faction":"zg_zhao","loyalty":92,"level":3,"exp":2000,"soldiers":1000,"weapon":19,"armor":3},
+  {"key":"zg_yue_cheng","appear":"initial","year":-259,"city":"shangdang","faction":"zg_zhao","loyalty":92,"level":3,"exp":2000,"soldiers":1000,"weapon":19,"armor":3},
   {"key":"zg_zhao_bao","appear":"initial","year":-259,"city":"julu","faction":"zg_zhao","loyalty":95,"level":3,"exp":2000,"soldiers":845,"weapon":2,"armor":3},
   {"key":"zg_hu_zhe","appear":"initial","year":-259,"city":"wuan","faction":"zg_zhao","loyalty":80,"level":3,"exp":2000,"soldiers":645,"weapon":10,"armor":3},
   {"key":"zg_li_mu","appear":"initial","year":-259,"city":"yanmen","faction":"zg_zhao","loyalty":86,"level":4,"exp":3000,"soldiers":950,"weapon":19,"armor":4},

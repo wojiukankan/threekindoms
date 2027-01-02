@@ -101,5 +101,6 @@
   "city.shaoliang": "Xiayang",
   "game.intro": "{y} · {ruler} commands {city}. Ying Zheng commands 32 cities. Wang Jian and Wang Ben threaten the last city of Han. Li Mu and Xiang Yan still stand in Qin’s way.<br>Take all 72 cities. Your cities determine monthly orders. Save through System ({cost}).",
   "ending.when": "Month {m}, {y} · {who} unites the realm",
-  "ending.dawn_1": "Dawn spreads across the seventy-two cities."
+  "ending.dawn_1": "Dawn spreads across the seventy-two cities.",
+  "setup.level_1_note": "Higher income. AI attacks after 3 months."
 }
