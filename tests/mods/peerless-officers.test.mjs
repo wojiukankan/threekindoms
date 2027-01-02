@@ -82,16 +82,16 @@ test('peerless: Lu Bu grants three actions but horse archers can only shoot once
   }
 });
 
-test('peerless: Guan Yu adds 500 men and 15% damage to his own attacks and each troop kind',async()=>{
+test('peerless: Guan Yu adds 300 men and 5% damage to his own attacks and each troop kind',async()=>{
   const g=await start(), b=duelField(g,'guan_yu','liu_bei');
-  assert.equal(G.troopCap(g,who('guan_yu')),1500);
+  assert.equal(G.troopCap(g,who('guan_yu')),1300);
   assert.equal(G.troopCap(g,who('zhang_fei')),1000);
-  assert.equal(mods.entries('definition:traits').length,15);
+  assert.equal(mods.entries('definition:traits').length,26);
   b.side.a.F=80;
   b.side.a.eq.atk=0;
   for (const [troop,base] of [['gen',40],['cav',80],['arc',56]]) {
     const target=b.units.find(u=>u.side==='d' && u.kind==='arc' && u.hp===100);
-    assert.equal(b.attack(squad(b,'a',troop),target,troop==='arc').dmg,Math.floor(base*115/100));
+    assert.equal(b.attack(squad(b,'a',troop),target,troop==='arc').dmg,Math.floor(base*105/100));
   }
 });
 
@@ -138,8 +138,8 @@ test('peerless: Zhang Fei can personally heal more than 15 in one hit but never 
   b.side.a.F=100;
   b.side.a.eq.atk=20;
   const targets=b.units.filter(u=>u.side==='d' && u.kind==='arc');
-  assert.equal(b.attack(b.gen('a'),targets[0],false).dmg,84);
-  assert.equal(b.side.a.hp,81);
+  assert.equal(b.attack(b.gen('a'),targets[0],false).dmg,96);
+  assert.equal(b.side.a.hp,84);
   b.attack(b.gen('a'),targets[1],false);
   assert.equal(b.side.a.hp,G.maxHp(b.side.a.o));
 });
@@ -168,8 +168,13 @@ test('peerless: Dian Wei counters a landed melee blow but neither a miss nor a s
   b.side.a.F=30;
   assert.equal(b.attack(a,d,false).counter,undefined);
   accuracy=100;
-  assert.equal(b.attack(a,d,false).counter.isCounter,true);
-  assert.equal(b.attack(a,d,true).counter,undefined);
+  const melee=b.attack(a,d,false);
+  assert.equal(melee.counter.isCounter,true);
+  assert.equal(melee.dmg,15); // 30 × 60% bow melee × 85% protection.
+  a.hp=100;
+  const shot=b.attack(a,d,true);
+  assert.equal(shot.counter,undefined);
+  assert.equal(shot.dmg,21);
 });
 
 test('peerless: Ma Chao boosts both cavalry variants and chains mounted shots on distinct kills',async()=>{
@@ -179,8 +184,8 @@ test('peerless: Ma Chao boosts both cavalry variants and chains mounted shots on
   const target=squad(b,'d','arc');
   b.side.a.F=40;
   assert.equal(b.attack(arc,target,true).dmg,28);
-  assert.equal(b.attack(cav,target,false).dmg,48);
-  assert.equal(b.attack(archer,squad(b,'d',crossbow),true).dmg,28);
+  assert.equal(b.attack(cav,target,false).dmg,56);
+  assert.equal(b.attack(archer,squad(b,'d',crossbow),true).dmg,33);
   const foes=b.units.filter(u=>u.side==='d' && u.kind==='cav').slice(0,4);
   b.units=[b.gen('a'),b.gen('d'),archer,...foes];
   Object.assign(archer,{x:7,y:4});
@@ -204,12 +209,12 @@ test('peerless: Ma Chao boosts both cavalry variants and chains mounted shots on
   assert.equal(b.queue.length,0);
 });
 
-test('peerless: Huang Zhong empowers bow and crossbow shots, stacking range, and Zhang Liao grants 15 morale',async()=>{
+test('peerless: Huang Zhong empowers bow and crossbow shots, stacking range, and Zhang Liao grants 25 morale',async()=>{
   await mods.install({id:'elite-troops'},elite);
   const g=await start(), b=duelField(g,'huang_zhong','zhang_liao');
   b.side.a.F=50;
   b.r=()=>0; // Remove only the random part of fire-arrow damage.
-  for (const [troop,range,shot,melee] of [['arc',6,42,30],[crossbow,5,27,19]]) {
+  for (const [troop,range,shot,melee] of [['arc',6,38,30],[crossbow,5,25,19]]) {
     const u=squad(b,'a',troop), target=squad(b,'d','arc');
     assert.equal(b.attackRange(u),range);
     b.side.a.fx.xbow=2;
@@ -222,20 +227,20 @@ test('peerless: Huang Zhong empowers bow and crossbow shots, stacking range, and
     assert.equal(ev.dmg,shot);
     assert.equal(b.attack(u,target,false).dmg,melee);
   }
-  assert.equal(b.getEffectStrength('morale',b.gen('d')),15);
-  assert.equal(b.getEffectStrength('morale',squad(b,'d','cav')),15);
+  assert.equal(b.getEffectStrength('morale',b.gen('d')),25);
+  assert.equal(b.getEffectStrength('morale',squad(b,'d','cav')),25);
   b.side.d.F=20;
-  assert.equal(b.attack(squad(b,'d','cav'),squad(b,'a','arc'),false).dmg,35);
+  assert.equal(b.attack(squad(b,'d','cav'),squad(b,'a','arc'),false).dmg,45);
 });
 
-test('peerless: Cao Ren only protects the castle defense, Gan Ning advances the troops but not the general',async()=>{
+test('peerless: Cao Ren protects his army more inside the castle, Gan Ning advances the troops but not the general',async()=>{
   await mods.install({id:'elite-troops'},elite);
   const g=await start();
   for (const terrain of [2,5]) {
     const c=duelField(g,'gan_ning','cao_ren',terrain);
     const plain=duelField(g,'liu_bei','cao_ren',terrain);
     for (const target of [plain.gen('d'),squad(plain,'d','arc')]) {
-      assert.equal(mods.modify('battle.damage',g,100,{battle:plain,attacker:plain.gen('a'),target}),terrain===5?45:100);
+      assert.equal(mods.modify('battle.damage',g,100,{battle:plain,attacker:plain.gen('a'),target}),terrain===5?50:65);
     }
     assert.equal(plain.attackRange(squad(plain,'d','arc')),terrain===5?5:4);
     assert.equal(plain.attackRange(squad(plain,'d',crossbow)),terrain===5?4:3);
@@ -246,7 +251,7 @@ test('peerless: Cao Ren only protects the castle defense, Gan Ning advances the 
   }
   const attack=duelField(g,'cao_ren','liu_bei',5);
   assert.equal(attack.attackRange(squad(attack,'a','arc')),4);
-  assert.equal(mods.modify('battle.damage',g,100,{battle:attack,attacker:attack.gen('d'),target:attack.gen('a')}),100);
+  assert.equal(mods.modify('battle.damage',g,100,{battle:attack,attacker:attack.gen('d'),target:attack.gen('a')}),65);
 });
 
 test('peerless: Gan Ning grants each squad one first hit even in round five, never to the general',async()=>{
@@ -262,9 +267,10 @@ test('peerless: Gan Ning grants each squad one first hit even in round five, nev
   const target=squad(b,'d','arc');
   assert.equal(b.attack(first,target,false).miss,true);
   accuracy=100;
-  assert.equal(b.attack(first,target,false).dmg,32);
-  assert.equal(b.attack(second,target,false).dmg,32);
+  assert.equal(b.attack(first,target,false).dmg,40);
+  assert.equal(b.attack(second,target,false).dmg,40);
   assert.equal(b.attack(b.gen('a'),target,false).dmg,10);
+  target.hp=100;
   b.endRound();
   assert.equal(b.attack(first,target,false).dmg,20);
 });
@@ -453,7 +459,7 @@ test('titles: all eight award from real events, upgrade, combine with traits and
   const api=()=>mods.context(mods.plugins.get('officer-titles'),g).titles;
   const grantWar=()=>mods.emit('war.end',g,{war:{att:{ids:[enemy]},def:{ids:[id]}},settlement:{loser:'att'}});
   for(let i=0;i<2;i++) grantWar();
-  assert.equal(G.troopCap(g,id),1600);
+  assert.equal(G.troopCap(g,id),1400);
   for(let i=0;i<2;i++) mods.emit('duel.end',g,{battle:{side:{a:{id},d:{id:enemy}}},result:{winner:id}});
   assert.equal(G.officerStat(g,id,'war'),g.officers[id].war+2);
   mods.emit('war.skirmishResolved',g,{attacker:{id},defender:{id:enemy},result:{lossD:1000}});
@@ -469,14 +475,14 @@ test('titles: all eight award from real events, upgrade, combine with traits and
   const b=duelField(g,'lv_bu','guan_yu',5);
   const hit=(a,d)=>mods.modify('battle.damage',g,100,{battle:b,attacker:b.gen(a),target:b.gen(d)});
   assert.equal(hit('a','d'),92);
-  assert.ok(Math.abs(hit('d','a')-120.75)<1e-9); // Guan Yu and the vanguard title stack.
+  assert.ok(Math.abs(hit('d','a')-110.25)<1e-9); // Guan Yu and the vanguard title stack.
   assert.equal(mods.modify('city.income',g,100,{city:own,kind:'rice'}),105);
   assert.equal(mods.modify('city.civilGain',g,100,{city,executor:id}),110);
   assert.equal(G.officerStat(g,id,'int'),g.officers[id].int+2);
   assert.equal(G.officerStat(g,id,'virtue'),g.officers[id].virtue+2);
   for(let i=0;i<8;i++) grantWar();
   assert.equal(api().getLevel(id,'leader'),3);
-  assert.equal(G.troopCap(g,id),1800);
+  assert.equal(G.troopCap(g,id),1600);
   assert.equal(hit('a','d'),76);
   const copy=structuredClone(g);
   mods.dispose();

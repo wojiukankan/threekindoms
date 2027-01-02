@@ -9,7 +9,7 @@
 | [我就看看 · 内政经验](gameplay/domestic-exp/readme.md) | 新局勾选「内政经验」秘策，内政等行动成功后获得经验。 |
 | [我就看看 · 军团自治](gameplay/corps/readme.md) | 新局勾选「军团自治」秘策，在战略地图打开「军团」委任。 |
 | [我就看看 · 讨伐联盟](gameplay/coalition/readme.md) | 加载即生效。电脑结盟讨伐占城达到三分之一的势力，可与「电脑好战」一起使用。 |
-| [我就看看 · 无双名将](gameplay/peerless-officers/readme.md) | 十五位名将各有一项特性，在武将资料里点特性名查看效果。 |
+| [我就看看 · 无双名将](gameplay/peerless-officers/readme.md) | 26 位名将各有一项特性，在武将资料里点特性名查看效果。 |
 | [我就看看 · 精锐兵种](gameplay/elite-troops/readme.md) | 每种原兵种可自动晋升一队。可在武将资料中逐队手选重步兵、弩兵或骑射兵。 |
 | [我就看看 · 武将封号](gameplay/officer-titles/readme.md) | 查看八类战绩的封号进度，达标自动获封，最多三级。 |
 

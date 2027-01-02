@@ -1,10 +1,19 @@
+import { registerVanguard } from './vanguard.js';
+import { registerStrategists } from './strategists.js';
+import { registerRulers } from './rulers.js';
+
 // Use the campaign's entity keys, including when the officer list is reordered.
 const owners = {
   flying:'lv_bu', command:'guan_yu', menace:'zhang_fei', courage:'zhao_yun',
   marksman:'huang_zhong', pursuit:'ma_chao', guard:'dian_wei', bulwark:'cao_ren',
   awe:'zhang_liao', raid:'gan_ning', insight:'zhuge_liang', blaze:'zhou_yu',
   phoenix:'pang_tong', foresight:'sima_yi', steward:'xun_yu',
+  tiger:'xu_chu', fury:'xiahou_dun', adapt:'zhang_he', frenzy:'wei_yan',
+  charge:'sun_ce', pierce:'taishi_ci', chainFire:'lu_xun', lastPlan:'guo_jia',
+  venom:'jia_xu', ambition:'cao_cao', benevolence:'liu_bei',
 };
+const rankS = new Set(['flying','command','menace','courage','marksman','pursuit','insight',
+  'blaze','phoenix','foresight','lastPlan','ambition','benevolence']);
 const fire = new Set([0,5,7,14]);
 
 function protectedByForesight(field,unit,traits) {
@@ -31,15 +40,18 @@ export function register(mod) {
   // still go through recoverHp for the health cap and actual gain.
   const healing = new WeakMap();
   const struck = new WeakSet();
+  registerRulers(mod);
   const special = {
+    ...registerVanguard(mod),
+    ...registerStrategists(mod),
     flying:{ modifiers:{
       'unit.actionCount':(n,{unit})=>unit.kind==='cav' ? Math.max(3,n) : n,
     } },
     command:{ modifiers:{
-      'officer.troopCap':n=>n+500,
-      'battle.damage':n=>n*115/100,
+      'officer.troopCap':n=>n+300,
+      'battle.damage':n=>n*105/100,
     } },
-    menace:{ on:{'unit.afterAttack':({battle,attacker,damage,trait})=>{
+    menace:{ modifiers:{'battle.damage':n=>n*115/100}, on:{'unit.afterAttack':({battle,attacker,damage,trait})=>{
       const heal=Math.floor(damage/5);
       if (!heal) return;
       if (attacker.kind==='gen') {
@@ -56,10 +68,10 @@ export function register(mod) {
       }
     }} },
     marksman:{ modifiers:{
-      'battle.damage':(n,{attacker,ranged})=>attacker.kind==='arc' && ranged ? n*120/100 : n,
+      'battle.damage':(n,{attacker,ranged})=>attacker.kind==='arc' && ranged ? n*110/100 : n,
     } },
     pursuit:{
-      modifiers:{'battle.damage':(n,{attacker})=>attacker.kind==='cav' ? n*120/100 : n},
+      modifiers:{'battle.damage':(n,{attacker})=>attacker.kind==='cav' ? n*140/100 : n},
       on:{'unit.killed':({battle,attacker,target,trait})=>{
         if (attacker.kind === 'cav' && target.kind !== 'gen')
           battle.grantAction(attacker,{source:trait.key,ignoreLimits:true,defeated:target});
@@ -70,7 +82,7 @@ export function register(mod) {
     } },
     raid:{
       modifiers:{'battle.damage':(n,{attacker})=>
-        attacker.kind!=='gen' && !struck.has(attacker) ? n*160/100 : n},
+        attacker.kind!=='gen' && !struck.has(attacker) ? n*2 : n},
       // The damage formula runs before the hit roll. Misses keep the bonus.
       on:{'unit.afterAttack':({attacker,hit})=>{
         if (hit && attacker.kind!=='gen') struck.add(attacker);
@@ -118,9 +130,10 @@ export function register(mod) {
       return limits;
     }
   });
-  mod.modify('battle.damage',(n,{traits,targetOfficerId,target,battle})=>{
+  mod.modify('battle.damage',(n,{traits,targetOfficerId,target,battle,ranged})=>{
     if (traits.has(targetOfficerId,'courage')) n=n*(target.kind==='gen' ? 50 : 80)/100;
-    if (battle.castleDef && target.side==='d' && traits.has(targetOfficerId,'bulwark')) n=n*45/100;
+    if (!ranged && traits.has(targetOfficerId,'guard')) n=n*85/100;
+    if (traits.has(targetOfficerId,'bulwark')) n=n*(battle.castleDef && target.side==='d' ? 50 : 65)/100;
     return n;
   });
   mod.rules.register('unit.counterAttack',({traits,officerId,hit})=>{
@@ -141,13 +154,13 @@ export function register(mod) {
         battle.addEffect('xbow',{side,source,permanent:true});
         battle.addEffect('fire',{side,source,permanent:true});
       }
-      if (traits.has(id,'awe')) battle.addEffect('morale',{side,source:mod.id+'/awe',strength:15,permanent:true});
+      if (traits.has(id,'awe')) battle.addEffect('morale',{side,source:mod.id+'/awe',strength:25,permanent:true});
     }
   });
   mod.ui.officer.tabs(({officerId,traits,ui})=>{
     const held=Object.keys(owners).filter(id=>traits.has(officerId,id));
     if (!held.length) return;
     return {label:held.map(id=>mod.t(id)).join(' · '),render:()=>ui.h('div',{'data-peerless':officerId},
-      held.map(id=>ui.h('p',{},mod.t(id+'.effect'))))};
+      held.map(id=>ui.h('p',{},ui.h('b',{},rankS.has(id) ? 'S' : 'A+'),' · ',mod.t(id+'.effect'))))};
   });
 }

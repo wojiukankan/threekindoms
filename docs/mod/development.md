@@ -20,6 +20,9 @@
 | 调整武将编成、兵种和每回合行动 | [兵种接口](troops.md) · [行动次数与追加行动](action-limits.md) |
 | 调整白兵战、计策消耗、常驻与叠加效果 | [白兵事件和战术](effects.md) |
 | 修改带兵上限、行动力、命中与暴击 | [武将和战斗接口](combat.md) |
+| 让小队回复兵力、让一次攻击命中多个目标 | [小队兵力恢复](combat.md#恢复小队兵力) · [普攻穿透与多目标](attack-targets.md) · [白兵特性示例](../../mods/wojiukankan/gameplay/peerless-officers/vanguard.js) |
+| 计策未命中后重试，持续扣兵或改变全军行动力恢复量 | [计策重试](skills.md#首次未命中后免费重试) · [战场持续状态](war-effects.md) · [谋士特性示例](../../mods/wojiukankan/gameplay/peerless-officers/strategists.js) |
+| 按实际战损发放预备兵、显示战报 | [战争兵损与战后奖励](war-losses.md) · [君主特性示例](../../mods/wojiukankan/gameplay/peerless-officers/rulers.js) |
 | 给武将分配技能、扩展战场计策和单挑掉落 | [技能接口](skills.md)和[可运行示例](../../mods/examples/gameplay/skill-demo/main.js) |
 | 做历史事件、每月发放物资 | [年月和回合事件](hooks.md#turns)，用 `state` 记录是否已触发 |
 | 做武将成长、特性、招募奖励 | [内政、人才和武将事件](hooks.md#civil)，按来源和实际收益筛选 |

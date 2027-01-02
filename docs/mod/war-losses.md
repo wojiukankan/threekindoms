@@ -1,6 +1,6 @@
 # 战争兵损与战后预备兵
 
-[开发指南](development.md) · [战争事件](hooks.md#war) · [战斗与战后奖励](combat.md)
+[开发指南](development.md) · [战争事件](hooks.md#combat) · [战斗与战后奖励](combat.md)
 
 ## 查看双方实际兵损
 

@@ -19,7 +19,29 @@ test('both installed bundles expose actual traits, title progress, troop editor 
     });
     return [before,G.troopCap(g,id),mods.errors];
   });
-  assert.deepEqual(status,[1500,1600,[]]);
+  assert.deepEqual(status,[1300,1400,[]]);
+  const traits=await page.evaluate(async()=>{
+    const {mods}=await import('./engine/mod/runtime.js'),{g,G}=window.__game;
+    const entries=[];
+    for (const officer of g.officers) {
+      for (const tab of mods.provide('officer.tabs',g,{officer})) {
+        if (!tab?.render) continue;
+        const node=tab.render(()=>{});
+        if (!node?.hasAttribute?.('data-peerless')) continue;
+        entries.push([G.name(officer.id),tab.label,node.querySelector('b').textContent,node.textContent]);
+      }
+    }
+    return entries;
+  });
+  assert.equal(traits.length,26);
+  assert.equal(new Set(traits.map(([,label])=>label)).size,26);
+  for (const rank of ['S','A+']) assert.equal(traits.filter(row=>row[2]===rank).length,13);
+  const detail=name=>traits.find(row=>row[0]===name)?.[3];
+  assert.match(detail('许褚'),/120%.*60%.*不影响.*单挑/);
+  assert.match(detail('陆逊'),/仅火计.*主目标.*10%.*不蔓延/);
+  assert.match(detail('刘备'),/1 本命令书.*诱纳判定 \+12.*80/);
+  assert.match(detail('曹操'),/15%.*30%/);
+  assert.equal(detail('孙坚'),undefined);
   await page.locator('[data-plugin-action="city-overview/open"]').waitFor();
   await page.locator('.citypanel .roster .off',{hasText:'关羽'}).click();
   const card=page.locator('.ocard');
@@ -27,7 +49,7 @@ test('both installed bundles expose actual traits, title progress, troop editor 
   assert.match(await card.locator('.ocard-tags').innerText(),/常胜将军/);
   await card.getByRole('button',{name:'军神'}).click();
   const description=page.getByRole('dialog',{name:'军神'});
-  assert.match(await description.innerText(),/500.*15%/);
+  assert.match(await description.innerText(),/S .*300.*5%/);
   await description.getByRole('button',{name:'OK'}).click();
   await card.getByRole('button',{name:'封号 · 1/8'}).click();
   const list=page.locator('[data-officer-titles]');
@@ -64,7 +86,7 @@ for (const phone of [false,true]) test(`effective stats and troop limits match r
   if (phone) await page.locator('.citypanel header').click();
   const row=page.locator(`.citypanel .off[data-id="${id}"]`);
   assert.deepEqual((await row.locator('.pair:not(.grow) b').allTextContents()).slice(0,3),['103','105','104']);
-  assert.equal(await row.locator('.tr b').textContent(),'1100/1800');
+  assert.equal(await row.locator('.tr b').textContent(),'1100/1600');
   await row.click();
   const check=async card=>{
     for (const [key,n] of [['war',103],['int',105],['vir',104]]) {
@@ -72,7 +94,7 @@ for (const phone of [false,true]) test(`effective stats and troop limits match r
       assert.equal(await meter.locator('b').textContent(),n+'(+6)');
       assert.ok(await meter.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.querySelector('b').getBoundingClientRect().right<=el.getBoundingClientRect().right+1));
     }
-    assert.equal(await card.locator('.ocard-gear b').first().textContent(),'1100/1800');
+    assert.equal(await card.locator('.ocard-gear b').first().textContent(),'1100/1600');
   };
   const card=page.locator('.officer-history-layout .ocard');
   await check(card);
